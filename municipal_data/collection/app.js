@@ -22,7 +22,7 @@ const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const tone=(k,n=0)=>'<span class="icon" style="--tint:'+['#e6f4ee','#e9f2fe','#f1ecfd','#fff3dc','#ffede7'][n]+';--tone:'+['#116750','#3169a7','#7554b1','#ac690e','#ab4832'][n]+'">'+icon(k)+'</span>'
 const name={runs:'Collection runs',archive:'Archive records',overview:'Collection overview',documents:'Documents',registry:'Source registry',sources:'Publisher sources',gaps:'Municipal coverage',missing:'Missing register routes',issues:'Issue log'}
 const kinds={council:'Council minutes',signed_audit:'Signed FY2025 statements',planning:'Planning instructions',programme:'Annual work programmes',budget_book:'Budget proposal or schedule',adoption:'Council budget adoption',ministry:'Ministry budget approval'}
-const labels={merge:'Awaiting review',rejected:'Rejected before merge',process:'Process text',initial:'Initial judgment',independent:'Independent review',adjudicate:'Adjudication',proof:'Check text',store:'Store in DB',done:'Searchable',recover:'Text missing',inspect:'Inspect source',text_check:'Check for scans',repair:'Processing issue',prior_review:'Prior review packet',review_failed:'Held · incomplete evidence',closed:'Held'}
+const labels={merge:'Awaiting review',approved_storage:'Approved · Awaiting storage',rejected:'Rejected before merge',process:'Process text',initial:'Initial judgment',independent:'Independent review',adjudicate:'Adjudication',proof:'Check text',store:'Store in DB',done:'Stored',recover:'Text missing',inspect:'Inspect source',text_check:'Check for scans',repair:'Processing issue',prior_review:'Prior review packet',review_failed:'Held · incomplete evidence',closed:'Held'}
 const filters={
  archive:{'':'All records',searchable:'With searchable text',empty:'Openable without text'},
  documents:{'':'All originals',downloaded:'Downloaded',candidate:'Extracted text & tables',advanced:'Ready for classification',classified:'Classified & imported',processed:'Processed',verified:'Verified',stored:'Stored in DB',process:'Ready to process',review:'Needs review',ready:'Ready to store',inspect:'Needs inspection',recover:'Missing searchable text',held:'Held'},
@@ -33,6 +33,9 @@ let data,seq=0,queryTimer
 const docFilters={'#review':'advanced','#classified':'classified','#extracted':'candidate'}
 let state={view:location.hash==='#registry'?'registry':location.hash==='#collect'?'runs':docFilters[location.hash]?'documents':'overview',city:location.hash==='#registry'?new URLSearchParams(location.search).get('city')||'':'',q:'',filter:docFilters[location.hash]||'',year:'',family:'',offset:0}
 const drawer=$('#drawer')
+const connection=$('#deskConnection')
+// The modal covers the page. Keep a lost connection visible even in Terminal.
+drawer.addEventListener('close',()=>document.body.prepend(connection))
 const screenEl=$('#screen')
 const action=(view,text,filter='')=>'<button class="action" data-view="'+view+'" data-filter="'+filter+'">'+text+icon('arrow')+'</button>'
 const options=(obj,value)=>Object.entries(obj).map(([key,text])=>'<option value="'+esc(key)+'" '+(key===value?'selected':'')+'>'+esc(text)+'</option>').join('')
@@ -83,7 +86,7 @@ function tableRow(x){
  const link=(v)=>'<button>'+esc(v)+'</button>'
  if(v==='archive'){
     entity='archive'
-    cols=[link(x.city||'Shared / unassigned')+'<small>'+esc(id)+'</small>','<div dir="auto">'+esc(x.title)+'</div>'+readingLink(id,x.text_pages&&x.retrieval_status!=='sealed_not_opened'?'archive':'',true)+(x.retrieval_status==='sealed_not_opened'?'':classLink(id,true)),pill(x.retrieval_status==='sealed_not_opened'?'Sealed':x.text_pages?'Has text':'No text',x.text_pages?'':'warn'),fmt(x.text_pages)+' / '+fmt(x.pages)]
+    cols=[link(x.city||'Shared / unassigned')+'<small>'+esc(id)+'</small>','<div dir="auto">'+esc(x.title)+'</div>'+(x.archiveClass?'<small>'+archiveName(x.archiveClass)+'</small>':'')+readingLink(id,x.text_pages&&x.retrieval_status!=='sealed_not_opened'?'archive':'',true)+(x.retrieval_status==='sealed_not_opened'?'':classLink(id,true)),pill(x.retrieval_status==='sealed_not_opened'?'Sealed':x.text_pages?'Has text':'No text',x.text_pages?'':'warn'),fmt(x.text_pages)+' / '+fmt(x.pages)]
  }else if(v==='documents'||v==='sources'){
     const file=v==='documents'
     entity=file?'item':'source'
@@ -114,9 +117,21 @@ function table(d){
  (d.total>25?'<div class="row pager"><button class="secondary" data-page="-25" '+(d.offset?'':'disabled')+'>Previous</button><span>'+fmt(d.offset+1)+'–'+fmt(d.offset+d.items.length)+' of '+fmt(d.total)+'</span><button class="secondary" data-page="25" '+(d.offset+25>=d.total?'disabled':'')+'>Next</button></div>':'')
 }
 async function api(path,params={},body){
- const r=await fetch('/api/'+path+'?'+new URLSearchParams(params),body?{method:'POST',headers:{'Content-Type':'application/json','X-Desk-Token':data.token},body:JSON.stringify(body)}:{})
- const d=await r.json()
+ const status=!body&&path==='runs'&&!params.catalog
+ if(body&&!connection.hidden)throw Error('Live updates are disconnected. Wait for the current status before trying again.')
+ let r,d
+ try{
+  r=await fetch('/api/'+path+'?'+new URLSearchParams(params),body?{method:'POST',headers:{'Content-Type':'application/json','X-Desk-Token':data.token},body:JSON.stringify(body)}:
+   status?{signal:AbortSignal.timeout(15000)}:{})
+  d=await r.json()
+ }catch(e){
+  // A lost reply does not tell us whether a command ran. Never resend it.
+  if(body)throw Error('No confirmation from the desk. Check the current status before trying again.')
+  throw e
+ }
+ if(body&&r.status===403)throw Error('The desk rejected this request. Refresh the page and check the current status.')
  if(!r.ok)throw Error(d.error)
+ if(!body&&path==='runs'&&d.token&&data)data.token=d.token
  return d
 }
 function report(e){$('#error').textContent=e.message;$('#error').hidden=false}
@@ -213,13 +228,14 @@ async function show(){
   if(n!==seq)return
   data=d
   const v=state.view, s=d.stats
+  if(v!=='runs')connection.hidden=true
   $('#city').innerHTML=cityOptions(state.city,'All municipalities')
   documentCities()
   $('#status').textContent=d.paused?'Collection paused':'Collection enabled'
   $('#status').className='badge '+(d.paused?'warn':'')
   $('#eyebrow').textContent='Municipal archive  /  Checkpoint '+d.checkpoint
   $('#heading').textContent=name[v]
-  $('#subtitle').textContent={runs:'Select municipalities, preview shared settings and control the batch or individual runs.',archive:'All database records, including earlier collections. Search by file name, document ID or hash.',overview:fmt(s.archive)+' archive records  ·  '+(state.city||d.cities.length+' eligible municipalities'),
+  $('#subtitle').textContent={runs:'Select municipalities, preview shared settings and control the batch or individual runs.',archive:'All database records, including earlier collections. Search indexed passages, reviewed metadata, file names, document IDs or hashes.',overview:fmt(s.archive)+' archive records  ·  '+(state.city||d.cities.length+' eligible municipalities'),
     documents:'Open Text & tables after extraction. Archive text shows the indexed version. Open Classification for the document type, dates, topics and evidence.',
     registry:state.city?'Archive links are suggestions. Verify a public address before adding it to collection.':'Choose a municipality to see its publishers and add a source. Municipalities without an active index appear first.',
     sources:'Public registers and document URLs. Review alternate hosts before fetching.',
@@ -235,6 +251,7 @@ async function show(){
 }
 
 function openDialog(title,html){
+ if(!connection.hidden)drawer.prepend(connection)
  $('#category').textContent=title;$('#detail').innerHTML=html
  if(!drawer.open)drawer.showModal()
  drawer.scrollTop=0
@@ -249,7 +266,14 @@ async function details(entity,id){
  let html='<h2>'+esc(x.city)+'</h2>'
  if(entity==='archive'){
    if(x.sealed)html+='<p>Sealed original. No file access.</p>'
-   else html+='<h3 dir="auto">'+esc(x.title)+'</h3>'+readingLink(id,x.text_pages?'archive':'',true)+line('With text',fmt(x.text_pages)+' / '+fmt(x.pages))+line('Recorded role',x.role||'Undetermined')+line('Metadata status',human(x.metadata_status))+line('Retrieval',human(x.retrieval_status))+line('Catalogue years',x.years||'—')+line('Reviewed topics',x.topics||'—')+sub('Archive path and checksum',x.source_path+'\n'+x.sha256)+'<h3>Publisher sources</h3>'+(x.urls.map(u=>'<p>'+safeUrl(u)+'</p>').join('')||'<p>No URL binding.</p>')
+   else html+='<h3 dir="auto">'+esc(x.title)+'</h3>'+readingLink(id,x.text_pages?'archive':'',true)+line('With text',fmt(x.text_pages)+' / '+fmt(x.pages))+line('Recorded role',x.role||'Undetermined')+line('Metadata status',human(x.metadata_status))+line('Retrieval',human(x.retrieval_status))+line('Catalogue years',x.years?.length?x.years:'Unknown')+line('Reviewed topics',x.topics||'—')+sub('Archive path and checksum',x.source_path+'\n'+x.sha256)+'<h3>Publisher sources</h3>'+(x.urls.map(u=>'<p>'+safeUrl(u)+'</p>').join('')||'<p>No URL binding.</p>')
+   if(!x.sealed&&x.archiveEligibility?.archive_class){
+    const a=x.archiveEligibility
+    html+='<a class="readingLink" target="_blank" rel="noopener" href="/api/reading-original?doc='+encodeURIComponent(id)+'">Original ↗</a>'
+    if(!x.fields)html+=line('Archive status',archiveName(a.archive_class))+line('Decision Desk',
+       a.source_review_eligible?'Requires independent review, verified English and a governing date':'Archive only. Decision extraction is blocked.')
+   }
+   if(x.fields)html+=fieldEvidence(x.fields)
  }else if(entity==='authority'){
   const b=x.baseline,early=b.council_audit_scope.startsWith('earlier')
   html+='<p>'+esc(x.he)+' · '+id+'</p>'+safeUrl(x.home)+'<h3>Archive at checkpoint '+data.checkpoint+'</h3>'+line('Documents',fmt(x.archive_count))+line('With text',fmt(x.searchable))+
@@ -272,7 +296,14 @@ async function details(entity,id){
     if(x.doc)html+='<h3>Database record</h3><button class="link" data-detail="archive" data-id="'+esc(x.doc)+'">View in archive →</button>'+line('ID',x.doc)+(x.archive?line('Sections with text',x.archive.text_pages+' / '+x.archive.pages)+line('Recorded role',x.archive.role||'Undetermined'):'<p>Archive binding needs rechecking.</p>')
     html+=sub('Original and checksum',x.path+'\n'+x.sha)+sub('Publisher links',x.locations)
     if(x.receipt)html+=sub('Verification receipt',JSON.parse(x.receipt))
-    if(x.reviewed){
+    if(!x.sealed&&x.archiveEligibility?.archive_class){
+    const a=x.archiveEligibility
+    html+='<a class="readingLink" target="_blank" rel="noopener" href="/api/reading-original?doc='+encodeURIComponent(id)+'">Original ↗</a>'
+    if(!x.fields)html+=line('Archive status',archiveName(a.archive_class))+line('Decision Desk',
+       a.source_review_eligible?'Requires independent review, verified English and a governing date':'Archive only. Decision extraction is blocked.')
+   }
+   if(x.fields)html+=fieldEvidence(x.fields)+(x.stage==='held'?'<a class="readingLink" target="_blank" rel="noopener" href="/api/reading-original?item='+x.id+'">Original ↗</a>':'')
+    else if(x.reviewed){
      html+='<h3>Verified classification</h3>'+line('Role',x.reviewed.role)+line('Issuer',x.reviewed.publisher)+
       line('Topics',x.reviewed.topics.join(', '))+line('Year based on',x.reviewed.year_field)+
       sub('Evidence and dates',x.reviewed)

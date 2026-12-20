@@ -1,4 +1,10 @@
+.fieldReview{min-width:0;overflow-wrap:anywhere}
+.fieldReview blockquote{margin:8px 0;padding:10px 14px;background:#f0f7f5;border-inline-start:3px solid #116452}
+.fieldReview pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.fieldReview summary{white-space:normal;cursor:pointer}
+@media(max-width:520px){#detail .fieldReview .row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;text-align:start}#detail .fieldReview .row strong{text-align:start}}
 .runStrip,.runLayout,.runGrid,.choices,.runActions{display:grid;align-items:start;gap:16px}
+#deskConnection{position:sticky;top:0;z-index:12;background:#fff2d9;color:#754409;border-bottom:1px solid #e4c995;padding:12px 4%;text-align:center;overflow-wrap:anywhere}
 .runStrip{grid-template-columns:1fr auto auto;align-items:center;padding:16px 20px}
 .workerSetting{font-size:13px;font-weight:600}
 .workerSetting select{margin-left:10px;min-height:34px;padding:5px 10px}
@@ -23,6 +29,13 @@
 .workSteps small{margin-top:5px}
 .workPrimary{min-width:175px;text-align:right}
 .workPrimary button{width:100%}
+.workDelete{float:right;margin-top:10px;color:#a33720}
+.workDelete:hover{text-decoration:underline;color:#802617}
+.reviewLimit label:not(.choice){display:block;margin:6px 0}
+.reviewLimit input[type=number],#additionalReviews{display:block;width:100%;margin-top:6px}
+.resumePlan label.choice{display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer}
+.resumePlan input[type=checkbox]{flex:none;margin:0;min-height:0;width:17px;height:17px;accent-color:var(--main)}
+#increaseError{color:#a33720}
 .workDetails{margin:10px 0 0;font-size:13px}
 .workDetails summary,#workSettings summary,#pastCosts summary{color:var(--main);font-size:13px;width:fit-content}
 .workDetails[open] summary,#workSettings summary{margin-bottom:10px}
@@ -240,6 +253,11 @@ body:has(#runForm) .mast .controls{flex:none}
 .previewRows{max-height:246px;overflow:auto}
 .creditCheck{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
 .creditCheck a{color:var(--main)}
+#webPanel{background:var(--soft,#f4f9f7);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px;font-size:14px}
+#webPanel .row{justify-content:space-between}
+#webPanel a{display:inline-block;color:var(--main);margin-top:6px}
+#webPanel .secondary{margin-top:8px}
+#webPanel .choice{border-top:1px solid var(--line);padding-top:10px}
 #startHint{display:block}
 @media(max-width:1020px) and (min-width:851px),(max-width:540px){
  .configBar{grid-template-columns:auto auto}

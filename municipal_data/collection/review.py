@@ -50,17 +50,22 @@ def text_scope(item, initial):
 def nonempty(v):
     return isinstance(v,str) and bool(v.strip())
 
-def valid_label(b,item):
+def valid_label(b,item,*,undated_context=False):
     L.require(b.get('decision') in ('retain','exclude','unable_to_judge'),'Missing decision')
     L.require(nonempty(b.get('reason')) and nonempty(b.get('evidence')) and isinstance(b.get('uncertainty'),str),
               'Provide reason, exact source reference and uncertainty')
     if b['decision']!='retain':
         return
     L.require(all(k in b for k in FIELDS) and b['municipality']==item['city'],'Missing label fields or wrong municipality')
-    L.require(all(nonempty(b[k]) for k in ('publisher','role','title','year_field','relationship')),
+    L.require(all(nonempty(b[k]) for k in ('publisher','role','title','relationship'))
+              and (undated_context or nonempty(b['year_field'])),
               'Provide title, publisher, role, relationship and year basis')
     L.require(isinstance(b['topics'],list) and all(nonempty(t) for t in b['topics']),'Topics must be a list')
     b['topics'] = sorted(set(b['topics']))
+    if undated_context:
+        L.require(b['year_field'] is None and b['dates']=={} and b['coverage']=={},
+                  'Undated context cannot supply a year or coverage claim')
+        return
     L.require(isinstance(b['dates'],dict) and b['year_field'] in b['dates'],'Missing source date basis')
     for k,v in b['dates'].items():
         L.require(nonempty(k) and isinstance(v,str) and re.fullmatch(r'[12]\d{3}(-\d\d-\d\d)?',v),'Use YYYY or YYYY-MM-DD')
@@ -258,7 +263,8 @@ def store(db,item,approved=False):
     path,b,pages,years,proof,ext = material(db,item)
     publication=b.get('receipt',{}).get('attribution')
     if publication:
-        L.require(attribution.publisher(db,item)==publication,'Publisher evidence changed. Reclassify before importing.')
+        L.require(attribution.publisher(db,item,resolve_base=bool(b['receipt'].get('fieldReview')))==publication,
+                  'Publisher evidence changed. Reclassify before importing.')
     city,url,h = item['city'],item['url'],item['sha']
     did = 'doc-'+h[:20]
     with collect_2020.task_lock(),closing(L.connect(L.ARCHIVE)) as arc,arc:

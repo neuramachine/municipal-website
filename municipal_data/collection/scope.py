@@ -18,14 +18,28 @@ GAPS = {'council':['protocols'],'signed_audit':['finance','audit'],'budget_book'
         'adoption':['protocols','finance'],'ministry':['finance'],'planning':['planning'],'programme':['work_plans']}
 FAMILIES = {'protocols','finance','planning','audit','procurement','work_plans','other'}
 LANES = ('process','classify','register','file','store')
-DEFAULT = dict(finishSaved=False,reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
-               economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
+AGENT_CODEX_MODEL='codex:gpt-6.2-sol'
+DEFAULT = dict(archiveMode='manual',finishSaved=False,webProvider='',webQuery='',reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
+               fieldReview=False,agentReview=False,economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
                start=2023,end=date.today().year,undated=False,gap='',mode='due',seed='',
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
 
 def validate(db, args):
     L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city'},'Unknown collection setting')
     s = {**DEFAULT,**args}
+    L.require(type(s['fieldReview']) is bool,'Unknown classification workflow')
+    L.require(type(s['agentReview']) is bool and (not s['agentReview'] or s['fieldReview']),
+              'Source agent requires verified fields and operator approval')
+    L.require(not s['agentReview'] or s['workflow'] in ('complete','quick','advanced'),
+              'Supervised Source Agent requires a finite run. Turn off repeating collection.')
+    L.require(s['archiveMode'] in ('manual','verified','eligible') and
+              (s['archiveMode']=='manual' or s['agentReview']), 'Unknown automatic archive policy')
+    if s['fieldReview']:
+        signed = s['agentReview'] and s['classModel']==AGENT_CODEX_MODEL
+        L.require('classify' in s['lanes'] and s['reviewBeforeMerge'] and not s['economy']
+                  and (signed or s['classModel']=='gpt-6.2-sol' and s['budgetCents']>0) and s['classEffort']=='low'
+                  and s['completeArchive'],
+                  'Choose Sol Low, review before import and a spending limit for API classification.')
     L.require(type(s['reviewBeforeMerge']) is bool and (not s['reviewBeforeMerge'] or
               'classify' in s['lanes'] or 'store' in s['lanes']),'Select classification or pending imports for review.')
     L.require(type(s['completeArchive']) is bool and isinstance(s['history'],str),'Invalid archive options')
@@ -73,6 +87,13 @@ def validate(db, args):
     if s['gap']:
         L.require(s['gap'] in GAPS,'Unknown coverage target')
         s['families'] = GAPS[s['gap']]
+    L.require(s['webProvider'] in ('','serper','brave') and isinstance(s['webQuery'],str)
+              and len(s['webQuery'])<=200,'Choose a search provider and up to 200 characters.')
+    if s['webProvider']:
+        L.require('file' in s['lanes'] and not s['onlySeed'] and not s['history'],
+                  'Web search requires downloads and cannot be combined with a single index.')
+        import web_discovery
+        web_discovery.query(db,s)
     L.require(not s['onlySeed'] or s['seed'],'Specify the single starting index')
     if s['seed']:
         from source_registry import approved
@@ -87,7 +108,7 @@ def validate(db, args):
     L.require(bool(s['model'])==bool(s['effort']),'Choose both a model and effort')
     if 'classify' in s['lanes']:
         import review_model,api_plan
-        L.require(isinstance(s['classModel'],str) and (s['classModel'] in review_model.OPTIONS or codex_review.agent(s['classModel']))
+        L.require(s['fieldReview'] or isinstance(s['classModel'],str) and (s['classModel'] in review_model.OPTIONS or codex_review.agent(s['classModel']))
                   and s['classEffort'] in review_model.EFFORTS,'Select the classification model and reasoning.')
         L.require('file' not in s['lanes'] or 'process' in s['lanes'],'Classification after download requires text extraction.')
         if codex_review.agent(s['classModel']):
@@ -170,7 +191,8 @@ def file_decision(db,arc,r,s,ys,plan,now):
         year=archive_review.document_year(meta)
         if s.get('finishSaved') and year and year not in ys:
             return 'archiveYear'
-        if row['text_pages'] and not archive_review.gaps(meta):
+        if (row['retrieval_status'] in ('archive_original_only','archive_verified_passages')
+                or row['text_pages'] and not archive_review.gaps(meta)):
             return 'complete'
     if not s.get('finishSaved'):
         return 'deferred'
@@ -237,7 +259,9 @@ def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch):
             # Download-only scope follows its own deliveries in pipeline_next.
             continue
         step='initial' if lane=='classify' else lane
-        backfill=lane=='classify' and s.get('sectional')
+        backfill=lane=='classify' and s.get('sectional') and not s.get('fieldReview')
+        if lane=='store' and s.get('fieldReview'):
+            continue
         with closing(L.connect(L.ARCHIVE,'ro')) if backfill else nullcontext() as arc:
             for found in db.execute("""SELECT id,url,title,hints,years,media,step,stage,doc,sha,city FROM items WHERE city=? AND step IN (?,?,?)
                 AND (owner IS NULL OR expires<=?) AND NOT EXISTS (SELECT 1 FROM issues
@@ -303,7 +327,7 @@ def preview(db,s):
         if lane=='register' and seed and r['id']==seed['id']:
             continue
         counts[lane]+=1
-        if s.get('history') and lane=='classify':
+        if s.get('history') and lane=='classify' and not s.get('fieldReview'):
             try:
                 item=L.get(db,'items',r['id'])
                 units=sections.units(item,True)

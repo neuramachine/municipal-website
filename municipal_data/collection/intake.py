@@ -13,6 +13,7 @@ from urllib.request import build_opener, Request, HTTPRedirectHandler
 from urllib.error import HTTPError
 
 import ledger as L
+import delegated_storage as storage
 from bs4 import BeautifulSoup
 from collect_2020 import DOWNLOAD_DISK_RESERVE, UA
 from document_links_2020 import extract, public_pointer
@@ -29,11 +30,26 @@ def check_public(url, hosts):
               'Destination is not a public Internet address')
 
 def fetch(row, hosts):
+    hops=[]
+    binding=None
     class Guard(HTTPRedirectHandler):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
+            nonlocal binding
             L.running()
             L.require(row['kind']!='table','Review the changed table endpoint')
-            check_public(newurl,hosts)
+            L.require(code in (301,302,303,307,308) and len(hops)<self.max_redirections
+                      and not (req.type=='https' and urlsplit(newurl).scheme!='https')
+                      and '@' not in urlsplit(newurl).netloc,'Unsafe redirect')
+            hop=dict(status=code,target=storage.public(newurl),target_sha256=storage.digest(newurl))
+            if row['kind']=='file' and (binding or L.domain(newurl)!=L.domain(row['url'])):
+                # Never grant the storage host to the crawler or use an ordinary host
+                # permission as proof that it serves this publisher's documents.
+                with closing(L.ledger('ro')) as ledger:
+                    binding,hop['authorization']=storage.authorize(ledger,row,newurl,code)
+                check_public(newurl,[L.domain(newurl)])
+            else:
+                check_public(newurl,hosts)
+            hops.append(hop)
             return super().redirect_request(req,fp,code,msg,headers,newurl)
     check_public(row['url'],hosts)
     headers = {'User-Agent':UA,'Accept-Encoding':'identity'}
@@ -71,7 +87,15 @@ def fetch(row, hosts):
             buf.extend(part)
             L.require(len(buf)<=MAX_BODY and time.monotonic()-started<100,'Response size or time limit')
         L.require(buf and (not size or len(buf)==size),'Empty or truncated response')
-        return bytes(buf),dict(final_url=response.geturl(),media=response.headers.get_content_type(),
+        final=response.geturl()
+        extra={}
+        if binding:
+            L.require(hops[-1]['target_sha256']==storage.digest(final),'Redirect target changed')
+            final=storage.public(final)
+            extra=dict(redirects=hops,listing=binding)
+        elif hops:
+            extra=dict(redirects=hops)
+        return bytes(buf),dict(final_url=final,media=response.headers.get_content_type(),**extra,
                   etag=response.headers.get('ETag'),modified=response.headers.get('Last-Modified'),
                   http_status=200,request_url=row['url'],authentication='none')
 
@@ -164,13 +188,15 @@ def delivery(db,row,raw,receipt):
         prior = arc.execute('SELECT document_id FROM source_urls WHERE url=?',(row['url'],)).fetchone()
     stage,step,detail,doc = 'downloaded','process','Retained original',None
     if hit and hit['municipality']==city and hit['retrieval_status']!='sealed_not_opened':
-        stage,step,detail,doc = 'stored','done' if hit['text_pages'] else 'recover','Existing archive hash',hit['id']
+        stage,step,detail,doc = 'stored','done' if hit['text_pages'] or hit['retrieval_status']=='archive_original_only' else 'recover','Existing archive hash',hit['id']
     elif hit or prior or (row['sha'] and row['sha']!=h) or db.execute(
               'SELECT 1 FROM links WHERE city=? AND url=?',(city,row['url'])).fetchone():
         step,detail = 'inspect','Changed URL edition or existing protected / cross-authority hash. Preserve both bindings.'
     elif row['kind']!='article' and (receipt['media']=='text/html' or re.search(br'<(?:!doctype\s+html|html)\b',raw[:700],re.I)):
         step,detail = 'inspect','HTML response at an attachment URL. Check for a soft error or viewer.'
     ident = L.insert_item(db,h,receipt['path'],receipt['media'],len(raw),[source],stage,step,'monitor',detail,doc)
+    if 'listing' in receipt:
+        L.event(db,'item',ident,'storage_capture',dict(link_sha256=storage.digest(source)))
     L.event(db,'item',ident,stage,receipt)
     if step=='inspect':
         L.problem(db,city,'item',ident,'Delivery check',detail)
@@ -185,7 +211,15 @@ def poll(db,row,request=None):
     hosts = request_hosts(db,row,hosts)
     archive_page = row['kind'] in ('register','json','table','sitemap')
     interval = (2 if archive_page else 30)*DAY
-    response = (request or fetch)(row,hosts)
+    try:
+        response = (request or fetch)(row,hosts)
+    except storage.Pending as pending:
+        with L.worker_write(db):
+            db.execute("UPDATE sources SET status='check' WHERE id=? AND status='ready'",(row['id'],))
+            L.event(db,'source',row['id'],'storage_pending',pending.details)
+            message='Verify storage for ' if pending.details['listing'] else 'Missing municipal register evidence for '
+            L.problem(db,row['city'],'source',row['id'],'Storage destination',message+pending.details['target'])
+        return dict(storage_pending=pending.details['target'])
     # Fetch outside the writer. A simultaneous identical delivery must see the
     # first committed hash and attach its provenance instead of inserting twice.
     with L.worker_write(db):
@@ -198,6 +232,8 @@ def record_response(db,row,response,hosts,archive_page,interval):
         L.event(db,'source',row['id'],'unchanged',{'http_status':304})
         return {'unchanged':True}
     raw, receipt = response
+    if 'listing' in receipt:
+        storage.validate(db,L.get(db,'sources',row['id']),receipt)
     path = L.save_bytes(raw,'.response')
     receipt.update(sha256=path.stem,bytes=len(raw),path=str(path),observed_at=datetime.now(timezone.utc).isoformat())
     outcome = {'unchanged':True}
@@ -212,7 +248,7 @@ def record_response(db,row,response,hosts,archive_page,interval):
                (now,now+interval,receipt.get('etag'),receipt.get('modified'),path.stem,row['id']))
     L.event(db,'source',row['id'],'checked',dict(receipt=receipt,outcome=outcome))
     db.execute("""UPDATE issues SET resolved=?,resolution='Publisher delivered a response on retry'
-        WHERE entity='source' AND ref=? AND category='Delivery' AND resolved IS NULL""",(now,row['id']))
+        WHERE entity='source' AND ref=? AND category IN ('Delivery','Storage destination') AND resolved IS NULL""",(now,row['id']))
     L.running()
     return outcome
 

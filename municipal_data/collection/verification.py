@@ -295,16 +295,20 @@ def run_file(db,control,job,key,until):
     recovering='pendingSteps' in job.keys()
     item=L.get(db,'items',ident)
     pinned=spec.get('reviewFile',{})
-    evidence=attribution.publisher(db,item)
     # Keep the original request contract for jobs interrupted before the
     # publisher evidence change. Saved replies must pass the same hash check.
     legacy=recovering and control.execute("""SELECT 1 FROM section_reviews WHERE job=?
         AND json_extract(receipt,'$.sourceContract') IS NULL""",(job['id'],)).fetchone()
-    if legacy:
-        evidence=None
     automatic=bool(spec.get('autoReview') or ('automatic' in job.keys() and job['automatic']))
     signed=codex_review.agent(job['model'])
     # A document interrupted between readings must finish under its original rules.
+    field_review=signed and (not recovering or bool(control.execute(
+        "SELECT 1 FROM section_reviews WHERE job=? AND json_extract(receipt,'$.fieldReview')=1",
+        (job['id'],)).fetchone()))
+    compact=field_review and (not recovering or bool(control.execute(
+        "SELECT 1 FROM section_reviews WHERE job=? AND json_extract(receipt,'$.compactPDF')=1",
+        (job['id'],)).fetchone()))
+    evidence=None if legacy else attribution.publisher(db,item,resolve_base=field_review)
     legacy_catalogue=bool(signed and recovering and control.execute(
         """SELECT 1 FROM section_reviews WHERE job=?
            AND json_extract(receipt,'$.catalogueRules') IS NULL LIMIT 1""",(job['id'],)).fetchone())
@@ -401,6 +405,13 @@ def run_file(db,control,job,key,until):
                 control.execute('UPDATE verification_calls SET inputs=?,outputs=? WHERE job=? AND step=?',
                                 (inputs,outputs,job['id'],attempt))
         if signed:
+            if source is None and getattr(ask,'scan_total',0) and pages:
+                source=codex_review.Source(item,ask.scan_total,{},zoom=True,allowed=pages,
+                                           attached=pages if compact else ())
+            elif source is None and getattr(ask,'pdf_pages',None):
+                total,numbers=ask.pdf_pages
+                source=codex_review.Source(item,total,{},zoom=True,allowed=numbers,
+                                           attached=numbers if compact else ())
             response,receipt=codex_review.call(body,usage,source)
         else:
             response,receipt=model.call(body,key,usage)
@@ -409,6 +420,10 @@ def run_file(db,control,job,key,until):
             receipt['scopedReview']=True
         if signed and not legacy_catalogue:
             receipt['catalogueRules']=2
+        if field_review:
+            receipt['fieldReview']=1
+        if compact:
+            receipt['compactPDF']=1
         if special:
             receipt['outputLimit']=body['max_output_tokens']
         if step.endswith(auto.SUFFIX):
@@ -423,7 +438,10 @@ def run_file(db,control,job,key,until):
         return response,receipt
 
     def ask(step,body,*,pages=None,validate=None,visual=None,source=None):
-        if signed and not source and 'topics' in body['text']['format']['schema']['properties']:
+        if getattr(ask,'pdf_pages',None) or (getattr(ask,'scan_total',0) and body['text']['format']['name']=='archive_proof'):
+            body=dict(body,instructions=body['instructions']+'\n'+codex_review.ZOOM)
+        if signed and not source and getattr(ask,'topics_requested',True) and ('topics' in body['text']['format']['schema']['properties']
+                                    or (field_review and step.split()[0]=='adjudicate')):
             body=codex_review.topic_rules(body,legacy_catalogue)
         if scoped and {'initial','independent','adjudicate'}.intersection(step.split()):
             body=dict(body,instructions=body['instructions']+model.CATALOGUE_SCOPE)
@@ -452,13 +470,17 @@ def run_file(db,control,job,key,until):
         if pages is None:
             images=sum(c['type']=='input_image' for c in body['input'][0]['content'])
             pages=list(range(1,images+1))
-        result=auto.check(control,job,send,step,body,pages,validate,visual)
+        result=auto.check(control,job,send,step,body,pages,validate,visual,
+                          scan_fields=bool(getattr(ask,'scan_total',0)))
         if step.startswith('topics ') and step.endswith(' adjudicate') and step not in ask.prior:
             choice=result[0]['choose']
             with control:
                 auto.report(control,job,'Adjudication returned',step,choice)
         return result
     ask.automatic=automatic
+    ask.field_review=field_review
+    ask.compact=compact
+    ask.publication=evidence if field_review else None
     ask.legacy_catalogue=legacy_catalogue
     ask.diagnose=automatic and (targeted or spec.get('diagnoseSections',False))
     ask.remaining=job['pendingSteps'] if recovering else []
@@ -495,6 +517,9 @@ def classify_original(db,control,job,ask,spec,hold,until):
     L.require(len(parts)<=job['units'],'Source size changed. Preview again.')
     original=None if parts else review_source.prepare(item,doc)
     ask.settings=job
+    if ask.field_review and not parts and doc['extension']=='.pdf':
+        total=len(original['images'])
+        ask.pdf_pages=total,range(1,total+1)
     revision=item['revision']
     for _ in range(4):
         L.running()

@@ -334,6 +334,8 @@ async function scenario(browser,width,batch,pause,retry=false,fault=''){
     await click('[data-classification="1"]')
     await click('.reviewerHistory summary')
     await wait('.reviewerHistory:has-text("Missing page evidence for 2")')
+    await wait('.reviewerHistory:has-text("recorded tokens across all attempts")')
+    assert.equal(await page.locator('.reviewerHistory section:has-text("tokens"):has-text("input"):has-text("output")').count(),3)
     await wait('.reviewerHistory:has-text("Failed")')
     await fits()
     await close()

@@ -78,17 +78,23 @@ class Client:
             if method=='turn/start':
                 self.pending.append(msg)
 
-    def turn(self, cwd, spec, packet, *, rules=RULES, schema=SHAPE, source=None):
+    def turn(self, cwd, spec, packet, *, rules=RULES, schema=SHAPE, source=None, before_turn=None, raw=False):
         model, effort = spec['model'],spec['effort']
         review=schema is not SHAPE
         extra=dict(dynamicTools=[source.tool]) if source else {}
+        config={'web_search':'disabled','project_doc_max_bytes':0}
+        if spec.get('serviceTier')=='default':
+            extra['allowProviderModelFallback']=False
+            extra['serviceTier']=config['service_tier']='default'
         start = self.call('thread/start',dict(ephemeral=True,cwd=cwd,model=model,
             sandbox='read-only',approvalPolicy='never',baseInstructions=rules,**extra,
-            config={'web_search':'disabled','project_doc_max_bytes':0}))
+            config=config))
         thread = start['thread']['id']
         L.require(start.get('modelProvider','openai')=='openai','Use the OpenAI provider with signed-in Codex.')
         L.require(start.get('model',model)==model,'Codex selected a different model')
         self.check()
+        if before_turn:
+            before_turn(thread)
         self.deadline=time.monotonic()+(600 if review else 120)
         reply = self.call('turn/start',dict(threadId=thread,effort=effort,
                 input=packet if review else [{'type':'text','text':L.encode(packet)}], outputSchema=schema))
@@ -109,6 +115,8 @@ class Client:
                 if p.get('threadId')!=thread or p.get('turnId',turn)!=turn:
                     continue
                 method = msg.get('method')
+                if before_turn and method=='model/rerouted':
+                    raise ValueError('Codex changed the requested model. Check model access.')
                 if method=='item/completed' and p['item']['type']=='agentMessage':
                     answer = p['item']['text']
                 if method=='thread/tokenUsage/updated':
@@ -130,8 +138,11 @@ class Client:
                 pass
             raise
         if review:
-            return json.loads(answer),usage
-        return validate(json.loads(answer),packet,usage and usage['totalTokens'])
+            return (answer if raw else json.loads(answer)),usage
+        result=validate(json.loads(answer),packet,usage and usage['totalTokens'])
+        if usage:
+            result.update(usageModel=model,codexUsage=usage)
+        return result
 
 def validate(value,packet,usage):
     L.require(isinstance(value,dict) and set(value)=={'aliases','routes'},'Invalid Codex plan')

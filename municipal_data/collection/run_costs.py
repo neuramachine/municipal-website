@@ -1,0 +1,141 @@
+"""Read-only run accounting. Native units stay separate from the API budget."""
+from collections import Counter, defaultdict
+from contextlib import closing
+from functools import lru_cache
+import json
+import sqlite3
+
+import api_plan
+import ledger as L
+from batch_candidate import approval, pricing
+
+# Plus/Pro Standard, 2026-12-20. Microcredits/token x 100, input / cached / output.
+# https://help.openai.com/en/articles/12642688
+CREDIT_RATES = {'gpt-6.2-sol': (5000,250,25000), 'gpt-6.3-astra': (20000,1000,100000),
+                'gpt-6.2-astra': (20000,1000,100000), 'gpt-6.1-terra': (2500,125,12500),
+                'gpt-6-luna': (250,25,1250), 'gpt-6.1-sol': (5000,250,25000),
+                'gpt-6-astra': (25000,2500,125000), 'gpt-6-sol': (5000,500,25000),
+                'gpt-5.6-sol': (12500,1250,75000), 'gpt-5.6-terra': (5000,500,30000),
+                'gpt-5.6-luna': (500,50,3000)}
+TARIFF = '2026-12-20'
+
+
+def codex(model, tokens):
+    if not isinstance(tokens,dict):
+        return Counter(unknown=1)
+    i,c,o=(tokens.get(k) for k in ('inputTokens','cachedInputTokens','outputTokens'))
+    if model not in CREDIT_RATES or not all(type(v) is int and v>=0 for v in (i,c,o)) or c>i:
+        n=tokens.get('totalTokens')
+        return Counter(unpriced=n if type(n) is int and n>=0 else sum(v for v in (i,o) if type(v) is int and v>0),unknown=1)
+    a,b,d=CREDIT_RATES[model]
+    usage=Counter(creditUnits=(i-c)*a+c*b+o*d, cached=c, inputs=i, outputs=o)
+    if model=='gpt-6.2-sol':
+        usage['equivalent']=pricing.cost(model,i,o,c,mode='standard')
+    return usage
+
+
+@lru_cache(maxsize=512)
+def _receipts(path, timestamp, size):
+    """Cache only sums. An active worker may change between two polls."""
+    by_stage=defaultdict(Counter)
+    with closing(L.connect(path,'ro')) as worker:
+        for row in worker.execute("""SELECT r.*,j.detail job_detail FROM requests r
+                JOIN jobs j ON j.id=r.job WHERE r.job IS NOT NULL"""):
+            counts=by_stage[row['stage']]
+            counts['calls']+=1
+            if not row['response']:
+                counts['unknown']+=1
+            elif row['job'].startswith('codex_'):
+                reply=json.loads(row['response'])
+                if (reply['request']!=row['id'] or reply['model']!=row['model'] or reply['serviceTier']!='default'
+                        or approval.C.digest(reply)!=json.loads(row['job_detail'])['response_sha256']):
+                    counts['unknown']+=1
+                else:
+                    counts.update(codex(reply['model'],reply['tokens']))
+            elif row['cost'] is None:
+                counts['unknown']+=1
+            else:
+                counts['usd']+=row['cost']
+    return dict(by_stage)
+
+
+def breakdown(db, run, spec, plan, class_cost):
+    stages=defaultdict(Counter)
+    documents=[]
+    # Sum once per worker. Its aggregate API spend is already included in class_cost.
+    field_usd=0
+    if spec.get('fieldReview'):
+        from batch_candidate.collection_run import RETRY, skipped_ids
+        skipped=skipped_ids(db,run)
+        for r in db.execute('SELECT * FROM field_work WHERE run=? ORDER BY item',(run,)):
+            i=r['item']
+            amount=Counter()
+            try:
+                path=approval.managed_path(i)
+                stat=path.stat()
+                if path.resolve()!=path or stat.st_nlink!=1:
+                    raise ValueError('Unsafe receipt path')
+                parts=_receipts(path,stat.st_mtime_ns,stat.st_size)
+                for k,v in parts.items():
+                    amount.update(v)
+                    stages[k].update(v)
+                if amount['calls']<r['calls']:
+                    raise ValueError('Incomplete history')
+            except (OSError,sqlite3.Error,TypeError,ValueError,KeyError,AttributeError):
+                if r['calls'] or r['held'] or r['spent']:
+                    amount['unknown']+=1
+                    stages['classification']['unknown']+=1
+            # Missing receipts must never erase the durable recorded spend.
+            difference=max(0,r['spent']-amount['usd'])
+            amount['usd']+=difference
+            stages['classification']['usd']+=difference
+            field_usd+=r['spent']
+            status='skipped' if i in skipped else r['status']
+            if status=='active' and r['message']==RETRY:
+                status='recovering'
+            documents.append(dict(item=i,state=status,reserved=r['held'],**amount))
+    if class_cost[0]>field_usd:
+        stages['classification']['usd']+=class_cost[0]-field_usd
+    if not spec.get('fieldReview') and spec.get('classModel'):
+        for r in db.execute("""SELECT j.item,j.model,c.step,c.inputs,c.outputs FROM verification_jobs j
+                JOIN verification_calls c ON j.id=c.job WHERE j.run=?""",(run,)):
+            if r['model'].startswith('codex'):
+                stages['classification'].update(unknown=1,unpriced=(r['inputs'] or 0)+(r['outputs'] or 0))
+    held=class_cost[1]
+    for lane,field,table,saved in [('codex','model','api_usage',plan),('investigate','investigator','extra_usage',plan.get('followup',{}))]:
+        model=spec.get(field)
+        if not model:
+            continue
+        started=db.execute('SELECT 1 FROM steps WHERE run=? AND lane=? LIMIT 1',(run,lane)).fetchone()
+        if spec.get('provider')=='responses':
+            used=db.execute(f'SELECT input_tokens,output_tokens FROM {table} WHERE run=?',(run,)).fetchone()
+            if model in api_plan.RATES:
+                a,b,reserve=api_plan.RATES[model]
+                if used and None not in used:
+                    stages['discovery']['usd']+=used[0]*round(a*1000)+used[1]*round(b*1000)
+                elif started:
+                    held+=reserve*10_000_000
+                    stages['discovery']['unknown']+=1
+            elif started or used:
+                stages['discovery']['unknown']+=1
+        elif saved.get('codexUsage'):
+            stages['discovery'].update(codex(saved.get('usageModel',model),saved['codexUsage']))
+        elif saved.get('tokens') or started and not saved.get('skipped'):
+            stages['discovery'].update(unknown=1,unpriced=saved.get('tokens') or 0)
+    if spec.get('webProvider'):
+        for status,detail in db.execute("SELECT status,detail FROM steps WHERE run=? AND lane='web' AND label=? AND status!='skipped'",
+                                        (run,spec['webProvider'])):
+            data=json.loads(detail or '{}')
+            if status!='ok':
+                stages['search']['unknown']+=1
+            elif spec['webProvider']=='brave':
+                stages['search']['webUSD']+=data.get('estimatedNanoUSD',5000000)
+            elif type(data.get('searchCredits')) is int:
+                stages['search']['serper']+=data['searchCredits']
+            else:
+                stages['search']['unknown']+=1
+    total=Counter()
+    for v in stages.values():
+        total.update(v)
+    return dict(total=total,reserved=held,stages={k:v for k,v in stages.items() if any(v.values())},
+                documents=documents,tariff=spec.get('_costTariff',TARIFF))

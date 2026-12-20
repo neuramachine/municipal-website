@@ -73,6 +73,9 @@ def initial_fields(db,control,item,proposal):
     # The built-in adjudicator may have selected a different proposal. Keep
     # the first model's assertions distinct from the version awaiting merge.
     if not item['doc']:
+        if 'field_review' in proposal:
+            # Compare the final supported fields. There is no whole-document winner.
+            return {}
         return review.record(db,item['id'])['initial']['body']
     parts=[json.loads(r[0]) for r in control.execute(
         """SELECT coalesce(a.answer,s.answer) FROM section_reviews s LEFT JOIN section_reviews a

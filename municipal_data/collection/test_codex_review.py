@@ -1,10 +1,12 @@
 """Isolated ledger, real source rendering, scripted App Server. No model turns."""
 from contextlib import closing, contextmanager
 import json
+import sqlite3
 import unittest
 from unittest.mock import patch
 
 import codex_plan
+import codex_batch
 import codex_review
 import ledger as L
 import review
@@ -12,6 +14,7 @@ import runs
 import test_collection as fixture
 import test_verification
 import verification
+import attribution
 
 
 class Agents(unittest.TestCase):
@@ -27,6 +30,7 @@ class Agents(unittest.TestCase):
         self.topic_pages=[1,1]
         self.open_pages=True
         self.source_calls=[]
+        self.sessions=0
         stub=patch.object(codex_plan,'session',self.session)
         stub.start()
         self.addCleanup(stub.stop)
@@ -34,6 +38,8 @@ class Agents(unittest.TestCase):
     @contextmanager
     def session(self,check,*,review=False):
         # Exercise the real turn routing and tool dispatch without sending data.
+        if review:
+            self.sessions+=1
         client=codex_plan.Client(None,check)
         replies=[]
         def call(method,p):
@@ -57,19 +63,30 @@ class Agents(unittest.TestCase):
             def send(name,**params):
                 replies.append(dict(method=name,params=dict(threadId='isolated',turnId='turn',**params)))
             if 'index_digest' in payload:
-                if self.open_pages:
+                if self.open_pages and not payload.get('attached'):
                     for args in [dict(query='library',pages=[]),dict(query='',pages=[1,2])]:
                         send('item/tool/call',tool='read_source',arguments=args)
                         replies[-1]['id']=len(replies)
                 n=self.topic_pages.pop(0)
                 answer=dict(certain=n is not None,reason='Check original' if n else 'The meeting dates conflict.',
                             topics=[dict(label='culture',page=n or 1,quote='library')])
+                if payload.get('attached') and self.open_pages:
+                    self.assertEqual(payload['attached'],[1,2])
+                    self.assertEqual(sum(x['type']=='image' for x in inputs),2)
+                    answer['observations']=dict(page_1='Council vote',page_2='Library hours')
+                if getattr(self,'change_quote',False) and 'competing' in payload:
+                    answer['topics'][0]['quote']='never proposed'
             else:
                 self.assertEqual(sum(x['type']=='image' for x in inputs),2)
                 keys=p['outputSchema']['properties']
                 answer=dict(reason='Printed notice',evidence='p1 Library',all_pages_inspected=True,
                             page_checks={'page_1':'Council vote','page_2':'Library hours'})
-                if 'transcriptions' in keys:
+                if getattr(self,'scan_case',None) and {'transcriptions','choices','observations'}&keys.keys() and 'excerpts' not in payload:
+                    if 'choices' in keys:
+                        send('item/tool/call',tool='read_source',arguments=dict(query='zoom:5',pages=[2]))
+                        replies[-1]['id']=len(replies)
+                    answer.update(self.scan_answer(keys,payload))
+                elif 'transcriptions' in keys:
                     self.assertEqual(keys['transcriptions']['required'],['page_1','page_2'])
                     answer.update(certain=True,topics=[],transcriptions=[])
                 elif 'observations' in keys:
@@ -177,14 +194,247 @@ class Agents(unittest.TestCase):
             self.assertIn('catalogue date is the meeting date',rules)
             self.assertIn('mere accounting categories',rules)
             self.assertIn('approval qualification',rules)
-        self.assertEqual(len(self.source_calls),6)
-        self.assertIn('library',L.encode(self.source_calls[0]).lower())
-        self.assertIn('data:image/jpeg',L.encode(self.source_calls[1]))
+        self.assertEqual(self.source_calls,[])
+        self.assertEqual(self.sessions,1)
+        self.assertIn('data:image/jpeg',L.encode(self.turns[1]))
         self.assertEqual(t.metadata(),old)
         proposal=runs.merge_queue.detail(t.db,t.ident)['proposal']
         self.assertEqual(proposal['topics'],['culture'])
         self.assertEqual(proposal['evidence'][0]['selected'],'adjudicate')
         t.http.request.assert_not_called()
+
+    def test_dispute_excludes_confirmed_unchanged_fields(self):
+        title=dict(value='Notice',page=7,quote='Notice')
+        topic=dict(label='culture',page=8,quote='Library')
+        a=dict(certain=True,title=title,topics=[topic],date=dict(value='2025',page=3,quote='2025'))
+        b=dict(a,date=dict(value='2026',page=6,quote='2026'))
+        fixed,claims=codex_review.disputes(dict(initial=a,independent=b),['title','date'])
+        self.assertEqual(fixed,dict(title=title,topics=[topic]))
+        self.assertEqual(codex_review.direct_pages(20,claims),[1,3,6])
+        self.assertNotIn('Library',L.encode(claims))
+        self.assertNotIn('Notice',L.encode(claims))
+        b['certain']=False
+        self.assertEqual(codex_review.disputes(dict(initial=a,independent=b),['title','date'])[0],{'topics':[]})
+
+    def test_long_pdf_agreements_keep_their_original_citations(self):
+        # Exercise the real renderer, independent tool state and final assembly.
+        import pymupdf
+        with pymupdf.open(stream=fixture.fixture(),filetype='pdf') as doc:
+            for n in range(3,9):
+                doc.new_page().insert_text((20,40),f'Appendix {n}')
+            doc[7].insert_text((20,80),'Library hours')
+            raw=doc.tobytes()
+        item=dict(self.t.item,doc='isolated',path=str(L.save_bytes(raw,'.pdf')),sha=L.sha(raw))
+        src=codex_review.Source(item,8,{},attached=[1],zoom=True)
+        images=src.read(dict(query='',pages=list(range(1,9))))
+        self.assertEqual(sum(x['type']=='inputImage' for x in images),7)
+        self.assertEqual(src.opened,set(range(1,9)))
+        with patch.object(codex_review.review_source,'MAX_IMAGES',1):
+            src=codex_review.Source(item,8,{},attached=[1],zoom=True)
+            limited=src.read(dict(query='',pages=[2,3,4,5,6,7,8]))
+            self.assertIn('Size limit',limited[0]['text'])
+            self.assertEqual(src.opened,{1})
+        with closing(sqlite3.connect(':memory:')) as arc:
+            arc.execute('CREATE TABLE pages(document_id,page,raw_text)')
+            arc.execute("INSERT INTO pages VALUES('isolated',8,'Library hours')")
+            def ask(step,body,*,source,validate):
+                reader=source()
+                data=json.loads(body['input'][0]['content'][0]['text'])
+                self.assertEqual(set(data['attached']),reader.opened)
+                self.assertEqual(reader.opened,{1})
+                result=dict(certain=True,observations={'page_1':'Ordinary council minutes'},
+                            reason='Printed title',topics=[],role=dict(page=1,quote='Ordinary council minutes',
+                            value='minutes' if step!='document independent' else 'council_minutes'))
+                if step=='document adjudicate':
+                    self.assertEqual(data['preserved_topics'],['culture'])
+                    self.assertNotIn('Library hours',L.encode(data))
+                else:
+                    self.assertNotIn('competing',data)
+                    self.assertEqual(reader.read(dict(query='',pages=[8]))[-1]['type'],'inputImage')
+                    result['topics']=[dict(label='culture',page=8,quote='Library hours')]
+                return validate(result,dict(opened=sorted(reader.opened),attached=data['attached'],rendered_pages=1))
+            ask.compact=ask.field_review=True
+            ask.prior_context={}
+            part=codex_review.document(arc,item,8,['topics','role'],dict(model='codex:fixture',effort='low'),ask)
+            self.assertEqual(part['topics'],[dict(label='culture',page=8,quote='Library hours')])
+            self.assertEqual(part['inspected'],{'initial':[1,8],'independent':[1,8],'adjudicate':[1]})
+
+    def test_no_batch_spans_more_than_sixteen_turns(self):
+        worker=codex_batch.Batch()
+        self.addCleanup(worker.release,shutdown=True)
+        with worker.document(dict(run=1,city=fixture.CITY,model='codex:fixture',effort='medium')):
+            clients=[worker.acquire()[0] for _ in range(17)]
+            self.assertEqual(len(set(clients[:16])),1)
+            self.assertIsNot(clients[16],clients[15])
+
+    def test_document_session_boundaries(self):
+        worker=codex_batch.Batch()
+        self.addCleanup(worker.release,shutdown=True)
+        job=dict(run=1,city=fixture.CITY,model='codex:fixture',effort='medium')
+        def use(**changes):
+            with worker.document(dict(job,**changes)):
+                with codex_batch.session() as (client,_):
+                    return client
+        a=use()
+        for _ in range(3):
+            self.assertIs(a,use())
+        self.assertIsNone(worker.server)
+        b=use()
+        self.assertIsNot(a,b)
+        c=use(city='Other')
+        self.assertIsNot(b,c)
+        d=use(city='Other',run=2)
+        self.assertIsNot(c,d)
+        self.assertIsNot(d,use(city='Other',run=2,effort='low'))
+        worker.last-=codex_batch.IDLE_SECONDS+1
+        worker.release()
+        self.assertIsNone(worker.server)
+        with self.assertRaisesRegex(RuntimeError,'interrupted'):
+            with worker.document(job):
+                worker.acquire()
+                raise RuntimeError('interrupted')
+        self.assertIsNone(worker.server)
+        self.assertIsNone(codex_batch.current.get())
+
+    def test_repeated_original_pages_only_sent_once_per_reading(self):
+        source=codex_review.Source(self.t.item,2,{},attached=[1],zoom=True)
+        first=source.read(dict(query='',pages=[1,2,2]))
+        self.assertEqual(sum(x['type']=='inputImage' for x in first),1)
+        self.assertFalse(any(x['type']=='inputImage' for x in source.read(dict(query='',pages=[2]))))
+        self.assertEqual(source.duplicates,3)
+        self.assertEqual(source.opened,{1,2})
+        self.assertEqual(source.read(dict(query='zoom:1',pages=[1]))[-1]['type'],'inputImage')
+
+    def test_searchable_adjudication_cannot_add_new_evidence(self):
+        t=self.t
+        old=t.legacy()
+        self.topic_pages=[1,2,2]
+        self.change_quote=True
+        job=t.full_collection(classModel='codex:fixture',classEffort='medium',
+                              budgetCents=0,grantUntil='',autoReview=True,allowCodex=True)
+        self.assertEqual((job['heldReviews'],job['waitingMerge'],len(self.turns)),(1,0,3))
+        self.assertIn('unreviewed evidence',runs.merge_queue.queue(t.db,job['id'],status='held')[0]['detail'])
+        self.assertEqual(t.metadata(),old)
+        t.http.request.assert_not_called()
+
+    def scan_answer(self,keys,payload):
+        if 'observations' in keys:
+            # A fresh proof must see the original and corrected text only.
+            self.assertNotIn('competing',str(self.turns[-1]))
+            text=json.loads(self.turns[-1]['input'][0]['text'])
+            self.assertIn('Monday 09:00 to 16:00',text[1]['text'])
+            return dict(accept=self.scan_case!='proof refusal',
+                        observations=[dict(section=str(n),observation='Printed text') for n in (1,2)])
+        if 'choices' in keys:
+            self.assertIn('existing_catalogue',payload)
+            self.assertIn('verified_publication',self.turns[-1]['input'][-1]['text'])
+            picks={k:dict(pick='initial',reason='Visible on page',evidence='p1 Council vote')
+                   for k in keys['choices']['required']}
+            picks['topic_1']['pick']='independent'
+            picks['page_1']['corrected_text']=''
+            picks['page_2'].update(pick='corrected',corrected_text='Example Borough\nLibrary hours\nMonday 09:00 to 16:00')
+            if self.scan_case=='unresolved':
+                picks['role']['pick']='unable_to_judge'
+            if self.scan_case=='invented':
+                picks['role'].update(pick='corrected',corrected_text='notice')
+            return dict(choose='resolved',choices=picks)
+        self.assertNotIn('existing_catalogue',payload)
+        self.assertNotIn('competing',payload)
+        first=len(self.turns)==1
+        fields=dict(certain=False,role=dict(value='minutes' if first else 'agenda',page=1,quote='Ordinary council minutes'),
+                    topics=[dict(label='culture',page=1 if first else 2,quote='Council voted' if first else 'Library hours')],
+                    transcriptions=dict(page_1='Example Borough | Ordinary council minutes\nMeeting held 12 June 2025. Quorum confirmed.\nCouncil voted to open the library. Adopted 7 to 1.',
+                                        page_2='Example Borough\nLibrary hours\nMonday 09:00'))
+        if 'date' in keys:
+            fields['date']=dict(value='',page=0,quote='')
+        return fields
+
+    def scan_job(self,case):
+        t=self.t
+        self.scan_case=case
+        meta=dict(t.archived_scan(),publisher_title=fixture.TITLE)
+        if case!='missing date':
+            meta['catalog_date']='2025-06-12'
+        with t.f.arc:
+            t.f.arc.execute('UPDATE documents SET metadata_json=?',(L.encode(meta),))
+        other,_,_=t.file_selection()
+        job=t.full_collection(classModel='codex:fixture',classEffort='medium',
+                              budgetCents=0,grantUntil='',autoReview=True,allowCodex=True)
+        self.assertEqual(L.get(t.db,'items',other)['step'],'merge')
+        self.assertEqual(t.metadata(),meta)
+        self.assertFalse(t.f.arc.execute('SELECT * FROM pages').fetchone())
+        self.assertFalse(t.http.request.called)
+        with closing(runs.database()) as control:
+            self.assertIsNone(runs.recovery(control,job['id']))
+            rows=list(control.execute("""SELECT step,receipt FROM section_reviews WHERE job IN
+                (SELECT id FROM verification_jobs WHERE item=? AND run=?) ORDER BY rowid""",(t.ident,job['id'])))
+            self.assertEqual(json.loads(rows[2]['receipt'])['crops'],[dict(page=2,region=5)])
+            self.assertEqual(len(rows),3 if case=='unresolved' else 4)
+        if case!='mix':
+            self.assertEqual((job['heldReviews'],job['waitingMerge']),(1,1))
+            return runs.merge_queue.queue(t.db,job['id'],status='held')[0]['detail']
+        self.assertEqual((job['heldReviews'],job['waitingMerge']),(0,2))
+
+    def test_scan_fields_and_independent_proof(self):
+        self.scan_job('mix')
+        self.assertEqual(self.sessions,1)
+        self.assertIsNone(self.t.manager.codex_batch.server)
+        with closing(runs.database()) as control:
+            rows=[v for v in verification.auto.history(control,self.t.ident) if v['model']=='codex:fixture']
+            self.assertEqual([(v['inputs'],v['outputs']) for v in rows],[(70,12)]*4)
+        for msg in self.instructions[:3]:
+            self.assertIn('Requested fields only: role, topics, text',msg)
+            self.assertNotIn('Use plain English subject labels',msg)
+            self.assertIn('mere accounting categories',msg)
+        section=runs.merge_queue.detail(self.t.db,self.t.ident)['proposal']['evidence'][0]
+        self.assertEqual(section['role']['value'],'minutes')
+        self.assertEqual(section['topics'][0]['page'],2)
+        self.assertEqual(section['fieldDecisions']['page_2']['pick'],'corrected')
+        self.assertNotIn('corrected_text',L.encode(section))
+        self.t.manager.command(self.t.db,self.t.pending())
+        self.assertIn('Monday 09:00 to 16:00',self.t.f.arc.execute('SELECT raw_text FROM pages WHERE page=2').fetchone()[0])
+        self.assertEqual(self.t.metadata()['catalog_date'],'2025-06-12')
+
+    def test_scan_unresolved_field_keeps_moving(self):
+        self.assertIn('role',self.scan_job('unresolved'))
+
+    def test_scan_no_new_metadata_during_adjudication(self):
+        self.assertIn('Invalid decision',self.scan_job('invented'))
+
+    def test_scan_proof_veto(self):
+        self.assertIn('Scan text disputed',self.scan_job('proof refusal'))
+
+    def test_scan_missing_date(self):
+        self.assertIn('Missing supported date',self.scan_job('missing date'))
+
+    def test_zoom_limited_to_section_and_not_page_evidence(self):
+        src=codex_review.Source(self.t.item,2,{},zoom=True,allowed=[2])
+        for pages,query in [([1],'zoom:5'),([2,2],'zoom:5'),([2],'zoom:0'),([1],'')]:
+            with self.assertRaises(ValueError):
+                src.read(dict(pages=pages,query=query))
+        self.assertIn('data:image/jpeg',src.read(dict(pages=[2],query='zoom:1'))[-1]['imageUrl'])
+        self.assertFalse(src.opened)
+
+    def test_verified_register_base_requires_original_pointer(self):
+        t=self.t
+        register=t.f.route('register','https://example.test/archive/index/')
+        t.f.poll(register,b'<base href="/files/"><a href="minutes.pdf">Meeting</a>','text/html')
+        target=t.db.execute("SELECT id FROM sources WHERE url='https://example.test/files/minutes.pdf'").fetchone()[0]
+        item=L.get(t.db,'items',t.f.poll(target,fixture.fixture())['item'])
+        self.assertIsNone(attribution.publisher(t.db,item))  # previous contract for saved replies
+        self.assertEqual(attribution.publisher(t.db,item,resolve_base=True)['listing'],'https://example.test/archive/index/')
+        with t.db:
+            t.db.execute("UPDATE sources SET proof=json_set(proof,'$.pointer.source_byte_offset',0) WHERE id=?",(target,))
+        self.assertIsNone(attribution.publisher(t.db,item,resolve_base=True))
+
+    def test_archive_merge_checks_publication_again(self):
+        self.scan_job('mix')
+        t=self.t
+        with t.db:
+            t.db.execute("UPDATE links SET proof=json_set(proof,'$.capture.final_url','https://other.test/file') WHERE item=?",(t.ident,))
+        with self.assertRaisesRegex(ValueError,'Publisher evidence changed'):
+            t.manager.command(t.db,t.pending())
+        self.assertFalse(t.f.arc.execute('SELECT * FROM pages').fetchone())
 
     def test_failed_scan_evidence_moves_to_next_file_without_rebilling(self):
         t=self.t
@@ -246,9 +496,11 @@ class Agents(unittest.TestCase):
         run=t.manager.command(t.db,self.signed(t.file_selection()[2]))['id']
         with closing(runs.database()) as db:
             t.manager.tick(db)
+            t.manager.tick(db)
             row=runs.activity(db,ident=run)['runs'][0]
-            self.assertEqual(row['status'],'paused')
-            self.assertIn('first page',row['message'])
+            self.assertEqual(row['status'],'finished')
+            self.assertEqual(row['heldReviews'],1)
+            self.assertIn('inspection notes',runs.merge_queue.queue(t.db,run,status='held')[0]['detail'])
         self.assertEqual(t.metadata(),old)
         self.assertEqual(runs.merge_queue.queue(t.db,run),[])
 
@@ -261,13 +513,25 @@ class Agents(unittest.TestCase):
     def test_resume_pre_scope_change(self):
         self.check_resume(False,pre_scope=True)
 
-    def check_resume(self,legacy,pre_scope=False):
+    def test_resume_saved_pre_compact_reader(self):
+        self.check_resume(False,pre_compact=True)
+
+    def check_resume(self,legacy,pre_scope=False,pre_compact=False):
         t=self.t
         self.interrupt_once=True
         t.legacy()
         run=t.manager.command(t.db,self.signed(t.file_selection()[2]))['id']
         with closing(runs.database()) as db:
-            if pre_scope:
+            if pre_compact:
+                previous=codex_review.document
+                def old_contract(arc,item,total,fields,job,ask):
+                    ask.compact=False
+                    return previous(arc,item,total,fields,job,ask)
+                with patch.object(codex_review,'document',side_effect=old_contract):
+                    t.manager.tick(db)
+                with db:
+                    db.execute("UPDATE section_reviews SET receipt=json_remove(receipt,'$.compactPDF')")
+            elif pre_scope:
                 with patch.object(verification.model,'CATALOGUE_SCOPE',''):
                     t.manager.tick(db)
                 with db:
@@ -290,7 +554,7 @@ class Agents(unittest.TestCase):
             self.assertEqual(self.instructions[0],self.instructions[-1])
             self.assertEqual('unrequested detail' in self.instructions[-1],not pre_scope)
             self.assertEqual('catalogue date is the meeting date' in self.instructions[-1],not legacy)
-            self.assertEqual(len(self.source_calls),4)
+            self.assertEqual(len(self.source_calls),4 if pre_compact else 0)
             self.assertEqual(runs.class_usage(db,run=run),(0,0,0,0))
         t.http.request.assert_not_called()
 

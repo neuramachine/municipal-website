@@ -146,8 +146,10 @@ def edit_source(db,args):
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     subs = p.add_subparsers(dest='cmd',required=True)
-    for cmd in ('init','status','pause','serve'):
+    for cmd in ('init','status','pause'):
         subs.add_parser(cmd)
+    subs.add_parser('serve').add_argument('--classification-worker',type=L.Path,
+        help='Read completed source reviews from this local worker database. Requires operator approval.')
     subs.add_parser('brief').add_argument('city')
     run = subs.add_parser('run')
     run.add_argument('--city')
@@ -174,6 +176,10 @@ def parser():
     submit.add_argument('path',type=Path)
     submit.add_argument('--agent',required=True)
     submit.add_argument('--defer-import',action='store_true',help='Leave a successful proof queued for a later import')
+    storage = subs.add_parser('approve-storage')
+    storage.add_argument('id',type=int)
+    storage.add_argument('scope',help='Observed HTTPS object or a restricted directory ending in /')
+    storage.add_argument('--evidence',required=True)
     add = subs.add_parser('add')
     add.add_argument('city')
     add.add_argument('kind',choices=['register','file','json','article','sitemap'])
@@ -197,7 +203,7 @@ def main():
         initialize()
     if cmd=='serve':
         from dashboard import serve
-        serve()
+        serve(args.classification_worker)
         return
     with closing(L.ledger()) as db:
         if cmd in ('init','status'):
@@ -238,6 +244,9 @@ def main():
                 with db:
                     L.require(db.execute('UPDATE items SET owner=NULL,expires=NULL WHERE id=? AND owner=?',
                                          (args.id,args.agent)).rowcount,'No matching claim')
+            elif cmd=='approve-storage':
+                import delegated_storage
+                output(delegated_storage.approve(db,args.id,args.scope,args.evidence))
             elif cmd=='add':
                 output(edit_source(db,args))
             else:

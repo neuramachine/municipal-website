@@ -52,6 +52,9 @@ def fake_plan(spec,packet,key,record_usage):
     return dict(routes=[],aliases=[],tokens=42,provider='responses')
 api_plan.plan=fake_plan
 api_plan.project_models=lambda key:['gpt-5.4-nano','gpt-5.4-mini']
+runs.web_discovery.search=blocked
+runs.web_discovery.key=lambda provider:'fixture'
+runs.web_discovery.serper_balance=lambda token:1234
 runs.codex_review.call=review_model.call=review.store=process.process=codex_plan.plan=blocked
 codex_plan.models=lambda: [dict(name='fixture',efforts=['low'])]
 with dashboard.ThreadingHTTPServer(('127.0.0.1',0),dashboard.Handler) as s:
@@ -271,6 +274,44 @@ async function testFollowup(context,url,errors,width){
   console.log(width,'px passed. Linked tasks, safe cancellation, changed budget, saved files and unchanged draft.')
  }finally{await page.close()}
 }
+// Simulate a closed server while the user is looking at a saved pause.
+// Drop one acknowledgement as well. Automatic reconnect must only repeat GETs.
+async function testReconnect(page,width){
+ const requests=[]
+ let offline=true
+ const interrupt=async route=>{
+  const req=route.request()
+  if(req.method()==='POST'){
+   requests.push({action:req.postDataJSON().action,token:req.headers()['x-desk-token']})
+   return route.abort('connectionreset')
+  }
+  return offline?route.abort('connectionrefused'):route.continue()
+ }
+ await page.route('**/api/runs*',interrupt)
+ try{
+  const banner=page.locator('#deskConnection')
+  await banner.waitFor()
+  assert.match(await banner.innerText(),/Showing saved status from/)
+  assert.match(await page.innerText('#status'),/unavailable/)
+  assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+  await page.evaluate(()=>{data.token='expired'})
+  assert.match(await page.evaluate(()=>postRun({action:'models'}).catch(e=>e.message)),/disconnected/)
+  assert.equal(requests.length,0)
+  offline=false
+  await banner.waitFor({state:'hidden'})
+  assert.ok(await page.isVisible('#confirmContinue'))
+  const current=await (await page.request.get(new URL('/api/overview',page.url()).href)).json()
+  assert.ok(await page.evaluate(expected=>data.token===expected,current.token))
+  await page.click('#confirmContinue')
+  await page.waitForSelector('#resumeError:has-text("No confirmation")')
+  await page.waitForResponse(r=>r.url().includes('/api/runs')&&r.request().method()==='GET')
+  assert.deepEqual(requests.map(r=>r.action),['resume'])
+  assert.ok(requests[0].token===current.token)
+  console.log(width,'px passed. Disconnection in dialog, session renewal, no automatic resume replay.')
+ }finally{
+  await page.unroute('**/api/runs*',interrupt)
+ }
+}
 async function run(){
  let browser
  try{
@@ -413,6 +454,21 @@ async function run(){
    assert.ok(!await page.isVisible('#apiBudget'))
    assert.ok(!await page.isVisible('[name=workflow]'))
    await click('#moreSettings > summary')
+   await page.selectOption('#webProvider','serper')
+   await wait('#webBalance:has-text("1,234 credits left")')
+   assert.equal(await page.isChecked('#useWeb'),false)
+   await click('#refreshWeb')
+   await wait('#webBalance:has-text("1,234 credits left")')
+   await page.check('#useWeb')
+   await page.selectOption('#webProvider','brave')
+   await wait('#saveBrave:enabled')
+   assert.equal(await page.isChecked('#useWeb'),false)
+   await page.fill('#braveAmount','4.215')
+   await click('#saveBrave')
+   await wait('#webBalance:has-text("Estimated $4.215 left")')
+   await fits('web search credits')
+   await page.selectOption('#webProvider','')
+   assert.equal(await page.isVisible('#webPanel'),false)
    await page.selectOption('[name=workflow]','scheduled')
    await page.selectOption('#schedule','10080')
    await page.selectOption('[name=workflow]','persistent')
@@ -437,6 +493,14 @@ async function run(){
    await page.selectOption('#cityFilter','selected')
    assert.equal(await page.locator('#cityList input').count(),2)
    assert.ok(await page.isChecked('[value=classify][name=lanes]'))
+   await page.selectOption('#webProvider','serper')
+   await page.check('#useWeb')
+   await click('#previewRun')
+   await wait('#previewWebBalance:has-text("1,234 credits left")')
+   assert.match(await page.innerText('#runPreview'),/Serper · Up to 2 web searches/)
+   await click('#editSettings')
+   await page.selectOption('#webProvider','')
+   assert.equal(await page.isChecked('#useWeb'),false)
    await page.check('#reviewBeforeMerge')
    assert.match(await page.innerText('#mergeExplanation'),/approval/)
    await page.uncheck('#reviewBeforeMerge')
@@ -526,8 +590,10 @@ async function run(){
    await click('[data-control=pause]')
    assert.equal(await page.isVisible('#runForm'),false)
    await wait('[data-control=resume]')
+   await wait('#batchList .workTitle:has-text("Paused since")')
    await click('#batchList [data-control=resume]')
    await wait('#confirmContinue')
+   await testReconnect(page,width)
    await click('#resumeModels summary')
    await page.selectOption('#resume-model','fixture')
    assert.equal(await page.inputValue('#resume-effort'),'low')

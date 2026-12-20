@@ -2,7 +2,10 @@
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
+import re
 import secrets
+import sqlite3
 import time
 from urllib.parse import parse_qs, urlsplit
 
@@ -22,7 +25,7 @@ FILES['/registry.js']=('registry.js','text/javascript')
 FILES.update({'/verification.js':('verification.js','text/javascript'),'/reader':('reader.html','text/html'),'/reader.js':('reader.js','text/javascript'),
               '/reader.css':('reader.css','text/css')})
 STAGES = {
-    'classified':"step='done' AND json_extract(receipt,'$.verification')='collection_review'",
+    'classified':"step='done' AND json_extract(receipt,'$.verification') in ('collection_review','collection-fields-1')",
     'advanced':"extraction IS NOT NULL AND doc IS NULL AND step IN ('initial','independent','adjudicate','proof')",
     'candidate':"extraction IS NOT NULL AND stage!='held' AND step NOT IN ('inspect','prior_review')",
     'downloaded':'1',
@@ -70,8 +73,13 @@ def archive_list(q):
         args.append(q['city'])
     if text:=q.get('q','').strip():
         where.append("""(instr(lower(id),lower(?)) OR instr(sha256,lower(?)) OR
-          (retrieval_status!='sealed_not_opened' AND instr(lower(source_path),lower(?))))""")
-        args.extend([text]*3)
+          (retrieval_status!='sealed_not_opened' AND (instr(lower(source_path),lower(?))
+           OR CASE WHEN retrieval_status IN ('archive_verified_passages','archive_original_only') THEN
+             instr(lower(json_extract(metadata_json,'$.publisher_title','$.source_topics',
+                              '$.document_subtype','$.actual_issuer','$.document_purpose')),lower(?)) END
+           OR id IN (SELECT document_id FROM page_search WHERE page_search MATCH ?))))""")
+        args.extend([text]*4)
+        args.append('"'+' '.join(re.findall(r'[^\W_]+',text,re.UNICODE))+'"')
     if q.get('filter')=='searchable':
         where.append("text_pages>0 AND retrieval_status!='sealed_not_opened'")
     elif q.get('filter')=='empty':
@@ -80,7 +88,9 @@ def archive_list(q):
     suffix = ' FROM documents WHERE '+' AND '.join(where)
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
         total = arc.execute('SELECT count(*)'+suffix,args).fetchone()[0]
-        selected = rows(arc,'SELECT id,municipality city,source_path,pages,text_pages,retrieval_status'+suffix+
+        selected = rows(arc,"""SELECT id,municipality city,source_path,pages,text_pages,retrieval_status,
+                     CASE WHEN retrieval_status IN ('archive_verified_passages','archive_original_only')
+                     THEN json_extract(metadata_json,'$.collection_evidence.archive_class') END archiveClass"""+suffix+
                         ' ORDER BY rowid DESC LIMIT 25 OFFSET ?',(*args,offset))
     for x in selected:
         path = x.pop('source_path')
@@ -108,6 +118,7 @@ def archive_detail(ident):
         x['topics'] = m.get('source_topics')
         x['archiveReview'] = m.get('collection_archive_review')
         x['topicReview'] = m.get('collection_topic_review')
+        x['archiveEligibility'] = m.get('collection_evidence')
         x['urls'] = [r[0] for r in arc.execute('SELECT url FROM source_urls WHERE document_id=? LIMIT 10',(ident,))]
         return x
 
@@ -154,8 +165,8 @@ def document_groups(db,suffix,args,sort,role_filter):
                         FROM documents WHERE id=? AND sha256=? AND retrieval_status!='sealed_not_opened'""",key).fetchone()
                     cache[key]=record[0] if record else None
                 role=cache[key]
-            if row['step']=='merge' and proposals.get(ident) and reader.visible(arc,row):
-                role='Pending · '+proposals[ident]
+            if row['step'] in ('merge','approved_storage') and proposals.get(ident) and reader.visible(arc,row):
+                role=('Awaiting storage · ' if row['step']=='approved_storage' else 'Pending · ')+proposals[ident]
             elif row['step']=='store' and row['stage']=='verified' and reader.visible(arc,row):
                 history=review.record(db,ident)
                 if history.get('proof',{}).get('body',{}).get('accept'):
@@ -271,13 +282,16 @@ def gaps(db,city):
         result.setdefault(k,[]).append(y)
     return result
 
-def detail(db,entity,ident):
+def detail(db,entity,ident,outcomes=None):
     if entity=='archive':
         record=archive_detail(ident)
         if not record.get('sealed'):
             link=db.execute('SELECT * FROM items WHERE doc=? AND city=? AND sha=?',
                             (ident,record['city'],record['sha256'])).fetchone()
             if link:
+                if (link['step']=='done' and json.loads(link['receipt'] or '{}').get('verification')==runs.approval.FORMAT
+                        and not (record.get('archiveReview') or {}).get('reclassified')):
+                    record['fields']=runs.approval.status(db,link['id'],outcomes=outcomes)
                 with closing(L.connect(L.ARCHIVE,'ro')) as arc:
                     if runs.reclassify.eligible(db,arc,dict(link)):
                         record.update(reclassifiable=True,reviewItem=link['id'],revision=link['revision'])
@@ -299,10 +313,29 @@ def detail(db,entity,ident):
             x['textRecheck']=runs.reclassify.reextract(x,history)
             if x['textRecheck']:
                 x['textEvidence']=history['proof']['body'].get('observations',{})
+        if x['step']=='review_failed' and runs.approval.managed_path(ident).exists():
+            x['reclassifiable']=False
+            if x['stage']=='held':
+                try:
+                    x['fields']=runs.approval.held_review(db,L.get(db,'items',ident))
+                except (OSError,ValueError,KeyError,TypeError,sqlite3.Error) as exc:
+                    x['accessProblem']=str(exc)[:300]
         x['reading']=reader.availability(x)
         x['locations'] = rows(db,'SELECT city,url FROM links WHERE item=?',(ident,))
         x['reviews'] = rows(db,'SELECT step,agent,at FROM reviews WHERE item=?',(ident,))
         x['verifiable']=verifiable(x)
+        if x['step']==runs.approval.STORING:
+            with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+                L.require(reader.visible(arc,x),'Document on hold.')
+            row=db.execute('select signature,payload from merge_proposals where item=?',(ident,)).fetchone()
+            x['storage']=dict(signature=row['signature'] if row else None,revision=x['revision'],item=ident,
+                              problem=(outcomes or {}).get(ident,{}).get('problem'))
+            try:
+                L.require(row,'Missing approved proposal')
+                if 'field_review' in json.loads(row['payload']):
+                    x['fields']=runs.approval.status(db,ident,outcomes=outcomes)
+            except (ValueError,KeyError,TypeError) as exc:
+                x['storage'].update(signature=None,problem=str(exc))
         if x['reviews'] and x['stage'] in ('verified','stored'):
             history=review.record(db,ident)
             if history.get('proof',{}).get('body',{}).get('accept'):
@@ -323,6 +356,8 @@ def detail(db,entity,ident):
                 x['archive'] = dict(rec) if rec else None
                 if rec and rec['reclassified']:
                     x.pop('reviewed',None)
+                elif rec and x['step']=='done' and rec['retrieval_status']!='sealed_not_opened' and json.loads(x['receipt'] or '{}').get('verification')==runs.approval.FORMAT:
+                    x['fields']=runs.approval.status(db,ident,outcomes=outcomes)
     x['events'] = rows(db,'SELECT action,at,info FROM events WHERE entity=? AND ref=? ORDER BY id DESC LIMIT 24',(entity,ident))
     return x
 
@@ -383,6 +418,18 @@ def tab_key(body):
             body['apiKey']=key
 
 def classification_job(control,item,run=0):
+    if item['step'] in ('initial','review_failed'):
+        field=control.execute("""SELECT f.run,f.status,f.message,f.calls,f.spent,f.held,r.status runStatus,r.message progress,
+            json_extract(r.spec,'$.classModel') model
+            FROM field_work f JOIN runs r ON r.id=f.run WHERE f.item=? AND f.sha=?
+            AND ((f.status='active' AND f.revision=?) OR (f.status in ('held','failed','outside','active') AND f.revision+1=?))""",
+            (item['id'],item['sha'],item['revision'],item['revision'])).fetchone()
+        if field:
+            state=field['runStatus']
+            status='outside' if item['id'] in runs.fields.skipped_ids(control,field['run']) else field['status'] if field['status'] in ('held','failed') else 'interrupted' if state=='paused' else 'working'
+            return dict(run=field['run'],runStatus=state,status=status,model=field['model'],effort='low',
+                        message=field['message'] or field['progress'],attempts=field['calls'],
+                        cost=None if runs.codex_review.agent(field['model']) else field['spent'],reserved=field['held'])
     # The same original can belong to a collection and several follow-ups.
     # A running job takes precedence over a newer but paused attempt.
     row=control.execute("""SELECT j.id,j.run,j.status,j.message,j.item,j.units,j.revision,
@@ -456,13 +503,19 @@ def history_files(db,control,q):
                 raw=L.original(item).read_bytes()
                 L.require(L.sha(raw)==item['sha'],'Document changed')
                 return raw
-            repeat=item['city']==city and runs.reclassify.eligible(db,arc,item)
-            files.append(dict(id=ref,title=item['title'] if not protected or repeat else 'On hold',
-                         reclassifiable=repeat,
+            managed=item['step']=='review_failed' and runs.approval.managed_path(ref).exists()
+            repeat=not managed and item['city']==city and runs.reclassify.eligible(db,arc,item)
+            proposal=None
+            if (item['step'] in ('merge','rejected',runs.approval.STORING,'done')
+                    and db.execute("SELECT 1 FROM sqlite_master WHERE name='merge_proposals'").fetchone()):
+                proposal=db.execute("""SELECT json_extract(payload,'$.field_review.resolution.classification')
+                                       FROM merge_proposals WHERE item=?""",(ref,)).fetchone()
+            files.append(dict(id=ref,title=item['title'] if not protected or repeat or managed else 'On hold',
+                         archiveClass=proposal[0] if proposal else None,reclassifiable=repeat,
                          path=str(path) if available else '',url=item['url'] if not protected else '',
                          reading=reader.availability(item) if not protected else '',step=item['step'],revision=item['revision'],
                          doc=item['doc'] if not protected else None,
-                         classificationJob=classification_job(control,item,ident) if available or repeat else None,
+                         classificationJob=classification_job(control,item,ident) if available or repeat or managed else None,
                          reviewFields=runs.review_fields(db,arc,item) if available else [],
                          verifiable=not protected and verifiable(item),stages=sorted(refs[ref])))
     where="""FROM sources WHERE city=? AND kind IN ('file','article') AND json_extract(proof,'$.run')=?"""
@@ -532,11 +585,15 @@ class Handler(BaseHTTPRequestHandler):
                 with closing(runs.database()) as control:
                     if 'item' in q:
                         data=runs.merge_queue.detail(db,int(q['item']))
+                        if 'field_review' in data['proposal']:
+                            data['fields']=runs.approval.status(db,data['item'])
+                            data['proposal'].pop('field_review')
+                            data['workerLinked']=bool(self.server.manager.worker_for(control,data['item']))
                         data['reviewHistory']=runs.verification.auto.history(control,data['item'])
                     else:
                         run=int(q.get('run',0))
                         data=runs.merge_queue.queue(db,run,q.get('rejected')=='1',control=control,status=q.get('status',''))
-                    if 'item' in q or q.get('status') not in ('held','approved'):
+                    if 'item' in q or q.get('status') not in ('held','skipped','approved','storage'):
                         runs.verification.second_read.attach(control,[data] if 'item' in q else data,'item' in q)
             elif url.path=='/api/verification':
                 with closing(runs.database()) as control:
@@ -558,7 +615,11 @@ class Handler(BaseHTTPRequestHandler):
                 pdf=not export and raw.startswith(b'%PDF-')
                 suffix='.bin'
                 if not export and not pdf:
-                    ext=reader.load(db,q)['packet']['extension']
+                    # A held original is an attachment, never a route to the private extraction.
+                    if 'item' in q and (item:=L.get(db,'items',int(q['item'])))['extraction']:
+                        ext=reader.process.candidate(item)['extension']
+                    else:
+                        ext=reader.load(db,q,original=True)[0].suffix.lower()
                     if ext in ('.doc','.docx','.xls','.xlsx','.csv','.txt','.odt','.ods','.ppt','.pptx','.rtf'):
                         suffix=ext
                 self.send_response(200)
@@ -602,7 +663,17 @@ class Handler(BaseHTTPRequestHandler):
                     # Use one snapshot so running counts, batch totals and the live steps agree.
                     control.execute('BEGIN')
                     data = runs.activity(control,q.get('city',''),int(q.get('id',0)))
+                # Open tabs outlive the server. Refresh the same local token as
+                # /overview on a live poll, without replaying a control request.
+                data['token']=TOKEN
                 data['mergeCount']=db.execute("SELECT count(*) FROM items WHERE step='merge'").fetchone()[0]
+                data['storageCount']=db.execute("SELECT count(*) FROM items WHERE step='approved_storage'").fetchone()[0]
+                data['workerLinked']=bool(self.server.manager.field_worker)
+                data['workerErrors']=self.server.manager.worker_errors
+                data['fieldRuns']=self.server.manager.field_runs
+                data['supervisedAgent']=self.server.manager.supervised_agent
+                data['sourceAgentPolicy']=runs.approval.agent_source.POLICY if data['supervisedAgent'] else None
+                data['agentCodex']=self.server.manager.supervised_agent
                 for job in data['runs']:
                     job['keyMissing']=job['needsKey'] and job['id'] not in self.server.manager.keys
                 if q.get('catalog'):
@@ -628,10 +699,29 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path=='/api/list':
                 data = listing(db,q)
             elif url.path=='/api/detail':
-                data = detail(db,q['entity'],q['id'])
+                data = detail(db,q['entity'],q['id'],self.server.manager.storage_outcomes)
+                if data.get('fields',{}).get('can_reassess') and not self.server.manager.supervised_agent:
+                    data['fields']['can_reassess']=False
+                if data.get('storage'):
+                    with closing(runs.database()) as control:
+                        data['storage']['linked']=bool(self.server.manager.worker_for(control,int(q['id'])))
                 if q['entity']=='item':
                     with closing(runs.database()) as control:
                         data['classificationJob']=classification_job(control,data,int(q.get('run',0)))
+                        job=data['classificationJob'] or {}
+                        if job.get('status')=='outside':
+                            data.pop('fields',None)
+                            if data.get('accessProblem')=='Incomplete or provisional worker result':
+                                data.pop('accessProblem')
+                        if (self.server.manager.supervised_agent and job.get('status')=='held'
+                                and job.get('runStatus')=='paused' and not job.get('reserved')
+                                and 'Repeated inspection without progress' in (job.get('message') or '')):
+                            try:
+                                with closing(runs.approval.open_managed(data['id'])) as worker:
+                                    runs.fields.recovery_step(db,L.get(db,'items',data['id']),worker)
+                                data['canRecover']=True
+                            except (ValueError,TypeError,KeyError,OSError,sqlite3.Error):
+                                pass
                         if data.get('reading') or data.get('reclassifiable') or data.get('verifiable'):
                             data['reviewHistory']=runs.verification.auto.history(control,data['id'])
                 if q['entity']=='archive' and data.get('reviewItem'):
@@ -655,11 +745,21 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.dispatch(True)
 
-def serve():
+def configured_manager(worker=None):
+    return runs.Manager(worker,field_runs=os.environ.get('COLLECTION_VERIFIED_FIELDS')=='1',
+                        supervised_agent=os.environ.get('COLLECTION_SUPERVISED_AGENT')=='1')
+
+
+def serve(worker=None):
+    if worker:
+        worker=worker.resolve(strict=True)
+        with closing(L.connect(worker,'ro')) as source:
+            source.execute('select id,packet,seal,result from docs limit 0')
+        runs.approval.LINKED_WORKER=worker
     with ThreadingHTTPServer(('127.0.0.1',PORT),Handler) as http:
         print(f'Collection desk at http://127.0.0.1:{PORT}/',flush=True)
         with L.exclusive('.desk.lock'):
-            http.manager = runs.Manager()
+            http.manager = configured_manager(worker)
             http.manager.start()
             try:
                 http.serve_forever()

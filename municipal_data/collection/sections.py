@@ -92,14 +92,18 @@ def missing(arc,item,complete=False,reclassify=False):
         return None
     row=arc.execute("""SELECT metadata_json,pages,text_pages FROM documents
         WHERE id=? AND sha256=? AND municipality=? AND pages BETWEEN 0 AND 1500
-        AND retrieval_status!='sealed_not_opened'""",(item['doc'],item['sha'],item['city'])).fetchone()
+        AND retrieval_status NOT IN ('sealed_not_opened','archive_original_only','archive_verified_passages')""",(item['doc'],item['sha'],item['city'])).fetchone()
     if not row or not reader.visible(arc,item) or not arc.execute(
             "SELECT 1 FROM municipal_collection_scope WHERE municipality=? AND collection_decision='collect'",
             (item['city'],)).fetchone():
         return None
+    meta=json.loads(row['metadata_json'] or '{}')
+    # An original-only or context archive is intentional. Legacy enrichment
+    # must not replace its permissions or publish a different transcription.
+    if (meta.get('collection_evidence') or {}).get('policy')=='municipal-archive-1':
+        return None
     if reclassify:
         return row
-    meta=json.loads(row['metadata_json'] or '{}')
     if complete:
         return row if archive.gaps(meta) or not row['text_pages'] else None
     if not row['text_pages'] or meta.get('source_topics') or 'collection_topic_review' in meta:
@@ -139,6 +143,8 @@ give a specific page_checks observation in physical page order using the supplie
 Mark certain false for unreadable pages or unresolved ambiguity. Inspect every page independently."""
 
 def topics(original,pages,ask,fields=(),blocks=None,*,visual_recheck=False,recovery=False):
+    if getattr(ask,'scan_total',0):
+        return codex_review.scan(original,pages,ask,fields)
     answers={}
     excluded=set()
     refs=citations.choices(blocks,pages) if blocks else None
@@ -332,6 +338,12 @@ def enrich(db,arc,item,job,ask,complete=False,hold=False,reclassify=False):
     total,width=(len(office['images']),source.MAX_PAGES) if office else archive.layout(item,row,WIDTH)
     L.require((total+width-1)//width==job['units'],'Archive size changed.')
     ask.settings=job
+    if getattr(ask,'field_review',False):
+        ask.prior_context=codex_review.catalogue_context(meta,fields)
+        job=dict(job,publication=ask.publication)
+        if not office and 'text' in fields and ask.automatic:
+            ask.scan_total=total
+            ask.topics_requested='topics' in fields
     if codex_review.agent(job['model']) and not office and row['text_pages']:
         part=codex_review.document(arc,item,total,fields,job,ask)
         L.require(not getattr(ask,'remaining',[]),'Unmatched Codex review. No import.')
@@ -419,6 +431,8 @@ def finish(db,item,job,row,meta,fields,results,total,complete,hold,reclassify,ad
     encoded=L.encode(meta)
     update=dict(prior_step=item['step'],snapshot=list(row),complete=complete,fields=fields,total=total,
                 encoded=encoded,results=results,job_id=job['id'],label_count=len(labels))
+    if job.get('publication'):
+        update['publication']=job['publication']
     if reclassify:
         update['reclassify']=True
     with L.worker_write(db):
@@ -448,9 +462,13 @@ def visual_topics(original,pages,ask,fields):
     part['visualRecheckPages']=list(original['scanned'])
     return part
 
-def publish(db,item,prior_step,snapshot,complete,fields,total,encoded,results,job_id,label_count,reclassify=False):
+def publish(db,item,prior_step,snapshot,complete,fields,total,encoded,results,job_id,label_count,reclassify=False,publication=None):
     """Caller holds the ledger write lock and transaction for either publication path."""
     import collect_2020
+    if publication:
+        import attribution
+        L.require(attribution.publisher(db,item,resolve_base=True)==publication,
+                  'Publisher evidence changed. Reclassify before merging.')
     with collect_2020.task_lock(),closing(L.connect(L.ARCHIVE)) as out,out:
         current=L.get(db,'items',item['id'])
         L.require(current==item,'Item changed during topic review.')
@@ -479,6 +497,8 @@ def full(item,doc,parts,packet,ask):
         L.running()
         # Include the original heading as context, never the previous reviewer's decision.
         numbers=pages if pages[0]==1 else [1]+pages
+        if getattr(ask,'field_review',False):
+            ask.pdf_pages=total,numbers
         subset=dict(extension='.pdf',sections={str(n):doc['sections'][str(n)] for n in pages})
         original=source.prepare(item,subset,total,numbers)
         local=dict(packet)

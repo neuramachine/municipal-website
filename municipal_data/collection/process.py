@@ -28,6 +28,13 @@ def capture(db, item):
               and receipt['sha256']==item['sha'] and receipt['request_url']==item['url']
               and receipt['observed_at'] and Path(receipt['path']).resolve()==Path(item['path']).resolve(),
               'Public receipt, URL or original differs from the saved pointer')
+    stamp=db.execute("""SELECT info FROM events WHERE entity='item' AND ref=?
+                        AND action='storage_capture'""",(item['id'],)).fetchone()
+    if stamp or 'listing' in receipt or any('authorization' in hop for hop in receipt.get('redirects',())):
+        import delegated_storage
+        L.require(stamp and json.loads(stamp[0])==dict(link_sha256=delegated_storage.digest(link)),
+                  'Delegated capture changed')
+        delegated_storage.verify_capture(db,item,link,receipt)
     return receipt
 
 def rtl_lines(blocks,default,*,prose=False):
@@ -192,21 +199,24 @@ def process(db,item,ocr=()):
     L.require(not item['owner'] or (item['expires'] or 0)<time.time(),'Review in progress')
     path = L.original(item)
     receipt = capture(db,item)
-    pages = [] if ocr=="auto" else sorted(set(ocr))
-    if item['extraction']:
-        pages = sorted(set(candidate(item)['ocr'])|set(pages))
-    L.require(len(pages)<=12,'Choose up to twelve source-checked scan pages per file')
-    if ocr=='auto':
-        pages='auto'
-    saved,doc=extract_candidate(item,path,pages)
+    # The opt-in reader can inspect scans directly. Keep any existing extraction unmodified.
+    if ocr=='original' and item['extraction']:
+        saved,doc=Path(item['extraction']),candidate(item)
+    else:
+        pages = [] if ocr in ('auto','original') else sorted(set(ocr))
+        if item['extraction']:
+            pages = sorted(set(candidate(item)['ocr'])|set(pages))
+        L.require(len(pages)<=12,'Choose up to twelve source-checked scan pages per file')
+        saved,doc=extract_candidate(item,path,'auto' if ocr=='auto' else pages)
     pages=doc['ocr']
     nonempty = len(doc['sections'])-len(doc['empty'])
+    ready = nonempty or (ocr=='original' and doc['extension']=='.pdf')
     detail = f'{nonempty} of {len(doc["sections"])} sections have candidate text. Original review required.'
     with L.worker_write(db):
-        L.change(db,item['id'],'processed','initial' if nonempty else 'text_check',detail,
+        L.change(db,item['id'],'processed','initial' if ready else 'text_check',detail,
                  extraction=str(saved),media=doc['media'])
         L.event(db,'item',item['id'],'extracted',dict(receipt=receipt,packet=str(saved),ocr=pages))
-        if not nonempty:
+        if not ready:
             L.problem(db,item['city'],'item',item['id'],'Text check',
                       'Inspect the original. OCR only genuine scanned text or table pages. Hold visual-only material.')
     return {'id':item['id'],'result':detail,'candidate':str(saved)}

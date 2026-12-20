@@ -118,7 +118,10 @@ def history(db,item):
             evidence=answer.get('evidence') or ''
             notes=page_notes(base,answer)
         if row['choice']:
-            outcome={'unable_to_judge':'Unresolved','initial':'Selected initial','independent':'Selected independent'}.get(row['choice'],'Unknown')
+            outcome={'unable_to_judge':'Unresolved','initial':'Selected initial','independent':'Selected independent',
+                     'resolved':'Resolved by field'}.get(row['choice'],'Unknown')
+            if row['choice']=='resolved' and row['status']=='held':
+                outcome='Field review returned · document held'
         elif row['certain']==0 or row['decision']=='unable_to_judge' or row['accepted']==0:
             outcome='Unconfirmed'
         elif row['accepted']==1:
@@ -144,11 +147,11 @@ def history(db,item):
         result.append(dict(job=row['id'],callId=row['call_id'],run=row['run'],step=base,phase=phase,model=row['model'],effort=effort,
                            automatic=replacement,at=row['at'],result=outcome,reason=reason,evidence=evidence,pageNotes=notes,
                            emptyTranscript=bool(row['empty_transcript']),
-                           extended=bool(row['extended']),outputs=row['outputs'],
+                           extended=bool(row['extended']),inputs=row['inputs'],outputs=row['outputs'],
                            diagnosis=finding,cause=row['cause'] if replacement else None))
     return result
 
-def check(db,job,send,step,body,pages,validate,visual,*,document=False):
+def check(db,job,send,step,body,pages,validate,visual,*,document=False,scan_fields=False):
     """Only model output errors are repairable. Source, claim, hash, grant and
     budget failures are deliberately outside the response-validation handler."""
     ident=job['id']
@@ -182,7 +185,8 @@ def check(db,job,send,step,body,pages,validate,visual,*,document=False):
     if not entry:
         try:
             first=read(step,body)
-            if not proof or first['accept']:
+            # A completed proof refusal cannot be reversed by another reading.
+            if not proof or first['accept'] or scan_fields:
                 return first
             refused=first
             raise Failed('Text evidence disputed. No import.')

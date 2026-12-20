@@ -1,0 +1,673 @@
+"""Fold independent, source-backed judgments into the existing Desk approval contract."""
+import re
+from datetime import date
+
+import ledger as L
+import review
+from . import contract as C, document as D, agent_source as source
+
+REQUIRED = ('decision', 'municipality', 'publisher', 'issuer', 'relationship', 'role',
+            'title', 'subtype', 'purpose', 'date', 'use')
+BOUND = ('municipality', 'publisher')
+INTERPRETED = tuple(k for k in REQUIRED if k not in BOUND)
+OPTIONS = dict(decision=('retain', 'exclude'), relationship=('municipal', 'external_context'),
+               role=C.TYPES, use=('clear', 'description_only', 'restricted'))
+
+
+def provenance(p):
+    b = p['bound']
+    L.require(source.authenticated(b), 'Conflicting municipal provenance')
+    return {k: dict(field=k, value=b['city'], sources=['publisher'], verified_by=['provenance'],
+                    evidence=dict(publisher=b['published']),
+                    reason='Authenticated municipal hosting of these exact bytes. Issuer checked separately.')
+            for k in BOUND}
+
+
+def named_date(stamp, literal):
+    """Check a single observed date token, never search disconnected numbers on a page."""
+    # Allow one connecting word on either side of a named month. Keep the day,
+    # month and four-digit year in source order. Two month names are ambiguous.
+    parts = literal.casefold().split()
+    if not 4 <= len(parts) <= 5 or not re.fullmatch(r'\d{1,2}',parts[0]) or parts[-1]!=stamp[:4]:
+        return False
+    words = [part.removesuffix(',') for part in parts[1:-1]]
+    if not all(s.isalpha() and len(s)<=12 for s in words):
+        return False
+    months = [i for i,w in enumerate(words) if any(w==name.casefold() for names in D._MONTHS for name in names)]
+    return (len(months)==1 and (len(words)==2 or months[0]==1)
+            and D.dated_line(stamp, ' '.join((parts[0],words[months[0]],parts[-1])), full_year=True))
+
+
+def check_date(value, evidence, printed, *, legacy=False, observations=(), extended=False):
+    """Calendar syntax and explicit century only. The readers determine the date's function."""
+    basis, stamp = C.date_parts(value)
+    L.require(stamp and basis in ('meeting', 'issued', 'reporting'), 'Invalid calendar date or period')
+    ranges = [(k, v['text']) for k, v in evidence.items() if k.startswith('t')]
+    # Do not combine unrelated fields or infer a century from the URL, current year or session ID.
+    def matches(text):
+        if basis == 'reporting':
+            return bool(re.search(r'(?<!\d)' + stamp + r'(?!\d)', text))
+        return D.dated_line(stamp, ' '.join(text.split()), full_year=not legacy)
+    for key, text in ranges:
+        if matches(text):
+            return key
+    if observations and basis != 'reporting':
+        # Readers establish the functions and link. Check the actual short token
+        # and an independently located, dated Gregorian anchor, never bare years.
+        for obs in observations:
+            if obs['function']!=basis or obs['century'] or not set(obs['refs']).intersection(evidence):
+                continue
+            token = obs['printed']
+            if extended and named_date(stamp, token):
+                for key,text in ranges:
+                    if key in obs['refs'] and re.search(r'(?<!\d)' + re.escape(token) + r'(?!\d)', text):
+                        return key
+                if not ranges and printed == token and any(k.startswith('p') and k!='publisher' for k in evidence):
+                    return None
+            if not re.fullmatch(r'\d{1,2}[-./]\d{1,2}[-./]\d{2}', token):
+                continue
+            for other in observations:
+                if (other['century'] and other['function'] not in (basis, 'unknown', 'deadline','referenced_event')
+                        and dated_anchor(stamp[:4], other['printed'])
+                        and D.dated_line(stamp, token, other['printed'])):
+                    if ranges:
+                        for key,text in ranges:
+                            if key in obs['refs'] and token in text:
+                                return key
+                        continue
+                    L.require(printed == token, 'Cite the literal abbreviated date')
+                    return None
+    # Original-only: the visual observation stays private. It cannot supply an archive quote.
+    L.require(not ranges and any(k.startswith('p') and k != 'publisher' for k in evidence)
+              and matches(printed), 'Select the printed date with its full Gregorian year')
+    return None
+
+
+def dated_anchor(year, token):
+    # The year must belong to a real calendar date, not a session number.
+    for raw in re.findall(r'(?<!\d)(?:\d{1,2}[-./]\d{1,2}[-./]'+year+'|'+year+r'[-./]\d{1,2}[-./]\d{1,2})(?!\d)',token):
+        a,b,c = re.split(r'[-./]',raw)
+        y,m,d = (a,b,c) if len(a)==4 else (c,b,a)
+        try:
+            date(int(y),int(m),int(d))
+            return True
+        except ValueError:
+            continue
+    return False
+
+
+def date_observations(s, answer, seen):
+    observations = []
+    for obs in answer.get('date_observations', []):
+        try:
+            refs = s.select(obs['refs'], seen)
+            L.require('publisher' not in refs, 'Only original dates qualify')
+            evidence = s.evidence(refs, seen)
+            texts = [v['text'] for k,v in evidence.items() if k.startswith('t')]
+            L.require(not texts or any(obs['printed'] in text for text in texts), 'Missing literal date')
+            observations.append(dict(obs, refs=refs))
+        except ValueError as exc:
+            observations.append(dict(obs, error=str(exc)))
+    return observations
+
+
+def validate_date(row, refs, legacy=False, *, extended=False):
+    observations = [v for v in row.get('observations', []) if not v.get('error')]
+    return check_date(row['value'], refs, row['printed'], legacy=legacy, observations=observations, extended=extended)
+
+
+def validate(s, row, seen, *, judging):
+    k, v = row['field'], row['value']
+    legacy = s.p['agent_policy'] == source.LEGACY
+    if k == 'topic':
+        L.require(v in C.VOCAB or re.fullmatch(r'new\.[a-z][a-z0-9_]{1,60}', v),
+                  'Unknown subject ID')
+    else:
+        L.require(k in (REQUIRED if legacy else INTERPRETED), 'Unknown classification field')
+    status = row['status']
+    if status == 'immaterial':
+        L.require(judging and k == 'topic', 'Only adjudication can clear a flagged omission')
+    subject_check = judging and k == 'topic' and s.p['agent_policy'] in source.SUBJECT_CHECKS
+    if subject_check:
+        L.require(row['reason'].strip(), 'Explain subject support or omission from the original')
+    if not subject_check and status not in ('supported', 'immaterial'):
+        return {}
+    L.require(v.strip() and (k not in OPTIONS or v in OPTIONS[k]), 'Invalid registry value')
+    if k == 'municipality':
+        L.require(v == s.p['bound']['city'], 'Municipality differs from authenticated directory')
+    if row['refs'] == ['publisher']:
+        L.require(k in ('publisher', 'municipality') and v == s.p['bound']['city'],
+                  'Hosting cannot establish this field')
+        return dict(publisher=s.p['bound']['published'])
+    L.require('publisher' not in row['refs'] or k in ('publisher','municipality'),
+              'Hosting cannot establish this field')
+    refs = s.evidence(row['refs'], seen)
+    if k == 'date':
+        validate_date(row, refs, legacy, extended=s.p['agent_policy'] in source.PRESERVATION_POLICIES)
+    return refs
+
+
+def key(row):
+    return 'topic/' + row['value'] if row['field'] == 'topic' else row['field']
+
+
+def reading(s, answer, seen, questions=None):
+    """Discard bad references locally. Never discard a warning on a mandatory field silently."""
+    judging = questions is not None
+    legacy = s.p['agent_policy'] == source.LEGACY
+    rows, rejected, invalid = {}, [], set()
+    for issue in answer.get('_rejected', []):
+        if issue['path'].startswith('findings['):
+            name = key(issue['submitted'])
+            invalid.add(name)
+            rejected.append(dict(issue, key=name))
+    for row in answer['findings']:
+        name = key(row)
+        try:
+            L.require(name not in rows and name not in invalid, 'Duplicate finding')
+            if not legacy and (row['status'] in ('supported', 'immaterial') or
+                               judging and row['field']=='topic' and s.p['agent_policy'] in source.SUBJECT_CHECKS):
+                row = dict(row, refs=s.select(row['refs'], seen))
+            if judging:
+                L.require(name in questions, 'Outside the assigned disputes')
+                if row['status'] == 'supported':
+                    allowed = {r['option']:r['value'] for r in questions[name] if r['status'] == 'supported'}
+                    if name in ('title','issuer','publisher','subtype','purpose') and row['value'] in allowed:
+                        row = dict(row, value=allowed[row['value']])
+                    L.require(row['value'] in allowed.values(), 'A single new judgment cannot establish a fact')
+                    if name == 'use' and any(r['value'] in ('restricted','description_only') for r in questions[name]):
+                        L.require(row['value'] != 'clear', 'A reported limit requires a supported notice finding')
+            if (name=='decision' and s.p['agent_policy'] in source.PRESERVATION_POLICIES
+                    and row['status']=='supported' and row['value']=='retain_context'):
+                L.require(row['reason'].strip(), 'Explain the preservation limit')
+                row = dict(row, value='retain', context_only=True)
+            if name=='date' and s.p['agent_policy'] in source.ARCHIVE_POLICIES:
+                row = dict(row, observations=date_observations(s, answer, seen))
+            refs = validate(s, row, seen, judging=judging)
+            rows[name] = dict(row, evidence=refs)
+        except ValueError as exc:
+            prior = rows.pop(name, None)
+            invalid.add(name)
+            issue = dict(key=name, reason=str(exc), submitted=row)
+            if not legacy and prior and prior['essential']:
+                issue['essential'] = True
+            rejected.append(issue)
+    expected = questions if judging else REQUIRED if legacy else INTERPRETED
+    missing = sorted(set(expected) - rows.keys())
+    searchable = [] if judging else answer['searchable']
+    if not legacy:
+        searchable = [dict(v, ref=s.address(v['ref'])) for v in searchable]
+        for v in searchable:
+            if not v['exact'] or not v['standalone'] or s.p['format'] not in ('.pdf','.txt','.csv'):
+                continue
+            try:
+                location = s.location(v['ref'])
+                refs = [v['ref']] + ([f"p{location['page']}.image"] if s.pdf else [])
+                s.evidence(refs, seen)
+            except ValueError as exc:
+                v['selection_error'] = str(exc)
+    return dict(rows=rows, rejected=rejected, missing=missing, seen=sorted(seen),
+                coverage=[] if judging else s.missing(seen), notes=answer['notes'],
+                invalid_output=answer.get('_rejected', []), searchable=searchable)
+
+
+def combine(previous, current, targets):
+    """Only repair rejected/missing fields. Never ask a valid sibling to vote again."""
+    if previous is None:
+        return current
+    rows = previous['rows'].copy()
+    targets = set(targets)
+    if previous['coverage']:
+        # An early submission can omit subjects on the pages still outstanding.
+        targets.update(k for k in current['rows'] if k not in rows)
+        targets.update(x['key'] for x in current['rejected'] if x['key'] not in rows)
+    essential = {x['key'] for x in previous['rejected'] if x['key'].startswith('topic/') and
+                 (x.get('essential') or x['submitted'].get('essential') is not False)}
+    missing = set(previous['missing'])
+    # A lock prevents a second positive vote. It must never conceal a new
+    # warning, including one with a broken citation.
+    def warning(k, row):
+        if k not in rows or rows[k]['status']!='supported':
+            return False
+        if k=='use':
+            return row.get('status')!='supported' or row.get('value')=='restricted' or (
+                rows[k]['value']=='clear' and row.get('value')=='description_only')
+        return row.get('status')!='supported' or k=='decision' and (
+            row.get('value')=='exclude' or row.get('context_only') and not rows[k].get('context_only'))
+    for k, row in [*current['rows'].items(), *((x['key'],x['submitted']) for x in current['rejected'])]:
+        if warning(k,row):
+            if rows.pop(k)['essential']:
+                essential.add(k)
+            if k in INTERPRETED:
+                missing.add(k)
+            targets.add(k)
+    for k, row in current['rows'].items():
+        if k in targets and k not in rows:
+            rows[k] = dict(row, essential=True) if k in essential else row
+    rejected = {x['key']: x for x in previous['rejected'] if x['key'] not in rows}
+    for x in current['rejected']:
+        if x['key'] in targets:
+            rejected[x['key']] = x
+    for k in essential & rejected.keys():
+        rejected[k] = dict(rejected[k], essential=True)
+    # Later views cannot certify an earlier transcription. Only a fresh
+    # check on that same range may repair an undelivered selection.
+    retry = {v['ref'] for v in previous['searchable'] if 'searchable/'+v['ref'] in targets}
+    updates = [v for v in current['searchable'] if v['ref'] in retry or not v['exact'] or not v['standalone']]
+    replaced = retry & {v['ref'] for v in updates}
+    retained = [dict(v, closed=True) if v['ref'] in retry else v for v in previous['searchable']
+                if v['ref'] not in replaced or not v.get('selection_error')]
+    return dict(current, rows=rows, rejected=list(rejected.values()),
+                missing=sorted(missing - rows.keys()),
+                notes=previous['notes'] + current['notes'],
+                invalid_output=previous['invalid_output'] + current['invalid_output'],
+                searchable=retained + updates)
+
+
+def questions(reads, *, policy=source.POLICY):
+    """Collect subject checks and disputed catalogue values for a single adjudicator."""
+    legacy = policy == source.LEGACY
+    left, right = [reads[stage]['rows'] for stage in C.READS]
+    pending = {}
+    for name in sorted(left.keys() | right.keys()):
+        if name.startswith('topic/new.'):
+            continue
+        pair = [r[name] for r in (left, right) if name in r]
+        if not legacy and name in INTERPRETED:
+            # No judge can supply an omitted blind reading. This affects only this key.
+            if len(pair) != 2:
+                continue
+            if name in ('decision','relationship') and any(r['status']=='conflict' for r in pair):
+                continue
+        if not legacy and len(pair) < 2 and (not left or not right):
+            # With no second submission at all there is no independent omission to judge.
+            continue
+        supported = [r for r in pair if r['status'] == 'supported']
+        if not supported and not (name.startswith('topic/') and any(r['essential'] for r in pair)):
+            continue
+        if policy in source.SUBJECT_CHECKS and name.startswith('topic/'):
+            # Pool only validated locations. Keep the positive allowlist private and
+            # identical for a single nomination and two matching nominations.
+            refs = sorted({ref for row in pair for ref in row['evidence']})
+            pending[name] = [dict(value=name[6:], refs=refs, option='subject',
+                                  status='supported' if supported else 'ambiguous')]
+            continue
+        if (len(supported) == 2 and len({r['value'] for r in pair}) == 1
+                and (name != 'use' or pair[0]['value'] != 'description_only')):
+            continue
+        # Strip expanded extraction, reader identity and ordering.
+        alternatives = sorted([{k: v for k, v in r.items() if k != 'evidence'} for r in pair], key=L.encode)
+        pending[name] = [dict(row, option=f'option_{j}') for j,row in enumerate(alternatives,1)]
+    return pending
+
+
+def incomplete(reads):
+    # An explicit abstention is a judgment. A missing mandatory response is not.
+    return any(reads[stage]['coverage'] or reads[stage]['missing'] or
+               reads[stage].get('stopped') for stage in C.READS)
+
+
+def legacy_can_adjudicate(reads):
+    # A judge can confirm a supported alternative, never originate a mandatory fact alone.
+    values = {k:{r['value'] for stage in C.READS if (r:=reads[stage]['rows'].get(k))
+                 and r['status']=='supported'} for k in REQUIRED}
+    return (not incomplete(reads) and all(values.values())
+            and 'retain' in values['decision'] and values['use'] != {'restricted'}
+            and any(C.date_parts(d)[0] == (C.required_basis(role) or 'issued')
+                    for d in values['date'] for role in values['role']))
+
+
+def transcription(s, reads):
+    """Only the same exact, independently certified, self-contained range can enter FTS."""
+    history, accepted, passages, coordinates = {}, {}, [], {}
+    def malformed(issue, key):
+        if not issue['path'].startswith('searchable[') or not isinstance(issue['submitted'], dict):
+            return False
+        ref = issue['submitted'].get('ref')
+        return isinstance(ref,str) and (ref if s.p['agent_policy']==source.LEGACY else s.address(ref))==key
+    candidates = {v['ref'] for t in C.READS for v in reads[t]['searchable']}
+    for k in sorted(candidates):
+        try:
+            L.require(s.p['format'] in ('.pdf', '.txt', '.csv'), 'No exact print-to-section mapping')
+            loc = s.location(k)
+            coordinates[k] = {k:v for k,v in loc.items() if k!='text'}
+            for stage in C.READS:
+                r = reads[stage]
+                L.require(not any(malformed(x,k) for x in r['invalid_output']),
+                          'Malformed search declaration')
+                checks = [v for v in r['searchable'] if v['ref'] == k]
+                L.require(len(checks)==1 and checks[0]['exact'] and checks[0]['standalone'],
+                          'Missing or disputed standalone transcription check')
+                L.require('selection_error' not in checks[0],checks[0].get('selection_error'))
+                refs = [k] + ([f"p{loc['page']}.image"] if s.pdf else [])
+                s.evidence(refs, r['seen'])
+            L.require('\ufffd' not in loc['text'], 'Damaged extraction')
+            accepted[k] = loc['text']
+            history[k] = dict(status='verified', standalone=True, readers=list(C.READS))
+            passages.append(dict(loc, part=k, transcription='original'))
+        except ValueError as exc:
+            history[k] = dict(status='withheld', reason=str(exc))
+    for u, text in s.p['excerpts'].items():
+        if not any(v['source'] == u and v['start'] == 0 and v['end'] == len(text) for v in passages):
+            history['t'+u] = dict(status='private', reason='Unselected text remains private')
+            coordinates['t'+u] = dict(page=int(u) if s.pdf else None,start=0,end=len(text))
+    return dict(accepted=accepted, history=history, pending=[], passages=passages,
+                source_sha256=s.p['bound']['sha'], original_sha256=C.digest(s.p['excerpts']),
+                coordinates=coordinates)
+
+
+def safe_subject_omission(s, reads):
+    """Only the original-checking judge can clear the last proposed subject."""
+    if s.p['agent_policy'] not in source.OMISSION_POLICIES:
+        return False
+    judge = reads.get('adjudicate')
+    if not judge or judge.get('stopped') or judge['missing'] or judge['rejected']:
+        return False
+    keys = {k for stage in C.READS for k in reads[stage]['rows'] if k.startswith('topic/')}
+    if s.p['agent_policy'] in (source.V44, source.POLICY):
+        # New vocabulary proposals stay private. They are never in the set
+        # of registered checks assigned to the adjudicator.
+        keys = {k for k in keys if k[6:] in C.VOCAB}
+    if not keys or any(v['key'].startswith('topic/') for stage in C.READS for v in reads[stage]['rejected']):
+        return False
+    for name in keys:
+        row = judge['rows'].get(name)
+        if (not row or key(row) != name or row['status'] != 'immaterial' or not row['evidence']
+                or row['evidence'] != validate(s, row, judge['seen'], judging=True)):
+            return False
+    return True
+
+
+def finish(s, reads, pending, trace, *, reassess=False):
+    p, b = s.p, s.p['bound']
+    legacy = p['agent_policy'] == source.LEGACY
+    claims, issues, audit, withheld, proposals = {}, [], {}, set(), set()
+    decisions = reads.get('adjudicate', {}).get('rows', {})
+    names = set(REQUIRED if legacy else INTERPRETED)
+    if not legacy:
+        claims.update(provenance(p))
+        for k, c in claims.items():
+            audit[k] = dict(result='authenticated', final=c['value'], reason=c['reason'])
+    for stage in C.READS:
+        reading_ = reads[stage]
+        if reading_.get('stopped'):
+            issues.append(stage + ' ' + reading_['stopped'])
+        if reading_['coverage']:
+            issues.append(stage + ' incomplete source coverage')
+        if reading_['missing']:
+            issues.append(stage + ' missing mandatory responses ' + ', '.join(reading_['missing']))
+        names.update(reading_['rows'])
+        for failure in reading_['rejected']:
+            row = failure['submitted']
+            if row['field'] == 'topic':
+                if row['value'] in C.VOCAB:
+                    names.add(failure['key'])
+                elif row['value']:
+                    proposals.add(row['value'])
+                if (failure.get('essential') or row.get('essential') is not False) and (row['value'] in C.VOCAB or
+                                                 not legacy and not row['value'].startswith('new.')):
+                    issues.append('Invalid essential evidence ' + failure['key'])
+            elif row['field'] not in REQUIRED:
+                issues.append('Unknown unscoped finding ' + row['field'])
+    for name in sorted(names):
+        pair = [reads[t]['rows'].get(name) for t in C.READS]
+        ruling = decisions.get(name)
+        topic = name.startswith('topic/')
+        if topic and name[6:] not in C.VOCAB:
+            proposals.add(name[6:])
+            continue
+        check_topic = topic and p['agent_policy'] in source.SUBJECT_CHECKS
+        agree = not check_topic and name not in pending and all(r and r['status'] == 'supported' for r in pair)
+        chosen = pair[0] if agree else ruling
+        ok = chosen and chosen['status'] == 'supported'
+        # Full individual evidence and reasons live once in readings[role].rows[name].
+        if ok:
+            same = pair[0] and pair[0]['status']=='supported' and pair[0]['value']==chosen['value']
+            status = 'confirmed' if same else 'corrected'
+        else:
+            status = 'validation_incomplete' if not ruling and (name in pending or not all(pair)) else 'unable_to_judge'
+        audit[name] = dict(result=status, final=chosen['value'] if ok else None,
+                           reason=chosen['reason'] if chosen else 'No independently supported value')
+        if not ok:
+            if topic:
+                withheld.add(name[6:])
+                essential = any(r and r['essential'] for r in pair) or (check_topic and ruling and ruling['essential'])
+                if not essential or ruling and ruling['status'] == 'immaterial':
+                    continue
+            issues.append('Unverified ' + name)
+            continue
+        claims[name] = dict(field=chosen['field'], value=chosen['value'], reason=chosen['reason'],
+                            sources=chosen['refs'], evidence=chosen['evidence'],
+                            verified_by=[t for t, r in zip(C.READS, pair) if r and r['status']=='supported'
+                                         and r['value']==chosen['value']] + (['adjudicate'] if ruling else []))
+    general = p['agent_policy'] in source.ARCHIVE_POLICIES
+    if general and 'date' in claims:
+        basis, stamp = C.date_parts(claims['date']['value'])
+        dates = [r['rows']['date'] for r in reads.values() if 'date' in r['rows']]
+        conflict = any(row['status']=='conflict' for row in dates)
+        if stamp and len(stamp)==10:
+            day = ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday')[date.fromisoformat(stamp).weekday()]
+            conflict |= any(obs['function']==basis and obs['weekday'] not in ('none',day)
+                            for row in dates for obs in row['observations'])
+        if conflict:
+            claims.pop('date')
+            audit['date'] = dict(result='unable_to_judge', final=None, reason='Conflicting date or printed weekday')
+            issues.append('Conflicting date or printed weekday')
+    values = {k: c['value'] for k, c in claims.items()}
+    if values.get('use') not in ('clear', 'description_only'):
+        issues.append('Use restriction or unresolved effect')
+    topics = sorted(k[6:] for k in claims if k.startswith('topic/'))
+    if not topics and not safe_subject_omission(s, reads):
+        issues.append('No registered subject independently supported')
+    if values.get('decision') != 'retain':
+        issues.append('Retention not established')
+    basis, stamp = C.date_parts(values.get('date', ''))
+    date_ok = bool(stamp and 'role' in values and basis == (C.required_basis(values['role']) or 'issued'))
+    if not date_ok:
+        issues.append('Missing or conflicting governing date')
+    date_context = None
+    if date_ok and basis != 'reporting':
+        d = claims['date']
+        selected = decisions.get('date') or reads['initial']['rows']['date']
+        ref = validate_date(selected, d['evidence'], legacy, extended=p['agent_policy'] in source.PRESERVATION_POLICIES)
+        loc = d['evidence'][ref] if ref else next(v for v in d['evidence'].values() if 'page' in v)
+        date_context = dict(date=stamp, role='meeting' if basis == 'meeting' else 'document',
+                            page=loc['page'] or int(loc['source']), source=ref or d['sources'][0],
+                            quote=loc.get('text', ''), reason=d['reason'])
+    label = {k: values.get(k) for k in REQUIRED if k not in ('date', 'use')}
+    label.update(dates={basis: stamp} if date_ok else {}, year_field=basis if date_ok else None,
+                 topics=topics, coverage={}, reason=claims.get('decision', {}).get('reason', 'Unresolved'),
+                 evidence=L.encode({k: v['sources'] for k, v in claims.items()}), uncertainty='')
+    if not issues:
+        try:
+            review.valid_label(label, b)
+        except ValueError as exc:
+            issues.append(str(exc))
+    label['uncertainty'] = ' | '.join(issues)
+    proof = transcription(s, reads)
+    classification = 'held' if issues else 'verified'
+    state = 'held' if issues else 'pending_approval'
+    optional = ['Withheld subject ' + t for t in sorted(withheld)]
+    gates = dict(original=dict(state='available', sha=b['sha']),
+                 attribution=dict(state='supported' if all(k in claims for k in
+                      ('municipality', 'publisher', 'issuer', 'relationship')) else 'needs_review'),
+                 classification=dict(state=classification, issues=issues),
+                 classification_evidence=dict(state=classification),
+                 governing_date=dict(state='supported' if date_ok else 'held'),
+                 archive=dict(state=state, merge_authorized=False),
+                 extracted_text=dict(state='unavailable' if not any(x.strip() for x in p['excerpts'].values())
+                                     else 'available' if all(x.strip() for x in p['excerpts'].values())
+                                     else 'partial', reliability='unverified', private=True),
+                 searchable_text=dict(state='partial' if proof['passages'] else 'original_only',
+                                      publication_authorized=False),
+                 optional_metadata=dict(issues=optional),
+                 source_review=dict(state='requires_archive', downstream_verified=False),
+                 decision_extraction=dict(state='needs_source_review' if not issues else 'held', authorized=False))
+    if not legacy:
+        gates['classification_evidence'].update(state='partial' if issues else 'verified',
+                                                supported=sorted(claims), unresolved=sorted(set(REQUIRED)-claims.keys()))
+        gates['archive'].update(eligible=not issues, approved=False, stored=False)
+        gates['source_review'].update(eligible=False)
+        gates['decision_extraction'].update(eligible=False)
+    unfinished = incomplete(reads) or (not legacy and any(
+        k in INTERPRETED and k not in decisions for k in (pending or {})))
+    result = dict(agent_policy=p['agent_policy'], id=b['id'], sha256=b['sha'], classification=classification,
+                state=state, validation='validation_incomplete' if unfinished
+                else 'independently_reviewed', human_review=False, label=label, claims=claims, issues=issues,
+                date_gate_passed=date_ok, date_context=date_context, date_notes=[], proof=proof, gates=gates,
+                proposals=[], excluded_proposals=sorted(proposals), withheld_topics=sorted(withheld),
+                topic_coverage='partial' if withheld or proposals else 'reviewed',
+                audit={}, judgments=audit, readings=reads, inspections=trace,
+                review_method=('Independent source readings, then original checks of all candidate subjects and disputed fields'
+                               if p['agent_policy'] in source.SUBJECT_CHECKS else
+                               'Independent source-only API readings, then unordered disputes and original evidence'),
+                resolution_issues=[dict(id=v, outcome='blocked', reason=v) for v in issues],
+                merge_authorized=False)
+
+
+    return archive_result(result, reassess=reassess) if general else result
+
+
+ARCHIVE_POLICY = 'municipal-archive-1'
+
+
+def hosting_only(readings):
+    """Both complete readings explicitly found no attribution. Never resolve opposing claims."""
+    for stage in C.READS:
+        rows = readings[stage]['rows']
+        for field in ('issuer','relationship'):
+            row = rows.get(field,{})
+            if row.get('status') not in ('absent','ambiguous') or row.get('value') or not row['reason'].strip():
+                return False
+        decision = rows.get('decision',{})
+        if decision.get('status')!='supported' or decision.get('value')!='retain':
+            return False
+    return True
+
+
+def hosting_claim(publisher):
+    return dict(publisher, field='relationship', value='hosted_only',
+                reason='Verified municipal hosting only. Authorship and affiliation are unknown.')
+
+
+def archive_result(original, *, reassess=False):
+    """Apply only preservation rules. Never infer fields or edit a sealed reading."""
+    from copy import deepcopy
+    r = deepcopy(original)
+    label, claims, gates = r['label'], r['claims'], r['gates']
+    optional = {'Unverified date','Missing or conflicting governing date','Conflicting date or printed weekday',
+                'No registered subject independently supported'}
+    # Hosting and the supported municipal relationship can suffice for context.
+    # An explicit conflict of identities cannot be treated as a missing imprint.
+    for k in ('issuer','purpose','subtype'):
+        if all(x['rows'].get(k,{}).get('status') != 'conflict' for x in r['readings'].values()):
+            optional.add('Unverified '+k)
+    if (r['agent_policy'] in source.PRESERVATION_POLICIES or reassess and r['agent_policy']==source.V4) and hosting_only(r['readings']):
+        # No claim of authorship. This relationship can only describe a verified
+        # publisher binding, and it can never authorize downstream reading.
+        optional.add('Unverified relationship')
+        claims['relationship'] = hosting_claim(claims['publisher'])
+        label['relationship'] = 'hosted_only'
+    limits = [v for v in r['issues'] if v in optional]
+    if any(x['rows'].get('decision',{}).get('context_only') for x in r['readings'].values()):
+        limits.append('Incomplete source. Preserve for context only.')
+        gates['classification_evidence']['state'] = 'partial'
+    blocks = [v for v in r['issues'] if v not in optional]
+    if any(x['rows'].get('use',{}).get('value')=='restricted' for x in r['readings'].values()):
+        blocks.append('A reader identified a restriction on use')
+    if not (label['subtype'] or label['purpose']):
+        blocks.append('Neither document subtype nor purpose was established')
+    if r['validation']!='independently_reviewed':
+        blocks.append('Independent review incomplete')
+    if not label['topics'] and any(x['result']=='validation_incomplete'
+                                   for k,x in r['judgments'].items() if k.startswith('topic/')):
+        blocks.append('Subject review incomplete')
+    if 'date' in claims and not r['date_gate_passed']:
+        # A date in another role stays in the readings, never the catalogue.
+        del claims['date']
+    for stage, reading_ in r['readings'].items():
+        row = reading_['rows'].get('date')
+        if row:
+            r['date_notes'].append(dict(stage=stage, status=row['status'], value=row['value'],
+                                        printed=row['printed'], reason=row['reason'], refs=row['refs'],
+                                        observations=row.get('observations', [])))
+    state = 'held' if blocks else 'pending_approval'
+    kind = 'held' if blocks else 'context_only' if limits else 'verified'
+    label['uncertainty'] = ' | '.join(blocks + limits)
+    r.update(archive_policy=ARCHIVE_POLICY, classification=kind, state=state, issues=blocks,
+             resolution_issues=[dict(id=x,outcome='blocked',reason=x) for x in blocks])
+    gates['classification'].update(state=kind,issues=blocks)
+    gates['classification_evidence'].update(supported=sorted(claims),unresolved=sorted(set(REQUIRED)-claims.keys()))
+    gates['archive'].update(state=state,eligible=not blocks)
+    gates['optional_metadata']['issues'].extend(limits)
+    gates['source_review'].update(state='requires_archive' if source_review_allowed(r) else 'ineligible')
+    if not source_review_allowed(r):
+        gates['decision_extraction'].update(state='held')
+    return r
+
+
+def source_review_allowed(r):
+    return (r['classification']=='verified' and r['date_gate_passed']
+            and r['label']['year_field'] in ('meeting','issued')
+            and r['label']['relationship']=='municipal')
+
+
+def authorize(p, r):
+    """After replay of every receipt, check the archive projection against the sealed source."""
+    s = source.Source(p)
+    label, claims = r['label'], r['claims']
+    general = r.get('archive_policy') == ARCHIVE_POLICY and p['agent_policy'] in source.SUBJECT_CHECKS
+    context = general and r['classification']=='context_only'
+    required = set(REQUIRED) - ({'date','issuer','purpose','subtype'} if context else set())
+    L.require(source.current(p) and r['agent_policy'] == p['agent_policy'] and r['state'] == 'pending_approval'
+              and not incomplete(r['readings']) and not r['issues'] and required <= claims.keys()
+              and claims['use']['value'] in ('clear', 'description_only')
+              and label['decision']=='retain' and (label['subtype'] or label['purpose'])
+              and not set(label['topics']).intersection(r['withheld_topics'])
+              and all(not s.missing(r['readings'][role]['seen']) for role in C.READS),
+              'Incomplete independent classification or unresolved restriction')
+    if r['date_gate_passed']:
+        L.require(label['year_field'] == (C.required_basis(label['role']) or 'issued')
+                  and claims['date']['value'] == label['year_field'] + ':' + label['dates'][label['year_field']],
+                  'Changed governing date')
+    else:
+        L.require(context and not label['dates'] and label['year_field'] is None and 'date' not in claims,
+                  'Unverified governing date')
+    if general and not context and not label['topics']:
+        L.require(not any(k.startswith('topic/') for k in claims)
+                  and safe_subject_omission(s, r['readings']), 'Missing independent subject omission evidence')
+    bound = provenance(p) if p['agent_policy'] != source.LEGACY else {}
+    if label.get('relationship')=='hosted_only':
+        L.require(context and p['agent_policy'] in source.ARCHIVE_POLICIES and 'issuer' not in claims
+                  and hosting_only(r['readings']), 'Missing proof of hosting-only context')
+        bound['relationship'] = hosting_claim(bound['publisher'])
+    if any(x['rows'].get('decision',{}).get('context_only') for x in r['readings'].values()):
+        L.require(context, 'Incomplete source requires context-only storage')
+    if bound:
+        L.require(r['validation']=='independently_reviewed' and r['gates']['archive']['eligible']
+                  and all(label[k] == claims.get(k,{}).get('value') for k in INTERPRETED if k not in ('use','date')),
+                  'Changed classification or incomplete review')
+    for k, claim in claims.items():
+        if k in bound:
+            L.require(claim == bound[k] and label[k] == bound[k]['value'], 'Changed hosting evidence')
+            continue
+        L.require(len(set(claim['verified_by'])) >= 2, 'Insufficient original support')
+        if p['agent_policy'] in source.SUBJECT_CHECKS and k.startswith('topic/'):
+            ruling = r['readings'].get('adjudicate', {}).get('rows', {}).get(k)
+            L.require(ruling and 'adjudicate' in claim['verified_by']
+                      and set(C.READS).intersection(claim['verified_by'])
+                      and key(ruling) == k and claim['reason'] == ruling['reason'],
+                      'Missing or changed subject verification')
+        selected = 'adjudicate' if 'adjudicate' in claim['verified_by'] else 'initial'
+        row = r['readings'][selected]['rows'][k]
+        L.require(claim['sources']==row['refs'] and claim['evidence']==row['evidence'],
+                  'Changed claim evidence')
+        for stage in claim['verified_by']:
+            reading_ = r['readings'][stage]
+            row = reading_['rows'][k]
+            L.require(row['status'] == 'supported' and row['value'] == claim['value']
+                      and row['evidence'] == validate(s, row, reading_['seen'], judging=stage=='adjudicate'),
+                      'Changed classification evidence')
+    proof = transcription(s, r['readings'])
+    L.require(proof == r['proof'], 'Changed transcription evidence')
+    return proof['passages']

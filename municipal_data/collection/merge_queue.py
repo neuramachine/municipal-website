@@ -34,10 +34,11 @@ def stage(db,item,run,job=None,update=None):
         role TEXT,signature TEXT,payload TEXT)""")
     db.execute('INSERT INTO merge_proposals VALUES(?,?,?,?,?,?,?,?)',
                (item['id'],run,job,time.time(),data['title'],data['role'],digest(data),L.encode(data)))
-    L.change(db,item['id'],item['stage'],'merge',WAIT)
+    stage='processed' if data.get('field_review',{}).get('reassessment') else item['stage']
+    L.change(db,item['id'],stage,'merge',WAIT)
     return dict(id=item['id'],step='merge',stage='staged',detail=WAIT,classified=True)
 
-def held_rows(db,control,arc,city='',members=()):
+def held_rows(db,control,arc,city='',members=(),*,skipped=False):
     """One definition for the review queue, run counts and saved-file selection."""
     import sections
     selected=L.encode(list(members))
@@ -50,6 +51,12 @@ def held_rows(db,control,arc,city='',members=()):
         ORDER BY i.updated DESC""",(city,city,selected))
     held=[dict(item=r['item'],title=r['title'],city=r['city'],revision=r['revision'],detail=r['detail'])
           for r in rows if reader.visible(arc,dict(r,stage='processed'))]
+    from batch_candidate.collection_run import skipped_ids
+    outside=skipped_ids(control)
+    if skipped:
+        return [r for r in held if r['item'] in outside]
+    recovering={r[0] for r in control.execute("SELECT item FROM field_work WHERE status='active'")}
+    held=[r for r in held if r['item'] not in outside|recovering]
     # A failed enrichment must leave an existing document in the
     # archive. Its hold therefore lives in the review journal only.
     for job in control.execute("""SELECT j.item,j.city,j.run,j.message,j.revision
@@ -75,13 +82,13 @@ def held_rows(db,control,arc,city='',members=()):
 
 def queue(db,run=0,rejected=False,control=None,status=''):
     status=status or ('rejected' if rejected else 'pending')
-    L.require(status in ('pending','held','rejected','approved'),'Unknown review status.')
+    L.require(status in ('pending','held','skipped','rejected','approved','storage'),'Unknown review status.')
     if status!='held' and not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='merge_proposals'").fetchone():
         return []
     # Filter by the same original IDs counted on Results. Keep p.run intact
     # so the operator can see which follow-up actually created each proposal.
     city,members='',[]
-    if run or status=='held':
+    if run or status in ('held','skipped'):
         import runs
         if control is None:
             with closing(runs.database()) as control:
@@ -92,12 +99,13 @@ def queue(db,run=0,rejected=False,control=None,status=''):
         if not source or not members:
             return []
         city=source[0]
-    if status=='held':
+    if status in ('held','skipped'):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
-            return held_rows(db,control,arc,city,members)
+            return held_rows(db,control,arc,city,members,skipped=status=='skipped')
     if status=='approved':
         # Archive matches and automatic imports do not establish operator approval.
-        rows=db.execute("""SELECT p.item,p.run,p.title,p.role,i.city,i.revision,i.sha,i.step,i.stage,i.doc
+        rows=db.execute("""SELECT p.item,p.run,p.title,p.role,i.city,i.revision,i.sha,i.step,i.stage,i.doc,
+            json_extract(p.payload,'$.field_review.resolution.classification') archiveClass
             FROM merge_proposals p JOIN items i ON i.id=p.item
             JOIN events e ON e.entity='item' AND e.ref=p.item AND e.action='operator_merge'
             AND json_extract(e.info,'$.signature')=p.signature
@@ -107,10 +115,10 @@ def queue(db,run=0,rejected=False,control=None,status=''):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
             return [dict(r) for r in rows if reader.visible(arc,r)]
     return [dict(r) for r in db.execute("""SELECT p.item,p.run,p.title,p.role,p.created,p.signature,
-           i.city,i.revision,i.doc,i.detail FROM merge_proposals p JOIN items i ON i.id=p.item
+           json_extract(p.payload,'$.field_review.resolution.classification') archiveClass,i.city,i.revision,i.doc,i.detail FROM merge_proposals p JOIN items i ON i.id=p.item
            WHERE i.step=? AND (?=0 OR (i.city=? AND p.item IN (SELECT value FROM json_each(?))))
            ORDER BY p.created,p.item""",
-           ('rejected' if status=='rejected' else 'merge',run,city,L.encode(members)))]
+           ({'rejected':'rejected','storage':'approved_storage'}.get(status,'merge'),run,city,L.encode(members)))]
 
 def load(db,ident):
     item=L.get(db,'items',ident)
@@ -156,6 +164,7 @@ def decide(db,body):
                      reason if action=='reject' else WAIT)
             return dict(ok=True)
         L.require(body.get('allowStore') is True,'Confirm this merge.')
+        L.require('field_review' not in data,'Reconnect the classification worker before approval.')
         L.require(shutil.disk_usage(L.STATE).free>=intake.DOWNLOAD_DISK_RESERVE,'Archive disk reserve reached')
         before=data['item']
         L.require(all(item[k]==v for k,v in before.items() if k not in ('revision','updated','detail','step')),

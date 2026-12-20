@@ -1,0 +1,204 @@
+"""No provider or archive access. Exercise the CLI worker with synthetic Responses."""
+from contextlib import redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import sqlite3
+from unittest import TestCase
+from unittest.mock import patch
+
+import ledger as L
+from . import workflow as W, responses, store as S, test_candidate as fixture, report, pricing
+from .transport import API, RemoteError
+
+
+class Simulated(API):
+    def __init__(self):
+        self.calls=[]
+        self.remote={}
+        self.lost=None
+        self.offline=set()
+
+    def call(self,method,path,data=None,**options):
+        self.calls.append((method,path,data,options))
+        if path=='responses/input_tokens':
+            return {'input_tokens':1000}
+        if method=='GET':
+            remote=path.split('/')[1]
+            if remote in self.offline:
+                raise RemoteError(503,'server_is_overloaded','req_failure')
+            return self.remote[remote], 'req_get'
+        assert path=='responses'
+        rid='resp_'+str(len(self.remote)+1)
+        stage=data['text']['format']['name']
+        answer=fixture.read() if stage!='source_proof' else {
+            '1':dict(finding='faithful',observation='Correct reading programme')}
+        result=dict(id=rid,created_at=100,metadata=data['metadata'],model=data['model'],
+                    service_tier='default',background=data['background'],
+                    status='queued' if data['background'] else 'completed',
+                    output=[dict(type='message',content=[dict(type='output_text',text=L.encode(answer))])],
+                    usage=dict(input_tokens=900,output_tokens=100,
+                               input_tokens_details=dict(cached_tokens=50,cache_write_tokens=0)))
+        self.remote[rid]=result
+        if self.lost:
+            ex,self.lost=self.lost,None
+            raise ex
+        return result,'req_post_'+rid
+
+    def complete(self,rid):
+        self.remote[rid].update(status='completed',completed_at=200)
+
+
+class Individual(TestCase):
+    run_ticks=fixture.Pilot.run_ticks
+    states=fixture.Pilot.states
+
+    def setUp(self):
+        fixture.Pilot.setUp(self)
+        self.api=Simulated()
+        self.log=StringIO()
+        self.enterContext(redirect_stdout(self.log))
+
+    def start(self,n=1,mode='8h',budget=W.DOLLAR):
+        for i in range(1,n+1):
+            p=fixture.packet(i)
+            self.db.execute("INSERT INTO docs VALUES(?,?,?,'ready',NULL,NULL)",(i,W.E.digest(p),L.encode(p)))
+        W.plan(self.db,W.models(),mode)
+        W.authorize(self.db,budget)
+
+    def test_tariffs_and_no_fallback(self):
+        for mode,rate in [('batch',1),('8h',1.2),('standard',2)]:
+            self.assertEqual(pricing.cost('gpt-6.2-sol',12000,10,4000,3000,4000,mode=mode),15000000*rate)
+            self.assertEqual(pricing.reserve('gpt-6.2-sol',1000,3000,mode),17500000*rate)
+        with self.assertRaises(ValueError):
+            W.plan(self.db,W.models(effort='high'),'8h')
+        self.start(budget=1000)
+        with self.assertRaises(ValueError):
+            W.plan(self.db,W.models(),'standard')
+        self.run_ticks(2)
+        self.assertFalse(self.api.calls)
+
+    def test_late_success_restart_and_independent_progress(self):
+        self.start(2)
+        with patch.object(W.time,'time',return_value=1767225600):
+            self.run_ticks(1)
+        self.assertEqual(W.spent(self.db),42000000)
+        self.db.close()
+        self.db=S.init(sqlite3.connect(self.path))
+        with patch.object(W.time,'time',return_value=1767255600):
+            self.api.complete('resp_2')
+            self.run_ticks(1)
+            self.assertIn('no response progress',self.log.getvalue())
+            self.assertFalse(S.setting(self.db,'paused'))
+            self.api.offline.add('resp_1')
+            self.api.complete('resp_3')
+            self.run_ticks(1)
+            self.api.complete('resp_4')
+            self.run_ticks(1)
+            self.assertEqual(self.states(),['waiting','pending_approval'])
+            self.api.offline.clear()
+            self.api.complete('resp_1')
+            self.run_ticks(2,False)
+        info=report.report(self.db)
+        self.assertEqual(len(info['individual']),4)
+        first=info['individual'][0]
+        self.assertEqual(first['response_id'],'resp_1')
+        self.assertEqual(first['create_request_id'],'req_post_resp_1')
+        self.assertEqual(first['last_error']['http'],503)
+        self.assertEqual((first['created_at'],first['completed_at']),(100,200))
+        self.assertEqual(first['usage']['input'],900)
+        self.assertEqual(info['receipt_priced_usd'],4*pricing.cost('gpt-6.2-sol',900,100,50,mode='8h')/W.DOLLAR)
+        for method,path,data,options in self.api.calls:
+            self.assertNotIn('cancel',path)
+            if path=='responses':
+                self.assertEqual(data['background_options'],dict(completion_window='8h'))
+                self.assertTrue(data['background'])
+                self.assertEqual(options['client_id'],data['metadata']['desk_candidate'])
+                self.assertEqual(data['service_tier'],'default')
+                self.assertFalse(data['store'])
+                self.assertEqual(data['reasoning'],dict(effort='low'))
+        self.assertEqual(len({r['metadata']['request'] for r in self.api.remote.values()}),4)
+
+    def test_ambiguous_post_and_reconciliation(self):
+        self.start(2)
+        self.api.lost=RemoteError(503,'server_is_overloaded','req_503')
+        self.run_ticks(3)
+        self.assertEqual(len(self.api.remote),2)
+        job=self.db.execute("SELECT id FROM jobs WHERE state='uncertain'").fetchone()[0]
+        self.assertEqual(W.spent(self.db),42000000)
+        with self.assertRaises(ValueError):
+            responses.reconcile(self.db,self.api,job,'resp_2',lambda p:None)
+        self.api.complete('resp_1')
+        responses.reconcile(self.db,self.api,job,'resp_1',lambda p:None)
+        self.run_ticks(2,False)
+        self.assertEqual(len(self.api.remote),2)
+        self.assertEqual(self.db.execute("SELECT state FROM jobs WHERE id=?",(job,)).fetchone()[0],'received')
+        with self.assertRaises(ValueError):
+            responses.reconcile(self.db,self.api,job,'resp_1',lambda p:None)
+
+    def test_cancelled_and_partial_usage_never_retried(self):
+        self.start(2)
+        self.run_ticks(1)
+        self.api.remote['resp_1'].update(status='cancelled',usage=None)
+        self.api.remote['resp_2'].update(status='failed',error={'code':'server_error'})
+        self.run_ticks(4)
+        self.assertEqual(self.states(),['held','held'])
+        self.assertEqual(len(self.api.remote),2)
+        self.assertEqual(W.spent(self.db),21000000+pricing.cost('gpt-6.2-sol',900,100,50,mode='8h'))
+
+    def test_standard_timeout_and_immediate_result(self):
+        self.start(2,'standard')
+        self.api.lost=TimeoutError()
+        self.run_ticks(4)
+        self.assertEqual(self.states(),['waiting','pending_approval'])
+        self.assertEqual(len(self.api.remote),4)
+        self.assertTrue(all(not d['background'] and 'background_options' not in d
+                            for m,path,d,o in self.api.calls if path=='responses'))
+        self.assertEqual(W.spent(self.db),35000000+3*pricing.cost('gpt-6.2-sol',900,100,50,mode='standard'))
+
+    def test_watcher_isolates_repeated_poll_errors(self):
+        self.start(2)
+        self.run_ticks(1)
+        self.api.offline.add('resp_1')
+        self.db.close()
+        root=Path(self.dir.name)
+        Path(self.path).rename(root/'candidate.sqlite3')
+        def finish():
+            for rid in list(self.api.remote)[1:]:
+                self.api.complete(rid)
+        finish()
+        with patch.object(S,'ROOT',root), patch.object(W.time,'sleep',side_effect=lambda _:finish()):
+            with self.assertRaisesRegex(RuntimeError,'poll to recover'):
+                W.follow('candidate',self.api,verify=lambda p:None,run=True)
+            with S.open_pilot() as db:
+                self.assertEqual(db.execute('SELECT state FROM docs WHERE id=2').fetchone()[0],'pending_approval')
+                self.assertFalse(S.setting(db,'paused'))
+                self.assertEqual(len(self.api.remote),4)
+
+    def test_count_rejection_pauses_without_model_work(self):
+        self.start()
+        with patch.object(self.api,'count',side_effect=RemoteError(429,'insufficient_quota')):
+            with self.assertRaises(RemoteError):
+                self.run_ticks(1)
+        self.assertTrue(S.setting(self.db,'paused'))
+        self.run_ticks(1)
+        self.assertFalse(self.api.calls)
+
+    def test_single_post_rejection_never_spends_or_retries_a_success(self):
+        self.start()
+        self.api.lost=RemoteError(400,'invalid_request_error')
+        self.run_ticks(2)
+        self.assertEqual(self.states(),['held'])
+        self.assertEqual(len(self.api.remote),1)
+        self.assertEqual(W.spent(self.db),0)
+        self.assertEqual(report.report(self.db)['individual'][0]['last_error']['http'],400)
+
+    def test_crash_after_terminal_receipt(self):
+        self.start()
+        self.run_ticks(1)
+        self.api.complete('resp_1')
+        with patch.object(responses,'ingest',side_effect=KeyboardInterrupt),self.assertRaises(KeyboardInterrupt):
+            self.run_ticks(1,False)
+        self.api.remote.clear()
+        self.run_ticks(1,False)
+        self.assertEqual(self.db.execute("SELECT state FROM requests WHERE job IS NOT NULL").fetchone()[0],'done')

@@ -80,7 +80,7 @@ def printable(path,ext,tmp,values):
     L.require((tmp/'source.pdf').exists(),'Print conversion failed. Review the original.')
     return tmp/'source.pdf'
 
-def render(path,ext,digest,total=0,*pages):
+def render(path,ext,digest,total=0,*pages,region=0):
     import pymupdf
     L.require(path.stat().st_size<=80000000 and L.digest(path)==digest,'Source too large or changed.')
     if ext in ('.csv','.txt'):
@@ -121,17 +121,27 @@ def render(path,ext,digest,total=0,*pages):
                         native[str(number)]=''
                 w,h=page.rect.width,page.rect.height
                 L.require(0<min(w,h)<=max(w,h)<40000,'Unusable page dimensions.')
-                scale=min(3,1900/max(w,h))
-                pix=page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False,annots=True)
+                clip=page.rect
+                if region:
+                    # Nine overlapping half-page views, rendered from the PDF
+                    # itself. Keep the pixel bound of a normal full-page view.
+                    L.require(total and len(pages)==1 and 1<=region<=9,'Invalid PDF region.')
+                    y,x=divmod(region-1,3)
+                    clip=pymupdf.Rect(w*x/4,h*y/4,w*(x+2)/4,h*(y+2)/4)
+                scale=min(6 if region else 3,1900/max(clip.width,clip.height))
+                pix=page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),clip=clip if region else None,alpha=False,annots=True)
                 images.append(base64.b64encode(pix.tobytes('jpeg',jpg_quality=90)).decode())
                 L.require(sum(map(len,images))<=MAX_IMAGES,'Large rendered original needs scoped review.')
             L.require(L.digest(path)==digest,'Original changed during rendering.')
             return dict(images=images,text='',workbook=values,native=native,scanned=scanned)
 
-def prepare(item,doc,total=0,pages=()):
+def prepare(item,doc,total=0,pages=(),*,region=0):
     path=L.original(item)
     L.require(len(L.encode(doc['sections']).encode())<=MAX_TEXT,'Over 80 KB of text. Use scoped source review.')
     command=[sys.executable,'-B',str(Path(__file__).resolve()),str(path),doc['extension'],item['sha'],str(total),*map(str,pages)]
+    if region:
+        L.require(type(region) is int and 1<=region<=9 and total>0 and len(pages)==1,'Invalid PDF region.')
+        command.append('--region='+str(region))
     proc=subprocess.run(command,capture_output=True,timeout=95)
     if proc.returncode:
         lines=proc.stderr.decode(errors='replace').splitlines()
@@ -143,4 +153,5 @@ if __name__=='__main__':
     import os
     output=os.fdopen(os.dup(sys.stdout.fileno()),'wb')
     os.dup2(sys.stderr.fileno(),sys.stdout.fileno())
-    output.write(L.encode(render(Path(sys.argv[1]),sys.argv[2],sys.argv[3],*map(int,sys.argv[4:]))).encode())
+    region=int(sys.argv.pop().split('=')[1]) if sys.argv[-1].startswith('--region=') else 0
+    output.write(L.encode(render(Path(sys.argv[1]),sys.argv[2],sys.argv[3],*map(int,sys.argv[4:]),region=region)).encode())

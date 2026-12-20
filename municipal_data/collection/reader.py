@@ -15,11 +15,11 @@ import process
 _table_slot = threading.Lock()
 
 def visible(db, item):
-    return item['step'] not in ('inspect','prior_review') and item['stage']!='held' and not db.execute(
+    return item['step'] not in ('inspect','prior_review') and item['stage'] not in ('held','failed') and not db.execute(
         "SELECT 1 FROM documents WHERE sha256=? AND retrieval_status='sealed_not_opened'",(item['sha'],)).fetchone()
 
 def availability(item):
-    if item['step'] in ('inspect','prior_review') or item['stage']=='held':
+    if item['step'] in ('inspect','prior_review') or item['stage'] in ('held','failed'):
         return ''
     if item['extraction']:
         return 'candidate'
@@ -31,6 +31,10 @@ def load(db,q,original=False):
         item=None
         if 'item' in q:
             item=L.get(db,'items',int(q['item']))
+            if original and item['step']=='review_failed' and item['stage']=='held':
+                from batch_candidate import approval
+                approval.held_review(db,item)
+                return L.original(item),item['sha']
             L.require(visible(arc,item),'Document on hold.')
             if original:
                 return L.original(item),item['sha']

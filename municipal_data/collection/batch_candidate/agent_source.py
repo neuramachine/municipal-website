@@ -1,0 +1,305 @@
+"""Source-only tools for the opt-in reader. Addresses are local to one sealed packet."""
+from bisect import bisect_right
+from pathlib import Path
+import re
+
+import ledger as L
+import process
+import review_source
+from . import evidence as E, formats
+
+LEGACY = 'source-agent-1'
+V2 = 'source-agent-2'
+V3 = 'source-agent-3'
+V4 = 'source-agent-4'
+V41 = 'source-agent-4.1'
+V42 = 'source-agent-4.2'
+V43 = 'source-agent-4.3'
+V44 = 'source-agent-4.4'
+POLICY = 'source-agent-4.5'
+OMISSION_POLICIES = (V43, V44, POLICY)
+DEFINITION_POLICIES = (V42, *OMISSION_POLICIES)
+PRESERVATION_POLICIES = (V41, *DEFINITION_POLICIES)
+ARCHIVE_POLICIES = (V4, *PRESERVATION_POLICIES)
+SUBJECT_CHECKS = (V3, *ARCHIVE_POLICIES)
+POLICIES = (LEGACY, V2, *SUBJECT_CHECKS)
+MAX_VIEWS = 6
+MAX_CHARS = 24000
+MAX_TOOLS = 24
+
+
+def active(p):
+    return p.get('agent_policy') in POLICIES
+
+
+def authenticated(b):
+    """E.origin has already replayed capture and the chain of official links."""
+    record = b.get('published')
+    return (isinstance(record, dict) and bool(b.get('city') and b.get('url') and b.get('sha'))
+            and record.get('municipality') == b['city'] and record.get('file') == b['url']
+            and record.get('sha256') == b['sha'] and not b['archive']
+            and not b['other_editions'] and not b['other_archive']
+            and all(v['city'] == b['city'] for v in b['links']))
+
+
+def prepare(i, *, policy=POLICY):
+    item, bound = E.origin(i)
+    return build(item, bound, policy=policy)
+
+
+def build(item, bound, *, policy=POLICY):
+    path = L.original(item)
+    L.require(policy in POLICIES and authenticated(bound) and item['city'] == bound['city'],
+              'Missing publisher or conflicting original')
+    L.require(Path(item['extraction']).resolve().is_relative_to(L.STATE.resolve()), 'Foreign extraction')
+    doc = process.candidate(item)
+    ext = doc['extension']
+    texts = doc['sections']
+    flags, headings, images = {}, {}, {}
+    if ext == '.pdf':
+        flags, headings = E.layout(path, doc)
+        for n in doc['ocr']:
+            flags.setdefault(n, []).append('OCR')
+        pages = len(texts)
+    elif ext in review_source.OFFICE:
+        printed = review_source.prepare(item, dict(extension=ext, sections={}))
+        images = {f'p{n}.image': v for n, v in enumerate(printed['images'], 1)}
+        pages = len(images)
+    elif ext in ('.txt', '.csv'):
+        L.require(texts == {'1': path.read_text(encoding='utf-8-sig')}, 'Changed source text')
+        pages = 0
+    elif ext == '.html':
+        # Use the actual article markup. Never release HTML as a searchable transcription.
+        texts = {'1': formats.article(path)[1]}
+        pages = 0
+    else:
+        raise ValueError('Original viewer unavailable for ' + ext)
+    L.require(L.digest(path) == bound['sha'], 'Changed original')
+    return dict(agent_policy=policy, revision=E.REVISION, classification_mode='verify',
+                source_review=True, selective=True, proof_needed=True, bound=bound,
+                format=ext, extraction=bound['saved'], excerpts=texts, images=images,
+                coverage=dict(units=len(texts), pages=pages, ocr=doc['ocr'], headings=headings,
+                              flags={str(k): v for k, v in flags.items()}),
+                render=E.digest([bound['sha'], L.digest(Path(review_source.__file__))]))
+
+
+def rebuild(item, packet):
+    original = build(item, packet['bound'], policy=packet['agent_policy'])
+    if packet['agent_policy']==POLICY and 'scope_years' in packet:
+        original['scope_years']=packet['scope_years']
+    return original
+
+
+def current(p):
+    return (active(p) and p['revision'] == E.REVISION and p['classification_mode'] == 'verify'
+            and p['selective'] and p['source_review'] and p['proof_needed']
+            and authenticated(p['bound']) and p['extraction'] == p['bound']['saved']
+            and p['coverage']['units'] == len(p['excerpts'])
+            and not {'resolution_policy', 'investigation_policy', 'read_policy'}.intersection(p)
+            and p['render'] == E.digest([p['bound']['sha'], L.digest(Path(review_source.__file__))]))
+
+
+class Source:
+    """An address selects exact offsets. A display boundary never establishes meaning."""
+    def __init__(self, packet):
+        self.p = packet
+        self.pdf = packet['format'] == '.pdf'
+        self.pages = packet['coverage']['pages']
+        self.lines = {}
+        for unit, text in packet['excerpts'].items():
+            offsets = [0]
+            for line in text.splitlines(keepends=True):
+                end = offsets[-1] + len(line)
+                if packet['agent_policy'] != LEGACY:
+                    # Even a single unwrapped article must be possible to inspect.
+                    offsets.extend(range(offsets[-1]+MAX_CHARS,end,MAX_CHARS))
+                offsets.append(end)
+            self.lines[unit] = offsets
+        self.sizes = {u: len(x)-1 for u, x in self.lines.items()}
+
+    def overview(self):
+        c = self.p['coverage']
+        return dict(format=self.p['format'], print_pages=self.pages, lines=self.sizes,
+                    headings=c['headings'], layout_hints=c['flags'], ocr=c['ocr'],
+                    publication=self.p['bound']['published'])
+
+    def address(self, ref):
+        """Expand exact shorthand only. This neither opens nor grants a citation."""
+        key = ref.strip()
+        if re.fullmatch(r'p[1-9]\d*', key):
+            return key + '.image'
+        if re.fullmatch(r't[1-9]\d*', key) and key[1:] in self.sizes:
+            return key + ':1-' + str(self.sizes[key[1:]])
+        if re.fullmatch(r't[1-9]\d*:[1-9]\d*', key):
+            return key + '-' + key.split(':')[1]
+        return key
+
+    def select(self, refs, seen):
+        """A PDF interval identifies its own full view, but cannot grant unseen pixels."""
+        keys = list(dict.fromkeys(self.address(k) for k in refs))
+        for key in list(keys):
+            if key.startswith('t') and self.pdf:
+                page = self.location(key)['page']
+                view = f'p{page}.image'
+                L.require(view in seen, f'Open {view} before citing {key}')
+                if view not in keys:
+                    keys.append(view)
+        return keys
+
+    def reopen(self, refs):
+        """Use exact locations for recovery. Never run a submitted citation as a search."""
+        commands = {}
+        for ref in refs:
+            key = self.address(ref)
+            try:
+                if key.startswith('p'):
+                    self.view(key)
+                else:
+                    loc = self.location(key)
+                    if self.pdf:
+                        commands[f"p{loc['page']}.image"] = None
+                commands[key] = None
+            except ValueError:
+                # A broken line or region address can locate its page for the
+                # next inspection. It still grants no evidence at submission.
+                hint = re.match(r'[pt]([1-9]\d*)(?=[:.])', key)
+                if self.pdf and hint and hint[1] in self.lines:
+                    commands[f'p{hint[1]}.image'] = None
+                continue
+        # The remaining addresses stay on the request for selection on the next turn.
+        views = [k for k in commands if k.startswith('p')][:MAX_VIEWS]
+        text = [k for k in commands if k.startswith('t')]
+        return (views + text)[:MAX_TOOLS]
+
+    def location(self, key):
+        match = re.fullmatch(r't([1-9]\d*):([1-9]\d*)-([1-9]\d*)', key)
+        L.require(match, 'Use tUNIT:FIRST-LAST')
+        unit, first, last = match.groups()
+        a, b = int(first), int(last)
+        L.require(unit in self.lines and a <= b <= self.sizes[unit], 'Unknown text range')
+        start, end = self.lines[unit][a-1], self.lines[unit][b]
+        return dict(source=unit, page=int(unit) if self.pdf else None, start=start, end=end,
+                    text=self.p['excerpts'][unit][start:end])
+
+    def view(self, key):
+        m = re.fullmatch(r'p([1-9]\d*)\.(?:image|region([1-9]))', key)
+        L.require(m and int(m[1]) <= self.pages and (self.pdf or not m[2]), 'Unknown original view')
+        if not self.pdf:
+            return self.p['images'][key]
+        return dict(page=int(m[1]), **(dict(region=int(m[2])) if m[2] else {}))
+
+    def open(self, commands):
+        """Only results included in the next receipted input grant citation rights."""
+        texts, views, searches, errors = {}, {}, {}, []
+        left = MAX_CHARS
+
+        def read(key):
+            nonlocal left
+            if key in texts:
+                return
+            loc = self.location(key)
+            L.require(len(loc['text']) <= left, 'Narrow the requested line range')
+            left -= len(loc['text'])
+            unit = loc['source']
+            start,end = map(int,key.split(':')[1].split('-'))
+            offsets,text = self.lines[unit],self.p['excerpts'][unit]
+            texts[key] = [[n if self.p['agent_policy']==LEGACY else f't{unit}:{n}',
+                           text[offsets[n-1]:offsets[n]]] for n in range(start,end+1)]
+
+        for key in commands[:MAX_TOOLS]:
+            try:
+                if self.p['agent_policy'] != LEGACY:
+                    key = self.address(key)
+                if key.startswith('find:'):
+                    q = key[5:].strip().casefold()
+                    L.require(0 < len(q) <= 120, 'Supply a short literal search')
+                    # Addresses only. A match does not grant access to the surrounding text.
+                    hits = []
+                    for u, text in self.p['excerpts'].items():
+                        offsets = self.lines[u]
+                        for j in range(1,len(offsets)):
+                            line = text[offsets[j-1]:offsets[j]].rstrip('\r\n')
+                            if q in line.casefold():
+                                hits.append(f't{u}:{j}-{j}')
+                                if len(hits) == 50:
+                                    break
+                        if len(hits) == 50:
+                            break
+                    searches[key] = hits
+                    continue
+                if key.startswith('p'):
+                    L.require(len(views) < MAX_VIEWS, 'Request remaining views next turn')
+                    views[key] = self.view(key)
+                    if not self.pdf or not key.endswith('.image'):
+                        continue
+                    unit = key[1:-6]
+                    if not self.sizes[unit]:
+                        continue
+                    key = 't' + unit
+                if re.fullmatch(r't[1-9]\d*', key) and key[1:] in self.lines:
+                    key += ':1-' + str(self.sizes[key[1:]])
+                read(key)
+            except ValueError as exc:
+                errors.append([key, str(exc)])
+        if len(commands) > MAX_TOOLS:
+            errors.append(['limit', 'Some commands omitted'])
+        return dict(text=texts, matches=searches, errors=errors), views
+
+    def missing(self, seen):
+        if self.pages and not self.pdf:
+            return [f'p{n}.image' for n in range(1, self.pages+1) if f'p{n}.image' not in seen]
+        missing = []
+        for u, size in self.sizes.items():
+            if f'p{u}.image' in seen:
+                continue
+            if self.pdf and (int(u) in (1, self.pages) or u in self.p['coverage']['flags']
+                             or not self.p['excerpts'][u].strip()):
+                missing.append(f'p{u}.image')
+            elif self.p['agent_policy'] != LEGACY and self.lines[u][-1]>MAX_CHARS:
+                offsets = self.lines[u]
+                start = 0
+                while start < size:
+                    end = bisect_right(offsets,offsets[start]+MAX_CHARS)-1
+                    if not contains(seen,u,start+1,end):
+                        missing.append(f't{u}:{start+1}-{end}')
+                    start = end
+            elif not contains(seen, u, 1, size):
+                missing.append('t' + u)
+        return missing
+
+    def evidence(self, keys, seen):
+        L.require(keys and len(set(keys)) == len(keys), 'Missing or duplicated evidence')
+        refs = {}
+        for key in keys:
+            if key == 'publisher':
+                refs[key] = self.p['bound']['published']
+            elif key.startswith('p'):
+                L.require(key in seen, 'Original view not received ' + key)
+                view = self.view(key)
+                refs[key] = view if self.pdf else dict(page=int(key[1:-6]))
+            else:
+                loc = self.location(key)
+                a, b = map(int, key.split(':')[1].split('-'))
+                L.require(contains(seen, loc['source'], a, b) and loc['text'].strip(),
+                          'No delivered text for ' + key)
+                refs[key] = loc
+        originals = [k for k in keys if k.startswith('p') and k != 'publisher']
+        if self.pages:
+            L.require(originals, 'Cite the original view')
+            if self.pdf:
+                pages = {refs[k]['page'] for k in originals}
+                L.require(all(v['page'] in pages and f"p{v['page']}.image" in seen
+                              for k, v in refs.items() if k.startswith('t')),
+                          'Link each text range to its original page')
+        else:
+            L.require(any(k.startswith('t') for k in keys), 'Cite the original text')
+        return refs
+
+
+def contains(seen, unit, first, last):
+    ranges = sorted(tuple(map(int, k.split(':')[1].split('-'))) for k in seen if k.startswith(f't{unit}:'))
+    for a, b in ranges:
+        if a > first:
+            break
+        first = max(first, b+1)
+    return first > last

@@ -18,7 +18,7 @@ def public_url(url):
     return urlsplit(url)._replace(query='',fragment='').geturl()
 
 
-def publisher(db,item):
+def publisher(db,item,*,resolve_base=False):
     # A queue label, filename, allowed CDN or municipality search hit is insufficient.
     try:
         receipt=process.capture(db,item)
@@ -32,6 +32,13 @@ def publisher(db,item):
         def official(r):
             return (r['authentication']=='none' and r['http_status']==200 and
                     all(L.allowed(r[k],[host]) for k in ('request_url','final_url')))
+        # capture() replays the municipal anchor, each redirect and its permission.
+        if 'listing' in receipt:
+            listing=receipt['listing']
+            L.original(item)
+            return dict(municipality=item['city'],file=public_url(receipt['request_url']),
+                        sha256=item['sha'],listing=listing['register'],
+                        listingSha256=listing['register_sha256'],offset=listing['offset'])
         if not official(receipt):
             return None
         link=json.loads(db.execute('SELECT proof FROM links WHERE item=? AND city=? AND url=?',
@@ -61,12 +68,28 @@ def publisher(db,item):
                         return None
                 anchor=Anchor()
                 anchor.feed(tag)
-                if (not anchor.href or urldefrag(p['resolved_url']).url!=item['url'] or
-                    urldefrag(urljoin(r['final_url'],anchor.href.strip())).url!=item['url']):
+                if not anchor.href or urldefrag(p['resolved_url']).url!=item['url']:
+                    return None
+                base=r['final_url']
+                if resolve_base and not urlsplit(anchor.href.strip()).scheme:
+                    # Reproduce discovery using the actual hash-bound register.
+                    # A saved absolute target alone cannot authenticate a relative href.
+                    import codex_batch
+                    raw=path.read_bytes()
+                    if L.sha(raw)!=r['sha256']:
+                        return None
+                    parsed=codex_batch.register(raw,base,host)
+                    base=parsed['base_url']
+                    if not L.allowed(base,[host]) or not any(
+                            v['source_byte_offset']==offset and v['raw_start_tag']==tag and
+                            v['attribute']=='href' and v['resolved_url']==p['resolved_url']
+                            for v in parsed['items']):
+                        return None
+                if urldefrag(urljoin(base,anchor.href.strip())).url!=item['url']:
                     return None
                 proof.update(listing=public_url(r['final_url']),listingSha256=r['sha256'],offset=offset)
         return proof
-    except (OSError,ValueError,KeyError,TypeError,OverflowError,AttributeError):
+    except (OSError,ValueError,KeyError,TypeError,OverflowError,AttributeError,AssertionError):
         return None
 
 

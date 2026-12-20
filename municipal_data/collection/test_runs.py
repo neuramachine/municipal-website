@@ -50,6 +50,94 @@ class Controls(unittest.TestCase):
     def tick(self):
         self.manager.tick(self.control)
 
+    def test_serper_account_only(self):
+        web=runs.web_discovery
+        with patch.object(web,'key',return_value='fixture'),patch.object(web,'build_opener') as build:
+            response=build.return_value.open.return_value.__enter__.return_value
+            for value in (0,1234):
+                response.read.return_value=L.encode(dict(balance=value,rateLimit=50,credits=1))
+                result=self.command('searchBalance',provider='serper')
+                self.assertEqual(result['credits'],value)
+                self.assertNotIn('fixture',L.encode(result))
+                req=build.return_value.open.call_args.args[0]
+                self.assertEqual((req.get_method(),req.full_url),('GET','https://google.serper.dev/account'))
+            for data in (b'{}',b'{"balance":true}',b'{"credits":1}',b'not JSON',b'{"balance":-1}'):
+                response.read.return_value=data
+                with self.assertRaises(ValueError):
+                    self.command('searchBalance',provider='serper')
+            build.return_value.open.side_effect=TimeoutError('fixture')
+            with self.assertRaisesRegex(ValueError,'balance unavailable'):
+                self.command('searchBalance',provider='serper')
+        with patch.object(web,'key',side_effect=ValueError),patch.object(web,'build_opener') as build:
+            self.assertEqual(self.command('searchBalance',provider='serper'),dict(ready=False))
+            build.assert_not_called()
+
+    def test_serper_setup_checks_before_saving(self):
+        web=runs.web_discovery
+        path=self.fixture.root/'.config/municipal-research/serper.key'
+        with patch.object(Path,'home',return_value=self.fixture.root),patch.object(
+                web,'serper_balance',side_effect=[ValueError('invalid'),0,15,15]),patch.dict(web.os.environ,{'SERPER_API_KEY':''}):
+            with self.assertRaises(ValueError):
+                self.command('searchKey',provider='serper',value='invalid-token')
+            self.assertFalse(path.exists())
+            result=self.command('searchKey',provider='serper',value='test-only-token')
+            self.assertEqual(result['credits'],0)
+            self.assertNotIn('test-only-token',L.encode(result))
+            self.assertEqual(path.stat().st_mode & 0o777,0o600)
+            self.assertEqual(self.command('searchBalance',provider='serper')['credits'],15)
+            with self.assertRaises(FileExistsError):
+                self.command('searchKey',provider='serper',value='different-token')
+            self.assertEqual(path.read_text(),'test-only-token')
+
+    def test_mixed_run_costs_and_missing_usage(self):
+        record=runs.run_costs.breakdown
+        model='gpt-6.2-sol'
+        spec=dict(model=model,webProvider='serper')
+        usage=dict(inputTokens=1000,outputTokens=500,cachedInputTokens=600)
+        i=self.start()
+        with self.control:
+            for status in ('skipped','ok'):
+                runs.log(self.control,{'id':i,'pass':1},'web',0,'serper',status,dict(searchCredits=3))
+        report=record(self.control,i,spec,dict(codexUsage=usage),(900,700,0,0))
+        self.assertEqual((report['total']['usd'],report['reserved']),(900,700))
+        self.assertEqual(report['total']['serper'],3)
+        self.assertEqual(report['total']['creditUnits'],400*5000+600*250+500*25000)
+        self.assertEqual(report['total']['equivalent'],400*2000+600*100+500*10000)
+        self.assertFalse(report['total']['unknown'])
+        old=record(self.control,i,spec,dict(tokens=152),(0,0,0,0))
+        self.assertEqual(old['total']['unpriced'],152)
+        self.assertTrue(old['total']['unknown'])
+        self.assertNotIn('creditUnits',old['total'])
+
+    def test_brave_estimate_and_explicit_search(self):
+        def check(**values):
+            return self.command('searchBalance',provider='brave',**values)
+        spec=dict(city=CITY,webProvider='brave',webQuery='library',lanes=['file'])
+        with patch.object(runs.web_discovery,'key',return_value='fixture'),patch.object(
+                runs.web_discovery,'search',return_value=[]) as search:
+            self.assertNotIn('milliUSD',check())
+            for value in (False,-1,1.25,'10'):
+                with self.assertRaises(ValueError):
+                    check(milliUSD=value)
+            self.assertEqual(check(milliUSD=1000)['milliUSD'],1000)
+            self.command('preview',spec=spec)
+            with self.assertRaisesRegex(ValueError,'Confirm the external'):
+                self.command('start',spec=spec)
+            search.assert_not_called()
+            run=self.command('start',spec=spec,allowSearch='brave')['id']
+            self.tick()
+            search.assert_called_once()
+            self.assertEqual(check()['milliUSD'],995)
+            self.assertEqual(self.job(run)['charges']['total']['webUSD'],5000000)
+            with self.control:
+                for provider,status in [('serper','ok'),('brave','skipped'),('brave','error')]:
+                    runs.log(self.control,{'id':run,'pass':1},'web',0,provider,status,{})
+            self.manager=runs.Manager()
+            result=check()
+            self.assertEqual((result['milliUSD'],result['calls'],result['unknown']),(995,1,1))
+            self.assertEqual(check(milliUSD=0)['calls'],0)
+            self.assertEqual(check()['milliUSD'],0)
+
     def test_delete_and_restore_results_only(self):
         first=self.start()
         second=self.start(OTHER)
@@ -73,6 +161,52 @@ class Controls(unittest.TestCase):
         self.command('restoreResults',ids=[first,second])
         self.assertEqual(runs.activity(self.control)['runs'],before['runs'])
         self.assertFalse(runs.activity(self.control)['deletedResults'])
+
+    def test_delete_current_work_keeps_completed_results_and_checks_selection(self):
+        group=self.file_pair()
+        a,b=group['ids']
+        self.command('pause',batch=group['batch'])
+        delete=dict(batch=group['batch'],targets={str(a):'paused',str(b):'paused'},confirm=True)
+        with self.assertRaisesRegex(ValueError,'Confirm'):
+            self.command('deleteWork',**dict(delete,confirm=False))
+        self.command('resume',id=b,city=OTHER)
+        with self.assertRaisesRegex(ValueError,'changed'):
+            self.command('deleteWork',**delete)
+        self.assertEqual(self.job(a)['status'],'paused')
+        self.assertFalse(runs.activity(self.control)['deletedResults'])
+        self.command('stop',id=b,city=OTHER)
+        self.command('deleteWork',batch=group['batch'],targets={str(a):'paused'},confirm=True)
+        state=runs.activity(self.control)
+        self.assertEqual([j['id'] for j in state['runs']],[b])
+        self.assertEqual([j['id'] for j in state['deletedResults']],[a])
+        self.assertEqual(self.job(a)['status'],'stopped')
+        self.command('restoreResults',ids=[a])
+        self.assertEqual(self.job(a)['status'],'stopped')
+        self.assertFalse(runs.activity(self.control)['active'])
+
+    def test_delete_running_work_waits_for_acknowledgment(self):
+        group=self.file_pair()
+        a,b=group['ids']
+        self.command('pause',id=b,city=OTHER)
+        entered,release=threading.Event(),threading.Event()
+        def fetch(row,hosts):
+            entered.set()
+            release.wait(6)
+            L.running()
+            raise AssertionError('The deleted run should have been cancelled')
+        with patch.object(intake,'fetch',fetch):
+            self.start_workers()
+            try:
+                self.assertTrue(entered.wait(4))
+                self.command('deleteWork',id=a,city=CITY,confirm=True,targets={str(a):'active'})
+                self.assertEqual(self.job(a)['status'],'stopping')
+                self.assertFalse(runs.activity(self.control)['deletedResults'])
+            finally:
+                release.set()
+            self.wait_for(lambda:self.job(a)['status']=='stopped')
+        self.assertEqual(self.job(a)['steps'][0]['status'],'interrupted')
+        self.assertEqual(self.job(b)['status'],'paused')
+        self.assertEqual([j['id'] for j in runs.activity(self.control)['deletedResults']],[a])
 
     def test_pause_switches_and_validation(self):
         L.STOPS[0].write_text('Paused by user after checkpoint 0.\n')

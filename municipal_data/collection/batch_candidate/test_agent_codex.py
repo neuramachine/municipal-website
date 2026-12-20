@@ -1,0 +1,510 @@
+"""Private App Server wire fixture. Never connect to Codex or the Responses API."""
+from contextlib import contextmanager, closing
+import json
+import unittest
+from unittest.mock import patch
+
+import codex_plan
+import ledger as L
+import runs
+from . import agent_check as check, collection_run as F, run_check as U
+
+
+class OfflineCodex:
+    def __init__(self,script):
+        self.script=script
+        self.calls=0
+        self.fail=None
+        self.policy=check.G.source.POLICY
+
+    @contextmanager
+    def session(self,check_running,*,review=False):
+        client=codex_plan.Client(None,check_running)
+        thread='thread-'+str(self.calls)
+        def call(method,params):
+            if method=='account/read':
+                return dict(account=dict(type='apiKey' if self.fail=='auth' else 'chatgpt'))
+            if method=='model/list':
+                return dict(data=[dict(model='gpt-6.2-sol',supportedReasoningEfforts=[dict(reasoningEffort='low')])])
+            assert review
+            if method=='thread/start':
+                assert params['model']=='gpt-6.2-sol' and params['serviceTier']=='default'
+                assert not params['allowProviderModelFallback']
+                assert params['sandbox']=='read-only' and params['approvalPolicy']=='never'
+                assert params['config']['web_search']=='disabled' and 'dynamicTools' not in params
+                return dict(thread=dict(id=thread),model=params['model'])
+            assert method=='turn/start' and params['effort']=='low' and params['threadId']==thread
+            assert params['outputSchema']==check.G.response_schema(self.policy)
+            self.calls+=1
+            if self.fail=='lost':
+                raise TimeoutError('Lost turn')
+            if self.fail=='pause' or self.fail=='pause second' and self.calls==2:
+                L.cancelled.get().set()
+            turn='turn-'+str(self.calls)
+            assert all(c['detail']=='high' for c in params['input'] if c['type']=='image')
+            content=[dict(type='input_text',text=c['text']) if c['type']=='text'
+                     else dict(type='input_image',image_url=c['url']) for c in params['input']]
+            body=dict(input=[dict(content=content)],model='gpt-6.2-sol',instructions='',text={},reasoning={},
+                      max_output_tokens=8192,store=False,prompt_cache_options={})
+            if self.fail=='malformed':
+                text='{'
+            else:
+                result,_=self.script.reply(thread,turn,body,'standard')
+                text=result['output'][0]['content'][0]['text']
+                if self.policy==check.G.source.V3:
+                    reply=json.loads(text)
+                    del reply['date_observations']
+                    text=L.encode(reply)
+            def event(method,**fields):
+                client.pending.append(dict(method=method,params=dict(threadId=thread,turnId=turn,**fields)))
+            event('item/completed',item=dict(type='agentMessage',text=text))
+            if self.fail!='usage':
+                event('thread/tokenUsage/updated',tokenUsage=dict(total=dict(inputTokens=1000,cachedInputTokens=100,outputTokens=300)))
+            event('turn/completed',turn=dict(id=turn,status='completed'))
+            return dict(turn=dict(id=turn))
+        client.call=call
+        yield client,'/offline'
+
+
+def start():
+    spec=dict(city='Ashdod',lanes=['process','classify','register','file','store'],
+              fieldReview=True,agentReview=True,reviewBeforeMerge=True,completeArchive=True,sectional=True,
+              classModel='codex:gpt-6.2-sol',classEffort='low',workflow='complete',
+              start=2020,end=2027,undated=True)
+    return dict(action='start',spec=spec,allowCodex=True,shareOriginals=True,allowStore=False)
+
+
+def drive(db,control,script,ui):
+    client=OfflineCodex(script)
+    launches=[]
+    with (patch.object(codex_plan,'session',client.session),
+          patch.object(F,'Provider',side_effect=AssertionError('No API client'))):
+        if ui:
+            if ui==390:
+                manager=runs.Manager(supervised_agent=True)
+                try:
+                    manager.command(db,dict(action='start',spec=dict(city='Ashdod',lanes=['register','file'],
+                                            workflow='complete',start=2020,end=2027,undated=True)))
+                    for _ in range(20):
+                        if not manager.tick(control):
+                            break
+                finally:
+                    manager.shutdown()
+            with U.D.serve(db,None,supervised_agent=True) as (_,url):
+                launches.append(U.browser(url,ui,'supervised-saved' if ui==390 else 'supervised-codex'))
+        else:
+            manager=runs.Manager(supervised_agent=True)
+            try:
+                manager.command(db,start())
+                for _ in range(30):
+                    if not manager.tick(control):
+                        break
+            finally:
+                manager.shutdown()
+    job=next(j for j in runs.activity(control)['runs'] if j['spec'].get('agentReview'))
+    assert job['status']=='finished', job['message']
+    assert job['agentTokens']==dict(inputs=client.calls*1000,outputs=client.calls*300)
+    assert not job['needsKey'] and runs.batch_budget(control,job['batch']) is None
+    items=[dict(r) for r in db.execute("SELECT * FROM items WHERE city='Ashdod' ORDER BY url")]
+    assert [v['step'] for v in items]==['review_failed','merge','merge','merge','merge','merge']
+    return items,[],launches
+
+
+class SignedIntegration(unittest.TestCase):
+    def test_approval_and_downstream(self):
+        result=check.integration(drive_run=drive)
+        self.assertEqual(len(result['stored']),4)
+        self.assertTrue(all(v['mode']=='codex' and v['cost'] is None for v in result['receipts'].values()))
+        self.assertTrue(all(not v['spent'] and not v['held'] for v in result['simulated_billing']))
+
+
+class SignedAgent(unittest.TestCase):
+    def setUp(self):
+        self.db,*_=self.enterContext(U.fixture())
+        self.control=self.enterContext(closing(runs.database()))
+        self.client=OfflineCodex(check.Script())
+        self.enterContext(patch.object(codex_plan,'session',self.client.session))
+        self.enterContext(patch.object(check.intake,'fetch',check.fetch))
+        self.enterContext(patch.object(F.transport.API,'call',side_effect=AssertionError('Network disabled')))
+        self.manager=runs.Manager(supervised_agent=True)
+        self.addCleanup(self.manager.shutdown)
+
+    def test_exclusive_continuation_after_historical_loop(self):
+        # A previous policy stopped on a repeated independent inspection.
+        original=self.client.script.reply
+        def loop(job,rid,body,mode):
+            data=json.loads(body['input'][0]['content'][0]['text'])
+            if data['role']=='independent' and data['source']['publication']['file'].endswith('d.pdf'):
+                reply,_=original(job,rid,body,mode)
+                reply['output'][0]['content'][0]['text']=L.encode(check.T.submit(inspect=['p1.image']))
+                return reply,_
+            return original(job,rid,body,mode)
+        self.manager.command(self.db,start())
+        with self.control:
+            self.control.execute("UPDATE runs SET spec=json_set(spec,'$.agentPolicy',?)",(check.G.source.V44,))
+        self.client.policy=check.G.source.V44
+        with patch.object(self.client.script,'reply',loop):
+            for _ in range(25):
+                self.manager.tick(self.control)
+                record=self.control.execute("select item,calls from field_work where status='held' and message like '%Repeated inspection%'").fetchone()
+                if record:break
+        self.assertIsNotNone(record)
+        i,count=record
+        action=dict(action='recoverAgent',item=i,confirm=True,revision=L.get(self.db,'items',i)['revision'],run=1)
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,action)
+        with self.control:
+            self.control.execute("UPDATE runs SET status='paused'")
+        before=self.client.calls
+        self.manager.command(self.db,action)
+        self.assertEqual(self.client.calls,before)
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,action)
+        self.manager.shutdown()
+        self.manager=runs.Manager(supervised_agent=True)
+        self.addCleanup(self.manager.shutdown)
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+        def finish(job,rid,body,mode):
+            data=json.loads(body['input'][0]['content'][0]['text'])
+            if data['role']=='independent':
+                self.assertIn('repeated',data['correction'])
+                data['correction']=None
+                body['input'][0]['content'][0]['text']=L.encode(data)
+            return original(job,rid,body,mode)
+        with patch.object(self.client.script,'reply',finish):
+            self.manager.tick(self.control)
+        rec=self.control.execute("select status,message,calls from field_work where item=?",(i,)).fetchone()
+        self.assertEqual(rec['status'],'staged',dict(rec))
+        self.assertEqual(rec['calls'],count+2)
+        self.assertEqual(L.get(self.db,'items',i)['step'],'merge')
+        prop=F.A.queue.detail(self.db,i)
+        self.manager.command(self.db,dict(action='mergeDecision',decision='merge',item=i,
+                             revision=prop['revision'],signature=prop['signature'],allowStore=True))
+        self.assertEqual(L.get(self.db,'items',i)['step'],'done')
+
+    def test_scope_skip_and_run_costs(self):
+        original=self.client.script.reply
+        def old(job,rid,body,mode):
+            data=json.loads(body['input'][0]['content'][0]['text'])
+            result,key=original(job,rid,body,mode)
+            if data['source']['publication']['file'].endswith('c.pdf'):
+                T=check.T
+                self.assertIn('selected_years',data)
+                date=dict(function='meeting',printed='10.03.2019',refs=[T.IMAGE],
+                          weekday='none',century=False,reason='Meeting date')
+                answer=T.submit(T.row('title','Council meeting'),T.row('issuer','Council'),
+                    T.row('role','council_minutes'),T.row('date','meeting:2019-03-10',printed='10.03.2019'),
+                    inspect=['scope.outside'],dates=[date])
+                result['output'][0]['content'][0]['text']=L.encode(answer)
+            return result,key
+        self.manager.command(self.db,start())
+        with self.control:
+            self.control.execute("UPDATE runs SET spec=json_set(spec,'$._agentStop',1)")
+        with patch.object(self.client.script,'reply',old):
+            j=self.run_to_pause()
+        self.assertEqual(j['fieldCounts']['skipped'],1,j['message'])
+        self.assertEqual(j['fieldCounts']['held'],0)
+        self.assertEqual(self.client.calls,2)
+        self.assertEqual(j['charges']['total']['creditUnits'],2*(900*5000+100*250+300*25000))
+        self.assertEqual(j['charges']['reserved'],0)
+        self.assertEqual(j['charges']['documents'][0]['state'],'skipped')
+        for status,n in [('held',0),('skipped',1),('pending',0)]:
+            self.assertEqual(len(F.A.queue.queue(self.db,1,status=status,control=self.control)),n)
+
+    def test_automatic_approval_modes_and_audit(self):
+        body=start()
+        body['spec']['archiveMode']='verified'
+        for grant in (None,'eligible'):
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,dict(body,authorizeArchive=grant))
+        self.manager.command(self.db,dict(body,authorizeArchive='verified'))
+        for _ in range(30):
+            if not self.manager.tick(self.control):break
+        job=runs.activity(self.control)['runs'][0]
+        counts=job['fieldCounts']
+        self.assertEqual((counts['stored'],counts['approval'],counts['held']),(4,1,1))
+        for row in self.db.execute("SELECT receipt FROM items WHERE city='Ashdod' AND step='done'"):
+            audit=json.loads(row[0])['approval']
+            self.assertEqual((audit['run'],audit['method'],audit['policy']),(1,'automatic','verified'))
+        self.assertEqual(self.db.execute("SELECT step FROM items WHERE url LIKE '%f.pdf' and city='Ashdod'").fetchone()[0],'merge')
+
+    def test_consent_and_model(self):
+        body=start()
+        for change in [dict(allowCodex=False),dict(shareOriginals=False),dict(allowStore=True)]:
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,dict(body,**change))
+        for edit in [dict(agentReview=False),dict(classModel='codex'),dict(classEffort='medium'),
+                     dict(reviewBeforeMerge=False),dict(workflow='continuous')]:
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,dict(body,spec=dict(body['spec'],**edit)))
+        self.assertEqual(self.client.calls,0)
+
+    def run_to_pause(self):
+        for _ in range(20):
+            self.manager.tick(self.control)
+            job=runs.activity(self.control)['runs'][0]
+            if job['status']=='paused':
+                return job
+        self.fail(job['message'])
+
+    def check_uncertain(self,reason):
+        prior=self.db.execute('SELECT item,signature FROM merge_proposals ORDER BY item').fetchall()
+        self.manager.command(self.db,start())
+        self.client.fail=reason
+        self.run_to_pause()
+        self.assertEqual(self.client.calls,1)
+        self.client.fail=None
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+        self.assertIn('Unconfirmed Codex',self.run_to_pause()['message'])
+        self.assertEqual(self.client.calls,1)
+        self.assertEqual(self.db.execute('SELECT item,signature FROM merge_proposals ORDER BY item').fetchall(),prior)
+
+    def test_lost_reply(self):
+        self.check_uncertain('lost')
+
+    def test_missing_usage(self):
+        self.check_uncertain('usage')
+
+    def test_bad_json_gets_bounded_correction(self):
+        self.manager.command(self.db,start())
+        self.client.fail='malformed'
+        for _ in range(12):
+            self.manager.tick(self.control)
+            if self.client.calls:
+                break
+        self.assertEqual(self.client.calls,4)  # Each independent reader gets one correction.
+        self.assertEqual(self.control.execute("SELECT status FROM field_work").fetchone()[0],'failed')
+
+    def test_expired_sign_in(self):
+        self.manager.command(self.db,start())
+        self.client.fail='auth'
+        self.assertIn('sign in',self.run_to_pause()['message'].lower())
+        self.assertEqual(self.client.calls,0)
+
+    def test_api_discovery_keeps_separate_authorization(self):
+        body=start()
+        body['spec'].update(provider='responses',model=runs.api_plan.MODEL,effort='low',
+                            grantUntil='2099-01-01',budgetCents=100)
+        spec=body['spec']
+        self.assertTrue(runs.needs_key(spec,{}))
+        self.assertEqual(runs.class_reserve(spec),0)
+        preview=self.manager.command(self.db,dict(body,action='preview',cities=['Ashdod']))
+        self.assertEqual(preview['reserve'],runs.api_plan.allowance(spec))
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,body)
+        self.assertEqual(self.client.calls,0)
+
+    def test_damaged_receipt_is_an_execution_failure_and_next_document_proceeds(self):
+        self.manager.command(self.db,start())
+        self.client.fail='pause'
+        self.run_to_pause()
+        i=self.control.execute('select item from field_work').fetchone()[0]
+        with closing(L.connect(check.A.managed_path(i))) as worker,worker:
+            worker.execute("update requests set answer='{}' where state='done'")
+        self.client.fail=None
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+        self.manager.tick(self.control)
+        self.assertEqual(self.client.calls,1)
+        self.assertEqual(L.get(self.db,'items',i)['stage'],'failed')
+        self.assertEqual(self.control.execute('select status from field_work where item=?',(i,)).fetchone()[0],'failed')
+        for _ in range(6):
+            self.manager.tick(self.control)
+            if self.client.calls>1:
+                break
+        self.assertGreater(self.client.calls,1)
+        self.assertEqual(self.control.execute('select calls from field_work where item=?',(i,)).fetchone()[0],1)
+
+    def test_held_v3_reassessment_requires_separate_approval(self):
+        self.manager.command(self.db,start())
+        with self.control:
+            self.control.execute("UPDATE runs SET spec=json_remove(spec,'$.agentPolicy')")
+        self.client.policy=check.G.source.V3
+        for _ in range(30):
+            if not self.manager.tick(self.control):
+                break
+        self.assertEqual(self.control.execute("select status from runs").fetchone()[0],'finished')
+        calls=self.client.calls
+        for name,kind in [('d.pdf','verified'),('f.pdf','context_only')]:
+            i=self.db.execute("select id from items where city='Ashdod' and url like ?",('%/'+name,)).fetchone()[0]
+            item=L.get(self.db,'items',i)
+            self.assertEqual(item['stage'],'held')
+            self.assertTrue(check.A.held_review(self.db,item)['can_reassess'])
+            before=L.digest(check.A.managed_path(i))
+            body=dict(action='reassessAgent',item=i,revision=item['revision'])
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,body)
+            body['confirm']=True
+            self.manager.command(self.db,body)
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,body)
+            view=check.A.status(self.db,i)
+            self.assertEqual((view['agent_policy'],view['archive_class'],view['approval']),
+                             (check.G.source.V3,kind,'pending'))
+            self.assertFalse(L.get(self.db,'items',i)['doc'])
+            self.assertTrue(view['blocked_decisions'])
+            with closing(check.A.open_managed(i)) as worker:
+                selection=check.H.selection(self.db,i)
+                check.A.decide(self.db,selection,worker)
+                self.assertTrue(check.A.decide(self.db,selection,worker)['already_complete'])
+            self.assertEqual(L.digest(check.A.managed_path(i)),before)
+            self.assertEqual(self.client.calls,calls)
+
+    def test_explicit_policy_transition_only_affects_unstarted_files(self):
+        self.check_upgrade(check.G.source.V3)
+
+    def test_archive_policy_transition_preserves_interrupted_version_four(self):
+        self.check_upgrade(check.G.source.V4)
+
+    def test_subject_policy_transition_preserves_interrupted_preservation_review(self):
+        self.check_upgrade(check.G.source.V41)
+
+    def check_upgrade(self,old_policy):
+        self.manager.command(self.db,start())
+        # A pre-v4 job had no policy key. Later jobs record it explicitly.
+        with self.control:
+            if old_policy==check.G.source.V3:
+                self.control.execute("UPDATE runs SET spec=json_remove(spec,'$.agentPolicy')")
+            else:
+                self.control.execute("UPDATE runs SET spec=json_set(spec,'$.agentPolicy',?)",(old_policy,))
+        self.client.policy=old_policy
+        self.client.fail='pause second'
+        job=self.run_to_pause()
+        self.assertEqual(job['spec'].get('agentPolicy',check.G.source.V3),old_policy)
+        self.assertEqual(self.client.calls,2)
+        i=self.control.execute("select item from field_work").fetchone()[0]
+        def saved():
+            with closing(check.A.open_managed(i)) as worker:
+                return [(r[0],r[1]) for r in worker.execute("select id,response from requests where state='done' order by rowid")]
+        prior=saved()
+        self.assertEqual(len(prior),2)
+        self.client.fail=None
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod',upgradeAgent=True))
+        self.manager.tick(self.control)
+        self.assertEqual(saved()[:2],prior)
+        self.assertEqual(self.client.calls,5)
+        self.assertEqual(check.A.status(self.db,i)['agent_policy'],old_policy)
+        self.assertEqual(runs.activity(self.control)['runs'][0]['spec']['agentPolicy'],check.G.source.POLICY)
+        self.client.policy=check.G.source.POLICY
+        for _ in range(6):
+            self.manager.tick(self.control)
+            next_file=self.control.execute("SELECT item FROM field_work WHERE item!=?",(i,)).fetchone()
+            if next_file:
+                break
+        with closing(check.A.open_managed(next_file[0])) as worker:
+            self.assertEqual(check.S.packet(worker,next_file[0])['agent_policy'],check.G.source.POLICY)
+
+    def test_pause_drains_existing_turn_and_pins_provider(self):
+        self.manager.command(self.db,start())
+        self.client.fail='pause'
+        job=self.run_to_pause()
+        self.assertEqual(job['agentTokens'],dict(inputs=1000,outputs=300))
+        self.assertNotIn('classModel',job['editableModels'])
+        self.client.fail=None
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+        self.manager.tick(self.control)
+        self.assertEqual(self.client.calls,5)
+        self.assertEqual(self.control.execute("SELECT status FROM field_work").fetchone()[0],'staged')
+
+    def test_continuation_limit_counts_interrupted_original_and_survives_restart(self):
+        self.manager.command(self.db,start())
+        self.client.fail='pause second'
+        paused=self.run_to_pause()
+        resume=dict(action='resume',id=1,city='Ashdod')
+        for bad in (True,-1,1.5,'2',None):
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,dict(resume,reviewSnapshot=paused['updated'],reviewLimit=bad))
+        with self.assertRaisesRegex(ValueError,'Run changed'):
+            self.manager.command(self.db,dict(resume,reviewSnapshot=0,reviewLimit=2))
+        self.client.fail=None
+        self.manager.command(self.db,dict(resume,reviewSnapshot=paused['updated'],reviewLimit=2))
+        self.manager.tick(self.control)
+        self.assertEqual(self.client.calls,5)
+        self.manager.command(self.db,dict(resume,action='pause'))
+        self.manager.shutdown()
+        self.manager=runs.Manager(supervised_agent=True)
+        self.addCleanup(self.manager.shutdown)
+        self.assertEqual(runs.activity(self.control)['runs'][0]['reviewRemaining'],1)
+        self.manager.command(self.db,resume)
+        paused=self.run_to_pause()
+        self.assertEqual(paused['reviewRemaining'],0)
+        self.assertIn('limit reached',paused['message'])
+        self.assertEqual(self.control.execute('SELECT count(*) FROM field_work').fetchone()[0],2)
+        calls=self.client.calls
+        with self.assertRaisesRegex(ValueError,'limit'):
+            self.manager.command(self.db,resume)
+        # Simulate a crash after the last durable result but before the pause.
+        with self.control:
+            self.control.execute("UPDATE runs SET status='queued'")
+        again=self.run_to_pause()
+        self.assertEqual(self.client.calls,calls)
+        self.manager.command(self.db,dict(resume,reviewSnapshot=again['updated'],reviewLimit=0))
+        self.assertIsNone(runs.activity(self.control)['runs'][0]['reviewRemaining'])
+
+    def test_increase_while_last_document_finishes_then_extend_again(self):
+        self.manager.command(self.db,start())
+        self.client.fail='pause second'
+        paused=self.run_to_pause()
+        self.client.fail=None
+        resume=dict(action='resume',id=1,city='Ashdod')
+        self.manager.command(self.db,dict(resume,reviewSnapshot=paused['updated'],reviewLimit=1))
+        increase=dict(action='increaseLimit',id=1,city='Ashdod',previousLimit=1,additional=1)
+        for n in (True,0,-2,1.5,'2',None):
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,dict(increase,additional=n))
+        original=self.manager.unit
+        def finish(*args):
+            state=original(*args)
+            self.manager.command(self.db,increase)
+            with self.assertRaisesRegex(ValueError,'changed'):
+                self.manager.command(self.db,increase)
+            return state
+        with patch.object(self.manager,'unit',finish):
+            self.manager.tick(self.control)
+        job=runs.activity(self.control)['runs'][0]
+        self.assertEqual((job['status'],job['reviewRemaining']),('queued',1))
+        paused=self.run_to_pause()
+        self.assertEqual(paused['reviewRemaining'],0)
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,dict(increase,previousLimit=2))
+        calls=self.client.calls
+        self.manager.command(self.db,dict(resume,reviewSnapshot=paused['updated'],reviewLimit=1))
+        self.assertEqual(self.client.calls,calls)
+        paused=self.run_to_pause()
+        self.assertEqual(paused['reviewRemaining'],0)
+        self.assertEqual(runs.completed_reviews(self.control,1),3)
+        proposals=list(self.db.execute('SELECT item,signature FROM merge_proposals ORDER BY item'))
+        self.assertTrue(proposals)
+        self.manager.command(self.db,dict(action='deleteWork',id=1,city='Ashdod',targets={'1':'paused'},confirm=True))
+        self.assertEqual(runs.activity(self.control)['runs'],[])
+        self.assertEqual(proposals,list(self.db.execute('SELECT item,signature FROM merge_proposals ORDER BY item')))
+        self.assertEqual(runs.completed_reviews(self.control,1),3)
+
+    def test_group_continue_changes_only_requested_limits(self):
+        result=self.manager.command(self.db,dict(start(),cities=['Ashdod','Karmiel']))
+        self.assertEqual(len(result['ids']),2)
+        batch=result['batch']
+        self.manager.command(self.db,dict(action='pause',batch=batch))
+        jobs=runs.activity(self.control)['runs']
+        changes={str(j['id']):dict(reviewLimit=n,reviewSnapshot=j['updated']) for n,j in enumerate(jobs,1)}
+        resume=dict(action='resume',batch=batch)
+        with self.assertRaisesRegex(ValueError,'changed'):
+            self.manager.command(self.db,dict(resume,reviewLimits={**changes,'999':dict(reviewLimit=5)}))
+        self.assertTrue(all(j['status']=='paused' and j['reviewRemaining'] is None
+                            for j in runs.activity(self.control)['runs']))
+        self.manager.command(self.db,dict(resume,reviewLimits=changes))
+        for j in runs.activity(self.control)['runs']:
+            self.assertEqual(j['reviewRemaining'],changes[str(j['id'])]['reviewLimit'])
+        self.assertEqual(self.client.calls,0)
+
+    def test_failed_original_counts_towards_limit(self):
+        self.manager.command(self.db,start())
+        self.client.fail='pause'
+        paused=self.run_to_pause()
+        i=self.control.execute('select item from field_work').fetchone()[0]
+        with closing(L.connect(check.A.managed_path(i))) as worker,worker:
+            worker.execute("update requests set answer='{}' where state='done'")
+        self.client.fail=None
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod',reviewSnapshot=paused['updated'],reviewLimit=1))
+        self.assertEqual(self.run_to_pause()['reviewRemaining'],0)
+        self.assertEqual(L.get(self.db,'items',i)['stage'],'failed')
+        self.assertEqual(self.client.calls,1)
