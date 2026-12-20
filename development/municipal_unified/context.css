@@ -4,7 +4,7 @@
 body:has(.background) #depth{width:var(--article)}
 .crumbs{margin-inline-end:auto;color:var(--ink);font-size:17px;white-space:nowrap}
 .crumbs strong{font-weight:670}
-.crumbs button{padding:4px 2px;color:var(--brand);font-size:16px;font-weight:580;min-height:37px}
+.crumbs button{padding:4px 2px;color:var(--brand);font-size:16px;font-weight:580;min-height:37px;white-space:nowrap}
 .crumbs button:hover{text-decoration:underline;text-underline-offset:4px;background:none}
 .crumbs>svg{color:#8193aa;width:15px}
 #depth .go-deep{min-height:38px}
@@ -155,7 +155,7 @@ body:has(.background) #depth{width:var(--article)}
   .crumbs button,#depth .go-deep{font-size:15px;min-height:36px;padding-inline:3px}
   #depth .go-deep{padding:5px 10px}
   #depth .item-actions button{padding:4px 6px;min-width:34px}
-  #depth .item-actions button span{display:none}
+  #depth .item-actions button:not(.all-questions) span,#depth .all-questions svg:last-child{display:none}
   #page.background,body:has(.background) #depth{max-width:680px}
   .overview{--gutter:17px;--space:17px;border-radius:var(--round)}
   .overview .columns,.overview .takeaways{grid-template-columns:minmax(0,1fr)}
@@ -192,6 +192,7 @@ body:has(.background) #depth{width:var(--article)}
   .fund-path>svg{transform:rotate(-90deg);margin-inline-start:10px}
 }
 @media(max-width:500px){
+  #depth .all-questions svg:first-child{display:none}
   .crumbs{font-size:14px;gap:3px}
   .crumbs button,#depth .go-deep{font-size:14px}
   #depth .go-deep{padding-inline:8px}
@@ -202,6 +203,7 @@ body:has(.background) #depth{width:var(--article)}
 }
 @media(max-width:370px){
   .crumbs button,#depth .go-deep,.crumbs{font-size:13px}
+  .crumbs button{padding-inline:1px}
   .crumbs{gap:1px}
   #depth{gap:2px}
   #depth .item-actions button{padding:2px;min-width:30px}

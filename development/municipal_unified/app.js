@@ -93,7 +93,9 @@ const shareButton=button("share",ic("share")+"<span>שיתוף</span>","soft sha
   'aria-label="שיתוף" title="שיתוף תמונת מצב" aria-haspopup="dialog" aria-controls="share"');
 function itemActions(info,level) {
   return `<div class="item-actions">
-    ${level===3?"":button("map",ic("pin")+"<span>מפה</span>","tiny map-link",'aria-label="הצגה במפה" title="מפה"')}
+    ${level===3?button("all-questions",ic("talk")+"<span>כל השאלות</span>"+ic("down"),"tiny all-questions",
+      'aria-label="כל השאלות" title="כל השאלות" aria-expanded="false" disabled'):
+      button("map",ic("pin")+"<span>מפה</span>","tiny map-link",'aria-label="הצגה במפה" title="מפה"')}
     ${followButton(info.row)}</div>`;
 }
 function depthBar(t,info){
@@ -538,7 +540,7 @@ function toolbar(t,modal) {
     ${button("saved",ic("bookmark")+"<span>מעקב</span>"+dot,"soft watches",'aria-label="מעקב" title="מעקב"'+(t.browse==="saved"?' aria-current="page"':''))}
     ${canIdentify(t)?identityButton():""}</div>`;
   const strip=layerOf(t)===3?"":`<nav class="strip" aria-label="נושאים ושאלות פתוחים">
-    ${tabs.map((item,index)=>tabButton(item,index)).join("")}
+    ${tabs.map(item=>tabButton(item)).join("")}
     ${button("new",ic("plus"),"add-tab",'aria-label="פתיחת לשונית חדשה" title="לשונית חדשה"')}
     ${button("topics-list",ic("list")+tabs.length,"topics-list",`aria-label="כל הנושאים הפתוחים (${tabs.length})" aria-haspopup="dialog" aria-controls="open-topics"`)}
   </nav>`;
@@ -546,20 +548,20 @@ function toolbar(t,modal) {
     ${search}${tools}</div>${strip}`;
 }
 const connections=$("#connections");
-function tabButton(item,index,full=false){
+function tabButton(item,full=false){
   const title=esc(item.near?.label||rowOf(item)?.brief?.title||caption(item)),id=esc(item.uid),selected=item===active;
   const name=full?title:esc(tabTitle(item));
-  return `<div class="tab${selected?" selected":""}${index===0?" pinned":""}">
+  return `<div class="tab${selected?" selected":""}">
     ${button("pick",tabIcon(item)+`<span>${name}</span>`,selected?"current":"",
       `data-key="${id}" title="${title}" aria-label="${title}"`+(selected?' aria-current="page"':""))}
-    ${index===0?"":button("remove",ic("close"),"tab-close",`data-key="${id}" aria-label="סגירת ${title}" title="סגירת הלשונית"`)}
+    ${tabs.length===1?"":button("remove",ic("close"),"tab-close",`data-key="${id}" aria-label="סגירת ${title}" title="סגירת הלשונית"`)}
   </div>`;
 }
 function showTopics(full=false){
   topicList.innerHTML=`<header><h2 id="topics-title">נושאים פתוחים</h2>
     ${button("dismiss-topics",ic("close"),"close",'aria-label="סגירה"')}</header>
     ${full?`<p>כבר פתוחות ${tabLimit} לשוניות. כדי לפתוח לשונית חדשה, סגרו אחת מהן.</p>`:""}
-    ${tabs.map((item,index)=>tabButton(item,index,true)).join("")}`;
+    ${tabs.map(item=>tabButton(item,true)).join("")}`;
   topicList.showModal();
 }
 topicList.onclose=()=>topicList.replaceChildren();
@@ -611,6 +613,9 @@ function clearPopup() {
 function openInfo(options) {
   if(panel.open||!options.opener?.getClientRects().length)return;
   requests.dismiss();
+  const mapRoot=options.opener.id==="near-info"?"#near-figure":options.opener.id==="map-info"?"#map-canvas":null;
+  const credit=mapRoot&&$(mapRoot+" .map-attribution");
+  if(credit?.querySelector("a:not([hidden])"))options.body.append(credit.cloneNode(true));
   popup=options;
   renderModal();
   return closeModal;
@@ -965,6 +970,7 @@ function action(target) {
       if(layerOf(t)===2&&depth.contains(target))return visit(key,3);
       return;
     case "retry-desk":desk.stop();return desk.show(t,infoOf(t));
+    case "all-questions":requests.dismiss();return desk.toggleQuestions();
     case "directory":return directoryTab({browse:"discover"});
     case "account":return openAccount();
     case "share":{
@@ -981,7 +987,7 @@ function action(target) {
     case "pick":if(topicList.open)topicList.close();return pick(key);
     case "remove": {
       const i=tabs.findIndex(tab=>tab.uid===key);
-      if(i<=0)return;
+      if(i<0||tabs.length===1)return;
       if(topicList.open)topicList.close();
       capture();
       const [removed]=tabs.splice(i,1);
@@ -1083,6 +1089,14 @@ async function loadMap() {
 async function start() {
   watchSourceLinks(document);
   $("#near-tools").insertAdjacentHTML("afterbegin",town);
+  const nearInfo=$("#near-info");
+  nearInfo.innerHTML=ic("info");
+  nearInfo.onclick=()=>{
+    const body=document.createElement("div");
+    body.className="place-notes";
+    body.textContent=$("#near-status").textContent;
+    openInfo({opener:nearInfo,label:"מידע על המפה",title:"מפת "+c.name,icon:"info",body});
+  };
   c=await load();
   refs=sources(c);
   views=layers(c,refs,{sourceList,detailStory,brief});

@@ -1,11 +1,19 @@
 /* The Reader owns the palette, typography, panel sizes, timeline and compact
    navigation. Only its outer header and duplicate subject actions live outside. */
 html body.reader,html body.reader #rag-dashboard#rag-dashboard{--header:0px!important}
-html body.reader #rag-dashboard#rag-dashboard :is(.SearchHeader,.rq-decision-actions,.r-share){display:none!important}
+/* The outer toolbar triggers the Reader's own question menus. */
+html body.reader #rag-dashboard#rag-dashboard .SearchHeader{display:contents!important}
+html body.reader #rag-dashboard#rag-dashboard .SearchHeader>:not(.pt-question-header,.layoutEmptyQuestions),
+html body.reader #rag-dashboard#rag-dashboard :is(.r-questions,.rq-decision-actions,.r-share){display:none!important}
+html body.reader #rag-dashboard#rag-dashboard .pt-question-header{position:absolute;width:0;height:0;z-index:50}
 html body.reader #rag-dashboard#rag-dashboard .dashboardGrid{padding:0!important}
 #layout-govmap{isolation:isolate}
-/* Keep the controls for comparing places, stepping through dates and retrying a failed map. */
-#narrative-map[data-map-render=rendered] .pt-decision-map[data-mode=selected]:not(:has(.pt-map-actions>:not(.pt-map-retry,.pt-map-why))){display:none!important}
+/* Keep archive warnings in view and show provider links in map information. */
+#narrative-map .map-attribution a,
+#narrative-map .map-attribution:not(:has(span:not(:empty))){display:none}
+#protocol-map-info .map-attribution{font:inherit;background:none;text-align:end;height:auto}
+/* Resizing restarts rendering. Keep the same rows during loading and after paint. */
+#narrative-map:not([data-map-render=fallback],[data-map-render=unavailable]) .pt-decision-map[data-mode=selected]:not(:has(.pt-map-actions>:not(.pt-map-retry,.pt-map-why))){display:none!important}
 html body.reader #rag-dashboard#rag-dashboard .layoutReading:has(.layoutPanelToggle[aria-expanded=false]) :is(.u-document,.u-sources){display:none}
 html body.subject-mode #rag-dashboard#rag-dashboard .mainCivicWorkspace>:not(.u-case),
 html body.subject-mode #rag-dashboard#rag-dashboard .layoutReading>:not(.layoutPanelToggle,.u-sources){display:none!important}

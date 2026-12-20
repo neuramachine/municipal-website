@@ -109,10 +109,11 @@ async function check(engine,width,height){
     else{
       assert.ok(await get("#top .strip .add-tab").isVisible());
       assert.equal(await get("#top .add-tab").innerText(),"");
-      assert.ok(await get("#top .strip .pinned:first-child").isVisible());
-      assert.equal(await get("#top .pinned .tab-close").count(),0);
+      const tabCount=await get("#top .strip .tab").count();
+      assert.ok(tabCount>=1);
+      assert.equal(await get("#top .tab-close").count(),tabCount===1?0:tabCount);
       assert.ok(await get("#top .tab.selected").isVisible());
-      assert.equal(await get("#top .tab .tab-icon").count(),await get("#top .tab-close").count()+1);
+      assert.equal(await get("#top .tab .tab-icon").count(),tabCount);
     }
   };
   async function searchSuggestions(root="#top"){
@@ -204,7 +205,7 @@ async function check(engine,width,height){
     await goto("");await rendered("#near-map");await screen(1);
     assert.equal(await get("#top textarea").getAttribute("placeholder"),"מה תרצו לדעת?");
     assert.equal(await get("#top .tab").count(),1);
-    assert.equal(await get("#top .pinned").innerText(),"בסביבה שלי");
+    assert.equal(await get("#top .tab").innerText(),"בסביבה שלי");
     assert.doesNotMatch(await get("#near-tools").innerText(),/בסביבה שלי/);
     assert.match(await get("#near-hint").innerText(),/בחרו נקודה/);
     assert.equal(await get("#browse").isVisible(),false);
@@ -240,7 +241,7 @@ async function check(engine,width,height){
     assert.ok(smaller[0]<before[0]);
     assert.equal(await selectedGroup(),"places");
     await click("#top .add-tab");await screen(1);await rendered("#near-map");
-    assert.equal(await get("#top .tab-close").count(),1);
+    assert.equal(await get("#top .tab-close").count(),2);
     assert.ok(await get("#reader-home:not(.picked)").isVisible());
     assert.equal(await get("#radius").inputValue(),"500");
     assert.equal(await get("#near-results").isVisible(),false);
@@ -379,6 +380,19 @@ async function check(engine,width,height){
     assert.doesNotMatch(permit.payload,/נספרו פעמיים/);
     assert.equal(permit.url.searchParams.get("study"),"2");await unshare();
     assert.equal(await d("#narrative-timeline-detail").getAttribute("data-episode-id"),school);
+    const allQuestions=get("#depth .item-actions .all-questions");
+    await allQuestions.click();
+    await inside(".pt-question-header details[open] .pt-subject-choice");
+    const menuEntry=d(".pt-question-header details[open] .layoutQuestion[data-menu-kind=question]:visible").first();
+    const menuTitle=await menuEntry.innerText();
+    await menuEntry.click();
+    await d("#pt-dialog[open]").waitFor();
+    assert.equal(await d("#pt-dialog-title").innerText(),menuTitle);
+    assert.equal(await allQuestions.getAttribute("aria-expanded"),"false");
+    await inside("#pt-dialog .qaClose");
+    await d("#pt-dialog[open]").waitFor({state:"hidden"});
+    assert.equal(await d("#narrative-timeline-detail").getAttribute("data-episode-id"),school);
+    assert.equal(new URL(p.url()).searchParams.get("record"),school);
     if(mobile){
       await inside('[data-section="discovery"]');await d("#layout-compact-drawer").waitFor();
       await d(".layoutDiscovery").waitFor();
@@ -412,6 +426,14 @@ async function check(engine,width,height){
     const deepMap=await share(/עיון מעמיק · מפה/);
     await mapInExport();
     assert.equal(deepMap.url.searchParams.get("panel"),"map");await unshare();
+    // The provider redraws on resize. A row toggled by render status used to
+    // resize the viewport every 220 ms even when nobody touched the map.
+    assert.equal(await d("#layout-govmap").evaluate(frame=>new Promise(resolve=>{
+      const heights=new Set();
+      const observer=new ResizeObserver(()=>heights.add(frame.clientHeight));
+      observer.observe(frame);
+      setTimeout(()=>{observer.disconnect();resolve(heights.size);},750);
+    })),1,"map height should settle");
     await inside(mobile?".rm-open-decision:visible":".rm-return:visible");
     await inside('.r-progress');await mode("progress");
     const progress=await share(/ציר התקדמות/);
@@ -807,6 +829,8 @@ async function check(engine,width,height){
       await click(".feed-switch [data-key=stories]");await screen(2);
     }
     assert.ok(await get(".featured").isVisible());
+    assert.ok(await get(".featured .tile").last().evaluate(tile=>
+      Math.abs(tile.getBoundingClientRect().bottom-tile.closest("#story").getBoundingClientRect().bottom)<2));
     assert.match(await get(".featured h2").innerText(),/שאלה אחת, כמה החלטות/);
     assert.deepEqual(await get(".featured .tile small").allTextContents(),["3 החלטות קשורות","3 החלטות קשורות","5 החלטות קשורות"]);
     await click('#story [data-key="insight:seniors"]');await screen(2);
@@ -938,7 +962,7 @@ async function check(engine,width,height){
     assert.equal(await get("#top .tab").count(),10);
     await click("#top .add-tab");await get("#open-topics[open]").waitFor();
     assert.equal(await get("#open-topics .tab").count(),10);
-    assert.equal(await get("#open-topics .tab-close").count(),9);
+    assert.equal(await get("#open-topics .tab-close").count(),10);
     await click("#open-topics .close");
     const draft="שאלת בדיקה כשכל הלשוניות פתוחות";
     const sent=asks.length;
@@ -959,8 +983,14 @@ async function check(engine,width,height){
     }
     await click("#top .add-tab");await screen(1);
     assert.equal(await get("#top .tab").count(),10);
-    await click("#top .pinned button");await screen(1);
-    assert.ok(await get("#top .pinned.selected").isVisible());
+    await click("#top .tab:first-child [data-do=pick]");await screen(1);
+    const firstTab=get("#top .tab:first-child");
+    const firstId=await firstTab.locator("[data-do=pick]").getAttribute("data-key");
+    await click("#top .discover");await screen(2);
+    await firstTab.locator(".tab-close").click();
+    await get(`#top .tab [data-key="${firstId}"]`).first().waitFor({state:"detached"});
+    assert.equal(await get("#top .tab").count(),9);
+    await screen(1);
     assert.deepEqual(errors,[]);
     console.log(engine.name(),width,height,"passed",before);
   }catch(e){

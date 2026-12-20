@@ -61,6 +61,7 @@ export function investigation(c,views,{action,visit,save,current}){
     s.frame.classList.add("ready");
     s.frame.inert=false;
     $("#top .share").disabled=false;
+    syncQuestions();
     s.frame.contentWindow.requestAnimationFrame(()=>{
       if(!s.frame.isConnected)return;
       const pane=doc.querySelector(".mainCivicWorkspace");
@@ -235,8 +236,40 @@ export function investigation(c,views,{action,visit,save,current}){
     p.page=page;
     views.drawPreview(state.t,state.info,preview());save();
   }
+  function syncQuestions(){
+    const button=$("#depth .all-questions");
+    if(!button)return;
+    button.disabled=!state?.ready||!state.questions;
+    button.setAttribute("aria-expanded",state?.questions?.getAttribute("aria-expanded")||"false");
+  }
+  function toggleQuestions(){
+    if(state?.ready)state.questions?.click();
+  }
+  function bindQuestions(s){
+    const toggle=s.questions=s.doc.querySelector(".pt-question-header .r-questions");
+    if(!toggle)return;
+    // The bottom navigation links to the full Discovery list.
+    const directory=s.doc.querySelector(".r-mobile-questions");
+    if(directory){
+      directory.querySelector("svg").replaceWith(s.root.readerIcon("list"));
+      directory.querySelector("span").textContent="רשימת שאלות";
+    }
+    const watch=new MutationObserver(syncQuestions);
+    watch.observe(toggle,{attributes:true,attributeFilter:["aria-expanded"]});
+    s.abort.signal.addEventListener("abort",()=>watch.disconnect());
+    // Events in the outer header don't reach the Reader's dismissal handlers.
+    const outside=e=>{
+      if(!e.target.closest(".all-questions,#investigation")&&toggle.getAttribute("aria-expanded")==="true")toggle.click();
+    };
+    for(const name of ["pointerdown","focusin"])document.addEventListener(name,outside,{signal:s.abort.signal});
+    s.doc.addEventListener("keydown",e=>{
+      if(e.key==="Escape"&&toggle.getAttribute("aria-expanded")==="true")
+        $("#depth .all-questions")?.focus({preventScroll:true});
+    },true);
+  }
   function bind(s){
     const {doc,info,root}=s;
+    bindQuestions(s);
     const run=b=>{
       const a=b.dataset.do, p=s.t.preview;
       if(a==="study"){
@@ -265,6 +298,20 @@ export function investigation(c,views,{action,visit,save,current}){
     };
     doc.addEventListener("click",e=>{
       if(!selected(s))return;
+      if(e.target.closest('[aria-controls="protocol-map-info"]')){
+        const body=doc.querySelector("#protocol-map-info .protocolMapInfoBody");
+        const credit=doc.querySelector("#narrative-map .map-attribution");
+        body.querySelector(".map-attribution")?.remove();
+        if(credit?.querySelector("a:not([hidden])"))body.append(credit.cloneNode(true));
+      }
+      // A subject has no decision panel to host a docked answer.
+      const link=!info.record&&e.target.closest(".pt-question-header [data-menu-kind]");
+      if(link&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+        const key=link.dataset.menuKind+":"+link.dataset.menuId;
+        if(c.items.has(key)){
+          e.stopImmediatePropagation();e.preventDefault();toggleQuestions();visit(key);return;
+        }
+      }
       const nav=e.target.closest('[data-section="search"],.municipalityBrand,.r-mobile-questions');
       if(nav){
         e.stopImmediatePropagation();e.preventDefault();
@@ -274,7 +321,8 @@ export function investigation(c,views,{action,visit,save,current}){
       const b=e.target.closest(".u-case [data-do],.u-analysis [data-do],.u-sources [data-do],.u-note [data-do],.u-read");
       if(b){e.stopImmediatePropagation();e.preventDefault();run(b);return;}
       const card=e.target.closest('.nStoryChoice[data-item-kind="record"]');
-      if(card&&c.records.has(card.dataset.itemId)&&card.dataset.itemId!==info.record?.id){
+      // Reader also clicks cards internally to preview a question's decision.
+      if(card&&e.isTrusted&&c.records.has(card.dataset.itemId)&&card.dataset.itemId!==info.record?.id){
         e.stopImmediatePropagation();e.preventDefault();openRecord(s,card.dataset.itemId);
       }
     },true);
@@ -325,7 +373,7 @@ export function investigation(c,views,{action,visit,save,current}){
   }
   function show(t,info){
     $("#top .share").disabled=!state?.ready||state.t!==t;
-    if(state?.t===t&&state.frame.isConnected)return;
+    if(state?.t===t&&state.frame.isConnected)return syncQuestions();
     stop();
     const frame=document.createElement("iframe");
     const s=state={t,info,frame,module:import("/progress-timeline/timeline.js?v=119"),abort:new AbortController()};
@@ -345,7 +393,10 @@ export function investigation(c,views,{action,visit,save,current}){
       attach(s);
       s.surface?.refresh();
       const record=new URL(e.data.href).searchParams.get("record");
-      if(s.ready&&id&&record&&id!==record)openRecord(s,record);
+      // A menu answer temporarily selects its supporting decision inside the Reader.
+      // Let Close restore the original record without replacing the whole frame.
+      if(s.ready&&id&&record&&id!==record&&!s.navigation.fromQuestionMenu()&&
+          !s.doc.querySelector("#question-answer-dialog[open]"))openRecord(s,record);
     },options);
     s.timer=setTimeout(()=>error(s),20000);
     host.innerHTML=`<div class="wait" role="status">${ic("book")}טוענים את ההחלטות והמסמכים…</div>`;
@@ -362,5 +413,5 @@ export function investigation(c,views,{action,visit,save,current}){
     if(!c.items.has(key))return t;
     return {...t,key,desk:null,preview:null,moment:undefined,embedded:true};
   }
-  return {show,stop,snapshot,inspected};
+  return {show,stop,snapshot,inspected,toggleQuestions};
 }

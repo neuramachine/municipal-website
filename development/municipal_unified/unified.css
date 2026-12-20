@@ -97,7 +97,7 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
 #top .tab button[data-do=pick]{min-height:38px;line-height:1.2;padding:2px 6px;gap:5px;flex:1 1 auto;font-size:14.5px}
 #top .tab .tab-icon{width:23px;height:23px}
 #top .tab span{display:-webkit-box;white-space:normal}
-#top .tab.pinned button{padding-inline:12px}
+#top .tab:not(:has(.tab-close)) button{padding-inline:12px}
 @media(min-width:801px){
   #top .strip:has(.tab:nth-child(7)) .tab{flex:0 1 160px}
   #top .strip:has(.tab:nth-child(7)) .tab-icon{display:none}
@@ -153,13 +153,20 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
 #near-map,#map{isolation:isolate}
 #map-canvas{display:flex;flex-direction:column}
 #map{position:static;flex:1 1 0;min-height:0}
-#map-canvas .map-attribution{justify-content:center;flex-wrap:wrap;margin:1px 6px;line-height:1.4}
+/* Credits are available in map information. Keep archive notices and recovery visible. */
+:is(#map-canvas,#near-figure) .map-attribution a,
+:is(#map-canvas,#near-figure) .map-attribution:not(:has(span:not(:empty))),
+#near-figure .mapfoot:has(#near-retry[hidden]){display:none}
+#near-info{position:absolute;inset-inline-start:12px;bottom:12px;width:36px;min-height:36px;
+  padding:0;background:white;color:var(--ink);border:1px solid var(--edge);box-shadow:0 2px 6px #233b5e20}
+#near-info:hover{background:var(--tint);color:var(--brand)}
+#near-figure:has(#near-retry:not([hidden])) #near-info{display:none}
+#info-body .map-attribution{margin-top:12px;font-size:15px;justify-content:flex-end;flex-wrap:wrap}
 #near-figure::before{content:"טוענים את המפה…";position:absolute;inset:0;display:grid;place-items:center;z-index:-1;color:var(--sub)}
 #near-map{border-radius:0 0 var(--round) var(--round);border-color:#cfd8e6}
 #near-figure .mapfoot{font-size:14px;min-height:36px;margin:0 3px 3px;color:var(--sub)}
 #near-figure .mapfoot button{font-size:14px}
 #near-figure .map-attribution{margin-top:3px;flex-wrap:wrap}
-#near-figure .map-attribution a{white-space:nowrap}
 .split #near-layout{gap:12px;grid-template-columns:clamp(350px,32%,490px) minmax(0,1fr)}
 #near-layout aside{border-radius:0 0 var(--round) var(--round);margin-bottom:14px;padding:20px 22px;background:var(--paper)}
 #near-results h2{color:var(--heading);font-weight:680}
@@ -222,6 +229,10 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
 .item-actions .map-link{color:var(--sub)}
 .item-actions .save{background:var(--tint);border-color:transparent;color:var(--brand);font-weight:600}
 .item-actions .save:is(:hover,[aria-pressed=true]){background:#dfdaf7}
+.item-actions .all-questions{background:var(--paper);border-color:#cec9eb;color:var(--brand);font-weight:620}
+.all-questions svg:last-child{width:15px;height:15px}
+.item-actions .all-questions:is(:hover,[aria-expanded=true]){background:var(--tint);border-color:#afa5dc}
+.all-questions[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
 .eyebrow .item-actions .map-link{display:none}
 #page .tag,#page .kicker{font-size:15px;line-height:1.35}
 .brief .kicker{padding:0;background:none;color:var(--brand);font-weight:650}
@@ -284,10 +295,17 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
 .news .choice svg{width:16px;color:#8091ac}
 .news .choice+.choice{border-top:1px solid var(--soft)}
 .news .choice:hover svg{color:var(--brand)}
-.featured{margin-top:clamp(6px,1.4dvh,16px)}
+#story:has(.featured):is(:not(.by-feed),:has([data-key=stories][aria-pressed=true])){
+  display:flex;flex-direction:column}
+#story:has(.featured)>:not(.featured){flex:none}
+.featured{display:flex;flex-direction:column;flex:1;margin-top:clamp(6px,1.4dvh,16px)}
 .feed-switch{display:none}
-#page .featured .tiles{margin-top:5px;gap:10px}
-#page .featured .tile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:11px 16px;align-content:start}
+@media(min-width:801px) and (min-height:650px){
+  .by-feed .featured .tile .teaser{display:-webkit-box;grid-column:1/-1;overflow:hidden;
+    -webkit-box-orient:vertical;-webkit-line-clamp:3;font-size:16px;line-height:1.35}
+}
+#page .featured .tiles{flex:1;grid-auto-rows:1fr;margin-top:5px;gap:10px}
+#page .featured .tile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:11px 16px;align-content:center}
 .featured .tile strong{grid-column:1/-1;font-size:17px;line-height:1.3}
 .featured .tile small{grid-column:2;grid-row:1;align-self:center;margin:0;font-size:14px}
 .featured .tile .teaser,.featured .tile-top>svg{display:none}
@@ -639,12 +657,12 @@ dialog,#panel[open]{border-radius:15px}
   .search-field .solid svg{width:20px;height:20px}
   .search-field textarea,.search-field textarea::placeholder{font-size:18px;line-height:22px;letter-spacing:0}
   #top .tab{max-width:165px}
-  #top .tab.pinned{max-width:40vw}
+  #top .tab:first-child{max-width:40vw}
   #top .tab button[data-do=pick]{min-height:39px;font-size:14px;padding:2px 3px;gap:4px}
   #top .strip:has(.tab:nth-child(3)) .tab-icon{display:none}
   #top .tab .tab-close{min-height:36px}
-  #top .strip:has(.tab:nth-child(3)) .tab:not(.pinned,.selected){display:none}
-  #top .strip:has(.tab:nth-child(3)) .pinned.selected+.tab{display:flex}
+  #top .strip:has(.tab:nth-child(3)) .tab:not(:first-child,.selected){display:none}
+  #top .strip:has(.tab:nth-child(3)) .tab:first-child.selected+.tab{display:flex}
   #top .strip:has(.tab:nth-child(3)) .topics-list{display:flex;flex:none;margin-inline-start:auto}
   .search .suggestions{max-height:min(54dvh,440px);padding:10px}
   #top .suggestions .choice{font-size:16px}
