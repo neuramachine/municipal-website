@@ -437,3 +437,16 @@ input[data-select-review]{margin:0 9px 0 0;vertical-align:middle;width:17px;heig
 #docCities .panel{max-height:85dvh;overflow:auto}
 #manualMode:not(:empty){margin:-5px 0 16px 25px}
 @media(max-width:790px){#docCities{flex:1}#docCities .panel{left:0;right:auto}}
+.scanPanel .scanBody{padding:14px;border:1px solid #cbded8;border-radius:12px;background:#f7faf9}
+.scanPanel .scanBody>*+*,.scanPanel .scanFind>*+*{margin-top:10px}
+.scanPanel .scanStatus{font-size:.93rem;overflow-wrap:anywhere}
+.scanPanel input,.scanPanel select{max-width:100%;min-width:0}
+.scanPanel input{width:100%;margin-top:6px}
+.scanPanel .readingLink{display:inline-block}
+.scanPanel [hidden],label:has(>input[id$="WorkflowOcr"])[hidden],label:has(>input[id$="WorkflowPaidOcr"])[hidden]{display:none!important}
+.scanPanel .pageControls select{width:auto;flex:1 1 95px}
+.scanPanel .pageControls button{flex:0 0 auto}
+.scanPanel .scanPaid{border-top:1px solid var(--line);padding:12px 0 4px}
+.scanPanel .scanPaid summary{font-weight:650;cursor:pointer;color:#006651}
+.scanPanel .scanPaid .runGrid{grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));margin:12px 0}
+.scanPanel .scanPaid small{display:block;margin-bottom:10px}

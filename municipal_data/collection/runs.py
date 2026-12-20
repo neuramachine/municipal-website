@@ -19,6 +19,8 @@ import collect
 import console_log
 import intake
 import ledger as L
+import local_ocr
+import ocr_review
 import scope
 import verification
 import review
@@ -29,7 +31,7 @@ from batch_candidate import approval, collection_run as fields
 MAX_WORKERS = 8
 DEFAULT_WORKERS = 4
 
-SCHEMA = fields.SCHEMA + """
+SCHEMA = fields.SCHEMA + ocr_review.SCHEMA + """
 CREATE TABLE IF NOT EXISTS desk_settings(name TEXT PRIMARY KEY,value INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS runs(
  id INTEGER PRIMARY KEY,city TEXT NOT NULL,spec TEXT NOT NULL,status TEXT NOT NULL,
@@ -108,6 +110,9 @@ def enable(key,ledger):
         p.rename(dest/(p.name+'-'+str(time.time_ns())))
 
 def class_reserve(spec):
+    if spec.get('paidOcr'):
+        # Even signed-in classification needs an explicit shared API allowance for scans.
+        return 1
     if 'classify' not in spec.get('lanes',[]) or codex_review.agent(spec['classModel']):
         return 0
     if spec.get('fieldReview'):
@@ -221,6 +226,10 @@ def batch_budget(db,batch):
         cost,inflight,_,_=class_usage(db,batch=batch)
         held+=inflight
         spent+=cost
+    scan=db.execute("""SELECT coalesce(sum(spent),0),coalesce(sum(held),0)
+        FROM scan_calls JOIN batches USING(run) WHERE batch=?""",(batch,)).fetchone()
+    spent+=scan[0]
+    held+=scan[1]
     return dict(limit=limit,spent=spent,held=held,left=max(0,limit*10_000_000-spent-held),editable=editable)
 
 def adjust_budget(db,body):
@@ -709,6 +718,12 @@ def activity(db,city='',ident=0):
         job['charges']=run_costs.breakdown(db,job['id'],job['spec'],plan,charges)
         if class_reserve(job['spec']):
             cost,_,i,o=charges
+            if codex_review.agent(job['spec'].get('classModel')):
+                i=o=0  # Signed-in classification is accounted for separately.
+            scan=job['charges']['stages'].get('ocr',{})
+            cost+=scan.get('usd',0)
+            i+=scan.get('apiInputs',0)
+            o+=scan.get('apiOutputs',0)
             job['estimate']+=cost/1e9
             job['input_tokens']=(job['input_tokens'] or 0)+i
             job['output_tokens']=(job['output_tokens'] or 0)+o
@@ -757,6 +772,9 @@ def activity(db,city='',ident=0):
         usage[field]+=count
     for field,count in zip(('calls','inputs','outputs'),db.execute(
             'SELECT sum(calls),sum(inputs),sum(outputs) FROM field_work').fetchone()):
+        usage[field]+=count or 0
+    for field,count in zip(('calls','inputs','outputs'),db.execute(
+            'SELECT count(inputs),sum(inputs),sum(outputs) FROM scan_calls').fetchone()):
         usage[field]+=count or 0
     # Deleted entries stay searchable without recalculating their document
     # counts or taking places in the 500 recent results.
@@ -893,6 +911,7 @@ class Manager:
         self.keys = {}
         self.retries = {}
         self.verifier=verification.Verifier(database)
+        self.scans=local_ocr.Indexer()
         self.codex_batch=codex_batch.Batch()
         with closing(database()) as db, db:
             db.executescript(SCHEMA+console_log.SCHEMA)
@@ -973,6 +992,7 @@ class Manager:
     def start(self):
         if self.field_worker or self.field_runs or self.supervised_agent:
             self.check_worker(startup=True)
+        self.scans.start()
         # Idle threads wait on the condition. Lowering the cap lets active steps finish.
         for n in range(MAX_WORKERS):
             thread=threading.Thread(target=self.loop,name=f'municipal-run-{n+1}',daemon=True)
@@ -989,6 +1009,7 @@ class Manager:
         deadline=time.monotonic()+6
         for thread in self.threads+([self.verifier.thread] if self.verifier.thread else []):
             thread.join(max(0,deadline-time.monotonic()))
+        self.scans.close()
         self.codex_batch.release(shutdown=True)
 
     def check_workflow(self,spec):
@@ -1313,7 +1334,7 @@ class Manager:
         return dict(changed=changed,skipped=skipped)
 
     def pending(self,db):
-        pending=self.verifier.reserve
+        pending=self.verifier.reserve+self.scans.reserved()
         batches=set()
         for row in db.execute("""SELECT id,spec,batch FROM runs JOIN batches ON run=id
             WHERE status IN ('queued','paused','waiting','running','pausing')"""):
@@ -1326,6 +1347,19 @@ class Manager:
                 pending+=pending_credit(db,row['batch'])
                 batches.add(row['batch'])
         return pending
+
+    def scan(self,ledger,body):
+        if 'paidOcr' not in body:
+            return self.scans.submit(ledger,body)
+        L.require(body['paidOcr'] is True and body.get('shareOriginals') is True,
+                  'Confirm public scan sharing and paid OCR.')
+        cents=body.get('budgetCents')
+        L.require(type(cents) is int and 1<=cents<=100000,'Enter an OCR limit from $0.01 to $1,000.')
+        with self.lock,closing(database()) as db:
+            L.require(not self.closed,'Desk is shutting down')
+            key=api_plan.authorize(body,cents+self.pending(db))
+            grant=ocr_review.Grant(key,body.get('grantUntil'),cents=cents)
+            return self.scans.submit(ledger,body,grant)
 
     def command(self,ledger,body):
         action = body.get('action')
@@ -1420,6 +1454,9 @@ class Manager:
             if spec.get('archiveMode','manual')!='manual':
                 L.require(body.get('authorizeArchive')==spec['archiveMode'] and spec.get('agentReview'),
                           'Confirm automatic archiving for this collection.')
+            if spec.get('paidOcr'):
+                L.require(body.get('allowPaidOcr') is True and local_ocr.installed(),
+                          'Confirm paid scan checks and verify the local OCR installation.')
             if spec.get('webProvider'):
                 L.require(body.get('allowSearch')==spec['webProvider'],'Confirm the external search provider.')
                 web_discovery.key(spec['webProvider'])
@@ -1574,6 +1611,36 @@ class Manager:
                     if not self.closed:
                         self.changed.wait(delay)
 
+    def finish_scans(self,db,ledger,job):
+        """Use the remaining allowance after classification. Scans never change a review result."""
+        ident=job['id']
+        rows=db.execute("""SELECT item,sha FROM field_work f WHERE run=? AND status='staged'
+            AND NOT EXISTS (SELECT 1 FROM steps WHERE run=f.run AND lane='ocr' AND ref=f.item AND status='ok')
+            ORDER BY item""",(ident,)).fetchall()
+        partial=0
+        for item,sha in rows:
+            L.running()
+            try:
+                source=L.get(ledger,'items',item)
+                if not (source['media'] or '').startswith('application/pdf') or source['step'] not in ('merge','done'):
+                    continue
+                with db:
+                    # A pause or stop can arrive between fetching the item and updating progress.
+                    active=db.execute("UPDATE runs SET message=?,updated=? WHERE id=? AND status='running'",
+                                      (f'Checking scanned pages for #{item}',time.time(),ident))
+                    if not active.rowcount:
+                        break
+                grant=ocr_review.Grant(self.keys[ident],job['spec']['grantUntil'],run=ident,item=item)
+                result=self.scans.collection(ledger,item,sha,grant)
+            except Exception as exc:
+                result=dict(state='failed',note=str(exc)[:240])
+            L.running()
+            done=result['state']=='finished'
+            partial+=int(not done)
+            with db:
+                log(db,job,'ocr',item,'Scan search','ok' if done else 'partial',result)
+        return partial
+
     def tick(self,db):
         self.codex_batch.release()
         job = self.claim(db)
@@ -1587,6 +1654,10 @@ class Manager:
         try:
             with closing(L.ledger()) as ledger:
                 status,reason,due = self.unit(db,ledger,job)
+                partial=0
+                if job['spec'].get('paidOcr') and (status in ('finished','limit') or
+                        status=='paused' and job['spec'].get('_pauseAfterReview') and not cancel.is_set()):
+                    partial=self.finish_scans(db,ledger,job)
                 if status=='finished' and 'file' in job['spec']['lanes']:
                     summary,reasons=link_outcomes(db,ledger,job,time.time())
                     with db:
@@ -1594,6 +1665,8 @@ class Manager:
                                    (ident,L.encode(summary),L.encode(reasons)))
                     if summary['unresolved']:
                         reason=f"{summary['unresolved']} links need attention. See Discovered links for reasons."
+                if partial:
+                    reason+=f' Scan search incomplete on {partial} document(s). See Search scanned pages.'
         except (Exception,SystemExit) as exc:
             reason = str(exc)[:400] or 'Operation failed'
         finally:
@@ -1946,6 +2019,15 @@ class Manager:
                             L.running()
                             fields.reserve(db,batch,ref,ceiling,batch_budget)
                     outcome=fields.classify(db,ledger,job,row,key,admit)
+                    if (s.get('scanOcr') and not s.get('paidOcr') and outcome.get('stage')=='staged'
+                            and not outcome.get('awaitingStorage')
+                            and (row['media'] or '').startswith('application/pdf')):
+                        # A separate search aid must never pause or repeat a paid reading.
+                        try:
+                            self.scans.submit(ledger,{'item':ref})
+                            outcome['scanOcr']='queued'
+                        except Exception as exc:
+                            outcome['scanOcr']='Unavailable: '+str(exc)[:200]
                     if outcome.get('awaitingStorage'):
                         self.storage_outcomes[ref]=dict(ok=False,problem=outcome['detail'])
                         self.recovery_needed=True

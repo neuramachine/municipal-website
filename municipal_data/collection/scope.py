@@ -20,7 +20,7 @@ FAMILIES = {'protocols','finance','planning','audit','procurement','work_plans',
 LANES = ('process','classify','register','file','store')
 AGENT_CODEX_MODEL='codex:gpt-6.2-sol'
 DEFAULT = dict(archiveMode='manual',finishSaved=False,webProvider='',webQuery='',reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
-               fieldReview=False,agentReview=False,economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
+               fieldReview=False,agentReview=False,scanOcr=False,paidOcr=False,economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
                start=2023,end=date.today().year,undated=False,gap='',mode='due',seed='',
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
 
@@ -30,6 +30,11 @@ def validate(db, args):
     L.require(type(s['fieldReview']) is bool,'Unknown classification workflow')
     L.require(type(s['agentReview']) is bool and (not s['agentReview'] or s['fieldReview']),
               'Source agent requires verified fields and operator approval')
+    L.require(type(s['scanOcr']) is bool and (not s['scanOcr'] or s['agentReview']),
+              'Automatic local scan search requires Source Agent.')
+    L.require(type(s['paidOcr']) is bool and (not s['paidOcr'] or s['scanOcr']
+              and type(s['budgetCents']) is int and s['budgetCents']>0),
+              'Paid OCR requires local scan search and a positive API spending limit.')
     L.require(not s['agentReview'] or s['workflow'] in ('complete','quick','advanced'),
               'Supervised Source Agent requires a finite run. Turn off repeating collection.')
     L.require(s['archiveMode'] in ('manual','verified','eligible') and
@@ -113,7 +118,7 @@ def validate(db, args):
         L.require('file' not in s['lanes'] or 'process' in s['lanes'],'Classification after download requires text extraction.')
         if codex_review.agent(s['classModel']):
             L.require(not s['economy'],'Codex uses the signed-in allowance. Turn off API reservations.')
-        else:
+        if s['paidOcr'] or not codex_review.agent(s['classModel']):
             api_plan.check_expiry(s['grantUntil'])
     else:
         L.require(not (s['classModel'] or s['classEffort']),'Enable classification first.')

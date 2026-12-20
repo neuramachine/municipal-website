@@ -260,6 +260,8 @@ async function showClassification(button,anchor=null,previous=''){
  const x=item.reviewed||rec
  const topics=rec?.topics||x?.topics
  let html='<h2>'+esc(item.city)+' · '+esc(id)+'</h2>'+(button.dataset.result?inspectOriginal(id,item.revision):'')
+ if(!archived&&item.step==='done'&&item.media==='application/pdf'&&item.archive&&item.archive.retrieval_status!=='sealed_not_opened')
+  html+=scanPanel({doc:item.doc})
  const held=heldEvidence(last,item.reviewHistory,id)
  if(!archived&&reviewProgress(last)){
   html+='<div role="status" class="reviewProgress"><b>'+esc(held?'Held for review':reviewProgress(last))+'</b>'+
@@ -1006,6 +1008,7 @@ async function openProposal(id,run=0,query='',resultFilter='',current=()=>true){
  const sections=Object.entries(p.text||{})
  openDialog('Review before merge','<button class="link" id="proposalBack">← Review queue</button>'+
   '<h2>'+esc(x.city)+' · #'+x.item+'</h2><h3 dir="auto">'+esc(p.title)+'</h3>'+inspectOriginal(x.item,x.revision)+
+  (x.scanPdf&&!rejected?scanPanel({item:x.item,revision:x.revision}):'')+
   diagnosisSummary(x.reviewHistory,x.item)+reviewerHistory(x.reviewHistory,x.item)+
   '<div id="proposalComparison">'+reviewDiff(x.comparison)+'</div>'+
   replacementDiff(x.previous,p)+sourceNotice(x.attribution)+

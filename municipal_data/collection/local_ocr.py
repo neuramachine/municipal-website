@@ -1,0 +1,450 @@
+"""Disposable local OCR search hints. No writes to the archive or to an existing review."""
+from contextlib import closing, contextmanager
+import json
+from pathlib import Path
+import re
+import select
+import sqlite3
+import subprocess
+import tempfile
+import time
+
+import ledger as L
+import ocr_worker as worker
+import ocr_review
+
+
+def database():
+    return L.STATE / 'scan-search.sqlite3'
+
+
+def open_index():
+    db=L.connect(database(),'rwc')
+    try:
+        db.execute('''CREATE TABLE IF NOT EXISTS scan_pages(sha TEXT,version TEXT,page INTEGER,
+            payload TEXT,digest TEXT,draft TEXT,PRIMARY KEY(sha,version,page))''')
+        db.execute('''CREATE TABLE IF NOT EXISTS scan_jobs(sha TEXT,version TEXT,origin TEXT,
+            state TEXT,total INTEGER,note TEXT,created REAL,PRIMARY KEY(sha,version))''')
+        return db
+    except Exception:
+        db.close()
+        raise
+
+
+def installed():
+    return worker.PYTHON.is_file() and all(p.is_file() for p in worker.MODELS)
+
+
+def usable(page):
+    extra=page.get('assist',{}).get('regions',[])
+    replaced={r['id'] for r in extra}
+    return [line for i,line in enumerate(page['lines'],1)
+            if i not in replaced and line['status'] in worker.USABLE and line['text'].strip()]+extra
+
+
+def search_text(page):
+    # Searches cannot join fragments across columns, lines or pages.
+    return '\n'.join(' '.join(line['text'].split()) for line in usable(page))
+
+
+def fingerprint(sha, number, payload):
+    return L.sha(L.encode([sha, worker.VERSION, number, payload]).encode())
+
+
+def result(row):
+    L.require(row['version']==worker.VERSION and
+              row['digest']==fingerprint(row['sha'],row['page'],row['payload']),
+              'Local OCR page changed. Read the original again.')
+    page=json.loads(row['payload'])
+    L.require(page['version']==worker.VERSION and row['draft']==search_text(page),
+              'Local OCR search index changed. Read the original again.')
+    return page
+
+
+def save(db, sha, number, page):
+    L.require(page['version']==worker.VERSION, 'Unexpected local OCR recognizer')
+    payload=L.encode(page)
+    with db:
+        db.execute('INSERT OR REPLACE INTO scan_pages VALUES(?,?,?,?,?,?)',
+                   (sha,worker.VERSION,number,payload,fingerprint(sha,number,payload),search_text(page)))
+
+
+def scans(pdf, pages=None):
+    """Test each page, including scans beneath a small native header or page number."""
+    import pymupdf
+    if pages is not None:
+        L.require(all(type(n) is int and 1<=n<=len(pdf) for n in pages),'Unknown PDF page')
+    for p in pdf:
+        n=p.number+1
+        if pages is not None and n not in pages:
+            continue
+        text=p.get_text('text').strip()
+        if not text:
+            yield n
+        elif len(text)<160:
+            # Some copiers encode a page as multiple image strips.
+            box=p.rect * p.derotation_matrix
+            area=sum((pymupdf.Rect(i['bbox']) & box).get_area() for i in p.get_image_info())
+            if area >= .4*box.get_area():
+                yield n
+
+
+@contextmanager
+def recognizer(check):
+    """One local CPU worker per document. Never inherit credentials or a model override."""
+    L.require(installed(),'The local Hebrew OCR project or its weights are missing.')
+    import os
+    env={k:os.environ[k] for k in ('HOME','TMPDIR','PATH','LANG') if k in os.environ}
+    for key in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS',
+                'VECLIB_MAXIMUM_THREADS','FLAGS_paddle_num_threads'):
+        env[key]='4'
+    with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryFile() as log:
+        def read(p):
+            scale=3000/max(p.rect.width,p.rect.height)
+            import pymupdf
+            path=Path(tmp)/f'{p.number}.png'
+            pixels=p.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False)
+            pixels.save(path)
+            child.stdin.write((str(path)+'\n').encode())
+            child.stdin.flush()
+            deadline=time.monotonic()+300
+            while not select.select([child.stdout],[],[],.4)[0]:
+                check()
+                if time.monotonic()>=deadline:
+                    raise TimeoutError('Local OCR page timed out')
+            if child.stdout.readline()!=b'done\n':
+                log.seek(0)
+                raise RuntimeError('Local OCR stopped. '+log.read().decode(errors='replace')[-260:])
+            data=path.with_suffix('.json')
+            page=L.read(data)
+            L.require('error' not in page,page.get('error'))
+            L.require((page['width'],page['height'])==(pixels.width,pixels.height),'Wrong OCR page dimensions')
+            page['render_sha256']=L.digest(path)
+            path.unlink()
+            data.unlink()
+            return page
+        with subprocess.Popen([worker.PYTHON,'-IB',worker.__file__],env=env,stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE,stderr=log) as child:
+            try:
+                yield read
+            finally:
+                child.stdin.close()
+                try:
+                    child.wait(2)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.wait()
+
+
+def recover(path, sha, *, pages=None, check=L.running, progress=None):
+    """Read an authenticated PDF, preserving each completed page across interruptions."""
+    import pymupdf
+    from contextlib import ExitStack
+    path=Path(path).resolve()
+    L.require(path.is_relative_to(L.DATA.resolve()) and path.stat().st_size<=80_000_000
+              and L.digest(path)==sha,'Original missing, changed or too large for local OCR')
+    check()
+    with L.exclusive('.scan-ocr.lock'), closing(open_index()) as db, \
+            pymupdf.open(path,filetype='pdf') as pdf, ExitStack() as stack:
+        L.require(not pdf.needs_pass and 0<len(pdf)<=1500,'Locked or oversized PDF')
+        wanted=list(scans(pdf,pages))
+        info=dict(version=worker.VERSION,sha=sha,pages=len(pdf),scans=wanted,processed=[],
+                  cached=[],empty=[],errors={})
+        read=None
+        if progress:
+            progress(info)
+        for n in wanted:
+            check()
+            row=db.execute('SELECT * FROM scan_pages WHERE sha=? AND version=? AND page=?',
+                           (sha,worker.VERSION,n)).fetchone()
+            try:
+                page=result(row) if row else None
+            except ValueError:
+                page=None
+            if page is not None:
+                info['cached'].append(n)
+            else:
+                if not read:
+                    read=stack.enter_context(recognizer(check))
+                try:
+                    page=read(pdf[n-1])
+                except ValueError as error:
+                    info['errors'][n]=str(error)
+                    continue
+                check()
+                L.require(L.digest(path)==sha,'Original changed during OCR')
+                save(db,sha,n,page)
+            info['processed'].append(n)
+            if not usable(page):
+                info['empty'].append(n)
+            if progress:
+                progress(info)
+        return info
+
+
+def assist(db,path,sha,info,grant,check):
+    """Release the local model before remote work. Keep a usable local index on every failure."""
+    import pymupdf
+    import runs
+    with closing(runs.database()) as control, pymupdf.open(path,filetype='pdf') as pdf:
+        for n in info['scans']:
+            check()
+            page=None if n in info['errors'] else result(db.execute(
+                'SELECT * FROM scan_pages WHERE sha=? AND version=? AND page=?',
+                (sha,worker.VERSION,n)).fetchone())
+            if page and 'assist' in page:
+                continue
+            original=pdf[n-1]
+            scale=3000/max(original.rect.width,original.rect.height)
+            pixels=original.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False)
+            png=pixels.tobytes('png')
+            if page is None:
+                # A page-level local error is equivalent to an empty detector result.
+                # The inspector must locate any new regions on the original itself.
+                page=dict(version=worker.VERSION,width=pixels.width,height=pixels.height,
+                          render_sha256=L.sha(png),lines=[],local_error=True)
+            page['assist']=grant.enhance(control,sha,n,png,page,check)
+            check()
+            save(db,sha,n,page)
+            if n in info['errors']:
+                info['errors'].pop(n)
+                if not usable(page):
+                    info['empty'].append(n)
+            elif n in info['empty'] and usable(page):
+                info['empty'].remove(n)
+
+
+def source(ledger, query):
+    """Re-resolve every request through the ordinary local original access checks."""
+    import reader
+    import merge_queue
+    L.require(('doc' in query)!=('item' in query),'Choose one document.')
+    item=None
+    if 'item' in query:
+        i=int(query['item'])
+        item=L.get(ledger,'items',i)
+        L.require(item['step'] in ('merge','done') and
+                  ('revision' not in query or item['revision']==int(query['revision'])),
+                  'Review changed or unavailable. Reopen the document.')
+        if item['step']=='merge':
+            _,_,proposal=merge_queue.load(ledger,i)
+            L.require(proposal['item']['sha']==item['sha'],'Review original changed.')
+        elif item['doc']:
+            query={'doc':item['doc']}
+        else:
+            raise ValueError('Missing approved original.')
+    path,sha=reader.load(ledger,query,original=True)
+    if item:
+        L.require(sha==item['sha'],'Original identity changed.')
+    with path.open('rb') as stream:
+        L.require(stream.read(5)==b'%PDF-','Local OCR is for PDF scans.')
+    return path,sha
+
+
+def whole_number(term):
+    """Allow thousands commas without joining cells, splitting a larger value or rounding a decimal."""
+    if not re.fullmatch(r'[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+',term):
+        return None
+    digits=term.replace(',','')
+    grouped=re.sub(r'(?<=\d)(?=(?:\d{3})+$)',',',digits)
+    return re.compile(r'(?<!\d)(?<!\d[,.])(?:'+digits+'|'+grouped+r')(?!\d|[,.]\d)')
+
+
+def scan_filter(db, term):
+    pattern=whole_number(term)
+    if not pattern:
+        return 'instr(lower(draft),lower(?))',term
+    db.create_function('scan_number',1,lambda text:int(bool(pattern.search(text))),deterministic=True)
+    return "instr(replace(draft,',',''),?) AND scan_number(draft)",term.replace(',','')
+
+
+def match_pages(db, sha, term):
+    match,arg=scan_filter(db,term)
+    return [r[0] for r in db.execute(f"""SELECT page FROM scan_pages
+        WHERE sha=? AND version=? AND draft!='' AND {match} ORDER BY page""",
+        (sha, worker.VERSION, arg))]
+
+
+def status(ledger, query):
+    path,sha=source(ledger,query)
+    term=' '.join(query.get('q','').split())
+    L.require(len(term)<=180,'Shorten the search term.')
+    out=dict(available=installed(),state='idle',processed=0,total=0,hits=[],note='',sha=sha)
+    control=L.STATE/'runs.sqlite3'
+    if control.is_file():
+        with closing(L.connect(control,'ro')) as runs:
+            if runs.execute("SELECT 1 FROM sqlite_master WHERE name='scan_calls'").fetchone():
+                out['api']=ocr_review.totals(runs,sha)
+                out['manual']=ocr_review.totals(runs,sha,manual=True)
+    if not database().is_file():
+        return out
+    with closing(L.connect(database(),'ro')) as db:
+        job=db.execute('SELECT * FROM scan_jobs WHERE sha=? AND version=?',(sha,worker.VERSION)).fetchone()
+        if job:
+            out.update(state=job['state'],note=job['note'],total=job['total'])
+        out.update(dict(db.execute("""SELECT count(*) processed,
+            count(json_extract(payload,'$.assist')) assisted,
+            count(json_extract(payload,'$.local_error')) localErrors,
+            coalesce(sum(json_array_length(payload,'$.assist.regions')),0) additions,
+            coalesce(sum(json_extract(payload,'$.assist.withheld')),0) withheld,
+            coalesce(sum(json_extract(payload,'$.assist.incomplete')),0) incomplete
+            FROM scan_pages WHERE sha=? AND version=? AND json_valid(payload)""",
+            (sha,worker.VERSION)).fetchone()))
+        hits=out['hits']=match_pages(db,sha,term)
+        if not hits or 'page' not in query:
+            return out
+        n=int(query['page']) or hits[0]
+        L.require(n in hits,'No scan match on that page.')
+        page=result(db.execute('SELECT * FROM scan_pages WHERE sha=? AND version=? AND page=?',
+                               (sha,worker.VERSION,n)).fetchone())
+    import review_source
+    # Always display the original pixels, never a rebuilt document or inferred table.
+    item=dict(path=str(path),sha=sha)
+    doc=dict(extension='.pdf',sections={})
+    total=review_source.prepare(item,doc,total=-1)['pages']
+    view=review_source.prepare(item,doc,total,[n])['images'][0]
+    number=whole_number(term)
+    boxes=[v['box'] for v in usable(page) if term and
+           (number.search(v['text']) if number else term.lower() in ' '.join(v['text'].split()).lower())]
+    L.require(not term or boxes,'Local index changed. Check the original.')
+    L.require(source(ledger,query)==(path,sha),'Review changed during inspection.')
+    return dict(out,page=n,image=view,width=page['width'],height=page['height'],boxes=boxes)
+
+
+class Indexer:
+    """A single optional local worker. Staged/approved jobs survive a Desk restart."""
+    def __init__(self):
+        import threading
+        self.wake=threading.Event()
+        self.stop=threading.Event()
+        self.guard=threading.Lock()
+        self.serial=threading.Lock()
+        self.grants={}
+        self.active_limit=0
+        self.thread=threading.Thread(target=self.loop,name='desk-ocr',daemon=True)
+
+    def start(self):
+        if database().exists():
+            self.wake.set()
+        self.thread.start()
+
+    def close(self):
+        self.stop.set()
+        self.wake.set()
+        if self.thread.is_alive():
+            self.thread.join(4)
+        with self.guard:
+            self.grants.clear()
+
+    def reserved(self):
+        with self.guard:
+            return self.active_limit+sum(g.cents for g in self.grants.values())
+
+    def submit(self, ledger, query, grant=None):
+        L.running()
+        L.require(installed(),'Install the local Hebrew OCR project and weights first.')
+        _,sha=source(ledger,query)
+        # An approved copy may replace a pending item. Recheck its hash and
+        # visibility on dispatch instead of persisting a filesystem address.
+        origin={key:query[key] for key in ('item','doc') if key in query}
+        if grant:
+            L.require(query.get('sha')==sha,'Original changed. Reopen the document.')
+            origin['paidOcr']=True
+        with self.guard,closing(open_index()) as db, db:
+            change=db.execute("""INSERT INTO scan_jobs VALUES(?,?,?,'queued',0,'',?)
+                ON CONFLICT(sha,version) DO UPDATE SET origin=excluded.origin,
+                state='queued',note='',created=excluded.created
+                WHERE state IN ('failed','partial') OR (state='finished' AND ?)""",
+                (sha,worker.VERSION,L.encode(origin),time.time(),bool(grant)))
+            if grant:
+                L.require(change.rowcount,'An OCR request for this document is already in progress.')
+                db.commit()
+                self.grants[sha]=grant
+        self.wake.set()
+        return dict(ok=True)
+
+    def loop(self):
+        while not self.stop.is_set():
+            self.wake.wait()
+            self.wake.clear()
+            if self.stop.is_set():
+                return
+            try:
+                with closing(open_index()) as db:
+                    while not self.stop.is_set():
+                        with self.serial:
+                            job=db.execute("""SELECT * FROM scan_jobs WHERE version=?
+                                AND state IN ('queued','running') ORDER BY created LIMIT 1""",(worker.VERSION,)).fetchone()
+                            if not job:
+                                break
+                            try:
+                                self.execute(db,job)
+                            finally:
+                                with self.guard:
+                                    self.active_limit=0
+            except (OSError,sqlite3.Error) as error:
+                print('Local scan index unavailable',error,flush=True)
+
+    def collection(self,ledger,item,sha,grant):
+        # Serialize with manual work. The run owns its key, cancellation flag and
+        # budget until this step finishes. No detached spending after a stop.
+        while not self.serial.acquire(timeout=.5):
+            L.running()
+        try:
+            L.running()
+            origin=dict(item=item,paidOcr=True)
+            L.require(source(ledger,origin)[1]==sha,'Original changed before OCR.')
+            with closing(open_index()) as db:
+                with self.guard,db:
+                    L.require(sha not in self.grants,'Manual OCR already queued.')
+                    db.execute("INSERT OR REPLACE INTO scan_jobs VALUES(?,?,?,'running',0,'',?)",
+                               (sha,worker.VERSION,L.encode(origin),time.time()))
+                job=db.execute("SELECT * FROM scan_jobs WHERE sha=? AND version=?",(sha,worker.VERSION)).fetchone()
+                return self.execute(db,job,grant)
+        finally:
+            self.serial.release()
+
+    def execute(self,db,job,grant=None):
+        sha=job['sha']
+        origin=json.loads(job['origin'])
+        if not grant:
+            with self.guard:
+                grant=self.grants.pop(sha,None)
+                self.active_limit=grant.cents if grant else 0
+        def update(state,note='',total=0):
+            with db:
+                db.execute('UPDATE scan_jobs SET state=?,note=?,total=? WHERE sha=? AND version=?',
+                           (state,note[:330],total,sha,worker.VERSION))
+        def check():
+            L.require(not self.stop.is_set(),'Local reading interrupted.')
+            L.running()
+        def progress(info):
+            update('running',total=len(info['scans']))
+        def check_source():
+            check()
+            with closing(L.ledger('ro')) as ledger:
+                L.require(source(ledger,origin)==(path,sha) and L.digest(path)==sha,
+                          'Review or scan changed. Reopen the original.')
+        total=0
+        try:
+            with closing(L.ledger('ro')) as ledger:
+                path,current=source(ledger,origin)
+            L.require(current==sha,'Original changed before local OCR.')
+            info=recover(path,sha,check=check,progress=progress)
+            total=len(info['scans'])
+            if origin.get('paidOcr') and total:
+                L.require(grant,'Paid OCR was interrupted. Reauthorize to continue from saved readings.')
+                update('running','Checking scans with Terra Low.',total)
+                assist(db,path,sha,info,grant,check_source)
+            errors=info['errors']
+            note='No scanned pages detected.' if not info['scans'] else ''
+            if errors:
+                note=f'{len(errors)} pages failed. '+next(iter(errors.values()))
+            elif info['empty']:
+                note=f"{len(info['empty'])} pages had no readable lines."
+            state='partial' if errors else 'finished'
+        except Exception as error:
+            state='queued' if self.stop.is_set() else 'partial' if total else 'failed'
+            note=str(error)
+        update(state,note,total)
+        return dict(state=state,note=note,pages=total)

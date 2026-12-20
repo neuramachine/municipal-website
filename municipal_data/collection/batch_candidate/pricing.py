@@ -13,9 +13,14 @@ TARIFF=dict(rates=RATES,short=272000,long=list(RATES),
 MODES=('batch','8h','standard')
 # Sol Standard and Standard with the 40% background discount, 2026-12-17.
 INDIVIDUAL={'standard':(2000,10000,100),'8h':(1200,6000,60)}
+# Distinct from the sealed classification tariffs. Standard Responses, 2026-12-20.
+SCAN_RATES={'gpt-6-luna':(100,500,10),'gpt-6.1-terra':(1000,5000,50),
+            'gpt-6.2-sol':INDIVIDUAL['standard']}
 
 
 def tariff(mode):
+    if mode=='scan':
+        return dict(TARIFF,mode=mode,rates=SCAN_RATES,as_of='2026-12-20')
     if mode=='batch':
         return TARIFF
     return dict(TARIFF,mode=mode,rates={'gpt-6.2-sol':INDIVIDUAL[mode]},as_of='2026-12-17')

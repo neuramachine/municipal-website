@@ -66,11 +66,199 @@ function toolbar(){
  const years=Array.from({length:Math.max(7,new Date().getFullYear()-2018)},(_,i)=>2020+i).reverse()
  const docs=['documents','sources'].includes(view)
  return '<div class="filters"><input type="search" id="search" aria-label="Search" placeholder="'+(view==='gaps'||view==='missing'?'Search municipality or code':'Search '+view+'…')+'" value="'+esc(state.q)+'">'+
- (filters[view]?'<select id="filter" aria-label="Filter">'+options(filters[view],state.filter)+'</select>':'')+
+ (filters[view]?'<select id="filter" aria-label="Filter">'+options(view==='archive'&&data.scanSearch?
+    {...filters.archive,ocr:'Scan OCR · unverified'}:filters[view],state.filter)+'</select>':'')+
  (docs?'<select id="family" aria-label="Family clue">'+options({'':'All families',protocols:'Protocols',finance:'Finance',planning:'Planning',work_plans:'Work plans',audit:'Audit',procurement:'Procurement'},state.family)+'</select>':'')+
  (docs||view==='gaps'?'<select id="year" aria-label="Year"><option value="">'+(docs?'Any year clue':'All periods')+'</option>'+(docs?'':'<option value="0" '+(state.year==='0'?'selected':'')+'>Recent inventory</option>')+years.map(y=>'<option '+(String(y)===state.year?'selected':'')+'>'+y+'</option>').join('')+'</select>':'')+
  (view==='issues'?'<button class="primary" id="newNote">+ Log issue</button>':'')+'</div><div id="results" class="panel"></div>'
 }
+// Search stays inside the Desk. Show original pixels at the hit, never OCR-generated prose.
+function scanPanel(target,term=''){
+ if(!data?.scanSearch)return ''
+ return `<section class="inspection scanPanel" data-target="${esc(JSON.stringify(target))}">
+  <button type="button" class="link scanToggle" aria-expanded="false">Search scanned pages</button>
+  <div class="scanBody" hidden>
+   <small>OCR can miss handwriting or misread digits. Check the highlighted line, table row and column on the original. Search hints cannot establish dates or decisions.</small>
+   <p class="scanStatus" role="status"></p>
+   <button type="button" class="secondary scanStart" hidden>Run local OCR</button>
+   <details class="scanPaid" hidden>
+    <summary>Check with Terra Low · Paid API</summary>
+    <p>Runs local OCR first. Sends each scanned page and its local readings to OpenAI. A second reading checks proposed corrections on original crops. Completed checks are reused. Classification stays unchanged.</p>
+    <div class="runGrid">
+     <label>Manual OCR limit for this PDF (USD)<input class="scanLimit" type="number" step="0.01" min="0.01" max="1000" required value="0.25"></label>
+     <label>Available API credit (USD)<input class="scanCredit" type="number" step="0.01" min="0.01" required></label>
+     <label>Stop before<input class="scanUntil" type="date" required></label>
+     <label><span class="scanKeyLabel">Project key</span><input class="scanKey" type="password" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <small class="scanTerms"></small>
+    <button type="button" class="secondary scanCheck">Run paid scan check</button>
+   </details>
+   <div class="scanFind" hidden>
+    <label>Find a word or number<input type="search" dir="auto" value="${esc(term)}" maxlength="180"></label>
+    <small>Enter whole numbers with or without thousands commas.</small>
+    <div class="pageControls"><button type="button" class="scanPrev">Previous</button>
+     <select aria-label="Matching scan page"></select><button type="button" class="scanNext">Next</button>
+     <button type="button" class="scanZoom">Zoom in</button>
+     <button type="button" class="scanArea" hidden></button></div>
+    <div class="paper" hidden><canvas aria-label="Original PDF page"></canvas></div>
+   </div>
+   <a class="readingLink" href="/api/reading-original?${new URLSearchParams(target)}" target="_blank" rel="noopener">Original PDF ↗</a>
+  </div></section>`
+}
+drawer.addEventListener('click',event=>{
+ const toggle=event.target.closest('.scanToggle')
+ if(!toggle)return
+ const root=toggle.closest('.scanPanel'),one=s=>root.querySelector(s)
+ const target=JSON.parse(root.dataset.target),body=one('.scanBody')
+ const open=body.hidden
+ body.hidden=!open
+ toggle.setAttribute('aria-expanded',String(open))
+ toggle.textContent=open?'Close scan search':'Search scanned pages'
+ clearTimeout(root.timer)
+ const session=root.session=(root.session||0)+1
+ if(!open)return
+ const note=one('.scanStatus'),start=one('.scanStart'),search=one('.scanFind input'),pages=one('select')
+ const paid=one('.scanPaid'),runPaid=one('.scanCheck'),limit=one('.scanLimit'),credit=one('.scanCredit')
+ const cutoff=one('.scanUntil'),project=one('.scanKey'),ref=keyRef(),saved=creditDetails()
+ if(ref)one('.scanKeyLabel').textContent='Saved key selected · Optional override'
+ if(ref&&ref===saved.ref){
+  if(saved.day===new Date().toDateString())credit.value=saved.balance||''
+  cutoff.value=saved.until||''
+ }
+ let sourceHash
+ const canvas=one('canvas'),zoom=one('.scanZoom'),paper=one('.paper'),area=one('.scanArea')
+ const valid=()=>root.isConnected&&drawer.open&&session===root.session
+ let serial=0,focus=null,shownPage=0
+ function fit(large){
+  canvas.style.width=large?'200%':'100%'
+  zoom.textContent=large?'Fit page':'Zoom in'
+  paper.scrollLeft=focus?canvas.offsetWidth*focus.x-paper.clientWidth/2:0
+  paper.scrollTop=focus?canvas.offsetHeight*focus.y-paper.clientHeight/2:0
+  // The page scrolls inside the review drawer. A centered row can still
+  // be below the screen when the controls sit near the drawer's bottom.
+  if(large){
+   const top=one('.pageControls').getBoundingClientRect().top
+   const head=drawer.querySelector('.dialogHead').getBoundingClientRect().bottom+8
+   const clipped=paper.getBoundingClientRect().bottom-drawer.getBoundingClientRect().bottom
+   if(top<head||clipped>0)drawer.scrollTop+=top-head
+  }
+ }
+ async function load(page=0,submit=false,poll=false){
+  const ticket=++serial
+  clearTimeout(root.timer)
+  if(!valid())return
+  start.hidden=true
+  if(!poll)note.textContent=submit?'Queueing scan…':'Checking scanned pages…'
+  const q=search.value.trim()
+  try{
+   if(submit){
+    await api('scan',{},submit===true?target:{...target,...submit})
+    if(submit.tabRef)deductCredit(submit.budgetCents,submit.availableCents,submit.tabRef)
+   }
+   // Keep zoom and scroll position while the background worker reads later pages.
+   const keep=poll&&page&&!paper.hidden
+   const x=await api('scan',keep?{...target,q}:{...target,q,page})
+   if(!valid()||ticket!==serial)return
+   if(keep&&!x.hits.includes(page))return load()
+   // Publish the match count and controls only when the corresponding pixels are ready.
+   const bitmap=x.image?await createImageBitmap(new Blob([Uint8Array.from(atob(x.image),c=>c.charCodeAt(0))],{type:'image/jpeg'})):null
+   if(!valid()||ticket!==serial){bitmap?.close();return}
+   const busy=['running','queued'].includes(x.state)
+   const failed=['failed','partial'].includes(x.state)
+   const progress=x.total?fmt(x.processed)+' of '+fmt(x.total)+(x.total===1?' scan page read':' scan pages read'):x.processed?fmt(x.processed)+' pages read':''
+   const stateText={queued:'Queued for local OCR',running:'Reading scans',idle:'No local scan index yet',failed:'OCR stopped',partial:'Partial OCR'}[x.state]
+   const money=n=>'$'+(n/1e9).toFixed(4)
+   sourceHash=x.sha
+   paid.hidden=!x.available||!x.api||busy||!!x.api.held||x.state==='finished'&&x.assisted===x.total
+   runPaid.disabled=busy
+   if(x.manual)one('.scanTerms').textContent='Includes prior manual checks on this PDF ('+money(x.manual.spent)+'). Separate from any collection budget. Purchased credits may be used.'
+   note.textContent=[stateText,progress,x.note,
+    x.assisted?'Terra Low checked '+fmt(x.assisted)+(x.assisted===1?' page':' pages')+' · '+fmt(x.additions)+' search hints added · '+fmt(x.withheld)+' changes withheld':'',
+    x.localErrors?'Local OCR failed on '+fmt(x.localErrors)+' page(s). Terra checked the original.':'',
+    x.incomplete?'Some areas could not be checked completely':'',
+    x.api?.calls?'OCR API '+money(x.api.spent)+' · '+fmt(x.api.calls)+' requests':'',
+    x.api?.held?money(x.api.held)+' reserved'+(busy?'':' · check the missing receipt before continuing'):'',
+    x.processed?(x.hits.length?fmt(x.hits.length)+(q?' matching':'')+(x.hits.length===1?' page':' pages')+(q?'':' with search hints'):'No matching pages'):'',
+    !x.available?'Local OCR model unavailable':''].filter(Boolean).join(' · ')
+   start.hidden=!x.available||!(failed||x.state==='idle')
+   start.textContent=failed?'Retry local OCR only':'Run local OCR'
+   one('.scanFind').hidden=!x.processed
+   one('.pageControls').hidden=paper.hidden=!keep&&!x.image
+   if(keep||x.image){
+    const current=keep?page:x.page
+    pages.innerHTML=x.hits.map(n=>`<option value="${n}" ${n===current?'selected':''}>Page ${n}</option>`).join('')
+    one('.scanPrev').disabled=current===x.hits[0]
+    one('.scanNext').disabled=current===x.hits.at(-1)
+   }
+   if(bitmap){
+    shownPage=x.page
+    canvas.width=bitmap.width
+    canvas.height=bitmap.height
+    const ctx=canvas.getContext('2d')
+    ctx.drawImage(bitmap,0,0)
+    bitmap.close()
+    ctx.scale(canvas.width/x.width,canvas.height/x.height)
+    ctx.strokeStyle='#b45c00'
+    ctx.fillStyle='rgba(255,201,45,.25)'
+    ctx.lineWidth=4
+    for(const [x0,y0,x1,y1] of x.boxes){
+     ctx.fillRect(x0,y0,x1-x0,y1-y0)
+     ctx.strokeRect(x0,y0,x1-x0,y1-y0)
+    }
+    const {boxes,width,height}=x
+    let current=0
+    area.hidden=boxes.length<2
+    function focusArea(index,large){
+     current=index
+     const box=boxes[current]
+     focus=box?{x:(box[0]+box[2])/(2*width),y:(box[1]+box[3])/(2*height)}:null
+     if(!area.hidden){
+      area.textContent='Area '+fmt(current+1)+' of '+fmt(boxes.length)+' · Next area'
+      for(const [i,[x0,y0,x1,y1]] of boxes.entries()){
+       ctx.strokeStyle=i===current?'#005c50':'#b45c00'
+       ctx.strokeRect(x0,y0,x1-x0,y1-y0)
+      }
+     }
+     fit(large)
+    }
+    area.onclick=area.hidden?null:()=>focusArea((current+1)%boxes.length,true)
+    focusArea(0,false)
+    one('a').href='/api/reading-original?'+new URLSearchParams(target)+'#page='+x.page
+   }
+   if(busy)root.timer=setTimeout(()=>load(paper.hidden?0:Number(pages.value),false,true),5000)
+  }catch(error){
+   if(!valid()||ticket!==serial)return
+   note.textContent=error.message
+   runPaid.disabled=false
+   one('.pageControls').hidden=paper.hidden=true
+  }
+ }
+ start.onclick=()=>load(0,true)
+ runPaid.onclick=()=>{
+  const key=project.value.trim()
+  project.required=!ref
+  credit.min=limit.value||'0.01'
+  if(![limit,credit,cutoff,project].every(input=>input.reportValidity()))return
+  if(!confirm('Send this public PDF’s scanned pages and local readings to OpenAI? Manual OCR limit $'+limit.valueAsNumber.toFixed(2)+' for this PDF. This uses API credit.'))return
+  runPaid.disabled=true
+  project.value=''
+  load(0,{sha:sourceHash,paidOcr:true,allowAPI:true,shareOriginals:true,grantUntil:cutoff.value,
+   apiKey:key,tabRef:key?'':ref,availableCents:Math.round(credit.valueAsNumber*100),budgetCents:Math.round(limit.valueAsNumber*100)})
+ }
+ search.oninput=()=>{
+  ++serial
+  clearTimeout(root.timer)
+  note.textContent='Checking scanned pages…'
+  one('.pageControls').hidden=paper.hidden=true
+  root.timer=setTimeout(()=>load(),300)
+ }
+ pages.onchange=()=>{if(Number(pages.value)!==shownPage)load(Number(pages.value))}
+ one('.scanPrev').onclick=()=>load(Number(pages.options[pages.selectedIndex-1].value))
+ one('.scanNext').onclick=()=>load(Number(pages.options[pages.selectedIndex+1].value))
+ zoom.onclick=()=>fit(canvas.style.width==='100%')
+ load()
+})
+
 function readingLink(id,kind,archive=false){
  if(!kind)return ''
  const href='/reader?'+(archive?'doc':'item')+'='+encodeURIComponent(id)
@@ -87,6 +275,10 @@ function tableRow(x){
  if(v==='archive'){
     entity='archive'
     cols=[link(x.city||'Shared / unassigned')+'<small>'+esc(id)+'</small>','<div dir="auto">'+esc(x.title)+'</div>'+(x.archiveClass?'<small>'+archiveName(x.archiveClass)+'</small>':'')+readingLink(id,x.text_pages&&x.retrieval_status!=='sealed_not_opened'?'archive':'',true)+(x.retrieval_status==='sealed_not_opened'?'':classLink(id,true)),pill(x.retrieval_status==='sealed_not_opened'?'Sealed':x.text_pages?'Has text':'No text',x.text_pages?'':'warn'),fmt(x.text_pages)+' / '+fmt(x.pages)]
+    if(x.scanHits){
+     cols[2]=pill('OCR match','warn')
+     cols[3]=fmt(x.scanHits)+(x.scanHits===1?' page':' pages')
+    }
  }else if(v==='documents'||v==='sources'){
     const file=v==='documents'
     entity=file?'item':'source'
@@ -111,9 +303,11 @@ function tableRow(x){
 }
 function table(d){
  const v=state.view
- const head={archive:['Municipality','Archive file','Text status','Text / total'],documents:['Municipality','Document / clues','Next step','Evidence'],sources:['Municipality','Source / clues','Status','Last check'],issues:['Municipality','Problem','Status','Reference']}[v]||['Municipality','Open evidence checks','Audit scope','Checkpoint']
+ const head={archive:['Municipality','Archive file','Text status',state.filter==='ocr'?'OCR hits':'Text / total'],documents:['Municipality','Document / clues','Next step','Evidence'],sources:['Municipality','Source / clues','Status','Last check'],issues:['Municipality','Problem','Status','Reference']}[v]||['Municipality','Open evidence checks','Audit scope','Checkpoint']
  return '<div class="panelHead listHead"><b>'+fmt(d.total)+' '+(v==='missing'||v==='gaps'?'municipalities':v==='archive'?'archive records':v)+'</b><button class="link" id="clear">Clear filters</button></div>'+
- (d.total?'<div class="scroller"><table><colgroup><col style="width:21%"><col style="width:42%"><col style="width:18%"><col style="width:15%"><col style="width:4%"></colgroup><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'<th></th></tr></thead><tbody>'+d.items.map(tableRow).join('')+'</tbody></table></div>':'<div class="empty">No entries for these filters. Try another municipality or clear the filters.</div>')+
+ (d.total?'<div class="scroller"><table><colgroup><col style="width:21%"><col style="width:42%"><col style="width:18%"><col style="width:15%"><col style="width:4%"></colgroup><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'<th></th></tr></thead><tbody>'+d.items.map(tableRow).join('')+'</tbody></table></div>':
+  v==='archive'&&state.filter==='ocr'?'<div class="empty">No matches in locally read scans. To add a PDF, clear the filters, open the record and choose Search scanned pages → Run local OCR.</div>':
+  '<div class="empty">No entries for these filters. Try another municipality or clear the filters.</div>')+
  (d.total>25?'<div class="row pager"><button class="secondary" data-page="-25" '+(d.offset?'':'disabled')+'>Previous</button><span>'+fmt(d.offset+1)+'–'+fmt(d.offset+d.items.length)+' of '+fmt(d.total)+'</span><button class="secondary" data-page="25" '+(d.offset+25>=d.total?'disabled':'')+'>Next</button></div>':'')
 }
 async function api(path,params={},body){
@@ -122,7 +316,7 @@ async function api(path,params={},body){
  let r,d
  try{
   r=await fetch('/api/'+path+'?'+new URLSearchParams(params),body?{method:'POST',headers:{'Content-Type':'application/json','X-Desk-Token':data.token},body:JSON.stringify(body)}:
-   status?{signal:AbortSignal.timeout(15000)}:path==='review-page'?{headers:{'X-Desk-Token':data.token}}:{})
+   status?{signal:AbortSignal.timeout(15000)}:['review-page','scan'].includes(path)?{headers:{'X-Desk-Token':data.token}}:{})
   d=await r.json()
  }catch(e){
   // A lost reply does not tell us whether a command ran. Never resend it.
@@ -235,7 +429,10 @@ async function show(){
   $('#status').className='badge '+(d.paused?'warn':'')
   $('#eyebrow').textContent='Municipal archive  /  Checkpoint '+d.checkpoint
   $('#heading').textContent=name[v]
-  $('#subtitle').textContent={runs:'Select municipalities, preview shared settings and control the batch or individual runs.',archive:'Find stored records from any collection. Search by passage, file name or ID, then open the original or indexed text. Context-only records are for reference.',overview:fmt(s.archive)+' archive records  ·  '+(state.city||d.cities.length+' eligible municipalities'),
+  $('#subtitle').textContent={runs:'Select municipalities, preview shared settings and control the batch or individual runs.',
+    archive:'Search by passage, file name or ID. Context-only records are for reference.'+
+      (d.scanSearch?' Use Scan OCR to find possible matches on scanned pages. Open a PDF record for local or paid checks.':''),
+    overview:fmt(s.archive)+' archive records  ·  '+(state.city||d.cities.length+' eligible municipalities'),
     documents:'Track local files and their next step. Filter by municipality, type or status, inspect the original and select eligible files to classify.',
     registry:state.city?'Archive links are suggestions. Verify a public address before adding it to collection.':'Choose a municipality to see its publishers and add a source. Municipalities without an active index appear first.',
     sources:'Check where collection looks for documents. Choose a municipality to inspect links or open the source registry to verify and add a public index.',
@@ -267,6 +464,7 @@ async function details(entity,id){
  if(entity==='archive'){
    if(x.sealed)html+='<p>Sealed original. No file access.</p>'
    else html+='<h3 dir="auto">'+esc(x.title)+'</h3>'+readingLink(id,x.text_pages?'archive':'',true)+line('With text',fmt(x.text_pages)+' / '+fmt(x.pages))+line('Recorded role',x.role||'Undetermined')+line('Metadata status',human(x.metadata_status))+line('Retrieval',human(x.retrieval_status))+line('Catalogue years',x.years?.length?x.years:'Unknown')+line('Reviewed topics',x.topics||'—')+sub('Archive path and checksum',x.source_path+'\n'+x.sha256)+'<h3>Publisher sources</h3>'+(x.urls.map(u=>'<p>'+safeUrl(u)+'</p>').join('')||'<p>No URL binding.</p>')
+   if(!x.sealed&&/\.pdf$/i.test(x.source_path))html+=scanPanel({doc:id},state.filter==='ocr'?state.q:'')
    if(!x.sealed&&x.archiveEligibility?.archive_class){
     const a=x.archiveEligibility
     html+='<a class="readingLink" target="_blank" rel="noopener" href="/api/reading-original?doc='+encodeURIComponent(id)+'">Original ↗</a>'
@@ -321,6 +519,7 @@ async function details(entity,id){
   html+='<div class="flex">'+noteButton(x.city,entity,id)+'<button class="secondary" data-view="overview" data-city="'+esc(x.city)+'">Municipality overview</button></div>'
  }
  openDialog(human(entity)+' #'+id,html)
+ if(entity==='archive'&&state.filter==='ocr')$('#detail .scanToggle')?.click()
 }
 function noteForm(city,resolve='',entity='',ref=''){
  return '<form id="noteForm"><h3>'+(resolve?'Record a resolution':'Log an issue')+'</h3><p>This changes the local issue log only. Coverage requires verified archive evidence.</p>'+

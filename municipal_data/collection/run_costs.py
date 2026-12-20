@@ -84,6 +84,7 @@ def reported(db):
         for doc in breakdown(db,run,{'fieldReview':True},{},(0,0,0,0))['documents']:
             for key in ('usd','equivalent','creditUnits','unpriced','unknown'):
                 total[key]+=doc.get(key,0)
+    total['usd']+=db.execute('SELECT coalesce(sum(spent),0) FROM scan_calls WHERE run IS NULL').fetchone()[0]
     return dict(total)
 
 
@@ -95,6 +96,9 @@ def breakdown(db, run, spec, plan, class_cost):
     if spec.get('fieldReview'):
         from batch_candidate.collection_run import RETRY, skipped_ids
         skipped=skipped_ids(db,run)
+        scans={i:(usd,reserved,calls,inputs,outputs) for i,usd,reserved,calls,inputs,outputs in db.execute(
+            """SELECT item,sum(spent),sum(held),count(inputs),coalesce(sum(inputs),0),coalesce(sum(outputs),0)
+            FROM scan_calls WHERE run=? GROUP BY item""",(run,))}
         for r in db.execute('SELECT * FROM field_work WHERE run=? ORDER BY item',(run,)):
             i=r['item']
             amount=Counter()
@@ -121,7 +125,14 @@ def breakdown(db, run, spec, plan, class_cost):
             status='skipped' if i in skipped else r['status']
             if status=='active' and r['message']==RETRY:
                 status='recovering'
-            documents.append(dict(item=i,state=status,reserved=r['held'],**amount))
+            reserved=r['held']
+            if i in scans:
+                usd,pending,calls,inputs,outputs=scans[i]
+                scan=Counter(usd=usd,calls=calls,apiInputs=inputs,apiOutputs=outputs,unknown=int(bool(pending)))
+                stages['ocr'].update(scan)
+                amount.update(scan)
+                reserved+=pending
+            documents.append(dict(item=i,state=status,reserved=reserved,**amount))
     if class_cost[0]>field_usd:
         stages['classification']['usd']+=class_cost[0]-field_usd
     if not spec.get('fieldReview') and spec.get('classModel'):
@@ -129,7 +140,7 @@ def breakdown(db, run, spec, plan, class_cost):
                 JOIN verification_calls c ON j.id=c.job WHERE j.run=?""",(run,)):
             if r['model'].startswith('codex'):
                 stages['classification'].update(unknown=1,unpriced=(r['inputs'] or 0)+(r['outputs'] or 0))
-    held=class_cost[1]
+    held=class_cost[1]+(sum(s[1] for s in scans.values()) if spec.get('fieldReview') else 0)
     for lane,field,table,saved in [('codex','model','api_usage',plan),('investigate','investigator','extra_usage',plan.get('followup',{}))]:
         model=spec.get(field)
         if not model:

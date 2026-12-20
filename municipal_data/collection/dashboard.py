@@ -13,6 +13,7 @@ import api_plan
 import mac_key
 import threading
 import ledger as L
+import local_ocr
 import runs
 import reader
 import source_registry
@@ -64,14 +65,20 @@ def overview(db,city):
     cities = rows(db,'SELECT city,he,code FROM authorities ORDER BY city COLLATE NOCASE')
     baseline = json.loads(db.execute('SELECT baseline FROM authorities WHERE city=?',params).fetchone()[0]) if city else None
     return dict(service='municipal-collection',checkpoint=meta['checkpoint'],paused=bool(L.paused()),
-                cities=cities,stats=stats,baseline=baseline,token=TOKEN,updated=time.time())
+                cities=cities,stats=stats,baseline=baseline,token=TOKEN,updated=time.time(),
+                scanSearch=local_ocr.installed() or local_ocr.database().is_file())
 
 def archive_list(q):
     args,where = [],['1']
     if q.get('city'):
         where.append('municipality=?')
         args.append(q['city'])
-    if text:=q.get('q','').strip():
+    scans=q.get('filter')=='ocr'
+    if scans:
+        # Local candidates must never appear in the verified archive query or its counts.
+        term=' '.join(q.get('q','').split())
+        L.require(len(term)<=180,'Shorten the search term.')
+    elif text:=q.get('q','').strip():
         where.append("""(instr(lower(id),lower(?)) OR instr(sha256,lower(?)) OR
           (retrieval_status!='sealed_not_opened' AND (instr(lower(source_path),lower(?))
            OR CASE WHEN retrieval_status IN ('archive_verified_passages','archive_original_only') THEN
@@ -85,13 +92,27 @@ def archive_list(q):
     elif q.get('filter')=='empty':
         where.append("text_pages=0 AND retrieval_status!='sealed_not_opened'")
     offset = max(0,int(q.get('offset',0)))
-    suffix = ' FROM documents WHERE '+' AND '.join(where)
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        if scans:
+            if not local_ocr.database().is_file():
+                return dict(items=[],offset=offset,total=0)
+            arc.execute('ATTACH DATABASE ? AS hints',(local_ocr.database().resolve().as_uri()+'?mode=ro',))
+            match,arg=local_ocr.scan_filter(arc,term)
+            where.append(f"""retrieval_status!='sealed_not_opened' AND sha256 IN
+                (SELECT sha FROM hints.scan_pages WHERE version=? AND draft!='' AND {match})""")
+            args.extend([local_ocr.worker.VERSION,arg])
+        suffix = ' FROM documents WHERE '+' AND '.join(where)
         total = arc.execute('SELECT count(*)'+suffix,args).fetchone()[0]
-        selected = rows(arc,"""SELECT id,municipality city,source_path,pages,text_pages,retrieval_status,
+        selected = rows(arc,"""SELECT id,municipality city,source_path,pages,text_pages,retrieval_status,sha256,
                      CASE WHEN retrieval_status IN ('archive_verified_passages','archive_original_only')
                      THEN json_extract(metadata_json,'$.collection_evidence.archive_class') END archiveClass"""+suffix+
                         ' ORDER BY rowid DESC LIMIT 25 OFFSET ?',(*args,offset))
+        for x in selected:
+            sha=x.pop('sha256')
+            if scans:
+                x['scanHits']=arc.execute(f"""SELECT count(*) FROM hints.scan_pages WHERE sha=?
+                    AND version=? AND draft!='' AND {match}""",
+                    (sha,local_ocr.worker.VERSION,arg)).fetchone()[0]
     for x in selected:
         path = x.pop('source_path')
         x['title'] = 'Sealed original' if x['retrieval_status']=='sealed_not_opened' else L.Path(path or '').name
@@ -564,13 +585,18 @@ class Handler(BaseHTTPRequestHandler):
         with closing(L.ledger('rw' if post else 'ro')) as db:
             if post:
                 n = int(self.headers.get('Content-Length',0))
-                if (url.path not in ('/api/note','/api/runs','/api/registry') or self.headers.get_all('Origin')!=['http://'+host] or
+                if (url.path not in ('/api/note','/api/runs','/api/registry','/api/scan') or self.headers.get_all('Origin')!=['http://'+host] or
                     self.headers.get_content_type()!='application/json' or
                     self.headers.get('X-Desk-Token')!=TOKEN or not 0<n<=(64000 if url.path=='/api/runs' else 12000)):
                     return self.reply(403,{'error':'Local request rejected'})
                 body = json.loads(self.rfile.read(n))
                 if url.path=='/api/note':
                     data=note(db,body)
+                elif url.path=='/api/scan':
+                    if body.get('paidOcr') is True:
+                        body['action']='start'
+                        tab_key(body)
+                    data=self.server.manager.scan(db,body)
                 elif url.path=='/api/registry':
                     with self.server.manager.lock, closing(runs.database()) as control:
                         busy=control.execute("""SELECT 1 FROM runs WHERE city=? AND status IN
@@ -581,10 +607,15 @@ class Handler(BaseHTTPRequestHandler):
                     data=tab_key(body)
                     if data is None:
                         data=self.server.manager.command(db,body)
+            elif url.path=='/api/scan':
+                if self.headers.get('X-Desk-Token')!=TOKEN:
+                    return self.reply(403,{'error':'Open scan search from Collection Desk.'})
+                data=local_ocr.status(db,q)
             elif url.path=='/api/merge':
                 with closing(runs.database()) as control:
                     if 'item' in q:
                         data=runs.merge_queue.detail(db,int(q['item']))
+                        data['scanPdf']=L.get(db,'items',data['item'])['media']=='application/pdf'
                         if 'field_review' in data['proposal']:
                             data['fields']=runs.approval.status(db,data['item'])
                             data['proposal'].pop('field_review')
@@ -676,6 +707,8 @@ class Handler(BaseHTTPRequestHandler):
                 data['workerErrors']=self.server.manager.worker_errors
                 data['fieldRuns']=self.server.manager.field_runs
                 data['supervisedAgent']=self.server.manager.supervised_agent
+                data['localOcr']=local_ocr.installed()
+                data['paidScan']=data['localOcr']
                 data['sourceAgentPolicy']=runs.approval.agent_source.POLICY if data['supervisedAgent'] else None
                 data['agentCodex']=self.server.manager.supervised_agent
                 for job in data['runs']:

@@ -28,12 +28,23 @@ const fieldChoice=(id,d=runsData)=>'<label '+(d?.fieldRuns||d?.supervisedAgent?'
  '<label hidden>Classification provider<select id="'+id+'Provider">'+
  '<option value="responses">Responses API · API credits</option>'+
  (d?.agentCodex?'<option value="codex">Signed-in Codex · Account allowance</option>':
-  '<option value="codex" disabled>Signed-in Codex · Restart Collection Desk to enable</option>')+'</select></label>'
+  '<option value="codex" disabled>Signed-in Codex · Restart Collection Desk to enable</option>')+'</select></label>'+
+ (d?.localOcr?'<label class="choice" hidden><input type="checkbox" id="'+id+'Ocr"><span>Read PDF scans locally for search<small>Hebrew OCR runs after classification. Check matches on the original page.</small></span></label>':'')+
+ (d?.paidScan?'<label class="choice" hidden><input type="checkbox" id="'+id+'PaidOcr"><span>Check difficult scans with Terra Low · Paid API<small>Checks every scanned page for missed handwriting and other errors. A second reading checks proposed changes on the original crops. Uses the batch API limit, even with Codex classification.</small></span></label>':'')
+const hybridScan=select=>select.value==='agent'&&!!$('#'+select.id+'Ocr')?.checked&&!!$('#'+select.id+'PaidOcr')?.checked
 const archivePolicy=s=>s.archiveMode==='eligible'?'Automatically archive verified and context-only documents. Context stays out of decision extraction.':
  s.archiveMode==='verified'?'Automatically archive verified documents. Context-only documents wait in Review.':''
 const agentProvider=select=>$('#'+select.id+'Provider')
 function signedWorkflow(select){
  $('#'+select.id+'Archive').closest('label').hidden=select.value!=='agent'
+ const ocr=$('#'+select.id+'Ocr')
+ if(ocr)ocr.closest('label').hidden=select.value!=='agent'
+ const paid=$('#'+select.id+'PaidOcr')
+ if(paid){
+  const show=select.value==='agent'&&ocr?.checked
+  paid.closest('label').hidden=!show
+  if(!show)paid.checked=false
+ }
  const provider=agentProvider(select)
  provider.closest('label').hidden=select.value!=='agent'
  return select.value==='agent'&&provider.value==='codex'
@@ -41,6 +52,10 @@ function signedWorkflow(select){
 const fieldMode=spec=>spec.agentReview?'agent':spec.fieldReview?'fields':'legacy'
 function restoreWorkflow(select,spec){
  select.value=fieldMode(spec)
+ const ocr=$('#'+select.id+'Ocr')
+ if(ocr)ocr.checked=!!spec.scanOcr
+ const paid=$('#'+select.id+'PaidOcr')
+ if(paid)paid.checked=false
  $('#'+select.id+'Archive').value='manual'
  agentProvider(select).value=spec.agentReview&&codexClass(spec.classModel)?'codex':'responses'
  if(!select.value){
@@ -54,7 +69,11 @@ function applyFields(s,select){
  if(mode==='legacy')return
  if(!mode)throw Error('Select an available classification workflow.')
  if(mode==='agent'&&agentProvider(select).selectedOptions[0]?.disabled)throw Error('Restart Collection Desk to use signed-in Codex with Source Agent 4.6.')
- if(mode==='agent'){s.agentReview=true;s.archiveMode=$('#'+select.id+'Archive').value}
+ if(mode==='agent'){
+  s.agentReview=true;s.archiveMode=$('#'+select.id+'Archive').value
+  s.scanOcr=!!$('#'+select.id+'Ocr')?.checked
+  if(hybridScan(select))s.paidOcr=true
+ }
  Object.assign(s,{fieldReview:true,classModel:signedWorkflow(select)?'codex:gpt-6.2-sol':'gpt-6.2-sol',classEffort:'low',economy:false,reviewBeforeMerge:true})
  if(!s.lanes.includes('process'))s.lanes.push('process')
 }
@@ -83,15 +102,15 @@ function showCosts(jobs){
   const c=j.charges,t=c.total,ready=(j.fieldCounts?.verified||0)+(j.fieldCounts?.context||0)
   const amount=c.documents.reduce((a,x)=>({creditUnits:a.creditUnits+(x.creditUnits||0),equivalent:a.equivalent+(x.equivalent||0),usd:a.usd+(x.usd||0),unknown:a.unknown||x.unknown}),{creditUnits:0,equivalent:0,usd:0})
   const line=(label,value)=>'<p><b>'+esc(label)+'</b><br>'+esc(value)+'</p>'
-  const byStage={initial:'First reading',independent:'Independent reading',adjudicate:'Adjudication',search:'Web search',discovery:'Search assistance'}
+  const byStage={initial:'First reading',independent:'Independent reading',adjudicate:'Adjudication',search:'Web search',discovery:'Search assistance',ocr:'Scan OCR · Terra Low'}
   return '<section class="resumePlan"><h3>'+esc(j.city)+' · #'+j.id+' · '+esc(human(j.status))+'</h3>'+
    line('Estimated cost so far',costParts(t,c.reserved))+
    (t.unknown?'<p>Partial estimate. Some calls have missing or incomplete usage records.</p>':'')+
    (t.equivalent?line('Sol comparison only','$'+(t.equivalent/1e9).toFixed(4)+' at Standard API rates for the priced Codex tokens. No API charge for these tokens.'):'')+
    (t.inputs?line('Priced Codex usage',fmt(t.inputs)+' input including '+fmt(t.cached)+' cached · '+fmt(t.outputs)+' output'):'')+
    Object.entries(c.stages).map(([k,v])=>line(byStage[k]||human(k),costParts(v)+(v.calls?' · '+fmt(v.calls)+' calls':''))).join('')+
-   (ready&&c.documents.length&&!amount.unknown?line('Classification per eligible result ('+ready+')',costParts({creditUnits:amount.creditUnits/ready,equivalent:amount.equivalent/ready,usd:amount.usd/ready})+' including work on skipped, unfinished and held files'):'')+
-   (c.documents.length?'<h3>Classification by document</h3>'+c.documents.map(x=>line('#'+x.item+' · '+human(x.state==='active'&&j.status==='paused'?'paused':x.state)+' · '+fmt(x.calls||0)+' calls',costParts(x,x.reserved))).join(''):'')+
+   (ready&&c.documents.length&&!amount.unknown?line((c.stages.ocr?'Classification and OCR':'Classification')+' per eligible result ('+ready+')',costParts({creditUnits:amount.creditUnits/ready,equivalent:amount.equivalent/ready,usd:amount.usd/ready})+' including work on skipped, unfinished and held files'):'')+
+   (c.documents.length?'<h3>'+(c.stages.ocr?'Classification and OCR':'Classification')+' by document</h3>'+c.documents.map(x=>line('#'+x.item+' · '+human(x.state==='active'&&j.status==='paused'?'paused':x.state)+' · '+fmt(x.calls||0)+' calls',costParts(x,x.reserved))).join(''):'')+
    '<small>Rate card '+esc(c.tariff)+'</small></section>'
  }).join('')
  openDialog('Collection costs','<h2>Cost so far</h2><p>Estimates from recorded usage. Codex allowance, API dollars and search credits are separate. Reservations are excluded from spending. Unpriced work and separate optional opinions are excluded. The estimate assumes Standard rates. Your provider records actual billing.</p>'+html)
@@ -103,9 +122,9 @@ function fieldProgress(jobs){
  return '<small class="fieldCounts">'+Object.entries(labels).map(([k,label])=>label+' '+fmt(rows.reduce((n,r)=>n+(r[k]||0),0))).join(' · ')+'</small>'+
   jobs.filter(j=>j.reviewRemaining!=null).map(j=>'<small>#'+j.id+' · '+(j.reviewRemaining?fmt(j.reviewRemaining)+' classifications left before automatic pause':'Classification limit reached')+'</small>').join('')
 }
-const usesAPI=s=>s.provider==='responses'||paidClass(s)
+const usesAPI=s=>s.provider==='responses'||paidClass(s)||!!s.paidOcr
 const codexNote='Signed-in Codex uses your account allowance. Public originals and extracted text go to OpenAI. A separate agent checks the classification. No API key fallback.'
-const agentAccountNote='This research run uses your signed-in Codex allowance and eligible credits for both readers and adjudication. API limits do not cap Codex usage. No API fallback.'
+const agentAccountNote='Both classification readers and the adjudicator use your signed-in Codex allowance and eligible credits for this research run. Classification never switches to the paid API. API limits do not cap Codex usage.'
 function classifierOptions(rates,current){
  const names={codex:'Codex · account default'}
  for(const m of modelChoices)names['codex:'+m.name]='Codex · '+m.name
@@ -374,6 +393,7 @@ function launchPanel(r,s){
  <h2>${!count?'No municipalities ready':api?'Confirm API use':'Ready to start?'}</h2>
  <p class="destination"><b>${auto?'Automatic archive approval':!write?'No database writes.':s.spec.reviewBeforeMerge?'Review before merge is on.':'Automatic import is on.'}</b> ${auto||( !write?'Files stay in the collection desk.':s.spec.reviewBeforeMerge?'Passing files wait for approval in Review.':'Passing files go straight to the main database.')}</p>
  ${auto?'<label class="choice"><input type="checkbox" id="archiveConsent"> I authorize these automatic imports for this run, including after a pause. Existing proposals stay unchanged.</label>':''}
+ ${s.spec.paidOcr?'<p><b>Paid scan checks · GPT-6.1 Terra Low</b><br>After classification, OpenAI checks each retained scan and its local text. Only proposed changes get a second reading of the original crops. Up to two paid requests per scanned page within the remaining batch limit. Search hints stay separate from approved text.</p>':s.spec.scanOcr?'<p>Local OCR will index scans in retained PDFs for private search. This may continue after collection finishes.</p>':''}
  ${codexClass(s.spec.classModel)?'<p><b>'+esc(s.spec.agentReview?'Source Agent 4.6 · Codex · GPT-6.2 Sol':s.spec.classModel==='codex'?'Codex · account default':s.spec.classModel)+' · '+esc(s.spec.classEffort)+'</b><br>'+(s.spec.agentReview?agentAccountNote+' Public originals and extracted text go to OpenAI.':codexNote)+'</p>':''}
  ${api&&count?`<section class="creditCheck">
  <h3>$${(s.spec.budgetCents/100).toFixed(2)} batch limit</h3>
@@ -382,7 +402,7 @@ function launchPanel(r,s){
  ${paidClass(s.spec)?`<p><b>${s.spec.agentReview?'Supervised classification':'Automatic classification'} · ${esc(s.spec.classModel)} · ${esc(s.spec.classEffort)}</b></p>
  <small>Public originals and extracted content go to OpenAI. ${s.spec.fieldReview?'Each request is reserved separately. A budget pause preserves completed checks.':'An incomplete check gets one automatic review within your limit.'}</small>
  <small>${esc(diagnosisTerms(s.spec))}</small>
- ${s.spec.economy?'<small>Economy · '+esc(economyText(s.spec.classModel))+'</small>':''}`:'<p>Up to '+r.turns+' search calls.</p>'}
+ ${s.spec.economy?'<small>Economy · '+esc(economyText(s.spec.classModel))+'</small>':''}`:s.spec.paidOcr?'<p>The API limit covers scan checks'+(s.spec.provider==='responses'?' and search assistance':' only')+'.</p>':'<p>Up to '+r.turns+' search calls.</p>'}
  <small>Purchased credits may be used if the grant runs out.</small>
  <details><summary>How the estimate works</summary>
  ${paidClass(s.spec)&&!s.spec.fieldReview?`<p>${s.spec.lanes.includes('file')?'New downloads and incomplete archived PDFs.':'Eligible local documents.'} Up to four regular calls per section, plus one replacement per failed check. Long files can require several sections.</p>`:''}
@@ -667,7 +687,7 @@ function runSpec(){
    budgetCents:Math.round($('#apiBudget').valueAsNumber*100),grantUntil:$('#grantUntil').value})
  }
  if(s.classModel)applyFields(s,$('#classificationWorkflow'))
- if(codexClass(s.classModel))Object.assign(s,{economy:false,budgetCents:0,grantUntil:''})
+ if(codexClass(s.classModel)&&!s.paidOcr)Object.assign(s,{economy:false,budgetCents:0,grantUntil:''})
  if($('#planner').value==='codex'){
   s.model=$('#runModel').value;s.effort=$('#runEffort').value
   if(!s.model||!s.effort)throw Error('Check Codex access and choose a model and effort.')
@@ -739,8 +759,9 @@ function formState(save=true){
  $('#classAgent').textContent=supervised?agentAccountNote:codexNote
  $('#classAgent').hidden=!signed
  $('#economy').closest('label').hidden=$('#classReserve').closest('details').hidden=verified||!!signed
- const paid=classify&&!signed||$('#planner').value==='responses'
- $('#apiScope').textContent=classify&&signed?'The API budget covers discovery only. Classification uses Codex.':'Shared by all municipalities using the API.'
+ const scan=classify&&hybridScan($('#classificationWorkflow'))
+ const paid=scan||classify&&!signed||$('#planner').value==='responses'
+ $('#apiScope').textContent=scan?'Includes paid scan checks across all selected municipalities. '+(signed?'Classification uses Codex.':''):classify&&signed?'The API budget covers discovery only. Classification uses Codex.':'Shared by all municipalities using the API.'
  $('#paidSettings').hidden=$('#apiBudget').disabled=$('#grantUntil').disabled=!paid
  const destination=classify&&$('#classificationWorkflow').value==='agent'?($('#classificationWorkflowArchive').value==='manual'?'Review first':'Automatic approval'):$('#mergeMode').hidden?'No database writes':$('#reviewBeforeMerge').checked?'Review first':'Automatic import'
  $('#configSummary').textContent=[modes[mode],destination,classify&&signed?'Codex':'',paid?'$'+($('#apiBudget').value||'0')+' batch limit':''].filter(Boolean).join(' · ')
@@ -1519,6 +1540,7 @@ function confirmContinue(body){
   (spec.history?'<p>'+esc(sourceLabel(jobs[0]))+' keeps its current status.</p>':'')+
   (blocked.length?'<details><summary>'+blocked.length+' will stay paused</summary>'+blocked.map(j=>'<p>'+esc(j.city)+' · '+esc(j.resumeBlocked)+'</p>').join('')+'</details>':'')+
   (budget?'<p><b>'+money(budget.left)+' remaining</b> of the $'+(budget.limit/100).toFixed(2)+' batch limit</p>':'')+
+  (spec.paidOcr?'<p>Paid scan checks are on. Terra Low uses the remaining API budget to check retained scans and local readings after classification.</p>':'')+
   (pinned.length&&!target?'<p>Already started · '+esc(pinned.join(', '))+'<br>These files finish with their original settings to preserve saved checks.</p>':'')+
   (Object.keys(fields).length?'<details id="resumeModels" class="resumePlan"><summary>Change models &amp; reasoning</summary>'+
    '<small>Changes apply when you continue. Completed work stays saved.</small>'+
@@ -1848,7 +1870,7 @@ function followupSpec(){
   reviewBeforeMerge:$('#finishHold').checked,budgetCents:Math.round($('#finishBudget').valueAsNumber*100),
   grantUntil:$('#finishUntil').value}
  applyFields(spec,$('#finishWorkflow'))
- if(codexClass(spec.classModel))Object.assign(spec,{economy:false,budgetCents:0,grantUntil:''})
+ if(codexClass(spec.classModel)&&!spec.paidOcr)Object.assign(spec,{economy:false,budgetCents:0,grantUntil:''})
  return {spec,cities,homepages:false}
 }
 function resetFollowup(){
@@ -1976,8 +1998,9 @@ function reprocess(jobs,origin,defaults={}){
   if(verified)$('#finishHold').checked=true
   classReasoning($('#finishModel'),$('#finishEffort'))
   $('#finishEconomy').closest('label').hidden=verified||!!signed
-  $('#finishBudget').closest('.runGrid').hidden=!!signed
-  $('#finishBudget').disabled=$('#finishUntil').disabled=!!signed
+  const hideAPI=!!signed&&!hybridScan($('#finishWorkflow'))
+  $('#finishBudget').closest('.runGrid').hidden=hideAPI
+  $('#finishBudget').disabled=$('#finishUntil').disabled=hideAPI
   if($('#finishCount'))$('#finishCount').textContent=form.querySelectorAll('[name=target]:checked').length+' of '+targets.length+' municipalities selected'
  }
  updateCount()
@@ -2117,6 +2140,7 @@ async function commandRun(action,id,batch){
     body.authorizeArchive=s.archiveMode
    }
    if(s.webProvider)body.allowSearch=s.webProvider
+   if(s.paidOcr)body.allowPaidOcr=true
    if(api){
     const balance=$('#grantBalance')
     reservation=Number(balance.dataset.reserve)
@@ -2147,11 +2171,12 @@ async function commandRun(action,id,batch){
    const confirmation=[
     followup?'Start processing saved files for '+count+' '+(count===1?'municipality':'municipalities')+' from '+sourceName(s.history)+'? Saved files only.':'Start '+count+' of '+selection.cities.length+' municipalities? '+modeLabel(s)+'.',
     api?'API limit $'+(s.budgetCents/100).toFixed(2)+'. Purchased credits may be used if the grant runs out.':'',
+    s.paidOcr?'Send retained scans and local OCR to OpenAI for paid Terra Low checks within the API limit.':'',
     s.webProvider?webNotice(s,count):'',
     s.classModel?'Send public originals and extracted text to '+s.classModel+' ('+s.classEffort+').':'',
     s.economy?economyText(s.classModel):'',
     s.provider==='responses'?'Up to '+count*(s.investigator?2:1)+' search calls.'+(s.excerpt?' Send one public excerpt per city.':''):'',
-    codexClass(s.classModel)?'Use signed-in Codex for classification and review. No API key fallback.':'',
+    codexClass(s.classModel)?'Classification and review use signed-in Codex and never switch to API billing.':'',
     s.model&&s.provider!=='responses'?'Up to '+count+' Codex turns with '+s.model+' using your Codex allowance.':'',
     archivePolicy(s)?archivePolicy(s):s.reviewBeforeMerge?'Results wait for your approval.':store?'Passing results go straight to the main database.':'Archive writes are off.'
    ]
