@@ -20,10 +20,10 @@ const modeLabel=s=>modes[s.workflow||'advanced']+(s.workflow==='quick'?' · '+s.
 const apiNames={'gpt-5.4-nano':'GPT-5.4 nano','gpt-5.4-mini':'GPT-5.4 mini','gpt-5.4':'GPT-5.4'}
 const codexClass=name=>name==='codex'||name?.startsWith('codex:')
 const paidClass=s=>!!s.classModel&&!codexClass(s.classModel)
-const supervisedHelp='Source Agent 4.5 · Supervised. All municipal document types can enter Review. Enable undated documents to preserve sources with unresolved dates. Context-only archives cannot enter decision extraction. Manual approval is the default. Automatic approval applies only to new eligible results in this run.'
+const supervisedHelp='Source Agent 4.6 · Supervised. Checks the year before full classification of multi-page PDFs. Uncertain dates get full review. Enable undated documents to preserve sources with unresolved dates. Context-only archives cannot enter decision extraction. Manual approval is the default. Automatic approval applies only to new eligible results in this run.'
 const fieldChoice=(id,d=runsData)=>'<label '+(d?.fieldRuns||d?.supervisedAgent?'':'hidden')+'>Classification workflow<select id="'+id+'"><option value="legacy">Existing classifier</option>'+
  (d?.fieldRuns?'<option value="fields">Verified fields · GPT-6.2 Sol Low</option>':'')+
- (d?.supervisedAgent?(d.sourceAgentPolicy==='source-agent-4.5'?'<option value="agent">Source Agent 4.5 · Supervised · GPT-6.2 Sol Low</option>':'<option disabled>Restart Collection Desk to load Source Agent 4.5</option>'):'')+'</select></label>'+
+ (d?.supervisedAgent?(d.sourceAgentPolicy==='source-agent-4.6'?'<option value="agent">Source Agent 4.6 · Supervised · GPT-6.2 Sol Low</option>':'<option disabled>Restart Collection Desk to load Source Agent 4.6</option>'):'')+'</select></label>'+
  '<label hidden>Archive approval<select id="'+id+'Archive"><option value="manual">Manual · Review every document</option><option value="verified">Automatic · Verified only</option><option value="eligible">Automatic · Verified and context only</option></select></label>'+
  '<label hidden>Classification provider<select id="'+id+'Provider">'+
  '<option value="responses">Responses API · API credits</option>'+
@@ -53,7 +53,7 @@ function applyFields(s,select){
  const mode=select.value
  if(mode==='legacy')return
  if(!mode)throw Error('Select an available classification workflow.')
- if(mode==='agent'&&agentProvider(select).selectedOptions[0]?.disabled)throw Error('Restart Collection Desk to use signed-in Codex with Source Agent 4.5.')
+ if(mode==='agent'&&agentProvider(select).selectedOptions[0]?.disabled)throw Error('Restart Collection Desk to use signed-in Codex with Source Agent 4.6.')
  if(mode==='agent'){s.agentReview=true;s.archiveMode=$('#'+select.id+'Archive').value}
  Object.assign(s,{fieldReview:true,classModel:signedWorkflow(select)?'codex:gpt-6.2-sol':'gpt-6.2-sol',classEffort:'low',economy:false,reviewBeforeMerge:true})
  if(!s.lanes.includes('process'))s.lanes.push('process')
@@ -61,6 +61,7 @@ function applyFields(s,select){
 function costParts(t,reserved=0){
  const parts=[]
  if(t.creditUnits)parts.push((t.creditUnits/1e8).toFixed(t.creditUnits<500000?5:2)+' Codex credits')
+ if(t.equivalent)parts.push('≈ $'+(t.equivalent/1e9).toFixed(4)+' API equivalent')
  if(t.usd)parts.push('$'+(t.usd/1e9).toFixed(4)+' API')
  if(t.webUSD)parts.push('$'+(t.webUSD/1e9).toFixed(4)+' Brave')
  if(t.serper!=null)parts.push(fmt(t.serper)+' Serper credits')
@@ -80,7 +81,7 @@ function costSummary(jobs,button){
 function showCosts(jobs){
  const html=jobs.map(j=>{
   const c=j.charges,t=c.total,ready=(j.fieldCounts?.verified||0)+(j.fieldCounts?.context||0)
-  const amount=c.documents.reduce((a,x)=>({creditUnits:a.creditUnits+(x.creditUnits||0),usd:a.usd+(x.usd||0),unknown:a.unknown||x.unknown}),{creditUnits:0,usd:0})
+  const amount=c.documents.reduce((a,x)=>({creditUnits:a.creditUnits+(x.creditUnits||0),equivalent:a.equivalent+(x.equivalent||0),usd:a.usd+(x.usd||0),unknown:a.unknown||x.unknown}),{creditUnits:0,equivalent:0,usd:0})
   const line=(label,value)=>'<p><b>'+esc(label)+'</b><br>'+esc(value)+'</p>'
   const byStage={initial:'First reading',independent:'Independent reading',adjudicate:'Adjudication',search:'Web search',discovery:'Search assistance'}
   return '<section class="resumePlan"><h3>'+esc(j.city)+' · #'+j.id+' · '+esc(human(j.status))+'</h3>'+
@@ -89,7 +90,7 @@ function showCosts(jobs){
    (t.equivalent?line('Sol comparison only','$'+(t.equivalent/1e9).toFixed(4)+' at Standard API rates for the priced Codex tokens. No API charge for these tokens.'):'')+
    (t.inputs?line('Priced Codex usage',fmt(t.inputs)+' input including '+fmt(t.cached)+' cached · '+fmt(t.outputs)+' output'):'')+
    Object.entries(c.stages).map(([k,v])=>line(byStage[k]||human(k),costParts(v)+(v.calls?' · '+fmt(v.calls)+' calls':''))).join('')+
-   (ready&&c.documents.length&&!amount.unknown?line('Classification per eligible result ('+ready+')',costParts({creditUnits:amount.creditUnits/ready,usd:amount.usd/ready})+' including work on skipped, unfinished and held files'):'')+
+   (ready&&c.documents.length&&!amount.unknown?line('Classification per eligible result ('+ready+')',costParts({creditUnits:amount.creditUnits/ready,equivalent:amount.equivalent/ready,usd:amount.usd/ready})+' including work on skipped, unfinished and held files'):'')+
    (c.documents.length?'<h3>Classification by document</h3>'+c.documents.map(x=>line('#'+x.item+' · '+human(x.state==='active'&&j.status==='paused'?'paused':x.state)+' · '+fmt(x.calls||0)+' calls',costParts(x,x.reserved))).join(''):'')+
    '<small>Rate card '+esc(c.tariff)+'</small></section>'
  }).join('')
@@ -373,7 +374,7 @@ function launchPanel(r,s){
  <h2>${!count?'No municipalities ready':api?'Confirm API use':'Ready to start?'}</h2>
  <p class="destination"><b>${auto?'Automatic archive approval':!write?'No database writes.':s.spec.reviewBeforeMerge?'Review before merge is on.':'Automatic import is on.'}</b> ${auto||( !write?'Files stay in the collection desk.':s.spec.reviewBeforeMerge?'Passing files wait for approval in Review.':'Passing files go straight to the main database.')}</p>
  ${auto?'<label class="choice"><input type="checkbox" id="archiveConsent"> I authorize these automatic imports for this run, including after a pause. Existing proposals stay unchanged.</label>':''}
- ${codexClass(s.spec.classModel)?'<p><b>'+esc(s.spec.agentReview?'Source Agent 4.5 · Codex · GPT-6.2 Sol':s.spec.classModel==='codex'?'Codex · account default':s.spec.classModel)+' · '+esc(s.spec.classEffort)+'</b><br>'+(s.spec.agentReview?agentAccountNote+' Public originals and extracted text go to OpenAI.':codexNote)+'</p>':''}
+ ${codexClass(s.spec.classModel)?'<p><b>'+esc(s.spec.agentReview?'Source Agent 4.6 · Codex · GPT-6.2 Sol':s.spec.classModel==='codex'?'Codex · account default':s.spec.classModel)+' · '+esc(s.spec.classEffort)+'</b><br>'+(s.spec.agentReview?agentAccountNote+' Public originals and extracted text go to OpenAI.':codexNote)+'</p>':''}
  ${api&&count?`<section class="creditCheck">
  <h3>$${(s.spec.budgetCents/100).toFixed(2)} batch limit</h3>
  <small>Credit set aside $${(r.reserve/100).toFixed(2)} · Stop before ${esc(s.spec.grantUntil)}</small>
@@ -819,6 +820,15 @@ function useSettings(spec,homepages=false){
  formState()
  if($('#planner').value==='codex')loadModels(spec.model,spec.effort)
 }
+function classificationTokens(j){
+ const t=j.agentTokens
+ const amount=j.charges?.documents.reduce((sum,x)=>sum+(x.equivalent||0),0)
+ return tokenText(t.inputs,t.outputs)+(amount?' · ≈ $'+(amount/1e9).toFixed(4)+' API equivalent':' · Dollar estimate unavailable')
+}
+function apiTokens(j){
+ const amount=j.charges?.total.usd
+ return tokenText(j.input_tokens,j.output_tokens)+(amount?' · ≈ $'+(amount/1e9).toFixed(4):'')
+}
 function tokenText(input,output){
  return fmt(input+output)+' tokens · '+fmt(input)+' input · '+fmt(output)+' output'
 }
@@ -1043,7 +1053,7 @@ function updateRunStatus(d){
   (d.storageCount?' · '+fmt(d.storageCount)+' awaiting storage':'')+
   (Object.keys(d.workerErrors||{}).length?' · Worker issues':'')
  const u=d.usage
- $('#usageTotals').textContent=tokenText(u.inputs,u.outputs)+' · '+fmt(u.calls)+' reported calls'
+ $('#usageTotals').textContent=tokenText(u.inputs,u.outputs)+' · '+fmt(u.calls)+' reported calls'+(d.usageCosts?' · '+costParts(d.usageCosts):'')
  runsData=d
  const paused=d.paused
  const counts={}
@@ -1272,8 +1282,8 @@ function renderHistory(){
 
    ${warn||activeRuns.includes(j.status)?`<small dir="auto">${j.failures?j.failures+' failed step'+(j.failures===1?'':'s')+' · ':''}${esc(j.resumeBlocked||(j.restorable?(j.message==='Unknown Codex register'?'The planner suggested links outside the source list.':'Another API request halted this run.')+' Restore from batch #'+j.batch+' to keep your progress.':j.recoverable?'The saved API response will be reused when you continue.':j.message))}</small>`:''}
     <small>${esc(modeLabel(j.spec))} · ${esc(j.spec.model||'Local search')}${j.spec.classModel?' · Classification '+esc(j.spec.classModel)+' / '+esc(j.spec.classEffort):''}${archivePolicy(j.spec)?' · '+archivePolicy(j.spec):j.spec.reviewBeforeMerge?' · Review before merge':''}</small>
-    ${j.agentTokens?.inputs!=null?'<small>Codex · '+tokenText(j.agentTokens.inputs,j.agentTokens.outputs)+'</small>':''}
-    ${j.input_tokens!=null?'<small>API · '+tokenText(j.input_tokens,j.output_tokens)+'</small>':''}
+    ${j.agentTokens?.inputs!=null?'<small>Codex · '+classificationTokens(j)+'</small>':''}
+    ${j.input_tokens!=null?'<small>API · '+apiTokens(j)+'</small>':''}
     ${ignored?'<small>'+ignored+' suggestions ignored because they did not match the supplied source list.</small>':''}
     ${warn||activeRuns.includes(j.status)?'':'<small dir="auto">'+esc(j.message)+'</small>'}
     <div class="flex">${action+ctl('detail','Activity')+ctl('console','Terminal')+(origin?'':ctl('copy','Use settings'))}
@@ -1454,7 +1464,7 @@ function confirmContinue(body){
  const {jobs,blocked,budget,needsKey,signature}=resumeScope(body,runsData)
  if(!jobs.length||runsData.paused)throw Error('This work is no longer available to continue. Refresh Work for the latest status.')
  const spec=jobs[0].spec,kind=workKind(spec)
- if(jobs.some(j=>j.spec.agentReview)&&runsData.sourceAgentPolicy!=='source-agent-4.5')throw Error('Restart Collection Desk to load Source Agent 4.5 before continuing.')
+ if(jobs.some(j=>j.spec.agentReview)&&runsData.sourceAgentPolicy!=='source-agent-4.6')throw Error('Restart Collection Desk to load Source Agent 4.6 before continuing.')
  const single=!body.batch||runsData.groups.find(g=>g.batch===body.batch)?.total===1
  const editors=jobs.filter(j=>j.reviewRemaining!=null||single&&j.spec.agentReview&&!j.spec.reviewFile)
  const limitFields=editors.map((j,index)=>{
@@ -1526,7 +1536,7 @@ function confirmContinue(body){
   jobs.filter(j=>!target&&!j.classificationRecovery?.citation&&j.message?.startsWith('Reviewer could not resolve')).map(j=>'<p>'+esc(j.message)+'</p>').join('')+
   recoveries.filter(r=>r.citation).map(r=>'<p><b>Check PDF citations · #'+r.item+' · Pages '+esc(r.citation)+'</b><br>'+
    'The previous readings could not be verified. Continue uses PDF passages and scanned pages for a paid check. Sections citing only repeated headers on scans are also rechecked. Other completed sections stay saved.</p>').join('')+
-  (jobs.some(j=>j.spec.agentReview&&j.spec.agentPolicy!==runsData.sourceAgentPolicy)?'<section class="resumePlan"><b>Earlier Source Agent review</b><p>Started documents keep their original instructions and saved replies. Completed holds stay in Review.</p><label class="choice"><input id="upgradeAgent" type="checkbox"> Use Source Agent 4.5 for unstarted documents in these older runs</label><small>Leave unchecked to keep the previous rules. Changing the policy does not import anything.</small></section>':'')+
+  (jobs.some(j=>j.spec.agentReview&&j.spec.agentPolicy!==runsData.sourceAgentPolicy)?'<section class="resumePlan"><b>Earlier Source Agent review</b><p>Version 4.6 checks the year first on multi-page PDFs to avoid paying for full classification of older files. Uncertain dates get full review.</p><label class="choice"><input id="upgradeAgent" type="checkbox"> Use Source Agent 4.6 for unstarted documents in these older runs</label><small>Leave unchecked to keep the previous version. Started files keep their saved work. Held files stay in Review.</small></section>':'')+
   (offer?'<label class="choice"><input id="resumeEconomy" type="checkbox" checked> Use Economy for files that haven’t started</label>':'')+
   (!target&&!limited&&(offer||spec.economy)?'<section id="economyInfo" class="resumePlan"><small>'+esc(economyText(spec.classModel))+'</small>'+
    (plan?'<p><b>'+esc(planText(plan))+'</b></p><small>Whole file estimate · $'+plan.estimate.toFixed(2)+' if readings agree · $'+plan.escalated.toFixed(2)+' if every section needs a decision</small>'+
@@ -1576,7 +1586,7 @@ function confirmContinue(body){
    }
    const args={...body,...readModels()}
    for(const {job,input} of limits){
-    if(fresh.sourceAgentPolicy!=='source-agent-4.5')throw Error('Collection Desk changed. Refresh before continuing.')
+    if(fresh.sourceAgentPolicy!=='source-agent-4.6')throw Error('Collection Desk changed. Refresh before continuing.')
     if(!input.reportValidity())throw Error('Enter a positive whole number or choose to continue without a limit.')
     if(input.disabled||input.value){
      const edit={reviewLimit:input.disabled?0:input.valueAsNumber,reviewSnapshot:job.updated}
@@ -1661,8 +1671,8 @@ async function renderRuns(n){
  <details id="workSettings"><summary>Usage &amp; settings</summary>
  <section id="switches" class="panel runStrip">
  <div><strong id="queueCounts"></strong><small id="deskSpace"></small></div>
- <div><h3>API usage</h3><p id="usageTotals" class="runTotals"></p>
- <small>All batches · Reported calls only · <a href="https://platform.openai.com/usage" target="_blank" rel="noopener noreferrer">OpenAI usage</a></small></div>
+ <div><h3>Recorded usage</h3><p id="usageTotals" class="runTotals"></p>
+ <small>All batches · Reported calls only. API equivalent compares priced Codex tokens at Standard rates. It is not an extra charge. · <a href="https://platform.openai.com/usage" target="_blank" rel="noopener noreferrer">OpenAI usage</a></small></div>
  <label class="workerSetting">Parallel municipalities<select id="workerLimit"></select><small>Shared by all batches</small></label>
  </section>
  <button class="link" data-control="pauseAll" id="disableCollection">Disable collection</button></details>
@@ -2071,8 +2081,8 @@ async function commandRun(action,id,batch){
   if(action==='detail'){
    const j=(await api('runs',{id})).runs[0]
    openDialog('Run #'+id,'<h2>'+esc(j.city)+'</h2>'+line('Status',j.completion||human(j.status))+line('Mode',modeLabel(j.spec))+
-    (j.agentTokens?.inputs!=null?line('Codex usage',tokenText(j.agentTokens.inputs,j.agentTokens.outputs)):'')+
-    (j.input_tokens!=null?line('API usage',tokenText(j.input_tokens,j.output_tokens)):'')+'<p>'+esc(j.message)+'</p>'+sub('Collection settings',j.spec)+(j.plan?sub('Search plan',j.plan):'')+
+    (j.agentTokens?.inputs!=null?line('Codex usage',classificationTokens(j)):'')+
+    (j.input_tokens!=null?line('API usage',apiTokens(j)):'')+'<p>'+esc(j.message)+'</p>'+sub('Collection settings',j.spec)+(j.plan?sub('Search plan',j.plan):'')+
     '<h3>Completed operations</h3>'+Object.entries(j.counts).map(([k,v])=>line(stages[k]||'Planning',v)).join('')+
     line('Unchanged responses',j.results.unchanged)+line('Duplicate files',j.results.duplicates)+
     '<h3>Recent activity</h3>'+j.steps.map(t=>'<details><summary>'+esc(t.lane==='codex'?'Planning':human(t.lane))+' · '+esc(t.status)+' · '+date(t.at)+'</summary><p dir="auto">'+esc(t.label)+'</p>'+

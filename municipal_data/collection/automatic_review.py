@@ -144,7 +144,11 @@ def history(db,item):
         # Until a receipt arrives this row would otherwise inherit the
         # original reader's effort, even for the stronger model.
         effort=diagnosis.effort(row) if not row['saved'] and diagnosis.STEPS.fullmatch(base) else row['effort']
-        result.append(dict(job=row['id'],callId=row['call_id'],run=row['run'],step=base,phase=phase,model=row['model'],effort=effort,
+        rate=model.OPTIONS.get(row['model'])
+        cost=None
+        if rate and not row['model'].startswith('codex') and None not in (row['inputs'],row['outputs']):
+            cost=(row['inputs']*rate['input']+row['outputs']*rate['output'])/1e6
+        result.append(dict(cost=cost,job=row['id'],callId=row['call_id'],run=row['run'],step=base,phase=phase,model=row['model'],effort=effort,
                            automatic=replacement,at=row['at'],result=outcome,reason=reason,evidence=evidence,pageNotes=notes,
                            emptyTranscript=bool(row['empty_transcript']),
                            extended=bool(row['extended']),inputs=row['inputs'],outputs=row['outputs'],

@@ -233,7 +233,8 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
                   'Agent packet no longer matches original')
     if not approved and C.X.document_only(p):
         L.require(C.X.recovery(p),'Fresh substance and passage context checks required')
-    p,groups,sources,saved=worker_result.completed(worker,item['id'],verified_bound=observed)
+    p,groups,sources,saved=worker_result.completed(worker,item['id'],verified_bound=observed,
+                                                   inspect_skip=reassess and inspect_hold)
     L.require(p==expected,'Worker packet changed during approval')
     if L.STATE==LIVE_STATE:
         L.require(all(s['seal']==C.digest(p) for s in sources.values()),
@@ -324,7 +325,7 @@ def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsi
         if not consent or reconsider is not None:
             return result
         mode=consent['policy']
-        L.require(run and mode in ('verified','eligible') and r.get('agent_policy')==agent_source.POLICY
+        L.require(run and mode in ('verified','eligible') and r.get('agent_policy') in agent_source.SCOPE_POLICIES
                   and r.get('validation')=='independently_reviewed' and r.get('state')=='pending_approval',
                   'Automatic approval requires a qualifying new Source Agent reading')
         if mode=='verified' and r['classification']!='verified':
@@ -680,6 +681,28 @@ def status(db,i,*,outcomes=None):
     return evidence_view(item,data,row['signature'],error)
 
 
+def inspect_original(db,item):
+    """Read-only local rendering. This never grants download, search or approval rights."""
+    i=item['id']
+    with closing(open_managed(i)) as worker:
+        authorize_desk(db,worker,i)
+        p,r,_=proposal(db,item,worker,index=False,reassess=True,inspect_hold=True)
+    L.require(p['agent_policy'] in agent_source.SUBJECT_CHECKS,'No authenticated original review.')
+    # A blind scope check stops before classification. Its replay establishes
+    # why the public capture was skipped without manufacturing a use decision.
+    if r['state']=='skipped' and r['classification']=='outside':
+        return
+    use=r['claims'].get('use',{}).get('value')
+    readings=r['readings']
+    values=[row['rows'].get('use',{}).get('value') for row in readings.values()]
+    L.require('restricted' not in values and use!='restricted',
+              'Use restriction flagged in the original. Preview is locked. Open the title for details.')
+    L.require(use in ('clear','description_only') or
+              (use is None and readings.get('independent',{}).get('stopped')=='Repeated inspection without progress'
+               and readings['initial']['rows'].get('use',{}).get('value')=='clear'),
+              'Use of this original is unresolved. Preview is locked.')
+
+
 def held_review(db,item):
     """Read-only inspection. Authenticate original, packet, rendered requests and replies."""
     i=item['id']
@@ -688,7 +711,7 @@ def held_review(db,item):
     with closing(open_managed(i)) as worker:
         authorize_desk(db,worker,i)
         p,r,sources=proposal(db,item,worker,index=False,reassess=True,inspect_hold=True)
-    L.require(p['agent_policy'] in agent_source.SUBJECT_CHECKS and
+    L.require(p['agent_policy'] in agent_source.SUBJECT_CHECKS and r['state']!='skipped' and
               r['claims'].get('use',{}).get('value') in ('clear','description_only')
               and not any(row['rows'].get('use',{}).get('value')=='restricted' for row in r['readings'].values()),
               'The permitted use of this original is restricted or unresolved.')

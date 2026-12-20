@@ -103,7 +103,7 @@ def receipt(db,p,row,*,verified_bound=None):
     return answer,source
 
 
-def completed(db,i,*,verified_bound=None):
+def completed(db,i,*,verified_bound=None,inspect_skip=False):
     """Use one read snapshot. A held overall result may have verified fields and partial text."""
     L.require(not db.in_transaction,'Finish the worker transaction first')
     with db:
@@ -112,7 +112,7 @@ def completed(db,i,*,verified_bound=None):
         state,result=db.execute('select state,result from docs where id=?',(i,)).fetchone()
         L.require(S.current_contract(p) and p['classification_mode']=='verify'
                   and S.setting(db,'config')==W.models() and S.setting(db,'contract')==C.REVISION
-                  and state in ('held','pending_approval') and result,'Incomplete or provisional worker result')
+                  and (state in ('held','pending_approval') or inspect_skip and state=='skipped') and result,'Incomplete or provisional worker result')
         groups=defaultdict(dict)
         sources={}
         for row in db.execute('select * from requests where doc=? and seal=? order by rowid',(i,C.digest(p))):

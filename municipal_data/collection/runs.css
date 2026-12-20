@@ -359,6 +359,12 @@ input[data-select-review]{margin:0 9px 0 0;vertical-align:middle;width:17px;heig
 #proposalCount{margin:10px 0}
 .proposal .flagged{color:var(--amber);font-weight:600}
 #proposalRows .proposal{overflow-wrap:anywhere}
+.inspection{min-width:0;margin:6px 0 12px}
+.inspection .pageControls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.inspection .pageControls button{font-size:.88rem;padding:7px 10px}
+.inspection .paper{max-height:65vh;overflow:auto;border:1px solid #cbded8;background:white}
+.inspection canvas{display:block;max-width:none}
+.inspection [role=alert]{color:var(--amber)}
 @media(max-width:380px){#verifyForm .runGrid{grid-template-columns:minmax(0,1fr);gap:0}}
 #verifyForm input:not([type=checkbox]){display:block;min-width:0;width:100%;margin-top:4px}
 #verifyError{color:#95341c}

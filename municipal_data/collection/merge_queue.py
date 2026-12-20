@@ -80,6 +80,43 @@ def held_rows(db,control,arc,city='',members=(),*,skipped=False):
                              detail=job['message']))
     return held
 
+def review_reasons(control,rows,skipped):
+    """Summarize existing evidence only. The authenticated review controls access."""
+    from batch_candidate import approval
+    import sqlite3
+    for row in rows:
+        job=control.execute("SELECT f.run,r.spec FROM field_work f JOIN runs r ON f.run=r.id WHERE f.item=?",
+                            (row['item'],)).fetchone()
+        if not job:
+            continue
+        row['run']=job['run']
+        if not skipped:
+            if 'Repeated inspection without progress' in row['detail']:
+                row['reason']='A reviewer repeated the same inspection. Open the title to check recovery options.'
+            elif 'Use restriction or unresolved' in row['detail']:
+                row['reason']='Use restricted or unclear. Open the title for review details.'
+            continue
+        try:
+            spec=json.loads(job['spec'])
+            with closing(approval.open_managed(row['item'])) as worker:
+                result=json.loads(worker.execute('SELECT result FROM docs WHERE id=?',(row['item'],)).fetchone()[0])
+            label=result['label']
+            basis=label.get('year_field')
+            if basis:
+                date=label['dates'][basis]
+            elif result.get('scope'):
+                basis,date=result['scope']['date'].split(':',1)
+            else:
+                continue
+            if date[:4].isdigit() and not spec.get('gap'):
+                year=int(date[:4])
+                if not spec['start']<=year<=spec['end']:
+                    row['reason']=f"{basis.capitalize()} year {year} · Outside {spec['start']}–{spec['end']}"
+        except (ValueError,TypeError,KeyError,AttributeError,OSError,sqlite3.Error):
+            continue
+    return rows
+
+
 def queue(db,run=0,rejected=False,control=None,status=''):
     status=status or ('rejected' if rejected else 'pending')
     L.require(status in ('pending','held','skipped','rejected','approved','storage'),'Unknown review status.')
@@ -101,7 +138,8 @@ def queue(db,run=0,rejected=False,control=None,status=''):
         city=source[0]
     if status in ('held','skipped'):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
-            return held_rows(db,control,arc,city,members,skipped=status=='skipped')
+            rows=held_rows(db,control,arc,city,members,skipped=status=='skipped')
+            return review_reasons(control,rows,status=='skipped')
     if status=='approved':
         # Archive matches and automatic imports do not establish operator approval.
         rows=db.execute("""SELECT p.item,p.run,p.title,p.role,i.city,i.revision,i.sha,i.step,i.stage,i.doc,

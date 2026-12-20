@@ -122,7 +122,7 @@ async function api(path,params={},body){
  let r,d
  try{
   r=await fetch('/api/'+path+'?'+new URLSearchParams(params),body?{method:'POST',headers:{'Content-Type':'application/json','X-Desk-Token':data.token},body:JSON.stringify(body)}:
-   status?{signal:AbortSignal.timeout(15000)}:{})
+   status?{signal:AbortSignal.timeout(15000)}:path==='review-page'?{headers:{'X-Desk-Token':data.token}}:{})
   d=await r.json()
  }catch(e){
   // A lost reply does not tell us whether a command ran. Never resend it.
@@ -235,13 +235,13 @@ async function show(){
   $('#status').className='badge '+(d.paused?'warn':'')
   $('#eyebrow').textContent='Municipal archive  /  Checkpoint '+d.checkpoint
   $('#heading').textContent=name[v]
-  $('#subtitle').textContent={runs:'Select municipalities, preview shared settings and control the batch or individual runs.',archive:'All database records, including earlier collections. Search indexed passages, reviewed metadata, file names, document IDs or hashes.',overview:fmt(s.archive)+' archive records  ·  '+(state.city||d.cities.length+' eligible municipalities'),
-    documents:'Open Text & tables after extraction. Archive text shows the indexed version. Open Classification for the document type, dates, topics and evidence.',
+  $('#subtitle').textContent={runs:'Select municipalities, preview shared settings and control the batch or individual runs.',archive:'Find stored records from any collection. Search by passage, file name or ID, then open the original or indexed text. Context-only records are for reference.',overview:fmt(s.archive)+' archive records  ·  '+(state.city||d.cities.length+' eligible municipalities'),
+    documents:'Track local files and their next step. Filter by municipality, type or status, inspect the original and select eligible files to classify.',
     registry:state.city?'Archive links are suggestions. Verify a public address before adding it to collection.':'Choose a municipality to see its publishers and add a source. Municipalities without an active index appear first.',
-    sources:'Public registers and document URLs. Review alternate hosts before fetching.',
-    gaps:'Open checks show missing evidence. Select a budget stage to see its missing years.',
+    sources:'Check where collection looks for documents. Choose a municipality to inspect links or open the source registry to verify and add a public index.',
+    gaps:'Find gaps in the archive. Choose a municipality or a budget stage to see missing evidence and years. Use those gaps to target the next collection.',
     missing:'No active register route in this ledger. Earlier archived documents are still available.',
-    issues:'Delivery and processing problems, review disagreements and local notes.'}[v]
+    issues:'Investigate download, processing and review problems. Open a record to inspect it or add a note. Resolving a log entry does not retry a file.'}[v]
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===(v==='missing'?'gaps':v==='registry'?'sources':v)))
   if(v==='runs'){await renderRuns(n);stamp()}
   else if(v==='overview'){screenEl.innerHTML=overview();stamp()}

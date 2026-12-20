@@ -96,14 +96,16 @@ function reviewerHistory(rows,itemId){
  const latest=[...rows].sort((a,b)=>b.callId-a.callId)
  const reported=rows.filter(r=>r.inputs!=null&&r.outputs!=null)
  const total=reported.reduce((sum,r)=>sum+r.inputs+r.outputs,0)
- const usage=fmt(total)+' recorded tokens across all attempts'+(reported.length<rows.length?' · '+fmt(rows.length-reported.length)+' awaiting usage or unreported':'')
+ const priced=reported.filter(r=>r.cost!=null)
+ const usage=fmt(total)+' recorded tokens across all attempts'+
+  (priced.length?' · ≈ $'+priced.reduce((sum,r)=>sum+r.cost,0).toFixed(4)+' API'+(priced.length<reported.length?' (partial)':''):'')+(reported.length<rows.length?' · '+fmt(rows.length-reported.length)+' awaiting usage or unreported':'')
  return '<details class="reviewerHistory"><summary>'+title+'</summary><small>'+usage+'</small><small>Latest activity first</small>'+latest.map(r=>{
   const span=r.step.match(/\b\d+-\d+\b/)?.[0]
   const original=span&&itemId&&r.step.startsWith('topics ')?pageLink(itemId,Number(span.split('-')[0])):''
   const role=(r.step.includes(' recovery ')?'Stronger review · ':r.step.includes(' visual ')?'Scan recheck · ':'')+(roles[r.phase]||human(r.phase))
   return '<section class="reviewProgress" data-review-index="'+Number(r.callId)+'"><b>'+esc((r.automatic?'Automatic reviewer · ':'')+role+(span?' · Pages '+span:'')+(r.step.includes(' cited ')?' · PDF passages':''))+'</b>'+
    '<small>'+esc((r.run?'Run #'+r.run:'Job #'+r.job)+' · '+date(r.at)+' · '+r.model+' · '+r.effort+' · '+r.result)+'</small>'+
-   (r.inputs!=null&&r.outputs!=null?'<small>'+fmt(r.inputs+r.outputs)+' tokens · '+fmt(r.inputs)+' input · '+fmt(r.outputs)+' output</small>':'')+
+   (r.inputs!=null&&r.outputs!=null?'<small>'+fmt(r.inputs+r.outputs)+' tokens · '+fmt(r.inputs)+' input · '+fmt(r.outputs)+' output'+(r.cost!=null?' · ≈ $'+r.cost.toFixed(4):'')+'</small>':'')+
    (r.extended?'<small>Output tokens · '+(r.outputs==null?'Limit 64,000':fmt(r.outputs)+' of 64,000')+'</small>':'')+
    (r.cause?'<p>Reason for review · '+esc(r.cause)+'</p>':'')+
    (r.reason?'<small dir="auto">'+esc(r.reason)+'</small>':'')+
@@ -257,7 +259,7 @@ async function showClassification(button,anchor=null,previous=''){
  if(!current())return
  const x=item.reviewed||rec
  const topics=rec?.topics||x?.topics
- let html='<h2>'+esc(item.city)+' · '+esc(id)+'</h2>'
+ let html='<h2>'+esc(item.city)+' · '+esc(id)+'</h2>'+(button.dataset.result?inspectOriginal(id,item.revision):'')
  const held=heldEvidence(last,item.reviewHistory,id)
  if(!archived&&reviewProgress(last)){
   html+='<div role="status" class="reviewProgress"><b>'+esc(held?'Held for review':reviewProgress(last))+'</b>'+
@@ -798,6 +800,49 @@ function reviewDiff(c){
   (c.evidence?sub('Reviewer evidence and uncertainty',c.evidence):'')+
   '<small>Wording differences can trigger a flag. Agreement does not establish correctness. Merging uses the original proposal.</small></section>'
 }
+function inspectOriginal(item,revision){
+ return `<div class="inspection"><button type="button" class="link" data-inspect="${Number(item)}" data-revision="${Number(revision)}" aria-expanded="false">Inspect original</button></div>`
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-inspect]')
+ if(!button)return
+ const box=button.parentElement,open=button.getAttribute('aria-expanded')==='true'
+ button.setAttribute('aria-expanded',String(!open))
+ button.textContent=open?'Inspect original':'Close original'
+ if(open){box.lastElementChild.remove();return}
+ const view=document.createElement('div')
+ box.append(view)
+ const item=button.dataset.inspect,revision=button.dataset.revision
+ let zoom=false
+ async function render(page){
+  view.innerHTML='<small role="status">Checking the original and loading page '+page+'…</small>'
+  try{
+   const value=await api('review-page',{item,revision,page})
+   if(!view.isConnected)return
+   if(value.attachment){
+    view.innerHTML=`<a class="readingLink" href="/api/reading-original?item=${item}">Download original file ↗</a>`
+    return
+   }
+   const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(value.image),c=>c.charCodeAt(0))],{type:'image/jpeg'}))
+   view.innerHTML=`<div class="pageControls"><button type="button" ${page===1?'disabled':''}>Previous</button><small>Page ${page} of ${value.pages}</small><button type="button" ${page===value.pages?'disabled':''}>Next</button><button type="button"></button></div><div class="paper" tabindex="0"><canvas aria-label="Original document ${item}, page ${page}"></canvas></div>`
+   const canvas=view.querySelector('canvas')
+   canvas.width=bitmap.width
+   canvas.height=bitmap.height
+   canvas.getContext('2d').drawImage(bitmap,0,0)
+   bitmap.close()
+   const [prev,next,size]=view.querySelectorAll('button')
+   prev.onclick=()=>render(page-1)
+   next.onclick=()=>render(page+1)
+   function resize(){canvas.style.width=zoom?'200%':'100%';size.textContent=zoom?'Fit page':'Zoom in'}
+   size.onclick=()=>{zoom=!zoom;resize()}
+   resize()
+  }catch(err){
+   view.innerHTML='<small role="alert"></small>'
+   view.firstChild.textContent=err.message
+  }
+ }
+ render(1)
+})
 async function openMergeList(run=0,status='pending',query='',notice='',resultFilter=''){
  if(typeof status==='boolean')status=status?'rejected':'pending'
  const names={pending:'Pending',held:'Held',skipped:'Skipped',rejected:'Rejected',storage:'Awaiting storage',approved:'Approved'}
@@ -806,10 +851,10 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
  let rows=await fetchRows()
  const picked=new Set()
  openDialog('Review before merge','<h2>'+names[status]+' ('+fmt(rows.length)+')</h2>'+
-  (run?'<p>Run #'+run+' · <button class="link" id="allProposals">All runs</button></p>':'')+
+  (run?'<p>Run #'+run+' · <button class="link" id="allProposals">All runs</button></p>':'<small>All runs · Search by run number to narrow the list.</small>')+
   '<p role="status">'+esc(notice)+'</p><div class="deskViews" id="reviewStates" style="flex-wrap:wrap" role="group" aria-label="Review status">'+
   Object.entries(names).map(([key,label])=>'<button data-review-state="'+key+'" aria-pressed="'+(key===status)+'">'+label+'</button>').join('')+'</div>'+
-  '<p><small>'+({pending:'Source Agent results have already had independent review. An additional opinion is optional, uses model allowance or API credits and cannot approve or change a proposal. Approving saves the original and verified evidence. Context-only files stay out of decision extraction.',skipped:'Outside the selected years or date settings. No action required. Originals stay in Documents.',held:'These reviews did not change the archive. Collection can continue. Open a file for the evidence or to reclassify it.',rejected:'Proposals you rejected. Open one to reconsider it.',storage:'Already approved. Open a file to inspect the problem or retry storage without another model call.',approved:'Stored after manual approval or an authorized run policy.'})[status]+'</small></p>'+
+  '<p><small>'+({pending:'Source Agent results have already had independent review. An additional opinion is optional, uses model allowance or API credits and cannot approve or change a proposal. Approving saves the original and verified evidence. Context-only files stay out of decision extraction.',skipped:'The listing can omit the year. Once the original shows a date outside your settings, collection skips it. No action is needed.',held:'These reviews did not change the archive. Collection can continue. Open a file for the evidence or to reclassify it.',rejected:'Proposals you rejected. Open one to reconsider it.',storage:'Already approved. Open a file to inspect the problem or retry storage without another model call.',approved:'Stored after manual approval or an authorized run policy.'})[status]+'</small></p>'+
   (pending&&runsData?.workerErrors&&Object.keys(runsData.workerErrors).length?sub('Worker results blocked before review',runsData.workerErrors):'')+
   '<label class="proposalSearch">Find a result<input type="search" id="proposalQuery" dir="auto" placeholder="Municipality, run, ID, type or title"></label>'+
   (pending?'<label>Additional opinion<select id="compareFilter"><option value="">All results</option><option value="flags">Differences or uncertain</option><option value="agreement">Agreement</option><option value="none">No additional opinion</option></select></label><div class="flex reviewTools"><button class="primary" id="approvePicked" disabled>Approve selected</button><button class="link" id="comparePicked" disabled>Request additional opinion</button><button class="link" id="pickAll">Select all</button><button class="link" id="pickUnreviewed"></button><button class="link" id="removePicked" disabled>Remove selected</button><button class="link" id="stopCompare" hidden>Stop review</button></div>':'')+
@@ -836,11 +881,11 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   unreviewed=filtered.filter(x=>!x.comparison).slice(0,25)
   $('#proposalCount').textContent=fmt(filtered.length)+' of '+fmt(rows.length)+' results'
   list.innerHTML=filtered.map(x=>history?
-   '<article class="proposal"><small>'+esc(x.city)+' · #'+x.item+'</small><button class="link" data-result="'+x.item+'" dir="auto">'+esc(x.title||'Document #'+x.item)+'</button><small>'+esc([archiveName(x.archiveClass),human(x.detail||x.role||status)].filter(Boolean).join(' · '))+'</small></article>':
+   '<article class="proposal"><small>'+esc(x.city)+' · #'+x.item+(x.run?' · Run #'+x.run:'')+'</small><button class="link" data-result="'+x.item+'" dir="auto">'+esc(x.title||'Document #'+x.item)+'</button><small>'+esc([archiveName(x.archiveClass),x.reason||human(x.detail||x.role||status)].filter(Boolean).join(' · '))+'</small>'+inspectOriginal(x.item,x.revision)+'</article>':
    '<article class="proposal">'+(pending&&!comparing(x)?'<input type="checkbox" aria-label="Select document '+x.item+'" data-pick="'+x.item+'" '+(picked.has(x.item)?'checked':'')+'>':'')+'<small>'+esc(x.city)+' · #'+x.item+(x.run?' · Run #'+x.run:'')+' · '+(x.doc?'Update':'New')+'</small>'+
     '<button class="link" data-proposal="'+x.item+'" dir="auto">'+esc(x.title||'Document #'+x.item)+'</button><small>'+esc([human(x.role),archiveName(x.archiveClass)].filter(Boolean).join(' · '))+'</small>'+
     (x.archiveClass?'<small>'+esc(x.archiveClass==='context_only'?'For reference only · No decision extraction':'Independent review complete · Further checks before decision extraction')+'</small>':'')+
-    '<small class="'+(x.comparison&&!comparing(x)&&x.comparison.status!=='agreement'?'flagged':'')+'">'+esc(reviewSummary(x.comparison))+'</small></article>').join('')||
+    '<small class="'+(x.comparison&&!comparing(x)&&x.comparison.status!=='agreement'?'flagged':'')+'">'+esc(reviewSummary(x.comparison))+'</small>'+inspectOriginal(x.item,x.revision)+'</article>').join('')||
     '<p>'+(q||filter?'No matching results.':pending?'No results waiting for review.':'No '+names[status].toLowerCase()+' results.')+'</p>'
  }
  function update(){
@@ -960,7 +1005,7 @@ async function openProposal(id,run=0,query='',resultFilter='',current=()=>true){
  const dates=typeof p.dates==='object'&&p.dates?Object.entries(p.dates).map(([k,v])=>human(k)+' · '+v).join(' / '):p.dates
  const sections=Object.entries(p.text||{})
  openDialog('Review before merge','<button class="link" id="proposalBack">← Review queue</button>'+
-  '<h2>'+esc(x.city)+' · #'+x.item+'</h2><h3 dir="auto">'+esc(p.title)+'</h3>'+
+  '<h2>'+esc(x.city)+' · #'+x.item+'</h2><h3 dir="auto">'+esc(p.title)+'</h3>'+inspectOriginal(x.item,x.revision)+
   diagnosisSummary(x.reviewHistory,x.item)+reviewerHistory(x.reviewHistory,x.item)+
   '<div id="proposalComparison">'+reviewDiff(x.comparison)+'</div>'+
   replacementDiff(x.previous,p)+sourceNotice(x.attribution)+

@@ -765,7 +765,7 @@ def activity(db,city='',ident=0):
         LEFT JOIN batches b ON b.run=r.id WHERE r.status IN ('stopped','finished','failed')
         AND (?='' OR r.city=?) AND (?=0 OR r.id=?)
         ORDER BY s.value DESC,r.id DESC""",(city,city,ident,ident))]
-    return dict(usage=usage,budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
+    return dict(usage=usage,usageCosts=run_costs.reported(db),budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
                 key=pause_key() if paused else '',free=shutil.disk_usage(L.STATE).free//2**30,
                 reserve=intake.DOWNLOAD_DISK_RESERVE//2**30,
                 active=db.execute("SELECT count(*) FROM runs WHERE status IN ('queued','waiting','running','pausing','stopping')").fetchone()[0])
@@ -1178,7 +1178,7 @@ class Manager:
                     skipped.append(dict(id=ident,city=job['city'],reason=issue))
                     continue
                 if (body.get('upgradeAgent') is True and spec.get('agentReview')
-                        and spec.get('agentPolicy') in (None, *approval.agent_source.ARCHIVE_POLICIES[:-1])):
+                        and spec.get('agentPolicy') in (None, *approval.agent_source.UPGRADABLE)):
                     # Only unstarted work changes. An existing worker seals its own policy.
                     spec['agentPolicy']=approval.agent_source.POLICY
                     db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',

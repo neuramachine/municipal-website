@@ -1,4 +1,5 @@
 """Controlled wire examples. No reference labels, provider access or claims of AI quality."""
+import json
 from copy import deepcopy
 from pathlib import Path
 from unittest import TestCase
@@ -59,6 +60,122 @@ def run(p, *turns):
             answer = {k:v for k,v in answer.items() if k!='date_observations'}
         history[sid] = {role: answer}
     return G.replay(p, history)
+
+
+class YearScreen(TestCase):
+    def setUp(self):
+        self.p = dict(packet(*['First line']*8), scope_years=[2024, 2026])
+
+    @staticmethod
+    def outside(title='Annual statements', role='financial_report', issuer='Council',
+                year='2023', command=None):
+        date=dict(function='reporting',printed=year,refs=[IMAGE],weekday='none',
+                  century=False,reason='Printed period for the whole report')
+        return submit(row('title',title), row('issuer',issuer), row('role',role),
+                      row('date','reporting:'+year,printed=year),inspect=[command] if command else [],dates=[date])
+
+    def test_compact_blind_views_no_topics_or_transcription(self):
+        first=self.outside(title='PRIVATE INITIAL')
+        (sid,stage,initial),_=run(self.p)
+        self.assertEqual((sid,stage),('agent.001','initial'))
+        (sid,stage,other),_=run(self.p,first)
+        self.assertEqual((sid,stage),('agent.002','independent'))
+        for body,views in [(initial,1),(other,3)]:
+            content=body['input'][0]['content']
+            self.assertEqual(sum(v['type']=='input_image' for v in content),views)
+            self.assertEqual(body['max_output_tokens'],2048)
+            for private in ['PRIVATE INITIAL','subjects','First line','alternatives','selected_years','layout_hints','headings']:
+                self.assertNotIn(private,content[0]['text'])
+        # Choosing another window cannot influence either extracted date.
+        different=dict(self.p,scope_years=[2027])
+        self.assertEqual(initial,run(different)[0][2])
+        self.assertEqual(other,run(different,first)[0][2])
+        self.assertIn('p2.image',other['input'][0]['content'][0]['text'])
+        self.assertIn('p8.image',other['input'][0]['content'][0]['text'])
+        _,result=run(self.p,first,first)
+        self.assertEqual(result['state'],'skipped')
+        self.assertFalse(result['merge_authorized'])
+        self.assertNotIn('claims',result)
+
+    def test_check_identity_on_the_original_only_after_date_agreement(self):
+        first=self.outside()
+        other=self.outside(title='Financial statements',issuer='Municipal Council',role='audited_statements')
+        (sid,stage,body),_=run(self.p,first,other)
+        self.assertEqual((sid,stage),('agent.003','adjudicate'))
+        self.assertIn('alternatives',body['input'][0]['content'][0]['text'])
+        self.assertNotIn('Printed period for the whole report',L.encode(body))
+        equivalent=self.outside(command='scope.equivalent')
+        _,result=run(self.p,first,other,equivalent)
+        self.assertEqual(result['scope']['date'],'reporting:2023')
+        self.assertEqual(len(result['inspections']),3)
+        for changed in (first,submit(),self.outside(title='Another report',command='scope.equivalent'),
+                        dict(equivalent,notes=['Conflicting issuer']),dict(equivalent,date_observations=[])):
+            self.assertEqual(run(self.p,first,other,changed)[0][:2],('agent.004','initial'))
+        self.assertEqual(run(self.p,first,self.outside(year='2022'))[0][:2],('agent.003','initial'))
+        self.assertEqual(run(self.p,first,self.outside(year='2024'))[0][:2],('agent.003','initial'))
+
+    def test_invalid_or_unowned_dates_cannot_exclude(self):
+        check=self.outside()
+        for key in ('t1:1','p8.image','publisher','p1.region1'):
+            bad=deepcopy(check)
+            bad['findings'][0]['refs']=[key]
+            self.assertEqual(run(self.p,bad)[0][1],'initial')
+        for change in [dict(century=True),dict(printed='2022'),dict(function='publication'),
+                       dict(refs=['p8.image']),dict(printed='23')]:
+            bad=dict(check,date_observations=[dict(check['date_observations'][0],**change)])
+            self.assertEqual(run(self.p,check,bad)[0][1],'initial')
+        for bad in (dict(check,notes=['Secondary record unclear']), self.outside(role='agenda'),
+                    self.outside(year='2026'),self.outside(year='23'),reading(),dict(invalid='broken')):
+            self.assertEqual(run(self.p,bad)[0][:2],('agent.002','initial'))
+
+    def test_normal_opening_allows_a_date_cited_by_text(self):
+        reading=self.outside(command='scope.outside')
+        reading['findings'][-1].update(refs=[LINE],printed='')
+        reading['date_observations'][0]['refs']=[LINE]
+        for policy, pages in ((S.V45,2),(S.POLICY,1)):
+            p=dict(packet(*['Financial statements 2023']*pages),agent_policy=policy,scope_years=[2024])
+            self.assertEqual(run(p,reading,reading)[1]['state'],'skipped')
+
+    def test_corroboration_cannot_substitute_for_cover_evidence(self):
+        check=self.outside()
+        second=deepcopy(check)
+        second['findings'][0]['refs']=[IMAGE,'p8.image']
+        self.assertEqual(run(self.p,check,second)[1]['state'],'skipped')
+        for refs in (['p8.image'],[IMAGE,'p3.image'],[IMAGE,LINE]):
+            second['findings'][0]['refs']=refs
+            self.assertEqual(run(self.p,check,second)[0][:2],('agent.003','initial'))
+        bad=deepcopy(check)
+        bad['findings'][-1]['refs']=[IMAGE,'p8.image']
+        bad['date_observations'][0]['refs']=['p8.image']
+        self.assertEqual(run(self.p,check,bad)[0][:2],('agent.003','initial'))
+
+    def test_full_review_does_not_inherit_an_unconfirmed_cover(self):
+        step,_=run(self.p,self.outside(title='PRIVATE INITIAL'),submit())
+        sid,stage,body=step
+        self.assertEqual((sid,stage),('agent.003','initial'))
+        data=body['input'][0]['content'][0]['text']
+        self.assertNotIn('PRIVATE INITIAL',data)
+        self.assertNotIn('selected_years',data)
+        self.assertIn('subjects',data)
+        self.assertIn('p6.image',data)
+        self.assertIn('p8.image',data)
+        self.assertEqual(body['max_output_tokens'],8192)
+        p=dict(packet(fixture.TEXT,'B'),scope_years=[2025])
+        _,result=run(p,submit(),reading(),reading(),judge())
+        self.assertEqual(result['state'],'pending_approval')
+        self.assertEqual(result['claims']['date']['value'],'meeting:2025-06-12')
+
+    def test_older_contract_and_unfiltered_reads_do_not_gain_a_screen(self):
+        old=dict(self.p,agent_policy=S.V45)
+        for p in [old,packet('A','B'),dict(packet(),scope_years=[2026])]:
+            body=run(p)[0][2]
+            self.assertNotIn('scope_check',body['input'][0]['content'][0]['text'])
+            self.assertEqual(body['max_output_tokens'],8192)
+        legacy=self.outside(command='scope.outside')
+        other=self.outside(command='scope.outside',title='Other title')
+        self.assertEqual(run(old,legacy,other)[0][1],'initial')
+        self.assertEqual(run(old,legacy,legacy)[1]['state'],'skipped')
+        self.assertEqual(run(self.p,legacy)[0][1],'initial')
 
 
 class Protocol(TestCase):
@@ -720,6 +837,29 @@ class SubjectVerification(TestCase):
         empty['findings'].pop()
         self.assertEqual(run(p,empty,empty)[1]['classification'],'context_only')
 
+    def test_judge_can_copy_the_exact_assigned_subject_key(self):
+        p, a = packet(), reading()
+        answer = submit(row('topic','topic/employment'))
+        _, result = run(p,a,a,answer)
+        self.assertEqual(result['label']['topics'],['employment'])
+        self.assertEqual(A.eligible(p,result),[])
+        self.assertEqual(answer['findings'][0]['value'],'topic/employment')
+        self.assertEqual(result,run(p,a,a,submit(row('topic','employment')))[1])
+        self.assertEqual(run(dict(p,agent_policy=S.V45),a,a,answer)[0][1],'adjudicate')
+
+    def test_subject_key_alias_cannot_change_authority_or_hide_a_conflict(self):
+        p, a = packet(), reading()
+        for answer in (submit(row('topic','topic/topic/employment')),
+                       submit(row('topic','topic/health')),
+                       submit(row('topic','topic/employment','p2.image')),
+                       judge(row('topic','topic/employment',status='absent'))):
+            step, result = run(p,a,a,answer)
+            self.assertIsNone(result)
+            self.assertEqual(step[1],'adjudicate')
+        _, omitted = run(p,a,a,submit(row('topic','topic/employment',status='immaterial')))
+        self.assertNotIn('topic/employment',omitted['claims'])
+        self.assertIn('employment',omitted['withheld_topics'])
+
     def test_agreement_and_single_nomination_are_indistinguishable(self):
         p = packet(fixture.TEXT + ' Donation to the Neralis Foundation.')
         a = reading(row('topic','health',reason='PRIVATE inferred activity',essential=True))
@@ -803,3 +943,185 @@ class SubjectVerification(TestCase):
         _,r = run(packet(),negative,negative,invented,invented)
         self.assertNotIn('topic/health',r['claims'])
         self.assertEqual(r['state'],'held')
+
+
+class ReusablePages(TestCase):
+    def test_defining_evidence_is_requested_only_for_subject_verification(self):
+        p = dict(packet('Meeting 12.06.2025'), agent_policy=S.V48)
+        revised = dict(p, agent_policy=S.V49)
+        turns = []
+        for stage in ('initial', 'independent', 'adjudicate'):
+            old = run(p, *turns)[0][2]
+            (_,role,body),_ = run(revised, *turns)
+            self.assertEqual(role, stage)
+            extra = G.SUBJECT_EVIDENCE if stage == 'adjudicate' else G.SPECIFIC_COVERAGE
+            self.assertIn(extra, body['instructions'])
+            body = dict(body, instructions=body['instructions'].replace(extra, ''))
+            self.assertEqual(old, body)
+            request = G.for_transport(revised, body, 'standard')
+            prefix = request['input'][0]['content'].pop(0)
+            self.assertEqual(json.loads(prefix['text']), dict(original_sha256=p['bound']['sha'], policy=S.V49))
+            self.assertEqual(G.for_transport(p, old, 'standard'), request)
+            turns.append(reading())
+        rejected = row('topic','employment',status='immaterial',
+                       reason='The name provides no evidence of staffing. Omission is safe.')
+        unverified = run(revised, reading(), reading(), submit(rejected))[1]
+        self.assertNotIn('topic/employment', unverified['claims'])
+        self.assertEqual(unverified['label']['topics'], [])
+        self.assertEqual(unverified['classification'], 'verified')  # Safe omission preserves the source.
+        self.assertFalse(unverified['gates']['decision_extraction']['eligible'])
+
+    def test_shared_original_and_text_keep_private_requests_separate(self):
+        for count in range(1, S.MAX_VIEWS+1):
+            p = dict(packet(*['Meeting 12.06.2025']*count), agent_policy=S.V48, scope_years=[2025])
+            turns = [submit()] if count > 1 else []
+            a = reading()
+            a['notes'] = ['Reader private notes']
+            common = None
+            for stage, answer in [('initial', a), ('independent', reading()), ('adjudicate', judge())]:
+                (_, role, body), _ = run(p, *turns)
+                self.assertEqual(role, stage)
+                original = deepcopy(body)
+                wire = G.for_transport(p, body, 'standard')
+                self.assertEqual(original, body)
+                self.assertIs(G.for_transport(p, body, 'codex'), body)
+                parts = wire['input'][0]['content']
+                self.assertEqual(len(parts), count*2+2)
+                self.assertLessEqual(sum('prompt_cache_breakpoint' in v for v in parts), 4)
+                self.assertIn('prompt_cache_breakpoint', parts[-2])
+                self.assertNotIn('prompt_cache_breakpoint', parts[-1])
+                shared = json.loads(parts[-2]['text'])
+                private = json.loads(parts[-1]['text'])
+                self.assertEqual(set(shared), {'source','results'})
+                self.assertFalse(set(shared) & set(private))
+                self.assertEqual(shared | private, json.loads(body['input'][0]['content'][0]['text']))
+                self.assertNotIn('Reader private notes', L.encode(wire))
+                if common is not None:
+                    self.assertEqual(parts[:-1], common)
+                common = parts[:-1]
+                turns.append(answer)
+            self.assertEqual(run(p, *turns)[1]['classification'], 'verified')
+
+    def test_shared_next_group_and_targeted_inspection(self):
+        p = dict(packet(*['Meeting 12.06.2025']*8), agent_policy=S.V48, scope_years=[2025])
+        second = submit(inspect=['p7.image','p8.image'], notes=['Private plan'])
+        body = run(p, submit(), second)[0][2]
+        parts = G.for_transport(p, body, 'standard')['input'][0]['content']
+        self.assertEqual([j for j,v in enumerate(parts) if 'prompt_cache_breakpoint' in v], [3,4])
+        self.assertNotIn('Private plan', L.encode(parts[:-1]))
+        self.assertIn('Private plan', parts[-1]['text'])
+        self.assertIn(G.SOURCE_COVERAGE, body['instructions'])
+        for texts in [('A','B'), ('A' * (S.MAX_CHARS+1),'B')]:
+            s = S.Source(dict(packet(*texts), agent_policy=S.V48))
+            for ref in ['p2.region2','t2:1-1']:
+                commands = G.opening(s, {'topic/a':[{'refs':[ref]}]})
+                if '.region' in ref or len(texts[0]) > S.MAX_CHARS:
+                    self.assertIn(ref, commands)
+                else:
+                    self.assertEqual(commands, ['p1.image','p2.image'])
+
+    def test_short_year_rejection_can_end_in_reasoned_context(self):
+        p = dict(packet('Meeting 12.06.25\nNext event 01.03.2026'), agent_policy=S.V48)
+        a = reading()
+        a['findings'][-2].update(printed='12.06.25')
+        a['date_observations'] = [
+            dict(function=fn, printed=d, refs=[IMAGE], weekday='none', century=anchor, reason='Printed')
+            for fn,d,anchor in [('meeting','12.06.25',False), ('referenced_event','01.03.2026',True)]]
+        (_,role,body),_ = run(p, a)
+        self.assertEqual(role, 'initial')
+        self.assertIn(G.SHORT_YEAR, body['instructions'])
+        self.assertEqual(json.loads(body['input'][0]['content'][0]['text'])['correction']['keys'], ['date'])
+        unclear = row('date', '', status='ambiguous', reason='No qualifying same-year date')
+        other = reading(day=None)
+        other['findings'][-2] = unclear
+        _, result = run(p, a, submit(unclear), other, judge())
+        self.assertEqual(result['classification'], 'context_only')
+        self.assertNotIn('date', result['claims'])
+        self.assertFalse(result['gates']['decision_extraction']['eligible'])
+
+    def test_choose_before_sealing_only_for_new_documents(self):
+        self.assertEqual(S.POLICY, S.V46)
+        self.assertIn(S.V45, S.UPGRADABLE)
+        self.assertNotIn(S.V46, S.UPGRADABLE)
+        self.assertNotIn(S.V47, S.UPGRADABLE)
+        self.assertNotIn(S.V48, S.UPGRADABLE)
+        self.assertNotIn(S.V49, S.UPGRADABLE)
+        for count, policy, expected in [(S.MAX_VIEWS,S.V47,S.V47),
+                                        (S.MAX_VIEWS+1,S.V47,S.V46),
+                                        (S.MAX_VIEWS+1,S.V48,S.V48),
+                                        (S.MAX_VIEWS+1,S.V49,S.V49),
+                                        (2,S.V46,S.V46), (S.MAX_VIEWS+1,S.V45,S.V45)]:
+            original = dict(packet(*['Original']*count), agent_policy=policy)
+            with self.subTest(count=count,policy=policy), patch.object(S.E,'origin',return_value=({},{})), \
+                    patch.object(S,'build',side_effect=lambda *a,**kw:deepcopy(original)):
+                self.assertEqual(S.prepare(1,policy=policy)['agent_policy'],expected)
+                self.assertEqual(S.rebuild({},original),original)
+
+    def test_only_images_shared_across_readers_and_screen(self):
+        p = dict(packet(*['Meeting 12.06.2025']*8), agent_policy=S.V47, scope_years=[2025])
+        a = reading()
+        a['notes'] = ['Private initial observations']
+        first = run(p)[0][2]
+        full = run(p, submit())[0][2]
+        other = run(p, submit(), submit(inspect=['p7.image', 'p8.image']), a)[0][2]
+        before = deepcopy(full)
+        screen, initial, blind = [G.for_transport(p, b, 'standard') for b in (first, full, other)]
+        self.assertEqual(full, before)
+        self.assertEqual(blind['text'], initial['text'])
+        self.assertNotIn('Private initial observations', L.encode(blind))
+        one, left, right = [b['input'][0]['content'] for b in (screen, initial, blind)]
+        self.assertEqual(one[:-1], left[:2])
+        self.assertEqual(left[:-1], right[:-1])
+        self.assertNotEqual(left[-1], right[-1])
+        self.assertEqual(left[-1], full['input'][0]['content'][0])
+        self.assertTrue(all(part.get('detail')=='high' for part in left if part['type']=='input_image'))
+        self.assertEqual([j for j,v in enumerate(left) if 'prompt_cache_breakpoint' in v], [1,3,5,11])
+        self.assertFalse(any('prompt_cache_breakpoint' in c for c in left if c['type']=='input_text'))
+
+    def test_one_off_inspection_and_legacy_bindings(self):
+        p = dict(packet(*['Original']*8), agent_policy=S.V47)
+        s = S.Source(p)
+        def question(*keys):
+            return G.body(s,'initial',{'role':'initial'}, {k:s.view(k) for k in keys},'Read',False)
+        full = question(IMAGE)
+        self.assertIs(G.for_transport(p,full,'codex'),full)
+        self.assertIs(G.for_transport(dict(p, agent_policy=S.V46),full,'standard'),full)
+        self.assertIs(G.for_transport(dict(p, format='.xlsx'),full,'standard'),full)
+        for keys in [(), ('p1.region1',), ('p5.image',)]:
+            b = question(*keys)
+            self.assertIs(G.for_transport(p,b,'standard'),b)
+        b = G.for_transport(p,question('p7.image','p8.image'),'standard')
+        self.assertEqual([j for j,v in enumerate(b['input'][0]['content']) if 'prompt_cache_breakpoint' in v], [3])
+        b = G.for_transport(p,question('p1.image','p4.image'),'standard')
+        self.assertEqual([j for j,v in enumerate(b['input'][0]['content']) if 'prompt_cache_breakpoint' in v], [1])
+
+    def test_blank_signature_is_audited_without_a_new_reading(self):
+        p = dict(packet('Meeting 12.06.2025'), agent_policy=S.V47)
+        a = reading()
+        blank = dict(function='signature',printed='',refs=[IMAGE],reason='The signature is undated.',
+                     century=False,weekday='none')
+        a['date_observations'] = [blank]
+        self.assertEqual(G.decode(L.encode(a),S.V47),a)
+        self.assertIn('invalid',G.decode(L.encode(a),S.V46))
+        _, result = run(p,a,a,judge())
+        self.assertTrue(result['date_gate_passed'])
+        self.assertEqual(result['claims']['date']['value'],'meeting:2025-06-12')
+        self.assertEqual(result['readings']['initial']['rows']['date']['observations'][0]['error'],'No date printed')
+        self.assertEqual(len(result['inspections']),3)
+        self.assertFalse(any(r['structural_correction'] for r in result['inspections']))
+        outside = YearScreen.outside()
+        source = S.Source(dict(p,scope_years=[2026]))
+        self.assertIsNotNone(G.outside(source,outside,views=[IMAGE]))
+        outside['date_observations'] = [blank]
+        self.assertIsNone(G.outside(source,outside,views=[IMAGE]))
+        unsigned = reading()
+        unsigned['date_observations'] = [blank]
+        for finding in unsigned['findings']:
+            if finding['field']=='date':
+                finding.update(status='absent', value='', printed='', refs=[])
+        _, incomplete = run(p,unsigned,unsigned,judge())
+        self.assertFalse(incomplete['date_gate_passed'])
+        self.assertFalse(R.source_review_allowed(incomplete))
+        for change in [dict(function='meeting'),dict(century=True),dict(weekday='Monday'),dict(refs=[]),dict(printed=' ')]:
+            changed = dict(a,date_observations=[dict(blank,**change)])
+            self.assertIn('invalid',G.decode(L.encode(changed),S.V47))

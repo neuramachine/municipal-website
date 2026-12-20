@@ -574,7 +574,10 @@ class Controls(unittest.TestCase):
         self.command('pause',id=b,city=OTHER)
         self.tick()
         self.assertEqual(connection.call_count,1)
-        self.assertEqual(runs.activity(self.control)['usage'],dict(calls=1,inputs=21,outputs=7))
+        activity=runs.activity(self.control)
+        self.assertEqual(activity['usage'],dict(calls=1,inputs=21,outputs=7))
+        a_rate,b_rate,_=api_plan.RATES[args['spec']['model']]
+        self.assertEqual(activity['usageCosts'],dict(usd=21*round(a_rate*1000)+7*round(b_rate*1000)))
         self.assertEqual(self.job(a)['status'],'finished')
 
     def test_batch_resume_skips_only_unsafe_cities(self):

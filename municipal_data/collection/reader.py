@@ -63,6 +63,43 @@ def load(db,q,original=False):
                     packet=dict(sha256=row['sha256'],extension=path.suffix.lower(),sections=sections,
                                 empty=[int(k) for k,v in sections.items() if not v.strip()],locators={}))
 
+def review_page(db,q):
+    """Render one page of a captured original for local operator inspection."""
+    import reclassify, review_source
+    from batch_candidate import approval
+    item=L.get(db,'items',int(q['item']))
+    page=int(q['page'])
+    L.require(item['revision']==int(q['revision']),'Review changed. Reopen the review queue.')
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        if item['stage']=='held':
+            L.require(reclassify.eligible(db,arc,item),'Original unavailable for inspection.')
+            process.capture(db,item)
+            if item['step']=='review_failed':
+                approval.inspect_original(db,item)
+        else:
+            L.require(item['step'] in ('merge','rejected','approved_storage','done','recover')
+                      and visible(arc,item),'Original unavailable for inspection.')
+    path=L.original(item)
+    with path.open('rb') as stream:
+        pdf=stream.read(5)==b'%PDF-'
+    if pdf:
+        doc=dict(extension='.pdf',sections={})
+        pages=review_source.prepare(item,doc,total=-1)['pages']
+        L.require(1<=page<=pages,'Invalid page number.')
+        image=review_source.prepare(item,doc,pages,[page])['images'][0]
+    elif item['stage']!='held':
+        return dict(attachment=True)
+    else:
+        ext=process.candidate(item)['extension']
+        L.require(ext in review_source.OFFICE,'This held file format has no inline preview.')
+        images=review_source.prepare(item,dict(extension=ext,sections={}))['images']
+        pages=len(images)
+        L.require(1<=page<=pages,'Invalid page number.')
+        image=images[page-1]
+    L.require(L.get(db,'items',item['id'])==item,'Review changed. Reopen the review queue.')
+    return dict(page=page,pages=pages,image=image)
+
+
 def original_bytes(db,q):
     path,digest=load(db,q,True)
     raw=path.read_bytes()

@@ -75,7 +75,7 @@ class Script:
     def count(self, body):
         # Local simulated count only. Stop once at each boundary, then require exact replay.
         data = json.loads(body['input'][0]['content'][0]['text'])
-        if data['correction']:
+        if data.get('correction'):
             assert data['required']==['date'] and 'p1.region2' in data['delivered']
             if 'p1.region3' in data['delivered']:
                 self.interrupted.append(G.C.digest(body))
@@ -96,7 +96,9 @@ class Script:
         if blind:
             assert 'PRIVATE INITIAL' not in L.encode(body) and 'disputes' not in data
         url = data['source']['publication']['file']
-        if data['correction']:
+        if data.get('scope_check'):
+            answer = T.submit()  # Inconclusive cover. Full source review must still run.
+        elif data.get('correction'):
             assert data['role']=='initial' and url.endswith('b.pdf')
             issue,=data['correction']['rejected']
             assert 'not received p1.region2' in issue['reason'] and 'title' in data['correction']['locked']

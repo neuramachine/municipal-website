@@ -609,6 +609,10 @@ class Handler(BaseHTTPRequestHandler):
                 data=reader.load(db,q)
             elif url.path=='/api/reading-tables':
                 data=reader.tables(db,q)
+            elif url.path=='/api/review-page':
+                if self.headers.get('X-Desk-Token')!=TOKEN:
+                    return self.reply(403,{'error':'Open the original from Collection Desk.'})
+                data=reader.review_page(db,q)
             elif url.path in ('/api/reading-json','/api/reading-original'):
                 export=url.path.endswith('-json')
                 raw=L.encode(reader.load(db,q)['packet']).encode() if export else reader.original_bytes(db,q)
@@ -711,7 +715,8 @@ class Handler(BaseHTTPRequestHandler):
                         job=data['classificationJob'] or {}
                         if job.get('status')=='outside':
                             data.pop('fields',None)
-                            if data.get('accessProblem')=='Incomplete or provisional worker result':
+                            if data.get('accessProblem') in ('Incomplete or provisional worker result',
+                                                           'The permitted use of this original is restricted or unresolved.'):
                                 data.pop('accessProblem')
                         if (self.server.manager.supervised_agent and job.get('status')=='held'
                                 and job.get('runStatus')=='paused' and not job.get('reserved')

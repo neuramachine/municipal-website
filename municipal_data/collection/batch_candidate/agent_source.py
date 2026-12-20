@@ -16,11 +16,21 @@ V41 = 'source-agent-4.1'
 V42 = 'source-agent-4.2'
 V43 = 'source-agent-4.3'
 V44 = 'source-agent-4.4'
-POLICY = 'source-agent-4.5'
-OMISSION_POLICIES = (V43, V44, POLICY)
+V45 = 'source-agent-4.5'
+V46 = 'source-agent-4.6'
+V47 = 'source-agent-4.7'
+V48 = 'source-agent-4.8'
+V49 = 'source-agent-4.9'
+POLICY = V46  # The cached contract is for isolated evaluation only.
+SHARED_EVIDENCE_POLICIES = (V48, V49)
+CACHED_POLICIES = (V47, *SHARED_EVIDENCE_POLICIES)
+SCREEN_POLICIES = (V46, *CACHED_POLICIES)
+SCOPE_POLICIES = (V45, *SCREEN_POLICIES)
+OMISSION_POLICIES = (V43, V44, *SCOPE_POLICIES)
 DEFINITION_POLICIES = (V42, *OMISSION_POLICIES)
 PRESERVATION_POLICIES = (V41, *DEFINITION_POLICIES)
 ARCHIVE_POLICIES = (V4, *PRESERVATION_POLICIES)
+UPGRADABLE = ARCHIVE_POLICIES[:ARCHIVE_POLICIES.index(POLICY)]
 SUBJECT_CHECKS = (V3, *ARCHIVE_POLICIES)
 POLICIES = (LEGACY, V2, *SUBJECT_CHECKS)
 MAX_VIEWS = 6
@@ -44,7 +54,12 @@ def authenticated(b):
 
 def prepare(i, *, policy=POLICY):
     item, bound = E.origin(i)
-    return build(item, bound, policy=policy)
+    packet = build(item, bound, policy=policy)
+    # 4.7 was limited to PDFs the readers could inspect in one group.
+    # Choose before sealing. Rebuild and resume always honor the saved policy.
+    if policy == V47 and packet['format'] == '.pdf' and packet['coverage']['pages'] > MAX_VIEWS:
+        packet['agent_policy'] = V46
+    return packet
 
 
 def build(item, bound, *, policy=POLICY):
@@ -85,7 +100,7 @@ def build(item, bound, *, policy=POLICY):
 
 def rebuild(item, packet):
     original = build(item, packet['bound'], policy=packet['agent_policy'])
-    if packet['agent_policy']==POLICY and 'scope_years' in packet:
+    if packet['agent_policy'] in SCOPE_POLICIES and 'scope_years' in packet:
         original['scope_years']=packet['scope_years']
     return original
 

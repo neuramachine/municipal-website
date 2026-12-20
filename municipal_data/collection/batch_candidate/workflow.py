@@ -405,7 +405,7 @@ def classified(db,p,*,after_proof=False):
 def message(db,i,stage,sid='s0001',*,render=False):
     p=S.packet(db,i)
     if agent_source.active(p):
-        return agent.message(db,p,sid,stage,render)
+        return agent.for_transport(p,agent.message(db,p,sid,stage,render),mode(db))
     if I.active(p) and stage=='adjudicate':
         result=classified(db,p,after_proof=C.X.feedback(p) and I.after_proof(sid))
         return I.body(p,result['questions'][sid],S.setting(db,'config'),render)
@@ -470,7 +470,7 @@ def request_id(i,seal,sid,stage,body,transport):
 def queue(db,p,sid,stage,answers):
     i=p['bound']['id']
     if agent_source.active(p):
-        body=answers
+        body=agent.for_transport(p,answers,mode(db))
     elif I.active(p) and stage=='adjudicate':
         # This group has already been derived from the authenticated answers.
         # Rebuild it independently at dispatch, receipt and approval.

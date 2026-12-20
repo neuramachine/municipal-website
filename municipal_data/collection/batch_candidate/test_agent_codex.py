@@ -14,6 +14,7 @@ class OfflineCodex:
     def __init__(self,script):
         self.script=script
         self.calls=0
+        self.turns=[]
         self.fail=None
         self.policy=check.G.source.POLICY
 
@@ -44,6 +45,8 @@ class OfflineCodex:
             assert all(c['detail']=='high' for c in params['input'] if c['type']=='image')
             content=[dict(type='input_text',text=c['text']) if c['type']=='text'
                      else dict(type='input_image',image_url=c['url']) for c in params['input']]
+            data=json.loads(content[0]['text'])
+            self.turns.append('screen' if data.get('scope_check') else data['role'])
             body=dict(input=[dict(content=content)],model='gpt-6.2-sol',instructions='',text={},reasoning={},
                       max_output_tokens=8192,store=False,prompt_cache_options={})
             if self.fail=='malformed':
@@ -150,6 +153,9 @@ class SignedAgent(unittest.TestCase):
                 if record:break
         self.assertIsNotNone(record)
         i,count=record
+        from reader import review_page
+        page=review_page(self.db,dict(item=i,page=1,revision=L.get(self.db,'items',i)['revision']))
+        self.assertTrue(page['image'].startswith('/9j/'))
         action=dict(action='recoverAgent',item=i,confirm=True,revision=L.get(self.db,'items',i)['revision'],run=1)
         with self.assertRaises(ValueError):
             self.manager.command(self.db,action)
@@ -189,12 +195,13 @@ class SignedAgent(unittest.TestCase):
             result,key=original(job,rid,body,mode)
             if data['source']['publication']['file'].endswith('c.pdf'):
                 T=check.T
-                self.assertIn('selected_years',data)
+                self.assertTrue(data['scope_check'])
+                self.assertNotIn('selected_years',data)
                 date=dict(function='meeting',printed='10.03.2019',refs=[T.IMAGE],
                           weekday='none',century=False,reason='Meeting date')
                 answer=T.submit(T.row('title','Council meeting'),T.row('issuer','Council'),
                     T.row('role','council_minutes'),T.row('date','meeting:2019-03-10',printed='10.03.2019'),
-                    inspect=['scope.outside'],dates=[date])
+                    dates=[date])
                 result['output'][0]['content'][0]['text']=L.encode(answer)
             return result,key
         self.manager.command(self.db,start())
@@ -208,6 +215,22 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual(j['charges']['total']['creditUnits'],2*(900*5000+100*250+300*25000))
         self.assertEqual(j['charges']['reserved'],0)
         self.assertEqual(j['charges']['documents'][0]['state'],'skipped')
+        self.assertEqual(j['charges']['total']['equivalent'],2*(900*2000+100*100+300*10000))
+        self.assertEqual(runs.run_costs.reported(self.control)['equivalent'],j['charges']['total']['equivalent'])
+        from reader import review_page,original_bytes
+        row,=F.A.queue.queue(self.db,1,status='skipped',control=self.control)
+        self.assertIn('2019',row['reason'])
+        q=dict(item=row['item'],revision=row['revision'],page=1)
+        preview=review_page(self.db,q)
+        self.assertGreaterEqual(preview['pages'],1)
+        self.assertTrue(preview['image'].startswith('/9j/'))
+        with self.assertRaises(ValueError):
+            original_bytes(self.db,{'item':row['item']})
+        with self.assertRaisesRegex(ValueError,'Review changed'):
+            review_page(self.db,dict(q,revision=q['revision']+1))
+        with self.assertRaisesRegex(ValueError,'Invalid page'):
+            review_page(self.db,dict(q,page=preview['pages']+1))
+        self.assertEqual(self.client.calls,2)
         for status,n in [('held',0),('skipped',1),('pending',0)]:
             self.assertEqual(len(F.A.queue.queue(self.db,1,status=status,control=self.control)),n)
 
@@ -272,7 +295,8 @@ class SignedAgent(unittest.TestCase):
             self.manager.tick(self.control)
             if self.client.calls:
                 break
-        self.assertEqual(self.client.calls,4)  # Each independent reader gets one correction.
+        # The screen cannot retry or cause a skip. Each full reader gets one correction.
+        self.assertEqual(self.client.turns,['screen','initial','initial','independent','independent'])
         self.assertEqual(self.control.execute("SELECT status FROM field_work").fetchone()[0],'failed')
 
     def test_expired_sign_in(self):
@@ -358,6 +382,9 @@ class SignedAgent(unittest.TestCase):
     def test_subject_policy_transition_preserves_interrupted_preservation_review(self):
         self.check_upgrade(check.G.source.V41)
 
+    def test_screen_upgrade_preserves_started_cover_and_replies(self):
+        self.check_upgrade(check.G.source.V45)
+
     def check_upgrade(self,old_policy):
         self.manager.command(self.db,start())
         # A pre-v4 job had no policy key. Later jobs record it explicitly.
@@ -399,10 +426,11 @@ class SignedAgent(unittest.TestCase):
         job=self.run_to_pause()
         self.assertEqual(job['agentTokens'],dict(inputs=1000,outputs=300))
         self.assertNotIn('classModel',job['editableModels'])
+        self.assertEqual(self.client.turns,['screen'])
         self.client.fail=None
         self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
         self.manager.tick(self.control)
-        self.assertEqual(self.client.calls,5)
+        self.assertEqual(self.client.turns,['screen','initial','initial','independent','independent','adjudicate'])
         self.assertEqual(self.control.execute("SELECT status FROM field_work").fetchone()[0],'staged')
 
     def test_continuation_limit_counts_interrupted_original_and_survives_restart(self):
@@ -418,7 +446,7 @@ class SignedAgent(unittest.TestCase):
         self.client.fail=None
         self.manager.command(self.db,dict(resume,reviewSnapshot=paused['updated'],reviewLimit=2))
         self.manager.tick(self.control)
-        self.assertEqual(self.client.calls,5)
+        self.assertEqual(self.client.turns,['screen','initial','initial','independent','independent','adjudicate'])
         self.manager.command(self.db,dict(resume,action='pause'))
         self.manager.shutdown()
         self.manager=runs.Manager(supervised_agent=True)

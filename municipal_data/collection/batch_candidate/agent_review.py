@@ -100,6 +100,10 @@ def date_observations(s, answer, seen):
     observations = []
     for obs in answer.get('date_observations', []):
         try:
+            # An explicitly undated signature stays in the audit, never in the
+            # set of observations that can corroborate a date or century.
+            if s.p['agent_policy'] in source.CACHED_POLICIES:
+                L.require(obs['printed'].strip(), 'No date printed')
             refs = s.select(obs['refs'], seen)
             L.require('publisher' not in refs, 'Only original dates qualify')
             evidence = s.evidence(refs, seen)
@@ -156,12 +160,24 @@ def reading(s, answer, seen, questions=None):
     judging = questions is not None
     legacy = s.p['agent_policy'] == source.LEGACY
     rows, rejected, invalid = {}, [], set()
+
+    def assigned(row):
+        # subject_checks names a question as topic/<id>, subjects names it as <id>.
+        # Accept either exact spelling for that same assigned registry entry.
+        value = row.get('value')
+        if (judging and s.p['agent_policy'] in source.SCREEN_POLICIES and row.get('field') == 'topic'
+                and isinstance(value, str) and value in questions and value.startswith('topic/')
+                and value[6:] in C.VOCAB):
+            return dict(row, value=value[6:])
+        return row
+
     for issue in answer.get('_rejected', []):
         if issue['path'].startswith('findings['):
-            name = key(issue['submitted'])
+            name = key(assigned(issue['submitted']))
             invalid.add(name)
             rejected.append(dict(issue, key=name))
     for row in answer['findings']:
+        row = assigned(row)
         name = key(row)
         try:
             L.require(name not in rows and name not in invalid, 'Duplicate finding')
@@ -364,7 +380,7 @@ def safe_subject_omission(s, reads):
     if not judge or judge.get('stopped') or judge['missing'] or judge['rejected']:
         return False
     keys = {k for stage in C.READS for k in reads[stage]['rows'] if k.startswith('topic/')}
-    if s.p['agent_policy'] in (source.V44, source.POLICY):
+    if s.p['agent_policy'] in (source.V44, *source.SCOPE_POLICIES):
         # New vocabulary proposals stay private. They are never in the set
         # of registered checks assigned to the adjudicator.
         keys = {k for k in keys if k[6:] in C.VOCAB}

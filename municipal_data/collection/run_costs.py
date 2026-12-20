@@ -59,6 +59,34 @@ def _receipts(path, timestamp, size):
     return dict(by_stage)
 
 
+def reported(db):
+    """Price the same reported calls as Usage & settings, including hidden runs."""
+    import review_model
+    total=Counter()
+    for table,key in (('api_usage','model'),('extra_usage','investigator')):
+        for model,i,o in db.execute(f"""SELECT json_extract(r.spec,'$.{key}'),sum(input_tokens),sum(output_tokens)
+                FROM {table} a LEFT JOIN runs r ON a.run=r.id GROUP BY 1"""):
+            if model in api_plan.RATES and None not in (i,o):
+                a,b,_=api_plan.RATES[model]
+                total['usd']+=i*round(a*1000)+o*round(b*1000)
+            else:
+                total['unknown']+=1
+    for model,i,o in db.execute("""SELECT coalesce(m.model,j.model),sum(c.inputs),sum(c.outputs)
+            FROM verification_calls c JOIN verification_jobs j ON j.id=c.job
+            LEFT JOIN review_rates m ON m.job=c.job AND m.step=c.step
+            WHERE c.inputs IS NOT NULL GROUP BY 1"""):
+        rate=review_model.OPTIONS.get(model)
+        if rate and o is not None and not model.startswith('codex'):
+            total['usd']+=i*round(rate['input']*1000)+o*round(rate['output']*1000)
+        else:
+            total.update(unknown=1,unpriced=i+(o or 0))
+    for run, in db.execute('SELECT DISTINCT run FROM field_work'):
+        for doc in breakdown(db,run,{'fieldReview':True},{},(0,0,0,0))['documents']:
+            for key in ('usd','equivalent','creditUnits','unpriced','unknown'):
+                total[key]+=doc.get(key,0)
+    return dict(total)
+
+
 def breakdown(db, run, spec, plan, class_cost):
     stages=defaultdict(Counter)
     documents=[]
