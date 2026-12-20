@@ -199,11 +199,12 @@ export function chronology(c,refs,info,chosen,brief){
   const index=activeStage(stages,chosen,brief.anchor);
   const stage=stages[index],record=c.items.get("record:"+stage.record);
   const start=Math.floor(index/4)*4,end=Math.min(start+4,stages.length);
-  const move=(i,txt)=>button("moment",txt,"",i<0||i>=stages.length?"disabled":`data-index="${i}"`);
+  const move=(i,icon,label)=>button("moment",ic(icon),"",
+    `aria-label="${label}" title="${label}" `+(i<0||i>=stages.length?"disabled":`data-index="${i}"`));
   const paging=stages.length<=4?"":`<div class="stage-nav">
-    ${move(start-1,ic("back")+"קודמים")}
+    ${move(start-1,"back","השלבים הקודמים")}
     <span><bdi>${start+1}–${end}</bdi> מתוך ${stages.length}</span>
-    ${move(end,"הבאים"+ic("arrow"))}</div>`;
+    ${move(end,"arrow","השלבים הבאים")}</div>`;
   const markers=stages.slice(start,end).map((e,i)=>button("moment",
     `<span class="pin-date">${esc(e.undatedLabel?"ללא תאריך":e.display_date||"מועד לא ידוע")}</span><i aria-hidden="true"></i>
     <span>${displayValue(e.heading)}</span>`,"moment",`data-index="${start+i}" aria-pressed="${start+i===index}"`)).join("");
@@ -216,7 +217,8 @@ export function chronology(c,refs,info,chosen,brief){
   const extra=update||qualification;
   const detail=extra&&!alreadyShown(brief,extra.text)?
     note(extra.icon,extra.label,extra.text,extra.source):"";
-  return `${paging}<div class="moments" role="group" aria-label="בחירת שלב">${markers}</div>
+  return `<div class="timeline-head"><h2>${ic("path")}מה השתנה לאורך הזמן?</h2>${paging}</div>
+    <div class="moments" role="group" aria-label="בחירת שלב">${markers}</div>
     <div class="moment-copy" aria-live="polite">
       <div class="moment-caption"><strong>${esc(label)}</strong>
         ${stage.id===info.entry?.id?'<span>ההחלטה שבחרתם</span>':""}</div>
@@ -237,12 +239,12 @@ export function overview(c,refs,info,b,project,chosen){
   const label=record&&info.issue.title!==info.entry.heading&&info.issue.title||insight?.topic||fund&&"כסף ומימון"||official&&"פעילות במועצה"||info.topic&&info.subject||b.label;
   const heading=record?info.entry.heading:info.title;
   const stages=milestones(c,info);
+  const timeline=()=>{
+    const history=chronology(c,refs,info,chosen,b);
+    return history?`<section class="chapter chronology">${history}</section>`:"";
+  };
   const lead=insight?.answer||record&&project?.status||b.passage||b.what;
-  const hero=`<header class="feature">
-    <div class="feature-copy"><div class="section-tag">${ic(fund?"wallet":official?"users":"layers")}${esc(label)}
-      ${insight?.reviewed?`<span>נבדק ב־${esc(insight.reviewed)}</span>`:""}</div>
-    <h1 id="heading">${displayValue(heading)}</h1><p>${displayValue(lead)}</p></div>
-    ${fund?`<div class="figure-total"><bdi>${esc(fund.amount)}</bdi><span>${esc(fund.status)}</span></div>`:town}</header>`;
+  const attribution=b.sourceLabel||(insight&&[row.card?.whenLabel,row.card?.when].filter(Boolean).join(" · "));
   let content="",gap="",side="";
   if(stages.length>1)side=connections(c,info,stages);
   if(insight){
@@ -279,12 +281,11 @@ export function overview(c,refs,info,b,project,chosen){
     }).join(""));
     content+=`<p class="fine-print">המידע מתייחס למועד התיעוד במסמכים שנבדקו. ייתכן שהיו פעולות נוספות.</p>`;
   }else if(record||row.kind==="project"){
-    const history=chronology(c,refs,info,chosen,b);
-    if(history)content+=section("path","מה השתנה לאורך הזמן?",`<div class="chronology">${history}</div>`);
+    content+=timeline();
     if(row.kind==="project")gap=project.gap;
   }else{
     const fuller=mapped?.answer||row.detail.answer;
-    if(stages.length>1)content+=section("path","מה השתנה לאורך הזמן?",`<div class="chronology">${chronology(c,refs,info,chosen,b)}</div>`);
+    if(stages.length>1)content+=timeline();
     else if(stages.length){
       const item=stages[0];
       const when=item.undatedLabel||item.display_date||"";
@@ -319,12 +320,18 @@ export function overview(c,refs,info,b,project,chosen){
   const notes=gap&&gap!==lead&&!alreadyShown(b,gap)?
     note("help",insight?cardQuestion(insight.nextTitle,"מה עוד כדאי לבדוק?"):
       fund||row.kind==="project"?"מה עדיין פתוח?":"מה חשוב לדעת?",gap):"";
-  if(insight)side+=notes;
-  const takeaways=!insight&&side?notes:"";
-  if(!side)side=notes;
-  if(!content)content=note("book","על מה מבוסס המידע?",info.request?"השאלה עדיין פתוחה. אפשר לעיין בהחלטות שנותנות לה רקע.":"בעיון המעמיק אפשר לבדוק את המקורות שפורסמו בנושא.");
+  side+=notes;
+  if(!content&&info.request)content=note("book","על מה מבוסס המידע?","השאלה עדיין פתוחה. אפשר לעיין בהחלטות שנותנות לה רקע.");
+  const intro=lead?`<p class="overview-lead">${displayValue(lead)}</p>`:"";
+  const hero=`<header class="feature">
+    <div class="feature-copy"><div class="section-tag">${ic(fund?"wallet":official?"users":"layers")}${esc(label)}
+      ${attribution?`<span>${esc(attribution)}</span>`:""}</div>
+    <h1 id="heading">${displayValue(heading)}</h1>${content?intro:""}</div>
+    ${fund?`<div class="figure-total"><bdi>${esc(fund.amount)}</bdi><span>${esc(fund.status)}</span></div>`:town}</header>`;
+  // A standalone answer belongs in the reading area, between its title and sources.
+  if(!content)content=intro;
   return `<article class="overview">${hero}<div class="article-body">
     <div class="columns${side?"":" single"}"><div class="chapters">${content}</div>
-    ${side?`<aside class="connections" aria-label="הקשר ומשמעות">${side}</aside>`:""}</div>
-    ${takeaways?`<div class="takeaways">${takeaways}</div>`:""}</div><footer class="overview-sources"></footer></article>`;
+    ${side?`<aside class="connections" aria-label="הקשר ומשמעות">${side}</aside>`:""}</div></div>
+    <footer class="overview-sources"></footer></article>`;
 }

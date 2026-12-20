@@ -597,6 +597,13 @@
           focus.shapes.push({type:'polygon',wkts:boundary.wkts,background:true,
             color:'#6854ac',label_he:pack.name});
         }
+        // A closer starting camera leaves the boundary and pin search radius intact.
+        if(frame.dataset.zoomIn){
+          const fit=geometry.fittedLevel(focus,frame.clientWidth,frame.clientHeight,true);
+          focus.level=Math.min(17,fit+Number(frame.dataset.zoomIn));
+          focus.fit_radius_m=0;
+          delete focus.bounds;
+        }
       }
       lastFocus=focus;
       revision++;

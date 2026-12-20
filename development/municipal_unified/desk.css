@@ -1,5 +1,12 @@
 /* Scoped to the embedded Reader. The standalone timeline keeps its own layout. */
-html body.reader,html body.reader #rag-dashboard#rag-dashboard{--header:0px!important}
+html:has(body.reader),html body.reader,html body.reader #rag-dashboard#rag-dashboard{
+  --header:0px!important;
+  --canvas:#f1f4fa;--paper:#fff;--surface:#f8f9fd;--headerbg:var(--paper);
+  --rule:#dae1ee;--hair:#e6eaf3;--curve:14px;
+  --ink:#334461;--text:#445670;--secondary:#5a6c85;--heading:#233452;
+  --brand:#5b4bac;--light:#efedfc;--sub:var(--secondary);
+  --reading-pad:clamp(16px,1.7vw,26px)
+}
 /* The outer toolbar triggers the Reader's own question menus. */
 html body.reader #rag-dashboard#rag-dashboard .SearchHeader{display:contents!important}
 html body.reader #rag-dashboard#rag-dashboard .SearchHeader>:not(.pt-question-header,.layoutEmptyQuestions),
@@ -67,7 +74,9 @@ html body.subject-mode #rag-dashboard#rag-dashboard .layoutReading>:not(.layoutP
 
 /* Match Discovery's filter, including the topic and decision submenus. */
 html body.reader #rag-dashboard#rag-dashboard{
-  --heading:#293b57;--sub:#53677f;
+  & :is(.layoutPanelToggle,.pt-bar,.u-case .sheet-meta){background:var(--paper)}
+  & .layoutDiscovery .nTreeButton{padding-block:5px;border-radius:7px}
+  & .layoutDiscovery .nTreeButton:hover{background:var(--light);color:var(--brand)}
   & :is(.pt-subject-filter,#narrative-topic-search,#municipal-document-search,.protocolArchive input[type=search]){
     appearance:none;box-sizing:border-box;min-width:0;max-width:100%;height:40px!important;
     padding:7px 39px 7px 12px!important;border:1px solid #cbd6e7!important;border-radius:10px!important;
@@ -98,7 +107,7 @@ html body.reader #rag-dashboard#rag-dashboard{
     color:var(--heading)!important;font:700 clamp(20px,1.45vw,22px)/1.32 Assistant,Arial,sans-serif!important;letter-spacing:-.25px}
   & .pt-selected-decision .pt-section>h3,& .layoutPanelToggle .nEyebrow{
     font:670 16px/1.35 Assistant,Arial,sans-serif!important;color:var(--heading)}
-  & .pt-selected-decision .pt-decision-summary>p{font:430 16px/1.5 Assistant,Arial,sans-serif!important;color:var(--text)!important}
+  & .pt-selected-decision .pt-decision-summary>p{font:430 16px/1.55 Assistant,Arial,sans-serif!important;color:var(--text)!important;text-wrap:pretty}
   & .pt-selected-decision .pt-decision-summary>small{font-size:14px!important;color:var(--sub)!important}
   & .pt-bar :is(.pt-modes>button,.r-open-map,.layoutGuidanceQuestions>summary){font-size:15px!important}
   & .layoutDiscoveryControls>.nTopicSection>summary{
@@ -108,8 +117,8 @@ html body.reader #rag-dashboard#rag-dashboard{
   & .layoutReading .layoutEvidenceOnly h1{font-size:15px!important;color:var(--ink)!important}
   & .layoutInlineEvidence:has(.layoutSnapshotZoom)>:is(h3,.layoutSourceQuote){display:none!important}
   & .pt-selected-decision .pt-decision-context .u-note{
-    padding:10px 13px!important;background:#e8edf9!important;border:1px solid #dce5f8!important;border-radius:11px!important}
-  & .pt-selected-decision .u-note h3{color:#4e6193!important}
+    padding:12px 15px!important;background:#f2f6ff!important;border:1px solid #dfe7f9!important;border-radius:11px!important}
+  & .pt-selected-decision .u-note h3{color:#445c99!important}
   & .pt-selected-decision .u-support .u-cite{
     display:inline-flex;align-items:center;gap:6px;text-align:start;cursor:pointer;max-width:100%;white-space:normal;
     font:600 15px/1.4 Assistant,Arial,sans-serif;color:var(--brand);background:transparent;border:none;
@@ -157,7 +166,7 @@ body.reader #rag-dashboard#rag-dashboard .u-case :is(p,summary){font-size:16px!i
 .u-case .part[open]>summary{margin-bottom:9px}
 .u-case .finding{padding:4px 14px;border-inline-start:3px solid #c8c2e8;margin-block:14px 5px}
 .u-case .finding>div,.u-sources .row{justify-content:space-between}
-.u-case .check,.u-case .u-missing,.u-analysis .u-missing{border-radius:10px;background:#f6efe4;border:1px solid #f0e7d8;padding:12px 15px;margin:14px 0}
+.u-case .check,.u-case .u-missing,.u-analysis .u-missing{border-radius:10px;background:#fff8ec;border:1px solid #f4e6cd;padding:13px 16px;margin:14px 0}
 .u-case .check h3{color:#895e30}
 .u-case .cluster{margin-top:20px;padding-bottom:0}
 .u-case .cluster h3 svg{color:var(--brand)}
@@ -176,12 +185,12 @@ body.reader #rag-dashboard#rag-dashboard .u-case :is(p,summary){font-size:16px!i
 /* Research directions follow the Reader's underlined mode controls. */
 .u-analysis,.u-studies{min-width:0}
 .pt-decision-context .u-note svg{width:18px;height:18px;flex:none}
-.pt-decision-context .u-support{display:flex;flex-wrap:wrap;gap:1px 14px;margin-top:4px}
+.pt-decision-context .u-support{display:grid;justify-items:start;gap:3px;margin-top:6px}
 .pt-decision-context .u-note:only-child{grid-column:1/-1}
-.u-analysis{margin:14px 0}
+.u-analysis{margin:18px 0}
 .u-investigation{margin:14px 0 20px;container-type:inline-size}
 body.reader #rag-dashboard#rag-dashboard .u-investigation h3{
-  font:660 16px/1.4 Assistant,Arial,sans-serif!important;color:var(--brand);margin:0 0 6px}
+  font:660 17px/1.4 Assistant,Arial,sans-serif!important;color:var(--heading);margin:0 0 8px}
 .u-switch{display:flex;align-items:stretch;gap:2px clamp(10px,2.8cqi,22px);flex-wrap:wrap;margin:0 0 17px;border-bottom:1px solid var(--rule)}
 body.reader #rag-dashboard#rag-dashboard .u-switch button{
   border-radius:0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--secondary);
@@ -197,7 +206,7 @@ body.reader #rag-dashboard#rag-dashboard .u-proof .u-conclusion{
 .u-facts{margin:14px 0 12px}
 .u-observation{position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;
   column-gap:14px;border-top:1px solid var(--hair);padding:13px 0 10px}
-.u-observation p{grid-column:1}
+.u-observation p{grid-column:1;text-wrap:pretty}
 .u-observation p bdi{font-weight:570;color:var(--ink);font-variant-numeric:tabular-nums}
 .u-proof strong{color:var(--ink);font-weight:650;font-size:16px}
 .u-observation .u-cite{grid-column:2;grid-row:1 / 3;align-self:start}

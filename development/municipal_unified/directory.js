@@ -29,6 +29,32 @@ export function navigation(t) {
       id===current?'aria-current="page"':shortcuts.has(id)?"data-shortcut":"")).join("")+"</nav>";
 }
 
+function entry(row,title,answer,date){
+  return button("go",`<span class="news-copy"><span class="news-title"><strong>${displayValue(title)}</strong>
+    ${date?`<small>${displayValue(date)}</small>`:""}</span>
+    ${answer&&answer!==title&&answer.length<=150?`<span class="teaser">${displayValue(answer)}</span>`:""}</span>${ic("chevron")}`,
+    "choice",`data-key="${esc(keyOf(row))}"`);
+}
+
+// One update per source and project, so a batch of similar votes can't
+// crowd out other news. The full directory keeps every decision.
+export function recentDecisions(c,brief,count,covered=new Set()){
+  const updates=[],sources=new Set(),projects=new Set();
+  for(const row of c.timeline){
+    const e=c.event(row.id);
+    if(!e?.observed||e.undatedLabel||covered.has(row.id)||projects.has(e.issue))continue;
+    const source=e.source?.sha||e.id;
+    if(sources.has(source))continue;
+    const info=c.describe(row),b=brief(info);
+    sources.add(source);
+    projects.add(e.issue);
+    covered.add(row.id);
+    updates.push(entry(row,b.headline||e.heading,info.step?.step.warning?"":b.what,row.date||e.display_date));
+    if(updates.length===count)break;
+  }
+  return updates;
+}
+
 // Give residents a complete answer before asking them to choose a section.
 // Keep publication order and use the same reviewed copy as the item itself.
 export function discovery(c,t,brief,tabIcon) {
@@ -54,21 +80,7 @@ export function discovery(c,t,brief,tabIcon) {
     if(stories.length===3)break;
   }
 
-  // One update per source and project, so a batch of similar votes can't
-  // crowd out other news. The full directory keeps every decision.
-  const updates=[],sources=new Set(),projects=new Set();
-  for(const row of c.timeline){
-    const e=c.event(row.id);
-    if(!e?.observed||e.undatedLabel||covered.has(row.id)||projects.has(e.issue))continue;
-    const source=e.source?.sha||e.id;
-    if(sources.has(source))continue;
-    const info=c.describe(row),b=brief(info);
-    sources.add(source);
-    projects.add(e.issue);
-    covered.add(row.id);
-    updates.push(entry(row,b.headline||e.heading,info.step?.step.warning?"":b.what,row.date||e.display_date));
-    if(updates.length===2)break;
-  }
+  const updates=recentDecisions(c,brief,2,covered);
   function sampleQuestions(kind){
     const rows=[],topics=new Set();
     for(const row of c.questions){
@@ -79,16 +91,10 @@ export function discovery(c,t,brief,tabIcon) {
       const b=brief(info);
       if(!b.what||b.partial||b.what.length>150||b.what===row.title)continue;
       topics.add(info.subject);
-      rows.push(entry(row,row.title,b.what,b.when));
+      rows.push(entry(row,row.title,b.what,b.sourceLabel||b.when));
       if(rows.length===2)break;
     }
     return rows;
-  }
-  function entry(row,title,answer,date){
-    return button("go",`<span class="news-copy"><span class="news-title"><strong>${displayValue(title)}</strong>
-      ${date?`<small>${displayValue(date)}</small>`:""}</span>
-      ${answer&&answer!==title&&answer.length<=150?`<span class="teaser">${displayValue(answer)}</span>`:""}</span>${ic("chevron")}`,
-      "choice",`data-key="${esc(keyOf(row))}"`);
   }
   const group=(icon,title,entries)=>entries.length?
     `<section class="news"><h2>${ic(icon)}${title}</h2>${entries.join("")}</section>`:"";

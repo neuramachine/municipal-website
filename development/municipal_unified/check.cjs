@@ -53,6 +53,8 @@ async function check(engine,width,height){
     }
     assert.equal(await get(".saved-text,.text-source,.saved-copy").count(),0);
     if(await get(".overview:visible").count()){
+      assert.ok(await get("#depth .map-link").isVisible());
+      assert.ok(await get("#geo").isHidden());
       assert.ok(await get(".overview").evaluate(el=>{
         const {height}=el.getBoundingClientRect();
         const article=el.querySelector(".article-body"),footer=el.querySelector(".overview-sources");
@@ -241,7 +243,13 @@ async function check(engine,width,height){
     };
     const frame=get("#near-map");
     const map=await frame.boundingBox();
-    assert.ok(map.width>=width*.9&&map.height>=height*.47);
+    assert.ok(map.width>=width*(mobile?0.9:0.62)&&map.height>=height*.47);
+    assert.equal(await get("#near-latest").isVisible(),!mobile);
+    assert.equal(await frame.evaluate(el=>{
+      const {bounds}=el.readerGeography.local_map.municipality_area.geometry;
+      const fit=el.contentWindow.MunicipalMapFocus.fittedLevel({bounds},el.clientWidth,el.clientHeight,true);
+      return el.contentWindow.municipalMapState.level-fit;
+    }),1,"open one zoom step closer than the full municipal boundary");
     assert.equal(await get("#near-figure>button").count(),0);
     assert.ok(await get("#near-actions #near-imagery").isHidden(),"no aerial imagery on the local provider");
     await click("#near-expand");
@@ -251,6 +259,10 @@ async function check(engine,width,height){
     await rendered("#near-map");
     if(mobile)await frame.tap();else await frame.click();
     const before=await counts();assert.equal(before.length,3);
+    const mapDimensions=el=>[el.clientWidth,el.clientHeight];
+    const nearbySize=await frame.evaluate(mapDimensions);
+    assert.ok(await get("#near-latest").isHidden());
+    if(!mobile)assert.deepEqual(await frame.boundingBox(),map,"pinning must not resize or move the map");
     assert.ok(before.every(n=>n>0));
     const selectedGroup=()=>get(".result-types [aria-pressed=true]").getAttribute("data-id");
     assert.equal(await selectedGroup(),"records");
@@ -304,9 +316,22 @@ async function check(engine,width,height){
     assert.equal((await totals()).reduce((a,b)=>a+b,0),original);
     await click("[data-near=overview]");await get("[data-near=overview]").waitFor({state:"detached"});
     assert.deepEqual(await totals(),grouped);
+    if(!mobile){
+      await click("#near-clear");
+      const latest=get("#near-latest .choice").first();
+      const key=await latest.getAttribute("data-key");
+      await latest.click();await screen(1);
+      assert.equal("record:"+new URL(p.url()).searchParams.get("record"),key);
+      assert.equal(await get("#top .tab").count(),1);
+    }
 
     step="brief and source dialog";
     await goto("?record="+school);await screen(1);
+    if(!mobile){
+      await rendered("#map");
+      const size=await get("#map").evaluate(mapDimensions);
+      assert.ok(size.every((n,i)=>Math.abs(n-nearbySize[i])<=1),"keep one map size across Layer 1");
+    }
     assert.ok(await get(".facts .who").isVisible()&&await get(".facts .gap").isVisible());
     const headings=async locator=>(await locator.allTextContents()).map(s=>s.trim());
     const residentCards=()=>headings(get(".facts .who dd,.facts .gap dd,.meaning p"));
@@ -933,6 +958,13 @@ async function check(engine,width,height){
     await inside('.u-study:visible [data-page="6"]');await pdf(mobile?"#panel":"#preview-body",6);
     if(mobile)await close();
     step="map tools";
+    await goto("?service-question=katzrin%2Fcommunity-resilience&layer=1");await screen(1);
+    assert.equal(await get(".facts .when dd").innerText(),"אתר המועצה");
+    if(!mobile){
+      await rendered("#map");
+      const size=await get("#map").evaluate(mapDimensions);
+      assert.ok(size.every((n,i)=>Math.abs(n-nearbySize[i])<=1),"long tab titles should not shift the map");
+    }
     await goto("?map-question=bus-hours");
     await click("#top .discover");
     assert.ok(await get('#connections [data-key="map-question:work"]').isVisible());
@@ -985,6 +1017,8 @@ async function check(engine,width,height){
     assert.match(cards[1].answer,/מועד הפתיחה עדיין לא אומת/);
     assert.match(cards[1].answer,/04-6969646/);
     const updates=cards.filter(c=>c.key.startsWith("record:"));
+    const services=cards.filter(c=>c.key.startsWith("service-question:"));
+    assert.ok(services.length&&services.every(c=>c.date==="אתר המועצה"));
     assert.equal(updates[0].key,"record:"+school);
     assert.equal(new Set(updates.map(c=>c.date)).size,2);
     const digest=await share(/מה קורה בקצרין/);await unshare();
@@ -995,6 +1029,7 @@ async function check(engine,width,height){
     await discovery.evaluate(el=>el.scrollTop=el.scrollHeight);
     const scroll=await discovery.evaluate(el=>el.scrollTop);
     await service.click();await screen(2);
+    assert.equal(await get(".feature .section-tag span").innerText(),"אתר המועצה");
     assert.equal("service-question:"+new URL(p.url()).searchParams.get("service-question"),serviceKey);
     await p.goBack();await discovery.waitFor();await screen(2);
     assert.ok(Math.abs(await discovery.evaluate(el=>el.scrollTop)-scroll)<=1);
@@ -1055,6 +1090,14 @@ async function check(engine,width,height){
     assert.equal(await listFilter.inputValue(),"דירה נחלים");
     assert.ok(!await p.evaluate(()=>JSON.stringify([history.state,sessionStorage]).includes("דירה נחלים")));
     await p.goForward();await get(".overview").waitFor();await screen(2);
+    if(!mobile){
+      const questions=await get(".overview .chapters").boundingBox();
+      const note=await get(".overview .connections .read-note").boundingBox();
+      assert.ok(note.x+note.width<=questions.x,"keep the supporting card to the left of the overview");
+    }
+    await click("#depth .map-link");await get("#page.large").waitFor();await rendered("#map");
+    await p.goBack();await get(".overview").waitFor();await screen(2);
+    assert.equal(await get(".overview h1").innerText(),headline);
     await p.goBack();await education.waitFor();
     await click('[data-do="show-records"]');await screen(2);
     step="scrollable directories";

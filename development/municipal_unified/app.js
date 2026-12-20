@@ -1,4 +1,4 @@
-import {discovery,directoryContent,directoryLabel,navigation,town,listing,fitListing} from "./directory.js";
+import {discovery,directoryContent,directoryLabel,navigation,town,listing,fitListing,recentDecisions} from "./directory.js";
 import {tracking} from "./tracking.js";
 import {identityButton,syncIdentity,openAccount} from "./account.js";
 import {investigation,bindMapSize} from "./desk.js";
@@ -118,6 +118,16 @@ function depthBar(t,info){
   return `<div class="crumbs">${crumbs}</div>${itemActions(info,level)}${next}`;
 }
 const formatDate=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)?date.split("-").reverse().join("."):date;
+// Label site checks and archived copies by publisher. Keep dated publications intact.
+function pageSource(source){
+  if(!/^(?:(?:הדף )?נבדק ב|עותק מ)[־-]/u.test(source?.date))return "";
+  const name=source.publisher||source.origin||"";
+  if(name.endsWith(" "+c.name)){
+    if(/^ה?מועצה (?:ה?מקומית|ה?אזורית) /u.test(name))return "אתר המועצה";
+    if(/^עיריית /u.test(name))return "אתר העירייה";
+  }
+  return name||source.title||"אתר המקור";
+}
 function dateContext(info,source,focus) {
   // The year used to sort a question may come from a different section.
   // Only date the excerpt from the documents cited in that section.
@@ -137,7 +147,10 @@ function dateContext(info,source,focus) {
     when:formatDate(basis.date),
     whenLabel:({decision:"מועד ההחלטה",document:"תאריך המסמך",stage:basis.role,source:"תאריך המקור"})[basis.kind]
   };
-  if(source?.date)return {when:formatDate(source.date),whenLabel:"תאריך המקור"};
+  if(source?.date){
+    const sourceLabel=pageSource(source);
+    return sourceLabel?{sourceLabel}:{when:formatDate(source.date),whenLabel:"תאריך המקור"};
+  }
   if(info.mapped)return {when:formatDate(source?.as_of||c.geo.date),whenLabel:"מועד הבדיקה"};
   // The linked decisions can span several years. They do not date the answer.
   const dates=info.ids.map(id=>c.event(id));
@@ -300,7 +313,7 @@ function tile(row,changed=false) {
 function tileContent(row,changed) {
   const info=c.describe(row),b=brief(info);
   const heading=b.headline||info.entry?.heading||row.title;
-  const meta=row.fund?esc(row.fund.amount):[info.insight?b.who:null,b.where,b.when].filter(Boolean).map(displayValue).join(" · ");
+  const meta=row.fund?esc(row.fund.amount):[info.insight?b.who:null,b.where,b.sourceLabel||b.when].filter(Boolean).map(displayValue).join(" · ");
   const short=b.what&&b.what!==heading&&!info.step?.step.warning;
   const preview=info.insight&&b.impact?b.impact:short?(b.what.length<=145?b.what:b.what.match(/^.{25,140}[.!?](?=\s)/u)?.[0]||b.what):
     row.detail?.summary;
@@ -392,7 +405,7 @@ function frontCard(info) {
     ${warning(info)}
     <dl class="facts">
       ${fact("where","איפה?",b.where||c.name,"pin")}
-      ${fact("when","מתי?",when,row.fund?"wallet":"calendar")}
+      ${b.sourceLabel?fact("when","מקור",b.sourceLabel,"link"):fact("when","מתי?",when,row.fund?"wallet":"calendar")}
       ${fact("what",repeated&&b.what?.includes(update.text)?"מה השתנה?":b.whatLabel,b.what||"המידע אינו זמין כרגע.",
         !b.notes.length&&row.kind.endsWith("question")?"talk":"")}
       ${b.notes.map(n=>fact(n.tone==="blue"?"who":"gap",repeated&&n.text?.includes(update.text)?"מה השתנה?":n.label,n.text,n.icon,n.source,n.related)).join("")}
@@ -481,7 +494,8 @@ function sourceList(list,standalone=false) {
     groups.get(key).set(link.page||0,link);
   }
   const reference=(first,pages,icon)=>{
-    const meta=[first.publisher,formatDate(first.date)].filter(v=>v&&v!==first.title);
+    const label=pageSource(first);
+    const meta=[label||first.publisher,!label&&formatDate(first.date)].filter(v=>v&&v!==first.title);
     const title=first.title||first.publisher||"מסמך המקור";
     return `<div class="reference"><div class="reference-title">${ic(icon)}<div><strong>${esc(title)}</strong>
       ${meta.length?`<small>${esc(meta.join(" · "))}</small>`:""}</div></div>
@@ -721,6 +735,11 @@ document.fonts.addEventListener("loadingdone",fitStory);
 // The shared map clears the filter on a new pin and saves the selection
 // before loading its results. Keep manual filter changes when the radius changes.
 function showNearby(t){
+  const latest=$("#near-latest");
+  if(!latest.childElementCount){
+    const decisions=recentDecisions(c,brief,3);
+    if(decisions.length)latest.innerHTML=`<h2>${ic("calendar")}החלטות אחרונות ב${esc(c.name)}</h2>${decisions.join("")}`;
+  }
   t.mapView??={
     get near(){return t.near;},
     set near(selection){

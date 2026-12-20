@@ -277,7 +277,7 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,link},desk){
     const b=brief(info),entry=info.entry;
     const stage=level===2?views.currentStage(info,t.moment):null;
     const check=level===3?views.currentCheck(info,t):null;
-    card.meta=join([b.where!==city&&b.where,b.when&&join([b.whenLabel,b.when])]);
+    card.meta=join([b.where!==city&&b.where,b.sourceLabel||b.when&&join([b.whenLabel,b.when])]);
     card.source=b.mapSource?.title||citation(source);
     if(level===1&&b.references){
       card.sourceLabel="מקורות";
@@ -310,8 +310,8 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,link},desk){
       add(stage.record?"מה נכתב בהחלטה?":"מה תועד?",stage.body);
       add(text(note?.querySelector("h3")),text(note?.querySelector("p")),"sand");
     }else if(level===2){
-      card.meta=info.insight?.reviewed||card.meta;
-      add("",text($("#story .feature-copy p"))||b.what);
+      card.meta=text($("#story .section-tag span"))||card.meta;
+      add("",text($("#story .overview-lead"))||b.what);
       const section=$("#story .chapter-row[open]");
       const series=[...document.querySelectorAll("#story .comparison .measure")];
       if(series.length)add(text($("#story .comparison figcaption")),series.map(e=>[text(e.firstElementChild),text(e.lastElementChild)].join(" – ")).join(" · "),"blue");

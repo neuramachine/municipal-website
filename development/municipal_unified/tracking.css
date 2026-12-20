@@ -1,10 +1,10 @@
 /* Keep the Reader search and close controls visible while the list scrolls. */
 #panel[open][data-view=following]{width:min(680px,95%);height:fit-content;margin:auto;overflow:hidden;
-  background:white;border-radius:20px;border:1px solid var(--edge);box-shadow:0 20px 64px #14284938}
+  background:var(--paper);border-radius:var(--dialog-radius);border:1px solid var(--edge);box-shadow:0 20px 64px #14284938}
 #panel[data-view=following] #info-body{max-height:calc(100dvh - var(--bar-height) - 38px);
   display:flex;flex-direction:column;background:white}
 #panel[data-view=following] #info-title{display:flex;align-items:center;gap:10px;min-height:70px;
-  font-size:25px;font-weight:740;line-height:1.3;color:var(--heading);margin:0;
+  font-size:var(--dialog-title);font-weight:700;line-height:1.3;color:var(--heading);margin:0;
   padding:15px var(--pad);padding-inline-start:calc(var(--pad) + 46px)}
 #panel[data-view=following] #info-title svg{color:var(--brand);width:25px;height:25px;fill:var(--tint)}
 #panel[data-view=following] #modal-top .close{inset-inline-start:auto;inset-inline-end:var(--pad);
@@ -21,14 +21,14 @@
   font-weight:670;min-height:44px;box-shadow:0 2px 5px #42379117}
 .follow-center .solid:hover{background:#49369d}
 .follow-center small{display:block;color:var(--sub);font-size:15px;font-weight:500}
-.watch-signin,.email-settings{border:1px solid #e0dcfa;border-radius:16px;background:linear-gradient(112deg,#e9e5fc,#f4f3ff)}
+.watch-signin,.email-settings{border:1px solid #e0dcfa;border-radius:var(--round);background:var(--wash)}
 .watch-signin{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:15px;padding:20px 18px}
 .watch-illustration{display:grid;place-items:center;position:relative;height:51px;width:51px;border-radius:50%;
   color:#5948aa;background:white;box-shadow:0 3px 8px #695cbe15}
 .watch-illustration svg{width:29px;height:29px;fill:#ded9fd;transform:rotate(-12deg)}
 .watch-illustration:after{content:"";height:11px;width:11px;border-radius:50%;background:#f6af39;
   border:2px solid white;position:absolute;right:6px;top:5px}
-.watch-signin h3,.saved-label{margin:0;font-size:20px;color:var(--heading);font-weight:710;line-height:1.25}
+.watch-signin h3,.saved-label{margin:0;font-size:19px;color:var(--heading);font-weight:710;line-height:1.25}
 .watch-signin p{margin:4px 0 0;line-height:1.4;font-size:16px;color:var(--text);text-wrap:pretty}
 .watch-signin .solid{white-space:nowrap;font-size:17px}
 .watch-signin .solid svg{width:22px;height:22px}
