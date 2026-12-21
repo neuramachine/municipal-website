@@ -150,7 +150,13 @@ def pipeline_next(db,ledger,job):
     item=L.get(ledger,'items',ref)
     if item['city']!=spec['city'] or item['owner'] and item['expires']>time.time():
         return None
-    if item['step'] in ('done','recover') and not spec.get('fieldReview') and spec.get('sectional') and verification.sections.units(item,spec.get('completeArchive')):
+    if item['step'] in ('done','recover') and scope.archive_work(spec):
+        with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            years=scope.years(ledger,spec) if spec.get('finishSaved') or spec.get('fieldReview') else None
+            if not scope.archive_candidate(ledger,arc,item,spec,years):
+                return None
+        if spec.get('fieldReview') and db.execute('SELECT 1 FROM field_work WHERE item=?',(ref,)).fetchone():
+            return None
         return 'classify',ref
     if row['duplicate'] and not spec.get('completeArchive'):
         return None
@@ -1168,8 +1174,9 @@ class Manager:
                     # completed hold. Reclassification is an explicit selection.
                     with closing(database()) as control,closing(L.connect(L.ARCHIVE,'ro')) as arc:
                         held=merge_queue.held_rows(ledger,control,arc,city,members[city])
-                        failed={r[0] for r in control.execute("SELECT item FROM field_work WHERE status='failed'")}
-                    checked['_items']=sorted(members[city]-{r['item'] for r in held}-failed)
+                        prior={r[0] for r in control.execute("SELECT item FROM field_work WHERE status='failed' OR ?",
+                                                             (checked['fieldReview'],))}
+                    checked['_items']=sorted(members[city]-{r['item'] for r in held}-prior)
                     # Pin distinct originals before dispatch. A failed step or a
                     # restart must never grow the paid selection beyond the cap.
                     if checked['workflow']=='quick':
@@ -1184,6 +1191,7 @@ class Manager:
     def preview(self,ledger,specs):
         searches={}
         with closing(database()) as db:
+            claimed={('classify',r[0]) for r in db.execute('SELECT item FROM field_work')}
             busy = {r[0] for r in db.execute("SELECT city FROM runs WHERE status IN ('queued','running','waiting','stopping','pausing')")}
             for spec in specs:
                 if spec.get('webProvider'):
@@ -1194,7 +1202,7 @@ class Manager:
         sample = []
         turns = maximum = 0
         for s in specs:
-            r = scope.preview(ledger,s)
+            r = scope.preview(ledger,s,seen=claimed if s.get('fieldReview') else None)
             reason = 'Already active' if s['city'] in busy else 'No open years' if not r['years'] else ''
             if not reason and not s.get('webProvider') and not sum(r['counts'].values()) and s.get('workflow') not in REPEAT and s['passes']==1 and not (s['model'] and (s['topics'] or s.get('investigator'))):
                 reason = 'No matching work'
@@ -1205,7 +1213,7 @@ class Manager:
                 turns+=r['turns']
                 if len(sample)<6:
                     sample.extend(dict(t,city=s['city']) for t in r['sample'][:6-len(sample)])
-            rows.append(dict(city=s['city'],years=r['years'],counts=r['counts'],skip=reason,
+            rows.append(dict(city=s['city'],years=r['years'],counts=r['counts'],skip=reason,archiveUpdates=r['archiveUpdates'],
                              search=searches.get(s['city']),
                              deferred=s.get('_deferred',0),
                              topicCount=r.get('topicCount',0),topicEstimate=r.get('topicEstimate',0),
@@ -1215,7 +1223,7 @@ class Manager:
         reserve=start_reserve(specs[0],count)
         if specs[0]['workflow']!='advanced':
             maximum=None
-        return dict(rows=rows,counts=counts,turns=turns,maximum=maximum,sample=sample,reserve=reserve)
+        return dict(rows=rows,counts=counts,archiveUpdates=sum(r['archiveUpdates'] for r in rows if not r['skip']),turns=turns,maximum=maximum,sample=sample,reserve=reserve)
 
     def change_jobs(self,db,body):
         action = body['action']
@@ -1569,7 +1577,9 @@ class Manager:
             if action=='preview':
                 if 'cities' in body:
                     return self.preview(ledger,specs)
-                result=scope.preview(ledger,spec)
+                with closing(database()) as control:
+                    claimed={('classify',r[0]) for r in control.execute('SELECT item FROM field_work')} if spec.get('fieldReview') else None
+                result=scope.preview(ledger,spec,seen=claimed)
                 if class_reserve(spec) or spec['provider']=='responses':
                     result['reserve']=start_reserve(spec)
                 return result
@@ -2054,6 +2064,8 @@ class Manager:
                     # Only the explicit recovery path may revisit a paid attempt.
                     seen.update(('classify',x[0]) for x in db.execute(
                         'SELECT item FROM verification_jobs WHERE run=?',(job['id'],)))
+                if s.get('fieldReview'):
+                    seen.update(('classify',x[0]) for x in db.execute('SELECT item FROM field_work'))
                 skipped=set()
                 if s['mode']=='new' and 'file' in lanes:
                     seen.update(('file',row[0]) for row in db.execute(
@@ -2114,7 +2126,7 @@ class Manager:
                 if lane=='classify':
                     try:
                         if s.get('fieldReview'):
-                            fields.claim(db,job['id'],row)
+                            fields.claim(db,job['id'],row,complete=scope.archive_work(s))
                             key=self.keys[job['id']] if class_reserve(s) else None
                         else:
                             fields.exclude_active(db,ref)

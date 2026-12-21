@@ -61,7 +61,7 @@ def check_source(p,readings):
                       for n in range(1,p['coverage']['units']+1)), 'Missing original PDF page')
     pub=b.get('published')
     L.require(pub and pub['municipality']==b['city'] and pub.get('sha256',b['sha'])==b['sha']
-              and not b['archive'] and not b['other_editions'] and not b['other_archive']
+              and (not b['archive'] or E.completing(b)) and not b['other_editions'] and not b['other_archive']
               and all(x['city']==b['city'] for x in b.get('links',[])),'Publisher or original conflict')
     for sid in p['sections']:
         for stage in C.READS:

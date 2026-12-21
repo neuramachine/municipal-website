@@ -25,6 +25,22 @@ def digest(value):
     return L.sha(L.encode(value).encode())
 
 
+def completing(bound):
+    """An existing edition may only receive a gap update, never a second import."""
+    info=bound.get('archive_info') or {}
+    return bool(bound.get('archive') and bound.get('stage')=='stored'
+                and bound.get('step') in ('done','recover')
+                and bound.get('status') not in (None,'sealed_not_opened','archive_original_only','archive_verified_passages')
+                and info.get('metadata_digest') and (info.get('gaps') or info.get('text_pages')==0))
+
+
+def original_extraction(item):
+    if item['doc'] and not item['extraction']:
+        return process.extract(L.original(item),item['media'],[])
+    L.require(Path(item['extraction']).resolve().is_relative_to(L.STATE.resolve()), 'Foreign extraction')
+    return process.candidate(item)
+
+
 def origin(ident):
     with closing(L.ledger('ro')) as db, closing(L.connect(L.ARCHIVE,'ro')) as arc:
         item = L.get(db,'items',ident)
@@ -235,7 +251,7 @@ def build(path,bound,doc,saved,*,selective=False,item=None):
                   'Candidate section layout changed')
     images,flags,headings,sheets,word={},{},{},{},{}
     original_text=''
-    proof_needed=not bound['archive'] or not bound['archive_info']['text_pages'] or bound['status']=='image_only_needs_text'
+    proof_needed=selective and completing(bound) or not bound['archive'] or not bound['archive_info']['text_pages'] or bound['status']=='image_only_needs_text'
     defects=[]
     extraction=saved or doc
     if ext=='.pdf':

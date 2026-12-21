@@ -296,6 +296,31 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None):
             yield lane,r
 
 
+def archive_work(s):
+    # Verified workflows only gain access to historical records on explicit opt-in.
+    return s.get('sectional') and (not s.get('fieldReview') or
+            s.get('completeArchive') and (s.get('history') or s.get('finishSaved') and 'file' in s['lanes']))
+
+
+def archive_candidate(db,arc,item,s,ys):
+    record=sections.missing(arc,item,s.get('completeArchive'))
+    if not record:
+        return False
+    if s.get('finishSaved') or s.get('fieldReview'):
+        meta=json.loads(record['metadata_json'] or '{}')
+        if 'collection_field_completion' in meta:
+            return False
+        year=archive_review.document_year(meta)
+        if year and year not in ys:
+            return False
+    # A prior approval owns the signed proposal slot. Never repurchase a reading
+    # that cannot be staged, or replace the earlier receipt.
+    if s.get('fieldReview') and db.execute("SELECT 1 FROM sqlite_master WHERE name='merge_proposals'").fetchone():
+        if db.execute('SELECT 1 FROM merge_proposals WHERE item=?',(item['id'],)).fetchone():
+            return False
+    return True
+
+
 def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch):
     city=s['city']
     for lane in ('process','classify','store'):
@@ -305,7 +330,7 @@ def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch):
             # Download-only scope follows its own deliveries in pipeline_next.
             continue
         step='initial' if lane=='classify' else lane
-        backfill=lane=='classify' and s.get('sectional') and not s.get('fieldReview')
+        backfill=lane=='classify' and archive_work(s)
         if lane=='store' and s.get('fieldReview'):
             continue
         with closing(L.connect(L.ARCHIVE,'ro')) if backfill else nullcontext() as arc:
@@ -334,14 +359,8 @@ def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch):
                     r.update(title=label['title'],reviewed_topics=' '.join(label['topics']),
                              years=L.encode([label['dates'][label['year_field']][:4]]))
                 if eligible(r,s,ys,plan,lane):
-                    if r['step'] in ('done','recover'):
-                        record=sections.missing(arc,r,s.get('completeArchive'))
-                        if not record:
-                            continue
-                        if s.get('finishSaved'):
-                            year=archive_review.document_year(json.loads(record['metadata_json'] or '{}'))
-                            if year and year not in ys:
-                                continue
+                    if r['step'] in ('done','recover') and not archive_candidate(db,arc,r,s,ys):
+                        continue
                     yield lane,r
                     if dispatch:
                         break
@@ -360,7 +379,8 @@ def seed_row(db,s,seen):
         return None
     return dict(route)
 
-def preview(db,s):
+def preview(db,s,*,seen=None):
+    updates=0
     largest=unreadable=topicCount=0
     topicEstimate=0
     counts = {k:0 for k in s['lanes']}
@@ -369,10 +389,12 @@ def preview(db,s):
     if seed:
         counts['register']+=1
         sample.append(dict(lane='register',title='Starting index',url=seed['url'],id=seed['id']))
-    for lane,r in candidates(db,s,{},set()):
+    for lane,r in candidates(db,s,{},seen or set()):
         if lane=='register' and seed and r['id']==seed['id']:
             continue
         counts[lane]+=1
+        if lane=='classify' and r.get('doc'):
+            updates+=1
         if s.get('history') and lane=='classify' and not s.get('fieldReview'):
             try:
                 item=L.get(db,'items',r['id'])
@@ -387,7 +409,7 @@ def preview(db,s):
                 unreadable+=1
         if len(sample)<6:
             sample.append(dict(lane=lane,title=r['title'],url=r['url'],id=r['id']))
-    return dict(counts=counts,sample=sample,largest=largest,unreadable=unreadable,topicCount=topicCount,
+    return dict(counts=counts,archiveUpdates=updates,sample=sample,largest=largest,unreadable=unreadable,topicCount=topicCount,
                 topicEstimate=topicEstimate,years=sorted(years(db,s)),turns=int(bool(s['model']))+int(bool(s.get('investigator'))),
                 maximum=s['limit']*s['passes'])
 

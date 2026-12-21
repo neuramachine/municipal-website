@@ -123,7 +123,7 @@ class SignedIntegration(unittest.TestCase):
 
 class SignedAgent(unittest.TestCase):
     def setUp(self):
-        self.db,*_=self.enterContext(U.fixture())
+        self.db,self.arc,*_=self.enterContext(U.fixture())
         self.control=self.enterContext(closing(runs.database()))
         self.client=OfflineCodex(check.Script())
         self.enterContext(patch.object(codex_plan,'session',self.client.session))
@@ -131,6 +131,138 @@ class SignedAgent(unittest.TestCase):
         self.enterContext(patch.object(F.transport.API,'call',side_effect=AssertionError('Network disabled')))
         self.manager=runs.Manager(supervised_agent=True)
         self.addCleanup(self.manager.shutdown)
+
+    def legacy_files(self):
+        self.manager.command(self.db,dict(action='start',spec=dict(city='Ashdod',lanes=['register','file'],
+                                          workflow='complete',start=2020,end=2027,undated=True)))
+        for _ in range(20):
+            if not self.manager.tick(self.control):
+                break
+        ids={r['url'][-5]:r['id'] for r in self.db.execute("SELECT id,url FROM items WHERE city='Ashdod'")}
+        self.assertEqual(set(ids),set('abcdef'))
+        with self.db,self.arc:
+            for key in 'abcd':
+                item=L.get(self.db,'items',ids[key])
+                did='historical-'+key
+                text='' if key=='b' else 'Preserve my previous text'
+                meta=dict(publisher_title='Keep this original title',existing='untouched')
+                if key=='a':
+                    meta.update(document_type='minutes',source_topics=['existing'],catalog_date='2025-01-01')
+                if key=='c':
+                    meta['catalog_date']='2016-05-01'
+                if key=='d':
+                    meta.update(document_type='budget',catalog_date='2025')
+                path=L.corpus.store_file(L.original(item),'Ashdod',meta,item['sha'],'.pdf')
+                L.corpus.index_document(self.arc,did,path,'Ashdod',item['sha'],meta,
+                        reviewed_extraction=([(1,text)],{'extraction_complete':True}))
+                self.arc.execute('INSERT INTO source_urls VALUES(?,?,?)',(item['url'],did,'{}'))
+                L.change(self.db,item['id'],'stored','done' if text else 'recover','Existing archive',doc=did,extraction=None)
+        return ids
+
+    def test_matching_archive_and_new_files(self):
+        ids=self.legacy_files()
+        # The alternative Verified fields workflow must also be able to seal an
+        # archive packet when an original already has text but no saved extraction.
+        packet=check.S.source_packet(ids['d'],'verify',selective=True)
+        self.assertTrue(check.S.current_contract(packet))
+        self.assertTrue(packet['proof_needed'])
+        self.assertEqual(packet['bound']['archive'],'historical-d')
+        body=start()
+        preview=lambda: self.manager.command(self.db,dict(body,action='preview'))
+        self.assertEqual(preview()['archiveUpdates'],0)
+        body['spec']['finishSaved']=True
+        self.assertEqual(preview()['archiveUpdates'],2)
+        self.manager.command(self.db,body)
+        with patch.object(check.intake,'fetch',side_effect=AssertionError('No repeat fetch')):
+            for _ in range(25):
+                if not self.manager.tick(self.control):
+                    break
+        status=runs.activity(self.control)['runs'][0]
+        self.assertEqual(status['status'],'finished',status['message'])
+        self.assertEqual(set(r[0] for r in self.control.execute('SELECT item FROM field_work')),
+                         {ids[k] for k in 'bdef'})
+        for k in 'bdef':
+            item=L.get(self.db,'items',ids[k])
+            self.assertEqual(item['step'],'merge',item['detail']+str(tuple(self.control.execute(
+                'select status,message from field_work where item=?',(ids[k],)).fetchone())))
+        for k in 'bd':
+            i=ids[k]
+            before=check.H.archive_row(self.arc,'historical-'+k)
+            detail=check.H.Q.detail(self.db,i)
+            self.assertFalse(detail['archiveComparison'].get('stale'))
+            self.assertEqual(detail['proposal']['changes'],['topics'] if k=='d' else ['role','date','topics','text'])
+            request=dict(action='mergeDecision',**check.H.selection(self.db,i))
+            if k=='d':
+                with self.arc:
+                    self.arc.execute("UPDATE documents SET metadata_json='{}' WHERE id=?",(before['id'],))
+                with self.assertRaises(ValueError):
+                    self.manager.command(self.db,request)
+                with self.arc:
+                    self.arc.execute("UPDATE documents SET metadata_json=? WHERE id=?",(before['metadata_json'],before['id']))
+            else:
+                # Simulate a ledger interruption after the independent archive commit.
+                change=L.change
+                def interrupt(db,ident,stage,step,*args,**kw):
+                    if ident==i and step=='done':
+                        raise RuntimeError('Ledger interruption')
+                    return change(db,ident,stage,step,*args,**kw)
+                with patch.object(L,'change',interrupt):
+                    self.assertTrue(self.manager.command(self.db,request)['awaitingStorage'])
+                self.assertEqual(L.get(self.db,'items',i)['step'],check.A.STORING)
+                self.assertEqual(check.H.archive_row(self.arc,before['id'])['text_pages'],1)
+            result=self.manager.command(self.db,request)
+            self.assertTrue(result['ok'],result)
+            self.assertTrue(self.manager.command(self.db,request)['already_complete'])
+            after=check.H.archive_row(self.arc,'historical-'+k)
+            meta=json.loads(after['metadata_json'])
+            self.assertEqual(meta['existing'],'untouched')
+            self.assertEqual(meta['publisher_title'],'Keep this original title')
+            self.assertTrue(meta['source_topics'])
+            self.assertEqual(after['source_path'],before['source_path'])
+            self.assertEqual(after['sha256'],before['sha256'])
+            self.assertEqual(after['text_pages'],1)
+            if k=='d':
+                self.assertEqual(dict(before,metadata_json=after['metadata_json']),after)
+                self.assertEqual(meta['source_topics'],['finance.budget'])
+        self.assertEqual(preview()['archiveUpdates'],0)
+        self.assertEqual(runs.activity(self.control)['runs'][0]['fieldCounts']['stored'],2)
+
+    def test_automatic_archive_update_via_api_and_history(self):
+        ids=self.legacy_files()
+        body=start()
+        body.pop('allowCodex')
+        body.update(apiKey='sk-'+'offline'*4,allowAPI=True,availableCents=1000,authorizeArchive='verified')
+        spec=body['spec']
+        spec.update(classModel='gpt-6.2-sol',grantUntil='2099-01-01',budgetCents=500,
+                    history='run:1',lanes=['process','classify','store'],archiveMode='verified',exclude=['scholarship','tender'])
+        spec.pop('requireYear')
+        # Historical work uses only the original run's matching files.
+        with self.db:
+            self.db.execute("UPDATE items SET years='[2019]' WHERE id IN (?,?,?)",(ids['b'],ids['e'],ids['f']))
+        with self.arc:
+            self.arc.execute("UPDATE documents SET metadata_json='{}' WHERE id='historical-a'")
+        before=check.H.archive_row(self.arc,'historical-a')
+        preview=self.manager.command(self.db,dict(body,action='preview'))
+        self.assertEqual(preview['archiveUpdates'],2)
+        with (patch.object(F.Provider,'count',return_value=1000),
+              patch.object(F.Provider,'create_response',side_effect=self.client.script.reply),
+              patch.object(check.intake,'fetch',side_effect=AssertionError('No fetch'))):
+            self.manager.command(self.db,body)
+            for _ in range(12):
+                if not self.manager.tick(self.control):
+                    break
+        job=runs.activity(self.control)['runs'][0]
+        self.assertEqual(job['status'],'finished',job['message'])
+        self.assertEqual(job['fieldCounts']['stored'],1,job['fieldCounts'])
+        self.assertEqual(self.client.calls,0)
+        self.assertEqual(dict(self.control.execute("SELECT item,status FROM field_work")),
+                         {ids['a']:'held',ids['d']:'staged'})
+        self.assertEqual(check.H.archive_row(self.arc,'historical-a'),before)
+        self.assertEqual([r['item'] for r in check.H.Q.queue(self.db,job['id'],control=self.control,status='held')],
+                         [ids['a']])
+        meta=json.loads(check.H.archive_row(self.arc,'historical-d')['metadata_json'])
+        self.assertEqual(meta['source_topics'],['finance.budget'])
+        self.assertEqual(meta['collection_field_completion']['approval']['method'],'automatic')
 
     def test_exclusive_continuation_after_historical_loop(self):
         # A previous policy stopped on a repeated independent inspection.

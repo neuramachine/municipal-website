@@ -97,7 +97,7 @@ def request_recovery(control,ledger,body):
     return dict(ok=True,run=row['run'])
 
 
-def claim(db,run,item):
+def claim(db,run,item,*,complete=False):
     i=item['id']
     prior=db.execute('SELECT * FROM field_work WHERE item=?',(i,)).fetchone()
     if prior:
@@ -105,7 +105,12 @@ def claim(db,run,item):
                   prior['revision']+int(prior['message']==RETRY)==item['revision'] and prior['sha']==item['sha'],
                   'This original has an existing or changed review. Check its source run.')
         return
-    L.require(item['step']=='initial' and not item['doc'] and not item['owner']
+    if item['doc']:
+        L.require(complete and not item['owner'],'Archive completion was not selected')
+        with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            L.require(A.sections.missing(arc,item,True),'Archive record changed or already complete')
+            A._original(arc,item,item['doc'])
+    L.require((item['doc'] or item['step']=='initial') and not item['owner']
               and not db.execute("""SELECT 1 FROM verification_jobs WHERE item=? AND
                    (status in ('working','queued') OR (revision=? AND EXISTS
                    (SELECT 1 FROM verification_calls c WHERE c.job=verification_jobs.id)))""",
@@ -157,7 +162,8 @@ def hold(ledger,item,reason,*,failed=False):
         ledger.execute('BEGIN IMMEDIATE')
         current=L.get(ledger,'items',item['id'])
         if current==item:
-            L.change(ledger,item['id'],stage,'review_failed',reason)
+            if not item['doc']:
+                L.change(ledger,item['id'],stage,'review_failed',reason)
             L.problem(ledger,item['city'],'item',item['id'],'Review execution' if failed else 'Field review',reason)
     return dict(id=item['id'],stage=stage,detail=reason,classified=False)
 
@@ -330,7 +336,8 @@ def classify(control,ledger,job,item,key,admit):
             with L.worker_write(ledger):
                 ledger.execute('BEGIN IMMEDIATE')
                 L.require(item==L.get(ledger,'items',i),'Document changed during scope check')
-                L.change(ledger,i,'held','review_failed',str(exc))
+                if not item['doc']:
+                    L.change(ledger,i,'held','review_failed',str(exc))
             outcome=dict(id=i,stage='outside',detail=str(exc),classified=False)
         except DocumentHold as exc:
             outcome=hold(ledger,item,exc)
@@ -443,7 +450,7 @@ def progress(db,job):
     retrying={r[0] for r in db.execute("SELECT item FROM field_work WHERE run=? AND status='active' AND message=?",
                                        (job['id'],RETRY))}
     with closing(L.ledger('ro')) as ledger:
-        for i,step,stage,extraction,receipt in ledger.execute("""select id,step,stage,extraction,receipt
+        for i,step,stage,extraction in ledger.execute("""select id,step,stage,extraction
                 from items where city=? and id in (select value from json_each(?))""",
                 (job['city'],L.encode(list(ids)))):
             counts['processed']+=bool(extraction)
@@ -452,7 +459,7 @@ def progress(db,job):
                 continue
             if i in skipped:
                 counts['skipped']+=1
-            elif work.get(i)=='active' and (step=='initial' or i in retrying):
+            elif work.get(i)=='active' and (step in ('initial','done','recover') or i in retrying):
                 recovering=i in retrying
                 if not recovering and A.managed_path(i).is_file():
                     try:
@@ -464,7 +471,7 @@ def progress(db,job):
                 counts['recovering' if recovering else 'working' if job['status']=='running' else 'interrupted' if job['status']=='paused' else 'waiting']+=1
             elif work.get(i)=='failed':
                 counts['failed']+=1
-            elif stage=='held' or step in ('repair','inspect','text_check','rejected'):
+            elif work.get(i)=='held' or stage=='held' or step in ('repair','inspect','text_check','rejected'):
                 counts['held']+=1
             elif step=='initial':
                 counts['waiting']+=1
@@ -473,5 +480,5 @@ def progress(db,job):
                 counts['context' if row and row[0]=='context_only' else 'verified']+=1
                 counts['approval']+=step=='merge'
                 counts['storage']+=step==A.STORING
-                counts['stored']+=step=='done' and json.loads(receipt or '{}').get('verification')==A.FORMAT
+                counts['stored']+=step=='done' and control_proposal(ledger,job['id'],i) is not None
     return counts

@@ -50,7 +50,7 @@ def authenticated(b):
     record = b.get('published')
     return (isinstance(record, dict) and bool(b.get('city') and b.get('url') and b.get('sha'))
             and record.get('municipality') == b['city'] and record.get('file') == b['url']
-            and record.get('sha256') == b['sha'] and not b['archive']
+            and record.get('sha256') == b['sha'] and (not b['archive'] or E.completing(b))
             and not b['other_editions'] and not b['other_archive']
             and all(v['city'] == b['city'] for v in b['links']))
 
@@ -69,8 +69,7 @@ def build(item, bound, *, policy=POLICY):
     path = L.original(item)
     L.require(policy in POLICIES and authenticated(bound) and item['city'] == bound['city'],
               'Missing publisher or conflicting original')
-    L.require(Path(item['extraction']).resolve().is_relative_to(L.STATE.resolve()), 'Foreign extraction')
-    doc = process.candidate(item)
+    doc = E.original_extraction(item)
     ext = doc['extension']
     texts = doc['sections']
     flags, headings, images = {}, {}, {}

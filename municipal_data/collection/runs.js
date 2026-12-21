@@ -457,7 +457,7 @@ function previewResult(r,s){
  <p>${s.spec.start}–${s.spec.end} · <b>${esc(modeLabel(s.spec))}</b></p>
  <p dir="auto">${esc(types.join(' · ')||'All document types')} · ${esc(s.spec.topics.join(', ')||'All topics')}</p>
  <p>${esc(workKind(s.spec).steps)}</p>
- ${s.spec.finishSaved?'<p class="destination"><b>'+fmt((r.counts.process||0)+(r.counts.classify||0))+' saved files eligible</b> · '+fmt(r.counts.file)+' download candidates. Matching saved documents also use the selected classifier. New links may add work.</p>':''}
+ ${s.spec.finishSaved||s.spec.history&&r.archiveUpdates?'<p class="destination"><b>'+fmt((r.counts.process||0)+(r.counts.classify||0)-(r.archiveUpdates||0))+' saved files to process · '+fmt(r.archiveUpdates||0)+' archive records to check</b>'+(s.spec.finishSaved?' · '+fmt(r.counts.file)+' download candidates':'')+'<br>The selected classifier checks missing fields and text. Existing values stay unchanged. These checks count toward your limits.</p>':''}
  ${s.spec.lanes.includes('file')&&s.spec.mode!=='new'?'<p class="flagged">'+updateWarning+'</p>':''}
  ${s.spec.classModel&&s.spec.lanes.includes('file')?'<small>'+(s.spec.undated?'Undated links included.':'Links without a year are excluded.')+(s.spec.requireYear?' Only documents with a verified year in range can enter the archive.':s.spec.agentReview&&s.spec.undated?' Documents without a verified year may enter the archive as context.':' Confirmed dates outside this range stay out of the database.')+'</small>':''}
  ${s.spec.finishSaved?'<button type="button" class="link" id="toggleUndated">'+(s.spec.undated?'Exclude undated links':'Include undated links')+' and preview again</button>':''}
@@ -522,7 +522,7 @@ function runForm(d){
     <label class="choice"><input type="checkbox" name="broad"> Check general indexes for topic-specific documents</label>
     <small>General indexes may skip the topic and custom type match. Document filters still apply.</small>
     <label class="choice"><input type="checkbox" name="fresh"> Only download and process links discovered in this run</label>
-    <label class="choice" id="finishSavedOption"><input type="checkbox" name="finishSaved" checked> Finish matching saved files and incomplete archive records</label>
+    <label class="choice" id="finishSavedOption"><input type="checkbox" name="finishSaved" checked> <span>Finish matching saved files and incomplete archive records<small>Use the selected classifier on saved files and fill gaps in archived PDFs. Keep existing data.</small></span></label>
     <label class="choice"><input type="checkbox" name="articles"> Include approved text articles</label>
     <label class="choice"><input id="eachHome" type="checkbox"> Start at each municipal homepage</label>
     <label id="customIndex">Starting index on an approved host<input name="seed" type="url" placeholder="Optional official register URL" maxlength="2200"></label>

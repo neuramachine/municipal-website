@@ -454,7 +454,7 @@ def eligibility(p,readings,claims,label,info,result,held):
     b=p['bound']
     if X.active(p) and not X.complete(p):
         block('incomplete_assignment',['coverage'])
-    if (not b['published'] or b['archive'] or b['other_archive'] or b['other_editions']
+    if (not b['published'] or (b['archive'] and not E.completing(b)) or b['other_archive'] or b['other_editions']
             or any(link['city']!=b['city'] for link in b.get('links',[]))):
         block('provenance',['publisher','municipality'])
     if p['coverage']['sampled'] or p['coverage'].get('missing_visual') or p['coverage'].get('omitted_passages'):

@@ -96,7 +96,7 @@ def eligible(p,r,*,already_stored=False):
               and b['published'] and (g['attribution']['state']=='supported' and label['issuer']
                    or context and label['issuer'] is None and 'issuer' not in r['claims']
                    and agent_source.authenticated(b) and 'relationship' in r['claims'])
-              and not b['archive'] and not b['other_editions'] and not b['other_archive'],
+              and (not b['archive'] or E.completing(b)) and not b['other_editions'] and not b['other_archive'],
               'Original, attribution or edition conflict')
     L.require(g['classification']['state']==('context_only' if context else 'verified')
               and not g['classification']['issues'] and set(label['topics'])<=C.VOCAB.keys() and not label['coverage']
@@ -201,12 +201,21 @@ def _pilot_scope(label):
               f"{label['role']} · {label['subtype']}")
 
 
-def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=False):
+def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=False,update=None):
     # Re-read the item, authenticated publisher chain, link history, scope, capture and bytes.
     current,bound=E.origin(item['id'])
     observed=dict(bound)
     changed={'revision','step','updated','detail'}
-    if approved:
+    if item['doc']:
+        L.require(not reassess and bound['archive']==item['doc'] and item['stage']=='stored'
+                  and item['step'] in ('done','recover'),'Invalid archive completion')
+        # After a crash the archive may already contain the exact approved update.
+        # Rebuild from the signed preimage. Check the live row under the archive lock below.
+        if approved:
+            L.require(update,'Missing archive update')
+            sealed=S.packet(worker,item['id'])['bound']
+            bound.update(archive_info=sealed['archive_info'],status=sealed['status'])
+    elif approved:
         did='doc-'+item['sha'][:20]
         L.require(current['doc'] in (None,did) and bound['other_archive'] in (None,did),'Conflicting archive edition')
         bound.update(other_archive=None)
@@ -222,11 +231,14 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
         bound.update(stage='processed')
     L.require(current==L.get(db,'items',item['id']) and not current['owner'] and
               all(current[k]==v for k,v in item.items() if k not in changed)
-              and (reassess or item['stage']=='processed' and item['step']=='initial') and not item['doc'],
+              and (item['doc'] or (reassess or item['stage']=='processed' and item['step']=='initial')),
               'Document changed since review')
     p=S.packet(worker,item['id'])
-    L.require(p['bound']==dict(bound,revision=item['revision']-int(reassess),step='initial')
-              and p['extraction']==bound['saved'],'Stale source evidence')
+    extraction=bound['saved']
+    if item['doc'] and not extraction and not agent_source.active(p):
+        extraction=E.digest(process.extract(L.original(item),item['media'],p['coverage']['ocr']))
+    L.require(p['bound']==dict(bound,revision=item['revision']-int(reassess),step='initial' if reassess else item['step'])
+              and p['extraction']==extraction,'Stale source evidence')
     expected=p
     if agent_source.active(p):
         L.require(p==agent_source.rebuild(item,p),
@@ -239,7 +251,7 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
     if L.STATE==LIVE_STATE:
         L.require(all(s['seal']==C.digest(p) for s in sources.values()),
                   'Historical fixture receipts cannot authorize a live import')
-    doc=process.candidate(item)
+    doc=E.original_extraction(item)
     L.require(doc['extension']==p['format'] and len(doc['sections'])==p['coverage']['units'],
               'Changed extraction or page count')
     if reassess:
@@ -272,7 +284,7 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
     else:
         r=resolve(p,groups,sources)
         L.require(C.digest(r)==C.digest(saved),'Worker classification changed')
-    already_stored=approved and (current['step']=='done' or observed['other_archive']==did)
+    already_stored=approved and not item['doc'] and (current['step']=='done' or observed['other_archive']==did)
     passages=eligible(p,r,already_stored=already_stored)
     label=r['label']
     if p.get('agent_policy')==agent_source.V3 and not reassess:
@@ -292,7 +304,7 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
                                    prior_state='held' if continuation else saved['state'],prior_detail=item['detail'])
     initial=next(v for k,v in sources.items() if k.endswith('/initial'))
     model=('codex:' if initial['mode']=='codex' else '')+initial['model']
-    return dict(model=model,effort=initial['effort'],
+    data=dict(model=model,effort=initial['effort'],
                 title=label['title'],role=label['role'],topics=label['topics'],proposals=r['proposals'],
                 dates=label['dates'],issuer=label['issuer'],publisher=label['publisher'],
                 relationship=label['relationship'],reason=label['reason'],field_review=proof,
@@ -300,6 +312,9 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
                 source_review='ineligible' if r.get('archive_policy') and not agent.review.source_review_allowed(r)
                               else 'requires_sync',
                 decision_extraction=False)
+    if item['doc']:
+        _completion(item,data,update if approved else None)
+    return data
 
 
 def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsider=None,consent=None):
@@ -362,6 +377,96 @@ def pages_for(proof):
             extra.append((page,text))
     return list(pages.items()),extra
 
+
+
+def _completion(item,data,approved):
+    """Project only independently supported gaps. Keep all existing archive evidence."""
+    proof=data['field_review']
+    b=proof['binding']
+    result=proof['resolution']
+    label=result['label']
+    L.require(E.completing(b) and b['archive']==item['doc'] and proof['format_extension']=='.pdf',
+              'Expected an incomplete archived PDF')
+    if result['classification']!='verified':
+        raise ScopeHold('Context only. Existing archive permissions and evidence preserved.')
+    if approved:
+        snapshot=approved['snapshot']
+    else:
+        with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            _original(arc,item,item['doc'])
+            row=sections.missing(arc,item,True)
+            L.require(row,'Archive changed or already complete')
+            snapshot=list(row)
+    raw,total,text_pages=snapshot
+    meta=json.loads(raw or '{}')
+    L.require(E.digest(meta)==b['archive_info']['metadata_digest'] and text_pages==b['archive_info']['text_pages']
+              and total in (0,len(proof['pages'])),'Archive evidence or page count changed')
+    gaps=sections.archive.gaps(meta)
+    fields=[]
+    basis=label['year_field']
+    date=label['dates'].get(basis)
+    year=sections.archive.document_year(meta)
+    if year and date and int(date[:4])!=year:
+        raise ScopeHold('Reviewed year conflicts with the archive. Original record preserved.')
+    if 'role' in gaps and label['role']:
+        meta.update(document_type=label['role'],document_type_validation='source_reviewed')
+        fields.append('role')
+    if 'date' in gaps and date and result['date_gate_passed']:
+        meta.update(catalog_date=date,date_validation='source_reviewed')
+        fields.append('date')
+    if 'title' in gaps and label['title']:
+        meta['publisher_title']=label['title']
+        fields.append('title')
+    if 'topics' in gaps and label['topics']:
+        meta['source_topics']=label['topics']
+        fields.append('topics')
+    if not text_pages and proof['passages']:
+        fields.append('text')
+        data['text']={str(n):t for n,t in pages_for(proof)[0] if t}
+        meta.update(text_validation='source_checked_excerpts',retrieval_text_extent='Separate verified excerpts only.')
+    if not fields:
+        raise ScopeHold('No missing fields independently confirmed. Existing archive preserved.')
+    # Keep the full signed review private. Bind the archive to it without exposing rejected readings.
+    L.require('collection_field_completion' not in meta,'Archive already has a completion receipt')
+    meta['collection_field_completion']=dict(fields=fields,model=data['model'],effort=data['effort'],
+        sha256=item['sha'],review_sha256=C.digest(proof),packet_sha256=proof['packet_sha256'])
+    data.update(changes=fields,update=dict(snapshot=snapshot,fields=fields,complete=True,encoded=L.encode(meta),
+                prior_step=item['step'],total=len(proof['pages']),job_id=None),searchable=len(proof['passages']) if 'text' in fields else 0)
+
+
+def _store_completion(arc,item,data,approval,*,done):
+    """The existing ID and original never change, including after an interrupted commit."""
+    did=item['doc']
+    _original(arc,item,did)
+    proof=data['field_review']
+    update=queue.chosen_update(data['update'],approval.get('opinion'))
+    meta=json.loads(update['encoded'])
+    meta['collection_field_completion']['approval']=approval
+    encoded=L.encode(meta)
+    def current():
+        return tuple(arc.execute("""SELECT metadata_json,pages,text_pages,retrieval_status FROM documents
+                                  WHERE id=?""",(did,)).fetchone())
+    before=(*update['snapshot'],proof['binding']['status'])
+    target=(encoded,*before[1:])
+    text='text' in update['fields']
+    if text:
+        pages,extra=pages_for(proof)
+        target=(encoded,len(pages),sum(bool(t.strip()) for _,t in pages),'archive_verified_passages')
+        expected=[(n,L.corpus.search_text(t)) for n,t in pages+extra if t.strip()]
+    if current()!=target:
+        L.require(not done and current()==before,'Archive changed since review. No fields overwritten.')
+        if text:
+            L.require(not arc.execute('SELECT 1 FROM page_search WHERE document_id=?',(did,)).fetchone(),
+                      'Existing search text found. No pages overwritten.')
+            sections.archive.store_text(arc,item,[dict(transcriptions=[dict(page=n,text=t) for n,t in pages])],len(pages))
+            arc.executemany('INSERT INTO page_search VALUES(?,?,?)',[(did,n,L.corpus.search_text(t)) for n,t in extra])
+        arc.execute('UPDATE documents SET metadata_json=?,retrieval_status=? WHERE id=?',(encoded,target[3],did))
+    L.require(current()==target,'Archive update readback failed')
+    if text:
+        L.require(dict(arc.execute('SELECT page,raw_text FROM pages WHERE document_id=?',(did,)))==dict(pages)
+                  and list(map(tuple,arc.execute('SELECT page,text FROM page_search WHERE document_id=? ORDER BY rowid',
+                                                 (did,))))==expected,'Verified archive excerpts changed')
+    return dict(doc=did)
 
 
 def _store(arc,item,proof,approval,*,done):
@@ -529,7 +634,7 @@ def _validate(db,item,row,data,worker,*,approved):
             L.require(history==['operator_reject','operator_reopen']*(len(history)//2)
                       and item['revision']==data['item']['revision']+delta,'Unexpected approval revision')
         fresh=proposal(db,data['item'],worker,index=data['field_review']['index'],approved=approved,
-                       reassess='reassessment' in data['field_review'])
+                       reassess='reassessment' in data['field_review'],update=data.get('update'))
         L.require(queue.digest(dict(fresh,item=data['item']))==row['signature'],
                   'Classification or review evidence changed')
     else:
@@ -542,7 +647,7 @@ def _operation(db,i):
     row=db.execute('select * from merge_proposals where item=?',(i,)).fetchone()
     L.require(row and item['step'] in (STORING,'done'),'No approved storage operation')
     data=json.loads(row['payload'])
-    if done and 'field_review' in data:
+    if done and 'field_review' in data and 'update' not in data:
         receipt=json.loads(item['receipt'] or '{}')
         L.require(receipt.get('verification')==FORMAT and receipt.get('document_id')==item['doc']
                   and receipt.get('approval',{}).get('signature')==row['signature'],'Invalid storage receipt')
@@ -570,14 +675,17 @@ def _finish(db,i,worker,body=None):
             choice=approval.get('opinion',{})
             L.require(body.get('opinionDigest')==choice.get('digest') and
                       body.get('choice','original')==('additional' if choice else 'original'),'Conflicting opinion retry')
-        if 'update' in data and 'opinion' in approval:
+        if 'update' in data and 'field_review' not in data and 'opinion' in approval:
             data=dict(data,update=queue.chosen_update(data['update'],approval['opinion']))
         L.require(shutil.disk_usage(L.STATE).free>=intake.DOWNLOAD_DISK_RESERVE,'Archive disk reserve reached')
         updated=_validate(db,item,row,data,worker,approved=True)
         if 'field_review' in data:
             with collect_2020.task_lock(),closing(L.connect(L.ARCHIVE)) as arc,arc:
                 arc.execute('begin immediate')
-                fields=_store(arc,item,data['field_review'],approval,done=done)
+                if 'update' in data:
+                    fields=_store_completion(arc,item,data,approval,done=done)
+                else:
+                    fields=_store(arc,item,data['field_review'],approval,done=done)
                 L.running()
         else:
             u=data['update']

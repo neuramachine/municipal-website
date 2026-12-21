@@ -53,6 +53,18 @@ def held_rows(db,control,arc,city='',members=(),*,skipped=False):
           for r in rows if reader.visible(arc,dict(r,stage='processed'))]
     from batch_candidate.collection_run import skipped_ids
     outside=skipped_ids(control)
+    # Updating an existing record must not quarantine the archived original.
+    for job in control.execute("""SELECT item,run,revision,sha,message FROM field_work
+        WHERE status IN ('held','failed','outside') AND (?='' OR item IN (SELECT value FROM json_each(?)))""",
+        (city,selected)):
+        if (job['item'] in outside)!=skipped:
+            continue
+        item=db.execute("""SELECT * FROM items WHERE id=? AND sha=? AND revision=?
+            AND stage='stored' AND step IN ('done','recover') AND (?='' OR city=?)""",
+            (job['item'],job['sha'],job['revision'],city,city)).fetchone()
+        if item and sections.missing(arc,dict(item),True):
+            held.append(dict(item=item['id'],run=job['run'],city=item['city'],revision=item['revision'],
+                             title=item['title'],detail=job['message']))
     if skipped:
         return [r for r in held if r['item'] in outside]
     recovering={r[0] for r in control.execute("SELECT item FROM field_work WHERE status='active'")}
