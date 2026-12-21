@@ -153,16 +153,16 @@ async function check(engine,width,height){
         Number(box.querySelector("[data-pages]")?.value)===page;
     },{root,page});
   };
-  const snapshot=async(root,id)=>{
+  const publisher=async(link,url)=>{
+    await link.waitFor({state:"attached"});
+    assert.equal(await link.getAttribute("href"),url);
+    assert.equal(await link.getAttribute("target"),"_blank");
+    assert.match(await link.getAttribute("rel"),/noopener/);
+  };
+  const directSource=async(root,url)=>{
     const box=(root==="#preview-body"?d:get)(root);
-    const img=box.locator(".page-image img");
-    await img.waitFor();
-    await img.evaluate(el=>el.decode());
-    assert.ok(await img.evaluate(el=>el.naturalWidth>900));
-    const url=new URL(await img.getAttribute("src"),base);
-    assert.match(url.pathname,/^\/context-api\/reader-source\/doc-[0-9a-f]{20}$/);
-    if(id)assert.equal(url.pathname.split("/").pop(),id);
-    assert.equal(await box.locator(".source-caption").count(),1);
+    await publisher(box.locator(".direct-source .file-links a"),url);
+    assert.equal(await box.locator(".preview,.page-image,.toolbar,.source-caption").count(),0);
     assert.equal(await box.locator(".text-source,.saved-text,.quotes,iframe,a[download],a[href*='corpus-source']").count(),0);
     assert.doesNotMatch(await box.innerText(),/לטקסט השמור|[a-f0-9]{64}/);
   };
@@ -416,16 +416,20 @@ async function check(engine,width,height){
     assert.ok(await get('#connections [data-key="project:katzrin/noam-wing"]').isVisible());
     await noRepeatedDecisions();
     step="timeline, sources and decision";
+    const overviewSource=get(".overview-sources .tiny");
+    assert.equal(await overviewSource.getAttribute("data-page"),"14");
+    await overviewSource.click();await pdf("#panel",14);
+    await click("#panel [data-do=next]");await pdf("#panel",15);
+    await click("#panel [data-do=zoom]");await pdf("#panel",15);
+    assert.equal(await get("#panel .page-image.wide").count(),1);
+    await close();
     await freshDetails(schoolCards);
     assert.match(await get(".overview .stage-note").innerText(),/27 מתוך 32/);
     const permitURL="https://qatzrin.erpgis.co.il/pub/rtl/VaadaMainPageRishuy?permit=4530-7.2025";
-    const noamDoc="doc-041cbc893c1517c0db7c";
-    assert.equal(await get(".stage-note [data-doc]").getAttribute("data-doc"),noamDoc);
-    await click(".overview .stage-note [data-do=source]");
-    await snapshot("#panel",noamDoc);
-    assert.equal(await get("#panel .file-links a").getAttribute("href"),permitURL);
-    assert.doesNotMatch(await get("#panel .viewer").innerText(),/[a-f0-9]{64}/);
-    await close();
+    await publisher(get(".stage-note .story-link"),permitURL);
+    await click('.moment[data-index="3"]');await screen(2);
+    await publisher(overviewSource,permitURL);
+    assert.match(await selected.innerText(),/16.11.2026/);
     await click('.moment[data-index="1"]');
     assert.match(await selected.textContent(),/27.07.2026/);
     assert.match(await get(".overview .stage-note").innerText(),/אין כאן אגף שני/);
@@ -656,10 +660,10 @@ async function check(engine,width,height){
     assert.deepEqual(await d("#rag-dashboard").evaluate(palette),await get("body").evaluate(palette));
     await inside(".u-study:visible [data-doc='doc-041cbc893c1517c0db7c']");
     if(mobile){
-      await snapshot("#panel",noamDoc);
+      await directSource("#panel",permitURL);
       await close();
     }else{
-      await snapshot("#preview-body",noamDoc);
+      await directSource("#preview-body",permitURL);
       assert.equal(await d("#preview-body .file-links a").getAttribute("href"),permitURL);
     }
     await inside('.u-switch [data-index="2"]');
@@ -922,10 +926,7 @@ async function check(engine,width,height){
     await freshDetails(lotCards);
     assert.deepEqual(await headings(get(".overview .stage-note h3")),["מה ידוע על ההיתר?"]);
     assert.match(await get(".overview .stage-note p").innerText(),/6151-2\/2026.*הרצפה הראשונה/);
-    await click(".overview .stage-note [data-do=source]");
-    await snapshot("#panel");
-    assert.match(await get("#panel .file-links a").getAttribute("href"),/permit=6151-2\.2026$/);
-    await close();
+    await publisher(get(".stage-note .story-link"),permitURL.replace("4530-7.2025","6151-2.2026"));
     await searchSuggestions();
     await depth(3);await screen(3);
     assert.deepEqual(await headings(d(".pt-selected-decision .u-note h3")),["איך אפשר לבדוק?"]);
@@ -945,9 +946,12 @@ async function check(engine,width,height){
     assert.doesNotMatch(await d(".pt-selected-decision .pt-decision-context").innerText(),/למי זה נוגע/);
     assert.equal(await d(".pt-decision-summary>p").first().evaluate(el=>getComputedStyle(el).fontSize),"16px");
     assert.doesNotMatch(await d(".pt-decision-context").innerText(),/לטקסט השמור/);
-    await inside(".pt-decision-context .u-cite");
-    await snapshot("#panel","doc-ab45c1abf5a0ec79c4b6");
-    assert.match(await get("#panel .file-links a").getAttribute("href"),/permit=6230-2\.2026$/);
+    await publisher(d(".pt-decision-context a.u-cite"),permitURL.replace("4530-7.2025","6230-2.2026"));
+
+    step="reviewed web copy without a file type in the timeline";
+    await goto("?question=katzrin/tax:relief-count");await screen(1);
+    const statisticsURL="https://www.btl.gov.il/mediniyut/situation/statistics/BtlStatistics.aspx?id=4100&type=1";
+    await click(".actions .quick-source");await directSource("#panel",statisticsURL);
     await close();
 
     step="publications and map layers";
@@ -1103,8 +1107,7 @@ async function check(engine,width,height){
       await inside(".u-subject-tools [data-do=evidence]");
       assert.match(await d("#layout-drawer-subject").innerText(),/מרכז היום/);
     }
-    await snapshot("#preview-body");
-    await inside("#preview-body [data-do=next]");await pdf("#preview-body",2);
+    await directSource("#preview-body",statisticsURL);
     assert.match(await p.title(),/מרכז היום/);
     if(mobile)await drawerClose();
     await depth(2);await screen(2);

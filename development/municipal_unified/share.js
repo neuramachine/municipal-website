@@ -4,7 +4,7 @@ import {$,ic} from "./catalog.js";
 // coordinates, drafts, account or tracked item names go into a link or text.
 const text=node=>node?.textContent?.replace(/\s+/g," ").trim()||"";
 const join=parts=>parts.filter(Boolean).join(" · ");
-const citation=s=>s&&join([s.title||s.publisher,s.page&&!s.meta?.snapshot&&"עמ׳ "+s.page]);
+const citation=s=>s&&join([s.title||s.publisher,s.page&&s.meta?.kind!=="text"&&"עמ׳ "+s.page]);
 
 // Nearby draws its numbered groups after the base map reports ready. Keep
 // only confirmed marker anchors for the local copy, without regrouping sites.
@@ -214,7 +214,7 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,link},desk){
     card.label="מסמך מקור";
     card.title=t.doc.title||"מסמך מקור";
     const paged=t.doc.meta?.kind==="pdf";
-    card.meta=paged?"עמוד "+t.doc.page:t.doc.meta?.snapshot?"עותק מעומד · עמוד "+t.doc.page:"";
+    card.meta=paged?"עמוד "+t.doc.page:"";
     add("",info.title);
     const image=$("#panel .page-image img");
     if(image?.naturalWidth&&new URL(image.src).origin===location.origin)card.image=image;

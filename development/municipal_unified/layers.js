@@ -1,8 +1,8 @@
 import {research} from "./research.js";
 import {studies} from "./studies.js";
-import {activeStage,overview,comparison,milestones} from "./context.js";
+import {activeStage,overview,comparison,eventCitation,milestones,publication} from "./context.js";
 import {$,button,ic,esc,keyOf,json,displayValue} from "./catalog.js";
-import {viewer as pageViewer,cite,documentId,dataFormat,resultSource,external} from "./sources.js";
+import {viewer as pageViewer,cite,documentId,dataFormat,resultSource} from "./sources.js";
 
 // A GovMap viewer link identifies a layer or point, not a publication.
 export function mapFormat(link) {
@@ -32,6 +32,18 @@ export async function viewer(target,doc,info) {
   try{
     doc.meta??=await json("/context-api/reader-source/"+doc.id);
     if(!token.isConnected)return;
+    // A "snapshot" of extracted text can be a generated printout. Only
+    // original files, approved captures and archived HTML have a visual source.
+    if(!["pdf","image","capture","archive"].includes(doc.meta.kind)){
+      token.classList.add("direct-source");
+      const link=publication(doc.meta.original);
+      const status=token.querySelector("p");
+      if(link){
+        status.className="file-links";
+        status.innerHTML=link;
+      }else status.textContent="אין תצלום או קישור ישיר למקור הזה.";
+      return;
+    }
     pageViewer(target,doc,info,{imagesOnly:true});
     target.querySelector("h2").id=heading;
   }catch{
@@ -249,7 +261,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
       if(check)focus=check.title;
       const docs=check?.docs||primaryDocuments(info);
       const sources=docs.filter(s=>s.doc||s.url&&!mapFormat(s));
-      const current=s=>s.doc&&t.preview?.id===s.doc&&(t.preview.meta?.snapshot||t.preview.page===(s.page||1));
+      const current=s=>s.doc&&t.preview?.id===s.doc&&(t.preview.meta?.kind==="text"||t.preview.page===(s.page||1));
       const list=sources.sort((a,b)=>Number(current(b))-Number(current(a)))
         .map(s=>cite(s,"jump source-jump",s.title||s.publisher||"מסמך המקור"));
       sections.push(box(check?"המקורות לבדיקה הזו":"מקורות לפריט",group(distinct(list),3)||
@@ -356,7 +368,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
     }
     const citations=root.ownerDocument.querySelectorAll(".u-observation [data-doc]");
     for(const b of citations){
-      const active=b.dataset.doc===t.preview.id&&(t.preview.meta?.snapshot||Number(b.dataset.page)===t.preview.page);
+      const active=b.dataset.doc===t.preview.id&&(t.preview.meta?.kind==="text"||Number(b.dataset.page)===t.preview.page);
       if(active)b.setAttribute("aria-current","page");
       else b.removeAttribute("aria-current");
     }
@@ -368,7 +380,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
     const links=evidence.map(n=>{
       const ref=n.permit&&n.event.heading.match(/^\p{L}+\s+\d+(?=\s|$)/u)?.[0];
       const label=ref||n.event?.heading||n.source?.title||"להחלטה הקשורה";
-      return cite(n.source,"u-cite",label);
+      return eventCitation(c,n.event,n.source,"u-cite",label);
     }).join("");
     return links?`<section class="pt-section u-note"${evidence.some(n=>n.permit)?" data-permit":""}>
       <h3>${ic("doc")}איך אפשר לבדוק?</h3><div class="u-support">${links}</div></section>`:"";

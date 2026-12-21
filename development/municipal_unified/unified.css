@@ -440,7 +440,8 @@ dialog,#panel[open]{border-radius:var(--dialog-radius)}
 #panel .viewer .file-links{gap:6px 18px;margin-block:10px}
 #panel .viewer .file-links a{font-size:16px}
 #panel .viewer .file-links a>svg{display:none}
-#panel .source-caption{color:var(--sub);margin-bottom:10px;font-size:15px}
+#panel[open][data-view=source]:has(.direct-source){height:fit-content;width:min(94vw,620px);margin:auto}
+#panel .direct-source .file-links a{background:var(--tint);padding:9px 14px;border-radius:9px;text-decoration:none}
 @media(max-width:580px){
   #panel[open][data-view=place]{width:calc(100% - 16px)}
   #panel[open][data-view=source]{width:100%;max-height:calc(100dvh - var(--bar-height))}

@@ -3,7 +3,7 @@ import {tracking} from "./tracking.js";
 import {identityButton,syncIdentity,openAccount} from "./account.js";
 import {investigation,bindMapSize} from "./desk.js";
 import {openShare,trackMapMarkers} from "./share.js";
-import {alreadyShown,cardQuestion,chronology,comparison,decisionBrief,milestones,permitNotice} from "./context.js";
+import {alreadyShown,cardQuestion,chronology,comparison,decisionBrief,eventCitation,milestones,permitNotice} from "./context.js";
 import {layers,viewer,mapFormat} from "./layers.js";
 import {$,load,esc,displayValue,ic,mark,button,keyOf,one,watchSourceLinks} from "./catalog.js";
 import {nearby} from "./nearby.js";
@@ -375,7 +375,7 @@ function overviewSources(info,chosen){
   const source=selected&&selected.entry?.id===stage.id?primarySource(selected):
     stage?refs.forEvent(stage)[0]:primarySource(info);
   story.querySelector(".overview-sources").innerHTML=!stage&&brief(info).references?
-    button("references",ic("book")+"מקורות המידע","tiny"):cite(source,"tiny",stage?"למקור השלב":"למקור");
+    button("references",ic("book")+"מקורות המידע","tiny"):eventCitation(c,stage,source,"tiny",stage?"למקור השלב":"למקור");
 }
 
 function frontCard(info) {

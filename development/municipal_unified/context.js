@@ -1,5 +1,5 @@
 import {esc,ic,button,keyOf,displayValue} from "./catalog.js";
-import {cite,external,resultSource} from "./sources.js";
+import {cite,external,resultSource,dataFormat} from "./sources.js";
 import {dateLabel,readerQuestion} from "/progress-timeline/question-header.js";
 
 // Decorative skyline, separate from the geographic map and source material.
@@ -33,8 +33,31 @@ const link=(row,text)=>row?button("related",esc(text)+ic("arrow"),"story-link",
   `data-key="${esc(keyOf(row))}"`):"";
 const fold=(title,text,extra="",open=false)=>`<details class="chapter-row" ${open?"open":""}>
   <summary><span>${displayValue(title)}</span>${ic("down")}</summary>${text?`<p>${displayValue(text)}</p>`:""}${extra}</details>`;
-const note=(icon,title,value,source)=>value?`<div class="read-note ${icon}"><h3>${ic(icon)}${esc(title)}</h3>
-  <p>${displayValue(value)}</p>${cite(source,"story-link","למקור")}</div>`:"";
+// Data services and map viewers aren't readable publisher pages.
+export function publication(url,cls="",title=""){
+  if(!/^https:\/\//i.test(url)||dataFormat(url))return "";
+  let u;
+  try{u=new URL(url);}catch{return "";}
+  if(u.username||u.password||/(^|\.)govmap\.gov\.il$/i.test(u.hostname)||
+    /\/(?:api|rest|wfs)(?:\/|$)/i.test(u.pathname))return "";
+  const label=/\.(?:docx?|pdf|xlsx?)$/i.test(u.pathname)?"למסמך המקורי":"לעמוד המקור";
+  return `<a class="${esc(cls)}" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer"
+    aria-description="נפתח בלשונית חדשה">${ic("link")}${esc(title||label)}</a>`;
+}
+
+// A timeline event can already identify a text-only copy. Go straight to
+// its publisher, but never substitute the event's URL for a different citation.
+export function eventCitation(c,event,source,cls,label){
+  const file=event?.source;
+  if(file?.format==="txt"&&source?.doc&&c.data.source_copies[file.sha]===source.doc){
+    const link=publication(file.original_url,cls,label);
+    if(link)return link;
+  }
+  return cite(source,cls,label);
+}
+
+const note=(icon,title,value,links="")=>value?`<div class="read-note ${icon}"><h3>${ic(icon)}${esc(title)}</h3>
+  <p>${displayValue(value)}</p>${links}</div>`:"";
 
 // A length comparison is meaningful within one numeric series. Mixed measures,
 // negative values and multiple units stay in a table with the original labels.
@@ -215,7 +238,7 @@ export function chronology(c,refs,info,chosen,brief){
   const markers=stages.slice(start,end).map((e,i)=>button("moment",
     `<span class="pin-date">${esc(e.undatedLabel?"ללא תאריך":e.display_date||"מועד לא ידוע")}</span><i aria-hidden="true"></i>
     <span>${displayValue(e.heading)}</span>`,"moment",`data-index="${start+i}" aria-pressed="${start+i===index}"`)).join("");
-  const next=record?(info.record?"":link(record,"להחלטה הקשורה")):cite(refs.forEvent(stage)[0],"story-link","למקור");
+  const next=record?(info.record?"":link(record,"להחלטה הקשורה")):eventCitation(c,stage,refs.forEvent(stage)[0],"story-link","למקור");
   const label=stage.undatedLabel||dateLabel(stage.date_role)||stage.issuer;
   const selected=stage.id===info.entry?.id;
   const evidence=selected?brief.evidence:decisionEvidence(c,refs,stage);
@@ -223,7 +246,7 @@ export function chronology(c,refs,info,chosen,brief){
   const qualification=evidence.find(n=>n.tone==="sand"&&stages.some(e=>e.record&&e.record===n.source?.record));
   const extra=update||qualification;
   const detail=extra&&!alreadyShown(brief,extra.text)?
-    note(extra.icon,extra.label,extra.text,extra.source):"";
+    note(extra.icon,extra.label,extra.text,eventCitation(c,extra.event,extra.source,"story-link","למקור")):"";
   return `<div class="timeline-head"><h2>${ic("path")}מה השתנה לאורך הזמן?</h2>${paging}</div>
     <div class="stage-window"><div class="moments" role="group" aria-label="בחירת שלב">${markers}</div></div>
     <div class="moment-copy" aria-live="polite">
