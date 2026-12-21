@@ -36,8 +36,9 @@ def installed():
 
 
 def usable(page):
-    extra=page.get('assist',{}).get('regions',[])
-    replaced={r['id'] for r in extra}
+    assist=page.get('assist',{})
+    extra=assist.get('regions',[])
+    replaced={r['id'] for r in extra} | set(assist.get('hidden',[]))
     return [line for i,line in enumerate(page['lines'],1)
             if i not in replaced and line['status'] in worker.USABLE and line['text'].strip()]+extra
 
@@ -182,6 +183,60 @@ def recover(path, sha, *, pages=None, check=L.running, progress=None):
         return info
 
 
+def comparison_views(db,pdf,sha,scans,n,problems,check):
+    """Find a few similar printed lines for visual comparison, never as answers."""
+    import pymupdf
+    # A first-page roster or neighboring signature block often repeats a spelling.
+    nearby=sorted((set(scans) & {1,n-1,n+1}) - {n})
+    def words(text):
+        return set(re.findall(r'[^\W\d_]{2,}',text.casefold()))
+    queries={k:[words(s) for s in v['alternatives']] for k,v in problems.items()
+             if len(v['alternatives'])>1 and max(map(len,v['alternatives']))<=90}
+    if not queries:
+        return {}
+    matches={}
+    for other in nearby:
+        row=db.execute('SELECT * FROM scan_pages WHERE sha=? AND version=? AND page=?',
+                       (sha,worker.VERSION,other)).fetchone()
+        if not row:
+            continue
+        try:
+            page=result(row)
+        except ValueError:
+            continue
+        for line in page['lines']:
+            if not line['text'] or len(line['text'])>90:
+                continue
+            tokens=words(line['text'])
+            for k,options in queries.items():
+                shared=max((tokens & q for q in options),key=len)
+                if len(shared)<2:
+                    continue
+                score=sum(map(len,shared))/len(tokens)
+                if k not in matches or score>matches[k][0]:
+                    matches[k]=score,other,line['box'],page['render_sha256']
+    images={}
+    best=sorted(matches.items(),key=lambda v:-v[1][0])[:4]
+    for other in nearby:
+        source=None
+        for k,(_,num,box,digest) in best:
+            if other!=num:
+                continue
+            if source is None:
+                check()
+                p=pdf[num-1]
+                scale=3000/max(p.rect.width,p.rect.height)
+                source=p.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False)
+                if L.sha(source.tobytes('png'))!=digest:
+                    break
+            rect=pymupdf.IRect(box) & source.irect
+            if not rect.is_empty:
+                crop=pymupdf.Pixmap(source.colorspace,rect,False)
+                crop.copy(source,rect)
+                images[k]=crop.tobytes('png')
+    return images
+
+
 def assist(db,path,sha,info,grant,check):
     """Release the local model before remote work. Keep a usable local index on every failure."""
     import pymupdf
@@ -192,7 +247,7 @@ def assist(db,path,sha,info,grant,check):
             page=None if n in info['errors'] else result(db.execute(
                 'SELECT * FROM scan_pages WHERE sha=? AND version=? AND page=?',
                 (sha,worker.VERSION,n)).fetchone())
-            if page and 'assist' in page:
+            if page and 'assist' in page and not page['assist'].get('pending'):
                 continue
             original=pdf[n-1]
             scale=3000/max(original.rect.width,original.rect.height)
@@ -203,9 +258,14 @@ def assist(db,path,sha,info,grant,check):
                 # The inspector must locate any new regions on the original itself.
                 page=dict(version=worker.VERSION,width=pixels.width,height=pixels.height,
                           render_sha256=L.sha(png),lines=[],local_error=True)
-            page['assist']=grant.enhance(control,sha,n,png,page,check)
+            def comparisons(problems):
+                return comparison_views(db,pdf,sha,info['scans'],n,problems,check)
+            page['assist']=grant.enhance(control,sha,n,png,page,check,comparisons=comparisons)
             check()
             save(db,sha,n,page)
+            if page['assist'].get('pending'):
+                info['errors'][n]=page['assist']['pending']
+                continue
             if n in info['errors']:
                 info['errors'].pop(n)
                 if not usable(page):
@@ -250,12 +310,34 @@ def whole_number(term):
     return re.compile(r'(?<!\d)(?<!\d[,.])(?:'+digits+'|'+grouped+r')(?!\d|[,.]\d)')
 
 
+def scan_pattern(term):
+    """Equivalent printed forms for navigation only. Keep order, spelling and year length."""
+    number=whole_number(term)
+    if number:
+        return number,term.replace(',','')
+    date=re.fullmatch(r'([0-9]{1,2}) *[./-] *([0-9]{1,2}) *[./-] *([0-9]{2}|[0-9]{4})',term)
+    if date:
+        day,month,year=date.groups()
+        def component(d):
+            return '0?'+str(int(d)) if int(d)<10 else d
+        sep=r' *[./-] *'
+        return re.compile(r'(?<!\d)(?<!\d[./-])'+component(day)+sep+component(month)+sep+year+r'(?!\d|[./-]\d)'),year
+    marks=("'׳’‘ʼ",'"״“”','-־–—‐‑−')
+    if any(c in term for group in marks for c in group):
+        forms={c:'['+re.escape(group)+']' for group in marks for c in group}
+        term=re.sub(' *['+re.escape(marks[-1])+'] *','-',term)
+        forms['-']=' *'+forms['-']+' *'
+        anchor=max(re.findall(r'\w+',term),key=len,default='')
+        return re.compile(''.join(forms.get(c,re.escape(c)) for c in term),re.IGNORECASE),anchor
+    return None,term
+
+
 def scan_filter(db, term):
-    pattern=whole_number(term)
+    pattern,anchor=scan_pattern(term)
     if not pattern:
         return 'instr(lower(draft),lower(?))',term
-    db.create_function('scan_number',1,lambda text:int(bool(pattern.search(text))),deterministic=True)
-    return "instr(replace(draft,',',''),?) AND scan_number(draft)",term.replace(',','')
+    db.create_function('scan_match',1,lambda text:int(bool(pattern.search(text))),deterministic=True)
+    return "instr(lower(replace(draft,',','')),lower(?)) AND scan_match(draft)",anchor
 
 
 def match_pages(db, sha, term):
@@ -269,7 +351,8 @@ def status(ledger, query):
     path,sha=source(ledger,query)
     term=' '.join(query.get('q','').split())
     L.require(len(term)<=180,'Shorten the search term.')
-    out=dict(available=installed(),state='idle',processed=0,total=0,hits=[],note='',sha=sha)
+    out=dict(available=installed(),state='idle',processed=0,total=0,hits=[],note='',sha=sha,
+             fieldSearch=True)
     control=L.STATE/'runs.sqlite3'
     if control.is_file():
         with closing(L.connect(control,'ro')) as runs:
@@ -283,9 +366,10 @@ def status(ledger, query):
         if job:
             out.update(state=job['state'],note=job['note'],total=job['total'])
         out.update(dict(db.execute("""SELECT count(*) processed,
-            count(json_extract(payload,'$.assist')) assisted,
+            count(json_extract(payload,'$.assist'))-count(json_extract(payload,'$.assist.pending')) assisted,
             count(json_extract(payload,'$.local_error')) localErrors,
             coalesce(sum(json_array_length(payload,'$.assist.regions')),0) additions,
+            coalesce(sum(json_array_length(payload,'$.assist.hidden')),0) suppressed,
             coalesce(sum(json_extract(payload,'$.assist.withheld')),0) withheld,
             coalesce(sum(json_extract(payload,'$.assist.incomplete')),0) incomplete
             FROM scan_pages WHERE sha=? AND version=? AND json_valid(payload)""",
@@ -303,9 +387,12 @@ def status(ledger, query):
     doc=dict(extension='.pdf',sections={})
     total=review_source.prepare(item,doc,total=-1)['pages']
     view=review_source.prepare(item,doc,total,[n])['images'][0]
-    number=whole_number(term)
-    boxes=[v['box'] for v in usable(page) if term and
-           (number.search(v['text']) if number else term.lower() in ' '.join(v['text'].split()).lower())]
+    pattern,_=scan_pattern(term)
+    boxes=[]
+    for v in usable(page):
+        text=' '.join(v['text'].split())
+        if term and (pattern.search(text) if pattern else term.lower() in text.lower()) and v['box'] not in boxes:
+            boxes.append(v['box'])
     L.require(not term or boxes,'Local index changed. Check the original.')
     L.require(source(ledger,query)==(path,sha),'Review changed during inspection.')
     return dict(out,page=n,image=view,width=page['width'],height=page['height'],boxes=boxes)

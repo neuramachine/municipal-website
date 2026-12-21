@@ -43,6 +43,23 @@ def check_date(value, evidence, printed, *, legacy=False, observations=(), exten
     basis, stamp = C.date_parts(value)
     L.require(stamp and basis in ('meeting', 'issued', 'reporting'), 'Invalid calendar date or period')
     ranges = [(k, v['text']) for k, v in evidence.items() if k.startswith('t')]
+    if 'register_date' in evidence:
+        full=evidence['register_date']['printed']
+        # The official row corroborates a century only. The original still supplies
+        # the date, its function and its location, separately for each reader.
+        L.require(basis in ('meeting','issued') and re.fullmatch(r'\d{1,2}[-./]\d{1,2}[-./]\d{2}',printed)
+                  and D.dated_line(stamp,full,full_year=True) and D.dated_line(stamp,printed,full),
+                  'Municipal register does not corroborate this date')
+        for obs in observations:
+            if not (obs['century'] and obs['function']==basis and obs['printed']==printed
+                    and obs['reason'].strip()):
+                continue
+            for key,text in ranges:
+                if key in obs['refs'] and re.search(r'(?<!\d)'+re.escape(printed)+r'(?!\d)',text):
+                    return key
+            if not ranges and any(k.startswith('p') and k!='publisher' and k in obs['refs'] for k in evidence):
+                return None
+        raise ValueError('Confirm the original date and its register entry')
     # Do not combine unrelated fields or infer a century from the URL, current year or session ID.
     def matches(text):
         if basis == 'reporting':
@@ -147,6 +164,11 @@ def validate(s, row, seen, *, judging):
               'Hosting cannot establish this field')
     refs = s.evidence(row['refs'], seen)
     if k == 'date':
+        if (s.p['agent_policy']==source.V461 and s.p.get('register_date')
+                and any(o['century'] and o['printed']==row['printed'] and not o.get('error')
+                        and o['function']==C.date_parts(v)[0] for o in row.get('observations',[]))
+                and re.fullmatch(r'\d{1,2}[-./]\d{1,2}[-./]\d{2}',row['printed'])):
+            refs['register_date']=s.p['register_date']
         validate_date(row, refs, legacy, extended=s.p['agent_policy'] in source.PRESERVATION_POLICIES)
     return refs
 
@@ -461,6 +483,12 @@ def finish(s, reads, pending, trace, *, reassess=False):
         basis, stamp = C.date_parts(claims['date']['value'])
         dates = [r['rows']['date'] for r in reads.values() if 'date' in r['rows']]
         conflict = any(row['status']=='conflict' for row in dates)
+        if 'register_date' in claims['date']['evidence']:
+            for reader in C.READS:
+                row=reads[reader]['rows'].get('date')
+                if not (row and row['status']=='supported' and row['value']==claims['date']['value']
+                        and row['evidence'].get('register_date')==p['register_date']):
+                    conflict=True
         if stamp and len(stamp)==10:
             day = ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday')[date.fromisoformat(stamp).weekday()]
             conflict |= any(obs['function']==basis and obs['weekday'] not in ('none',day)

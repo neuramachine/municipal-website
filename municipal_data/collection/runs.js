@@ -20,10 +20,13 @@ const modeLabel=s=>modes[s.workflow||'advanced']+(s.workflow==='quick'?' · '+s.
 const apiNames={'gpt-5.4-nano':'GPT-5.4 nano','gpt-5.4-mini':'GPT-5.4 mini','gpt-5.4':'GPT-5.4'}
 const codexClass=name=>name==='codex'||name?.startsWith('codex:')
 const paidClass=s=>!!s.classModel&&!codexClass(s.classModel)
-const supervisedHelp='Source Agent 4.6 · Supervised. Checks the year before full classification of multi-page PDFs. Uncertain dates get full review. Enable undated documents to preserve sources with unresolved dates. Context-only archives cannot enter decision extraction. Manual approval is the default. Automatic approval applies only to new eligible results in this run.'
+// A running Desk can serve refreshed scripts before its backend is restarted.
+const supportedAgent=d=>['source-agent-4.6','source-agent-4.6.1'].includes(d?.sourceAgentPolicy)
+const agentVersion=d=>d?.sourceAgentPolicy==='source-agent-4.6'?'4.6':'4.6.1'
+const supervisedHelp='Supervised review checks the year before full classification of multi-page PDFs. Uncertain dates get full review. Enable undated documents to preserve sources with unresolved dates. Context-only archives cannot enter decision extraction. Manual approval is the default. Automatic approval applies only to new eligible results in this run.'
 const fieldChoice=(id,d=runsData)=>'<label '+(d?.fieldRuns||d?.supervisedAgent?'':'hidden')+'>Classification workflow<select id="'+id+'"><option value="legacy">Existing classifier</option>'+
  (d?.fieldRuns?'<option value="fields">Verified fields · GPT-6.2 Sol Low</option>':'')+
- (d?.supervisedAgent?(d.sourceAgentPolicy==='source-agent-4.6'?'<option value="agent">Source Agent 4.6 · Supervised · GPT-6.2 Sol Low</option>':'<option disabled>Restart Collection Desk to load Source Agent 4.6</option>'):'')+'</select></label>'+
+ (d?.supervisedAgent?(supportedAgent(d)?'<option value="agent">Source Agent '+agentVersion(d)+' · Supervised · GPT-6.2 Sol Low</option>':'<option disabled>Restart Collection Desk to load Source Agent 4.6.1</option>'):'')+'</select></label>'+
  '<label hidden>Archive approval<select id="'+id+'Archive"><option value="manual">Manual · Review every document</option><option value="verified">Automatic · Verified only</option><option value="eligible">Automatic · Verified and context only</option></select></label>'+
  '<label hidden>Classification provider<select id="'+id+'Provider">'+
  '<option value="responses">Responses API · API credits</option>'+
@@ -68,7 +71,7 @@ function applyFields(s,select){
  const mode=select.value
  if(mode==='legacy')return
  if(!mode)throw Error('Select an available classification workflow.')
- if(mode==='agent'&&agentProvider(select).selectedOptions[0]?.disabled)throw Error('Restart Collection Desk to use signed-in Codex with Source Agent 4.6.')
+ if(mode==='agent'&&agentProvider(select).selectedOptions[0]?.disabled)throw Error('Restart Collection Desk to use signed-in Codex with Source Agent.')
  if(mode==='agent'){
   s.agentReview=true;s.archiveMode=$('#'+select.id+'Archive').value
   s.scanOcr=!!$('#'+select.id+'Ocr')?.checked
@@ -393,8 +396,8 @@ function launchPanel(r,s){
  <h2>${!count?'No municipalities ready':api?'Confirm API use':'Ready to start?'}</h2>
  <p class="destination"><b>${auto?'Automatic archive approval':!write?'No database writes.':s.spec.reviewBeforeMerge?'Review before merge is on.':'Automatic import is on.'}</b> ${auto||( !write?'Files stay in the collection desk.':s.spec.reviewBeforeMerge?'Passing files wait for approval in Review.':'Passing files go straight to the main database.')}</p>
  ${auto?'<label class="choice"><input type="checkbox" id="archiveConsent"> I authorize these automatic imports for this run, including after a pause. Existing proposals stay unchanged.</label>':''}
- ${s.spec.paidOcr?'<p><b>Paid scan checks · GPT-6.1 Terra Low</b><br>After classification, OpenAI checks each retained scan and its local text. Only proposed changes get a second reading of the original crops. Up to two paid requests per scanned page within the remaining batch limit. Search hints stay separate from approved text.</p>':s.spec.scanOcr?'<p>Local OCR will index scans in retained PDFs for private search. This may continue after collection finishes.</p>':''}
- ${codexClass(s.spec.classModel)?'<p><b>'+esc(s.spec.agentReview?'Source Agent 4.6 · Codex · GPT-6.2 Sol':s.spec.classModel==='codex'?'Codex · account default':s.spec.classModel)+' · '+esc(s.spec.classEffort)+'</b><br>'+(s.spec.agentReview?agentAccountNote+' Public originals and extracted text go to OpenAI.':codexNote)+'</p>':''}
+ ${s.spec.paidOcr?'<p><b>Paid scan checks · GPT-6.1 Terra Low</b><br>After classification, OpenAI checks each retained scan and its local text. Only proposed changes get a second reading of the original crops. '+(agentVersion(runsData)==='4.6'?'Up to two':'Disputed readings get one closer check with surrounding context. Up to three')+' paid requests per scanned page within the remaining batch limit. Search hints stay separate from approved text.</p>':s.spec.scanOcr?'<p>Local OCR will index scans in retained PDFs for private search. This may continue after collection finishes.</p>':''}
+ ${codexClass(s.spec.classModel)?'<p><b>'+esc(s.spec.agentReview?'Source Agent '+agentVersion(runsData)+' · Codex · GPT-6.2 Sol':s.spec.classModel==='codex'?'Codex · account default':s.spec.classModel)+' · '+esc(s.spec.classEffort)+'</b><br>'+(s.spec.agentReview?agentAccountNote+' Public originals and extracted text go to OpenAI.':codexNote)+'</p>':''}
  ${api&&count?`<section class="creditCheck">
  <h3>$${(s.spec.budgetCents/100).toFixed(2)} batch limit</h3>
  <small>Credit set aside $${(r.reserve/100).toFixed(2)} · Stop before ${esc(s.spec.grantUntil)}</small>
@@ -1485,7 +1488,7 @@ function confirmContinue(body){
  const {jobs,blocked,budget,needsKey,signature}=resumeScope(body,runsData)
  if(!jobs.length||runsData.paused)throw Error('This work is no longer available to continue. Refresh Work for the latest status.')
  const spec=jobs[0].spec,kind=workKind(spec)
- if(jobs.some(j=>j.spec.agentReview)&&runsData.sourceAgentPolicy!=='source-agent-4.6')throw Error('Restart Collection Desk to load Source Agent 4.6 before continuing.')
+ if(jobs.some(j=>j.spec.agentReview)&&!supportedAgent(runsData))throw Error('Restart Collection Desk to load Source Agent 4.6.1 before continuing.')
  const single=!body.batch||runsData.groups.find(g=>g.batch===body.batch)?.total===1
  const editors=jobs.filter(j=>j.reviewRemaining!=null||single&&j.spec.agentReview&&!j.spec.reviewFile)
  const limitFields=editors.map((j,index)=>{
@@ -1558,7 +1561,7 @@ function confirmContinue(body){
   jobs.filter(j=>!target&&!j.classificationRecovery?.citation&&j.message?.startsWith('Reviewer could not resolve')).map(j=>'<p>'+esc(j.message)+'</p>').join('')+
   recoveries.filter(r=>r.citation).map(r=>'<p><b>Check PDF citations · #'+r.item+' · Pages '+esc(r.citation)+'</b><br>'+
    'The previous readings could not be verified. Continue uses PDF passages and scanned pages for a paid check. Sections citing only repeated headers on scans are also rechecked. Other completed sections stay saved.</p>').join('')+
-  (jobs.some(j=>j.spec.agentReview&&j.spec.agentPolicy!==runsData.sourceAgentPolicy)?'<section class="resumePlan"><b>Earlier Source Agent review</b><p>Version 4.6 checks the year first on multi-page PDFs to avoid paying for full classification of older files. Uncertain dates get full review.</p><label class="choice"><input id="upgradeAgent" type="checkbox"> Use Source Agent 4.6 for unstarted documents in these older runs</label><small>Leave unchecked to keep the previous version. Started files keep their saved work. Held files stay in Review.</small></section>':'')+
+  (jobs.some(j=>j.spec.agentReview&&j.spec.agentPolicy!==runsData.sourceAgentPolicy)?'<section class="resumePlan"><b>Earlier Source Agent review</b><p>Version '+agentVersion(runsData)+' checks the year first on multi-page PDFs to avoid paying for full classification of older files. Uncertain dates get full review.</p><label class="choice"><input id="upgradeAgent" type="checkbox"> Use Source Agent '+agentVersion(runsData)+' for unstarted documents in these older runs</label><small>Leave unchecked to keep the previous version. Started files keep their saved work. Held files stay in Review.</small></section>':'')+
   (offer?'<label class="choice"><input id="resumeEconomy" type="checkbox" checked> Use Economy for files that haven’t started</label>':'')+
   (!target&&!limited&&(offer||spec.economy)?'<section id="economyInfo" class="resumePlan"><small>'+esc(economyText(spec.classModel))+'</small>'+
    (plan?'<p><b>'+esc(planText(plan))+'</b></p><small>Whole file estimate · $'+plan.estimate.toFixed(2)+' if readings agree · $'+plan.escalated.toFixed(2)+' if every section needs a decision</small>'+
@@ -1608,7 +1611,7 @@ function confirmContinue(body){
    }
    const args={...body,...readModels()}
    for(const {job,input} of limits){
-    if(fresh.sourceAgentPolicy!=='source-agent-4.6')throw Error('Collection Desk changed. Refresh before continuing.')
+    if(!supportedAgent(fresh)||fresh.sourceAgentPolicy!==runsData.sourceAgentPolicy)throw Error('Collection Desk changed. Refresh before continuing.')
     if(!input.reportValidity())throw Error('Enter a positive whole number or choose to continue without a limit.')
     if(input.disabled||input.value){
      const edit={reviewLimit:input.disabled?0:input.valueAsNumber,reviewSnapshot:job.updated}

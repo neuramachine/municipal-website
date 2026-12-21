@@ -78,12 +78,12 @@ function scanPanel(target,term=''){
  return `<section class="inspection scanPanel" data-target="${esc(JSON.stringify(target))}">
   <button type="button" class="link scanToggle" aria-expanded="false">Search scanned pages</button>
   <div class="scanBody" hidden>
-   <small>OCR can miss handwriting or misread digits. Check the highlighted line, table row and column on the original. Search hints cannot establish dates or decisions.</small>
+   <small>Use OCR to find the original. Check names, places, dates and table cells in the highlighted area. Search hints cannot establish dates or decisions.</small>
    <p class="scanStatus" role="status"></p>
    <button type="button" class="secondary scanStart" hidden>Run local OCR</button>
    <details class="scanPaid" hidden>
     <summary>Check with Terra Low · Paid API</summary>
-    <p>Runs local OCR first. Sends each scanned page and its local readings to OpenAI. A second reading checks proposed corrections on original crops. Completed checks are reused. Classification stays unchanged.</p>
+    <p>Runs local OCR first. Sends each scanned page and its local readings to OpenAI. A second reading checks proposed corrections on original crops. Up to one additional check can investigate disputes with wider context. Completed checks are reused. Classification stays unchanged.</p>
     <div class="runGrid">
      <label>Manual OCR limit for this PDF (USD)<input class="scanLimit" type="number" step="0.01" min="0.01" max="1000" required value="0.25"></label>
      <label>Available API credit (USD)<input class="scanCredit" type="number" step="0.01" min="0.01" required></label>
@@ -94,7 +94,7 @@ function scanPanel(target,term=''){
     <button type="button" class="secondary scanCheck">Run paid scan check</button>
    </details>
    <div class="scanFind" hidden>
-    <label>Find a word or number<input type="search" dir="auto" value="${esc(term)}" maxlength="180"></label>
+    <label>Find a name, place, date or number<input type="search" dir="auto" value="${esc(term)}" maxlength="180"></label>
     <small>Enter whole numbers with or without thousands commas.</small>
     <div class="pageControls"><button type="button" class="scanPrev">Previous</button>
      <select aria-label="Matching scan page"></select><button type="button" class="scanNext">Next</button>
@@ -169,11 +169,13 @@ drawer.addEventListener('click',event=>{
    const stateText={queued:'Queued for local OCR',running:'Reading scans',idle:'No local scan index yet',failed:'OCR stopped',partial:'Partial OCR'}[x.state]
    const money=n=>'$'+(n/1e9).toFixed(4)
    sourceHash=x.sha
+   if(x.fieldSearch)one('.scanFind small').textContent='Dates can use slashes, dots or hyphens. Keep the printed year length. Thousands commas are optional.'
    paid.hidden=!x.available||!x.api||busy||!!x.api.held||x.state==='finished'&&x.assisted===x.total
    runPaid.disabled=busy
    if(x.manual)one('.scanTerms').textContent='Includes prior manual checks on this PDF ('+money(x.manual.spent)+'). Separate from any collection budget. Purchased credits may be used.'
    note.textContent=[stateText,progress,x.note,
-    x.assisted?'Terra Low checked '+fmt(x.assisted)+(x.assisted===1?' page':' pages')+' · '+fmt(x.additions)+' search hints added · '+fmt(x.withheld)+' changes withheld':'',
+    x.assisted?'Terra Low checked '+fmt(x.assisted)+(x.assisted===1?' page':' pages')+' · '+fmt(x.additions)+(x.additions===1?' search hint':' search hints')+' retained · '+fmt(x.withheld)+(x.withheld===1?' full reading':' full readings')+' withheld':'',
+    x.suppressed?fmt(x.suppressed)+' disputed local '+(x.suppressed===1?'reading':'readings')+' removed from search':'',
     x.localErrors?'Local OCR failed on '+fmt(x.localErrors)+' page(s). Terra checked the original.':'',
     x.incomplete?'Some areas could not be checked completely':'',
     x.api?.calls?'OCR API '+money(x.api.spent)+' · '+fmt(x.api.calls)+' requests':'',

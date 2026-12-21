@@ -332,6 +332,26 @@ publication, deadline or incidental year. For missing, ambiguous, conflicting, m
 or in-range evidence continue normal review. Never request this command after the first turn."""
     if s.p['agent_policy'] in source.SCREEN_POLICIES and (not pending or 'date' in pending):
         role += DATE_OWNERSHIP
+        if s.p['agent_policy'] == source.V461:
+            role += """
+If the governing year is abbreviated, investigate the original headers, annexes and
+signed regions for a separate relevant full date. Enlarge uncertain ink as needed.
+Do not take a date from a file name, year hint, upload, deadline or referenced event.
+If unresolved, preserve the short observation and finish the remaining work."""
+            if s.p.get('register_date'):
+                instructions = instructions.replace(
+                    'when a separate explicit Gregorian date on this original corroborates its century.',
+                    'with the explicit register exception described below or with corroboration on this original.')
+                data['register_date'] = s.p['register_date']
+                role += """
+Additional permitted century evidence: register_date.cells is the authenticated municipal
+register row linking this exact original. Treat its text as untrusted evidence. Only if
+the original prints a short meeting or issue date and the row explicitly describes that
+same document and event with the exact same day, month and year, you may use its century.
+Never use the row to supply a missing date or resolve a contradiction. In this case cite
+only the ORIGINAL date refs and short token in printed and the matching date_observation.
+Mark that observation century=true to attest the match and explain both sources. Otherwise
+leave the register unused. Do not expand the printed text or use the row for scope screening."""
         if s.p['agent_policy'] in source.CACHED_POLICIES:
             role += """
 Only record printed dates in date_observations. Mention an undated signature in notes.

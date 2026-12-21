@@ -214,6 +214,158 @@ class PaidScans(unittest.TestCase):
             self.call(g)
         self.assertEqual(len(self.provider.requests),1)
 
+    def test_resolver_reopens_geometry_and_challenges_disagreement(self):
+        canvas=pymupdf.Pixmap(pymupdf.csRGB,pymupdf.IRect(0,0,600,400),False)
+        canvas.clear_with(255)
+        png=canvas.tobytes('png')
+        page=dict(self.page,width=600,height=400,render_sha256=L.sha(png))
+        page['lines'][0].update(inner=[50,20,497,130],text='5009')
+        grant=self.grant(50)
+        original=self.provider.create_response
+        def answer(job,rid,body,mode):
+            data,key=original(job,rid,body,mode)
+            if body['instructions']==R.RESOLVE:
+                data['output'][0]['content'][0]['text']=L.encode(dict(readings=[
+                    dict(crop=1,text='5000',intact=True,reason='All four digits visible above the border')]))
+            return data,key
+        self.provider.create_response=answer
+        def enhance():
+            return grant.enhance(self.control,self.sha,1,png,page,L.running)
+        result=enhance()
+        self.assertEqual(O.search_text(dict(page,assist=result)),'5000')
+        self.assertEqual(result,enhance())
+        self.assertEqual([b['instructions'] for b in self.provider.requests],[R.INSPECT,R.EXTEND,R.RESOLVE])
+        self.assertNotIn('5000',[v.get('text') for v in self.provider.requests[1]['input'][0]['content']])
+        self.assertEqual(R.totals(self.control,self.sha),dict(calls=3,spent=4500000,held=0))
+
+    def test_conflicted_line_isolated_even_when_last_call_unavailable(self):
+        canvas=pymupdf.Pixmap(pymupdf.csRGB,pymupdf.IRect(0,0,600,400),False)
+        canvas.clear_with(255)
+        png=canvas.tobytes('png')
+        page=dict(self.page,width=600,height=400,render_sha256=L.sha(png))
+        page['lines'].append(dict(page['lines'][0],text='unaffected',box=[50,150,500,250]))
+        grant=self.grant()
+        proposal=dict(regions=[dict(id=1,text='5000',box=[])],incomplete=False)
+        review=dict(readings=[dict(crop=1,text='5008')])
+        with patch.object(grant,'call',side_effect=[proposal,review,ValueError('Out of budget')]):
+            res=grant.enhance(self.control,self.sha,1,png,page,L.running)
+        self.assertEqual(res['hidden'],[1])
+        self.assertEqual(res['pending'],'Out of budget')
+        self.assertEqual(O.search_text(dict(page,assist=res)),'unaffected')
+        selected=R.locations(page,proposal)[0]
+        self.assertFalse(R.disputed_lines(page,selected,dict(readings=[dict(crop=1,text='incorrect')]),[]))
+        self.assertFalse(R.disputed_lines(page,selected,dict(readings=[dict(crop=1,text='')]),[]))
+
+    def test_only_corroborated_intact_alternative_at_same_location(self):
+        area=dict(id=3,box=[5,5,65,65],text='1500')
+        confirm=dict(readings=[dict(crop=1,text='1508')])
+        questions=R.questions([area],confirm,[])
+        good=dict(crop=1,text='1508',intact=True,reason='Legible')
+        def resolve(*rows):
+            return list(R.resolved([area],questions,dict(readings=rows)))
+        self.assertEqual(resolve(good),[dict(area,text='1508')])
+        self.assertFalse(resolve(good,good))
+        for change in [dict(crop=True),dict(crop=2),dict(text='1058'),dict(intact=False),dict(reason='')]:
+            self.assertFalse(resolve(dict(good,**change)))
+        blank=dict(area,text='')
+        self.assertFalse(R.confirmed([blank],dict(readings=[dict(crop=1,text='')])))
+        self.assertEqual(R.questions([blank],confirm,[])[1]['alternatives'],['1508'])
+
+    def test_visual_review_can_choose_local_spelling_and_see_no_vote_counts(self):
+        page=self.page
+        page['lines'][0]['text']='שדרות התמר'
+        region=dict(id=1,text='שדרות התומר',box=page['lines'][0]['box'])
+        review=dict(readings=[dict(crop=1,text=region['text'])])
+        ruling=dict(readings=[dict(crop=1,text='שדרות התמר',intact=True,fields=[],
+                                   reason='No extra vertical stroke in the original')])
+        canvas=pymupdf.Pixmap(pymupdf.csRGB,pymupdf.IRect(0,0,600,400),False)
+        canvas.clear_with(255)
+        png=canvas.tobytes('png')
+        page.update(width=600,height=400,render_sha256=L.sha(png))
+        grant=self.grant(50)
+        proposal=dict(regions=[dict(region,box=[])],incomplete=False)
+        with patch.object(grant,'call',side_effect=[proposal,review,ruling]) as calls:
+            assist=grant.enhance(self.control,self.sha,1,png,page,L.running)
+        self.assertEqual([c.args[2] for c in calls.call_args_list],['inspect','verify','focus'])
+        question=calls.call_args.args[3]['input'][0]['content'][-1]['text']
+        self.assertEqual(question.count('שדרות התמר'),1)
+        self.assertEqual(question.count('שדרות התומר'),1)
+        self.assertEqual(O.search_text(dict(page,assist=assist)),'שדרות התמר')
+        self.assertEqual(assist['withheld'],0)
+        for text,route in [('שדרות התמר',False),('שדרות–התמר',False),('שדרות התמרי',True),
+                           ('שדרות התם',False),('שדרות התמ',True),('שדרות התמד',True)]:
+            self.assertEqual(R.changed_spelling(page,dict(region,text=text)),route,text)
+
+    def test_field_rescue_never_builds_a_number_or_name_from_pieces(self):
+        area=dict(id=1,text='שם משפחה | 01 - 02 - 2023 | 12345 | נוה-גנים',box=[10,10,100,90])
+        problems={1:dict(alternatives=[area['text'],'חלופה אחרת'])}
+        row=dict(crop=1,text='',intact=True,reason='The complete name and code are clear.',
+                 fields=['שם משפחה','12345','12345','123','גנים','02','01 - 02',
+                         '2023','משפחה אחרת','01-02-2023','',True,'|'])
+        resolved=list(R.resolved([area],problems,dict(readings=[row])))
+        self.assertEqual([v['text'] for v in resolved],['שם משפחה','12345'])
+        self.assertTrue(all(v['partial'] and v['box']==area['box'] for v in resolved))
+        page=dict(self.page,assist=dict(regions=resolved))
+        self.assertEqual(O.search_text(page),'שם משפחה\n12345')
+        for change in [dict(intact=False),dict(crop=2),dict(reason=''),dict(text='invented')]:
+            self.assertFalse(list(R.resolved([area],problems,dict(readings=[dict(row,**change)]))))
+        self.assertFalse(list(R.resolved([area],problems,dict(readings=[row,row]))))
+
+    def test_extension_needs_independent_confirmation_and_stays_on_the_page(self):
+        canvas=pymupdf.Pixmap(pymupdf.csRGB,pymupdf.IRect(0,0,600,400),False)
+        canvas.clear_with(255)
+        png=canvas.tobytes('png')
+        page=dict(self.page,width=600,height=400,render_sha256=L.sha(png),lines=[])
+        proposal=dict(regions=[dict(id=0,box=[0,880,230,1000],text='15/04/')],incomplete=False)
+        review=dict(readings=[dict(crop=1,text='15/04/2024',extend=True)])
+        grant=self.grant(50)
+        for answer,expected in [('15/04/2024',True),('15/04/2023',False),('',False)]:
+            ruling=dict(readings=[dict(crop=1,text=answer,fields=[],intact=True,reason='Read the entire stamp')])
+            with patch.object(grant,'call',side_effect=[proposal,review,ruling]) as calls:
+                assist=grant.enhance(self.control,self.sha,1,png,page,L.running)
+            self.assertEqual(calls.call_count,3)
+            self.assertNotIn('15/04',L.encode(calls.call_args_list[1].args[3]['input'][0]['content'][0]))
+            self.assertEqual(bool(assist['regions']),expected)
+            if expected:
+                result=assist['regions'][0]
+                self.assertEqual(result['box'],[0,336,234,400])
+                self.assertTrue(result['extended'])
+
+    def test_blank_disagreement_does_not_republish_junk_or_hide_unrelated_text(self):
+        page=self.page
+        region=dict(id=1,text='',box=page['lines'][0]['box'])
+        self.assertEqual(R.disputed_lines(page,[region],dict(readings=[dict(crop=1,text='')]),[]),[1])
+        self.assertFalse(R.disputed_lines(page,[region],dict(readings=[]),[]))
+
+    def test_rejected_fragment_cannot_reinstate_noisy_local_text(self):
+        proposal=[dict(id=1,text='7',box=self.page['lines'][0]['box'])]
+        blank=dict(readings=[dict(crop=1,text='')])
+        declined=dict(readings=[dict(crop=1,text='',fields=[],intact=False,reason='Clipped')])
+        self.assertEqual(R.disputed_lines(self.page,proposal,blank,[],ruling=declined),[1])
+        self.assertEqual(R.disputed_lines(self.page,proposal,blank,[]),[])
+        self.assertEqual(R.disputed_lines(self.page,proposal,blank,[],ruling=declined,legacy=True),[])
+        supports=dict(readings=[dict(crop=1,text='incorrect')])
+        self.assertEqual(R.disputed_lines(self.page,proposal,supports,[],ruling=declined),[])
+
+    def test_legacy_resolution_never_charges_for_new_prompt(self):
+        canvas=pymupdf.Pixmap(pymupdf.csRGB,pymupdf.IRect(0,0,600,400),False)
+        canvas.clear_with(255)
+        png=canvas.tobytes('png')
+        page=dict(self.page,width=600,height=400,render_sha256=L.sha(png))
+        page['lines'][0]['inner']=[50,20,497,130]
+        g=self.grant(50)
+        def pay(phase,body):
+            return g.call(self.control,self.identity,phase,body,L.running)
+        proposal=pay('inspect',R.inspect(R.MODEL,png,page))
+        picks=R.locations(page,proposal)[0]
+        check=pay('verify',R.verify(R.MODEL,png,picks))
+        pay('resolve',R.verify(R.MODEL,png,picks,disputes=R.questions(picks,check,[]),legacy=True))
+        self.provider.lost=True
+        result=g.enhance(self.control,self.sha,1,png,page,L.running)
+        self.assertNotIn('pending',result)
+        self.assertEqual(len(self.provider.requests),3)
+        self.assertEqual(self.provider.counts,3)
+
     def test_geometry_and_corner_abstention(self):
         page=self.page
         a=dict(id=1,box=[],text='42')

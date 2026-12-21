@@ -1,6 +1,7 @@
 """Original-image OCR assistance. Candidates are private search hints only."""
 import base64
 import json
+import re
 
 import ledger as L
 
@@ -54,13 +55,14 @@ def locations(page, proposal):
     regions=proposal['regions']
     L.require(isinstance(regions,list),'Missing scan areas')
     seen=set()
-    for suggestion in regions:
+    # Give a legible proposal priority if the inspector also flagged this box as unclear.
+    for suggestion in sorted(regions,key=lambda x:not (isinstance(x,dict) and x.get('text'))):
         if not isinstance(suggestion,dict):
             pending=True
             continue
         i,box,text=(suggestion.get(k) for k in ('id','box','text'))
         if (type(i) is not int or not 0<=i<=len(rows) or not isinstance(text,str)
-                or not text.strip() or len(text)>500 or len(selected)>=32):
+                or len(text)>500 or len(selected)>=32):
             pending=True
             continue
         if i:
@@ -68,7 +70,7 @@ def locations(page, proposal):
                 pending=True
                 continue
             box=rows[i-1]['box']
-            if ' '.join(text.split())==' '.join(rows[i-1]['text'].split()):
+            if text.strip() and ' '.join(text.split())==' '.join(rows[i-1]['text'].split()):
                 continue
         elif (isinstance(box,list) and len(box)==4 and
               all(type(z) is int and 0<=z<=1000 for z in box)):
@@ -87,24 +89,119 @@ def locations(page, proposal):
 
 
 READ=SAFE+"""
-You are the independent reader. The images are separate original regions of a public document. Read each labelled crop in order, using only its own visible ink. Return its full legible text exactly in natural order, including printed labels. Do not supply names from signatures. Omit a crop by returning an empty string if uncertain or cut off. Never infer an obscured digit, carry a figure over from another row, or complete a truncated name. Handwriting can be mixed with printed labels."""
+You are the independent reader. Each numbered target has a tight crop and a wider original view.
+Use the wider view to distinguish handwriting from rules and identify the line, never to copy
+adjacent content. Return only the target's full legible text, including printed labels.
+For a partly illegible handwritten line, return a clearly isolated complete amount with its
+visible unit or a complete date if readable inside the target. Never infer an obscured digit,
+read a signature, or complete a cut-off field. Return empty text for ambiguous targets."""
 
 
-def verify(model, png, selected):
+PREVIOUS_RESOLVE=SAFE+"""
+Investigate only these unresolved regions. Each has an original tight target, a wider view
+and fallible alternatives in arbitrary order. Read the pixels yourself. Use context to
+locate the intended line, determine digit shapes, distinguish border lines and underlines
+from cancellations, separate table cells, and check that no part of a value is clipped.
+Accept only a reading literally supported inside the target. An isolated, complete legible
+amount including its unit or a complete date can stand on its own even if other writing is
+illegible. Do not complete partial numbers from context. Never return crossed-out values.
+Choose the exact supported alternative. If none qualifies or the ink is uncertain,
+return empty text and intact=false. Explain the visual basis briefly, even for abstention."""
+
+
+EXTEND=SAFE+"""
+You are an independent reader. Read each numbered target in full, including printed
+labels. On ordinary targets the second view is surrounding context only.
+On 'check edges' targets you control the width. Inspect the enlarged line first.
+The small second view shows where to look. Include a complete field that crosses
+the small box if it is visible on that same line in the enlarged view. Set extend=true
+when using that extra space, otherwise false. Look closely for digits touching a seal
+or rule and distinguish the shapes from the overlaid ink. Do not read across rows or
+cells. Preserve complete printed names even under a pen stroke if legible. If part
+of a line is unreadable return only a self-contained intact field such as a full date,
+place, name or amount with unit. Return empty if nothing can be established."""
+
+RESOLVE=SAFE+"""
+Transcribe the enlarged target yourself before looking at alternatives. Check the
+actual difference between spellings, including short strokes, stem positions and
+repeated letters. For a date, follow the baseline under any stamp. A signature can
+cross a legible printed name without cancelling it. A comparison image, when provided,
+shows potentially similar lettering elsewhere in this PDF. It may show a different
+name, place or date. Use only for comparing letter shapes. Never transfer a value or
+fill a gap. The target itself must support every letter and digit. Alternatives are
+unranked and may share the same mistake. Do not normalize unfamiliar spelling.
+Return the exact best alternative in text only if entirely supported. Otherwise leave
+text empty and rescue all individual intact fields in fields, each copied exactly from
+one alternative. Include complete printed names, each place in either script, dates,
+street names and numbers, postal codes, identifiers and amounts with units. A doubtful word, abbreviation, punctuation,
+or ordering elsewhere on a line need not prevent this. Never combine cells or parts
+from different alternatives. No isolated digits or pieces of a number, person or date. Never return
+crossed-out or clipped values. Use fields=[] if giving a full reading or abstaining.
+Set intact=true only for the text or fields you actually established. Briefly state
+the visual reason. Return one entry per numbered target."""
+
+
+def edge_views(page, selected):
+    """Offer room to inspect a guessed box or a box trimmed by the line detector."""
+    views={}
+    for k,area in enumerate(selected,1):
+        if area['id'] and not page['lines'][area['id']-1].get('inner'):
+            continue
+        x,y,r,b=area['box']
+        dx,dy=min(2*(b-y),180),min((b-y)//3,24)
+        views[k]=[max(0,x-dx),max(0,y-dy),min(page['width'],r+dx),min(page['height'],b+dy)]
+    return views
+
+
+def verify(model, png, selected, *, disputes=None, edges=None, legacy=False, examples=None):
     import pymupdf
     pix=pymupdf.Pixmap(png)
     content=[]
     for k,area in enumerate(selected,1):
+        if disputes is not None and k not in disputes:
+            continue
         rect=pymupdf.IRect(area['box'])
         crop=pymupdf.Pixmap(pix.colorspace,rect,False)
         crop.copy(pix,rect)
-        content.extend([dict(type='input_text',text=f'Crop {k}'),image(crop.tobytes('png'))])
+        pad=min(3*rect.height+60,360) if disputes is not None else min(rect.height,120)
+        x,y,r,b=rect
+        bounds=pymupdf.IRect(x-pad,y-pad,r+pad,b+pad) & pix.irect
+        label=f'Target {k}, then context'
+        if edges and k in edges:
+            bounds=pymupdf.IRect(edges[k])
+            label=f'Target {k}: check edges. Enlarged line, then locator'
+        if disputes is not None and not legacy:
+            # Give small distinguishing strokes pixels, rather than resending many unrelated rows.
+            scale=min(3,160/max(1,rect.height),2100/rect.width)
+            if scale>1:
+                crop=pymupdf.Pixmap(crop,crop.width*scale,crop.height*scale)
+            pad=min(2*rect.height+25,180)
+            bounds=pymupdf.IRect(x-pad,y-pad,r+pad,b+pad) & pix.irect
+        context=pymupdf.Pixmap(pix.colorspace,bounds,False)
+        context.copy(pix,bounds)
+        if edges and k in edges:
+            scale=min(3,300/context.height,2100/context.width)
+            crop,context=pymupdf.Pixmap(context,context.width*scale,context.height*scale),crop
+        content.extend([dict(type='input_text',text=label),
+                        image(crop.tobytes('png')),image(context.tobytes('png'))])
+        if examples and k in examples:
+            content.extend([dict(type='input_text',text='Comparison only, elsewhere in this PDF'),image(examples[k])])
+        if disputes is not None:
+            content.append(dict(type='input_text',text=L.encode(disputes[k])))
+    if disputes is not None:
+        entry=obj(crop=dict(type='integer'),text=dict(type='string'),intact=dict(type='boolean'),reason=dict(type='string'))
+        if legacy:
+            return request(model,PREVIOUS_RESOLVE,content,obj(readings=dict(type='array',items=entry)),3200)
+        entry=obj(**entry['properties'],fields=dict(type='array',items=dict(type='string')))
+        return request(model,RESOLVE,content,obj(readings=dict(type='array',items=entry)),3200)
     entry=obj(crop=dict(type='integer'),text=dict(type='string'))
+    if edges:
+        entry=obj(**entry['properties'],extend=dict(type='boolean'))
+        return request(model,EXTEND,content,obj(readings=dict(type='array',items=entry)),2800)
     return request(model,READ,content,obj(readings=dict(type='array',items=entry)),2800)
 
 
-def confirmed(selected,review):
-    """Only a unique independent transcription of the same region can add a hint."""
+def votes_for(review):
     votes={}
     for row in review['readings']:
         if not isinstance(row,dict):
@@ -112,7 +209,111 @@ def confirmed(selected,review):
         k=row.get('crop')
         if type(k) is int and isinstance(row.get('text'),str):
             votes.setdefault(k,[]).append(' '.join(row['text'].split()))
-    return [a for k,a in enumerate(selected,1) if votes.get(k)==[a['text']]]
+    return votes
+
+
+def confirmed(selected,review):
+    """Only a unique independent transcription of the same region can add a hint."""
+    votes=votes_for(review)
+    return [a for k,a in enumerate(selected,1) if a['text'] and votes.get(k)==[a['text']]]
+
+
+def local_reading(page,area):
+    if not page or not area['id']:
+        return ''
+    return ' '.join(page['lines'][area['id']-1]['text'].split())
+
+
+def changed_spelling(page,area):
+    """Recheck a single-glyph change even when both paid readers proposed it."""
+    local,paid=(''.join(filter(str.isalnum,s)) for s in (local_reading(page,area),area['text']))
+    if not local or not paid or local==paid or abs(len(local)-len(paid))>1:
+        return False
+    if len(local)==len(paid):
+        return sum(a!=b for a,b in zip(local,paid))==1
+    short,long=sorted((local,paid),key=len)
+    for i,(a,b) in enumerate(zip(short,long)):
+        if a!=b:
+            return short[i:]==long[i+1:]
+    return True
+
+
+def questions(selected,review,kept,page=None):
+    votes=votes_for(review)
+    problems={}
+    for k,a in enumerate(selected,1):
+        if a in kept:
+            continue
+        other=votes.get(k,[])
+        choices=sorted(set(filter(None,[a['text']]+(other if len(other)==1 else []))))
+        if choices:
+            issue='Possible cancellation or clipped number' if other==[a['text']] else 'Disagreement or uncertain reading'
+            if page:
+                local=local_reading(page,a)
+                if local and local not in choices:
+                    choices=sorted(choices+[local])
+                    issue='Check exact spelling, digits and boundaries'
+            problems[k]=dict(issue=issue,alternatives=choices)
+    return problems
+
+
+def whole_field(value,choices):
+    """A rescued field must occur intact in one reading. Never splice crops or split a number."""
+    if not value or len(value)>500 or not any(c.isalnum() for c in value):
+        return False
+    field=re.compile(r'(?<!\w)'+re.escape(value)+r'(?!\w)')
+    for s in choices:
+        for match in field.finditer(s):
+            left,right=s[:match.start()],s[match.end():]
+            if value[0].isdigit() and re.search(r'\d *[.,/:–-] *$',left):
+                continue
+            if value[-1].isdigit() and re.match(r' *[.,/:–-] *\d',right):
+                continue
+            if re.search(r"\w['’׳־-]$",left) or re.match(r"['’׳־-]\w",right):
+                continue
+            return True
+    return False
+
+
+def resolved(selected,problems,ruling):
+    # One independent corroboration of the same original location is required.
+    votes=votes_for(ruling)
+    for row in ruling['readings']:
+        if not isinstance(row,dict):
+            continue
+        k=row.get('crop')
+        if (type(k) is not int or k not in problems or len(votes.get(k,[]))!=1 or
+                row.get('intact') is not True or not isinstance(row.get('reason'),str) or
+                not row['reason'].strip()):
+            continue
+        text,parts=votes[k][0],row.get('fields',[])
+        choices=problems[k]['alternatives']
+        if text in choices and not parts:
+            yield dict(selected[k-1],text=text)
+        elif not text and isinstance(parts,list):
+            fields=dict.fromkeys(' '.join(s.split()) for s in parts if isinstance(s,str))
+            for field in fields:
+                if whole_field(field,choices):
+                    yield dict(selected[k-1],text=field,partial=True)
+
+
+def disputed_lines(page,selected,review,kept,*,ruling=None,legacy=False):
+    """Do not resurrect rejected local text when a proposed correction is withheld."""
+    votes=votes_for(review)
+    decisions=votes_for(ruling) if ruling and not legacy else {}
+    replaced={a['id'] for a in kept}
+    hidden=set()
+    for k,a in enumerate(selected,1):
+        i=a['id']
+        other=votes.get(k,[])
+        if not i or i in replaced or len(other)!=1:
+            continue
+        local=local_reading(page,a)
+        if not local or local in (a['text'],other[0]):
+            continue
+        if (a['text'] and other[0]) or (not legacy and not a['text'] and not other[0]) or decisions.get(k)==['']:
+            hidden.add(i)
+    return sorted(hidden)
 
 
 def internal_rule(gray,width,box):
@@ -258,13 +459,47 @@ class Grant:
             db.execute('UPDATE scan_calls SET seal=? WHERE ticket=?',(seal(previous()),ticket))
         return bound(previous(),body)
 
-    def enhance(self,db,sha,n,png,page,check):
+    def enhance(self,db,sha,n,png,page,check,*,comparisons=None):
         L.require(L.sha(png)==page['render_sha256'],'Local OCR and original pixels differ.')
         identity=(sha,page['version'],n)
         proposal=self.call(db,identity,'inspect',inspect(MODEL,png,page),check)
         selected,incomplete=locations(page,proposal)
         kept=[]
+        hidden=[]
+        pending=None
         if selected:
-            review=self.call(db,identity,'verify',verify(MODEL,png,selected),check)
-            kept=list(additions(page,confirmed(selected,review),png))
-        return dict(model=MODEL,regions=kept,withheld=len(selected)-len(kept),incomplete=incomplete)
+            # An interrupted check can already own an older request. Never buy it again.
+            prior=dict(db.execute('SELECT phase,body_hash FROM scan_calls WHERE sha=? AND version=? AND page=?',
+                                  identity))
+            legacy='resolve' in prior
+            edges={} if legacy else edge_views(page,selected)
+            body=verify(MODEL,png,selected,edges=edges)
+            if edges and 'verify' in prior and prior['verify']!=L.sha(L.encode(body).encode()):
+                edges={}
+                body=verify(MODEL,png,selected)
+            review=self.call(db,identity,'verify',body,check)
+            for row in review['readings']:
+                if isinstance(row,dict) and row.get('extend') is True:
+                    k=row.get('crop')
+                    if type(k) is int and k in edges:
+                        selected[k-1]=dict(selected[k-1],box=edges[k],extended=True)
+            kept=[a for a in additions(page,confirmed(selected,review),png)
+                  if legacy or not (a.get('extended') or changed_spelling(page,a))]
+            problems=questions(selected,review,kept,None if legacy else page)
+            ruling=None
+            if problems:
+                try:
+                    examples=comparisons(problems) if comparisons and not legacy else None
+                    body=verify(MODEL,png,selected,disputes=problems,legacy=legacy,examples=examples)
+                    ruling=self.call(db,identity,'resolve' if legacy else 'focus',body,check)
+                    kept.extend(resolved(selected,problems,ruling))
+                except ValueError as exc:
+                    # Persist independent work and suppress known conflicts even if
+                    # the additional call is interrupted. Replay uses sealed receipts.
+                    pending=str(exc)
+            hidden=disputed_lines(page,selected,review,kept,ruling=ruling,legacy=legacy)
+        complete=sum(not a.get('partial') for a in kept)
+        result=dict(model=MODEL,regions=kept,hidden=hidden,withheld=len(selected)-complete,incomplete=incomplete)
+        if pending:
+            result.update(pending=pending,incomplete=True)
+        return result

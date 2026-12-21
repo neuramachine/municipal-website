@@ -759,6 +759,41 @@ class ManagedAgent(test_collection_run.ManagedReview):
             with self.assertRaises(A.ScopeHold):
                 A._pilot_scope(r['label'])
 
+    def test_short_date_needs_identical_event_and_independent_attestations(self):
+        p=packet('Meeting 18.5.23')
+        p['register_date']=dict(printed='18/05/2023',document=p['bound']['sha'],cells=['Meeting','18/05/2023'])
+        a=reading(day='meeting:2023-05-18')
+        a['findings'][-2]['printed']='18.5.23'
+        obs=dict(function='meeting',printed='18.5.23',refs=[LINE],weekday='none',century=True,
+                 reason='The same meeting and date in the linked register.')
+        a['date_observations']=[obs]
+        _,r=run(p,a,a,judge())
+        self.assertEqual(r['label']['dates'],{'meeting':'2023-05-18'})
+        self.assertEqual(r['claims']['date']['evidence']['register_date'],p['register_date'])
+        self.assertFalse(r['gates']['decision_extraction']['eligible'])
+        for alt in ['19/05/2023','18/05/2024','2023','18/05/23']:
+            wrong=dict(p,register_date=dict(p['register_date'],printed=alt))
+            self.assertIn('date',R.reading(S.Source(wrong),a,[IMAGE,LINE])['missing'])
+        for change in [dict(century=False),dict(function='deadline'),dict(refs=['p9.image']),
+                       dict(printed='18.5.2023'),dict(reason='')]:
+            bad=dict(a,date_observations=[dict(obs,**change)])
+            self.assertIn('date',R.reading(S.Source(p),bad,[IMAGE,LINE])['missing'])
+        self.assertIn('date',R.reading(S.Source(dict(p,agent_policy=S.V46)),a,[IMAGE,LINE])['missing'])
+
+    def test_register_row_is_local_to_one_link_and_date(self):
+        import attribution
+        def extract(rows):
+            raw=('<html><table>'+rows+'</table></html>').encode()
+            return attribution.register_row(raw,'https://city.gov.il/register','city.gov.il','https://city.gov.il/file.pdf')
+        link='<td><a href="/file.pdf">Council record</a></td>'
+        day='<td>18/05/2023</td>'
+        valid='<tr>'+day+link+'</tr>'
+        self.assertEqual(extract(valid)['printed'],'18/05/2023')
+        for bad in [valid+valid, '<tr>'+link+'</tr><tr>'+day+'</tr>',
+                    '<tr>'+day+day+link+'</tr>',valid.replace('<td>','<td hidden>'),
+                    valid.replace('file.pdf','file.pdf?v=2'),valid.replace('2023','23')]:
+            self.assertIsNone(extract(bad))
+
     def test_dates_from_the_original_and_conflicting_weekday(self):
         p=packet('Meeting 18.5.23\nOffice 21/05/2023')
         a=reading(day='meeting:2023-05-18')
@@ -1040,9 +1075,10 @@ class ReusablePages(TestCase):
         self.assertFalse(result['gates']['decision_extraction']['eligible'])
 
     def test_choose_before_sealing_only_for_new_documents(self):
-        self.assertEqual(S.POLICY, S.V46)
+        self.assertEqual(S.POLICY, S.V461)
         self.assertIn(S.V45, S.UPGRADABLE)
-        self.assertNotIn(S.V46, S.UPGRADABLE)
+        self.assertIn(S.V46, S.UPGRADABLE)
+        self.assertNotIn(S.V461, S.UPGRADABLE)
         self.assertNotIn(S.V47, S.UPGRADABLE)
         self.assertNotIn(S.V48, S.UPGRADABLE)
         self.assertNotIn(S.V49, S.UPGRADABLE)

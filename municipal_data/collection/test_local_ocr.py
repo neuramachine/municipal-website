@@ -173,6 +173,55 @@ class LocalScans(unittest.TestCase):
             self.assertEqual(O.match_pages(db,self.sha,'29/8/2021'),[2])
             self.assertEqual(O.match_pages(db,self.sha,''),[2])
 
+    def test_date_and_name_variants_find_original_without_changing_its_reading(self):
+        self.archive()
+        page=output('03 - 7 - 2021')
+        page['lines'].extend([dict(page['lines'][0],text=s)
+                              for s in ['6/12/23','אלי ג׳ובראן','גבעת – גבול','נווה־ים','ר״ג']])
+        with closing(O.open_index()) as db:
+            O.save(db,self.sha,2,page)
+        for term in ('3.07.2021','03/7/2021','06-12-23',"אלי ג'ובראן",'גבעת-גבול',
+                     'נווה - ים','ר"ג'):
+            with self.subTest(term=term):
+                found=O.status(self.db,dict(doc=self.ident,q=term,page=2))
+                self.assertEqual(found['hits'],[2])
+                self.assertEqual(found['boxes'],[[1,2,12,20]])
+                self.assertEqual(dashboard.archive_list(dict(filter='ocr',q=term))['total'],1)
+        for term in ('7/3/2021','3/7/21','6/12/2023','6/12/24','אלי גובראן','גבעת גבול','נווה-יום'):
+            self.assertFalse(O.status(self.db,dict(doc=self.ident,q=term))['hits'],term)
+            self.assertEqual(dashboard.archive_list(dict(filter='ocr',q=term))['total'],0)
+        with closing(O.open_index()) as db:
+            original=O.result(db.execute('SELECT * FROM scan_pages').fetchone())
+            self.assertEqual(original,page)
+        self.assertEqual(dashboard.archive_list(dict(q='3.07.2021'))['total'],0)
+
+    def test_field_search_keeps_cells_and_years_separate(self):
+        page=output('02/05/')
+        page['lines']+=[dict(page['lines'][0],text=s) for s in
+                        ['2023','12/5/2023','9.12.20230','01/03/2021/04','כפר-','הר']]
+        with closing(O.open_index()) as db:
+            O.save(db,self.sha,2,page)
+            for q in ('02.05.2023','2/05/23','9-12-2023','01/03/2021','כפר-הר'):
+                self.assertFalse(O.match_pages(db,self.sha,q),q)
+
+    def test_same_pdf_comparison_uses_only_authenticated_scan_pixels(self):
+        with pymupdf.open(self.path) as pdf,closing(O.open_index()) as db:
+            p=pdf[1]
+            scale=3000/max(p.rect.width,p.rect.height)
+            original=p.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False)
+            page=output('First Last')
+            page['render_sha256']=L.sha(original.tobytes('png'))
+            O.save(db,self.sha,2,page)
+            questions={1:dict(alternatives=['First Last','First Lost'])}
+            def images(scans):
+                return O.comparison_views(db,pdf,self.sha,scans,1,questions,L.running)
+            self.assertEqual(images([1]),{})
+            self.assertEqual(list(images([1,2])),[1])
+            self.assertEqual(pymupdf.Pixmap(images([1,2])[1]).width,11)
+            page['render_sha256']='0'*64
+            O.save(db,self.sha,2,page)
+            self.assertEqual(images([1,2]),{})
+
     def test_failed_page_preserves_other_pages(self):
         with pymupdf.open(self.path) as pdf:
             pdf.fullcopy_page(1)

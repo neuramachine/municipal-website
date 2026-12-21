@@ -1,9 +1,11 @@
 """Source-only tools for the opt-in reader. Addresses are local to one sealed packet."""
 from bisect import bisect_right
+from contextlib import closing
 from pathlib import Path
 import re
 
 import ledger as L
+import attribution
 import process
 import review_source
 from . import evidence as E, formats
@@ -18,13 +20,14 @@ V43 = 'source-agent-4.3'
 V44 = 'source-agent-4.4'
 V45 = 'source-agent-4.5'
 V46 = 'source-agent-4.6'
+V461 = 'source-agent-4.6.1'
 V47 = 'source-agent-4.7'
 V48 = 'source-agent-4.8'
 V49 = 'source-agent-4.9'
-POLICY = V46  # The cached contract is for isolated evaluation only.
+POLICY = V461  # The cached contract is for isolated evaluation only.
 SHARED_EVIDENCE_POLICIES = (V48, V49)
 CACHED_POLICIES = (V47, *SHARED_EVIDENCE_POLICIES)
-SCREEN_POLICIES = (V46, *CACHED_POLICIES)
+SCREEN_POLICIES = (V46, V461, *CACHED_POLICIES)
 SCOPE_POLICIES = (V45, *SCREEN_POLICIES)
 OMISSION_POLICIES = (V43, V44, *SCOPE_POLICIES)
 DEFINITION_POLICIES = (V42, *OMISSION_POLICIES)
@@ -90,12 +93,18 @@ def build(item, bound, *, policy=POLICY):
     else:
         raise ValueError('Original viewer unavailable for ' + ext)
     L.require(L.digest(path) == bound['sha'], 'Changed original')
-    return dict(agent_policy=policy, revision=E.REVISION, classification_mode='verify',
+    packet = dict(agent_policy=policy, revision=E.REVISION, classification_mode='verify',
                 source_review=True, selective=True, proof_needed=True, bound=bound,
                 format=ext, extraction=bound['saved'], excerpts=texts, images=images,
                 coverage=dict(units=len(texts), pages=pages, ocr=doc['ocr'], headings=headings,
                               flags={str(k): v for k, v in flags.items()}),
                 render=E.digest([bound['sha'], L.digest(Path(review_source.__file__))]))
+    if policy == V461 and ext == '.pdf':
+        with closing(L.ledger('ro')) as db:
+            register = attribution.register_date(db, item)
+        if register:
+            packet['register_date'] = register
+    return packet
 
 
 def rebuild(item, packet):
