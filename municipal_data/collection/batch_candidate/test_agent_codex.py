@@ -73,7 +73,7 @@ def start():
     spec=dict(city='Ashdod',lanes=['process','classify','register','file','store'],
               fieldReview=True,agentReview=True,reviewBeforeMerge=True,completeArchive=True,sectional=True,
               classModel='codex:gpt-6.2-sol',classEffort='low',workflow='complete',
-              start=2020,end=2027,undated=True)
+              start=2020,end=2027,undated=True,requireYear=False)
     return dict(action='start',spec=spec,allowCodex=True,shareOriginals=True,allowStore=False)
 
 
@@ -233,6 +233,52 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual(self.client.calls,2)
         for status,n in [('held',0),('skipped',1),('pending',0)]:
             self.assertEqual(len(F.A.queue.queue(self.db,1,status=status,control=self.control)),n)
+
+    def test_new_collection_excludes_complete_undated_page_before_topics(self):
+        body=start()
+        del body['spec']['requireYear']
+        body['spec']['topics']=['Scholarship']
+        body['spec']['broad']=True
+        original=self.client.script.reply
+        def absent(job,rid,body,mode):
+            data=json.loads(body['input'][0]['content'][0]['text'])
+            self.assertTrue(data['source']['publication']['file'].endswith('f.pdf'))
+            self.assertIn('selected_years',data)
+            result,key=original(job,rid,body,mode)
+            T=check.T
+            answer=T.submit(T.row('title','Scholarship rules'),T.row('issuer','Ashdod'),
+                            T.row('role','other'),T.row('date','',status='absent',reason='No issue date'),
+                            inspect=['scope.undated'])
+            result['output'][0]['content'][0]['text']=L.encode(answer)
+            return result,key
+        self.manager.command(self.db,body)
+        with patch.object(self.client.script,'reply',absent):
+            for _ in range(10):
+                if not self.manager.tick(self.control):break
+        job=runs.activity(self.control)['runs'][0]
+        self.assertEqual(job['status'],'finished',job['message'])
+        self.assertEqual(self.client.calls,2)
+        self.assertEqual(job['fieldCounts']['skipped'],1)
+        skipped=F.A.queue.queue(self.db,1,status='skipped',control=self.control)
+        self.assertIn('No verified year',skipped[0]['reason'])
+
+    def test_strict_year_after_resume_protects_automatic_context_storage(self):
+        body=start()
+        body['spec'].update(archiveMode='eligible',mode='due')
+        self.manager.command(self.db,dict(body,authorizeArchive='eligible'))
+        self.manager.command(self.db,dict(action='pause',id=1,city='Ashdod'))
+        job=runs.activity(self.control)['runs'][0]
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod',collectionFilters={
+            '1':dict(mode='new',requireYear=True,updated=job['updated'])}))
+        for _ in range(30):
+            if not self.manager.tick(self.control):break
+        job=runs.activity(self.control)['runs'][0]
+        self.assertEqual(job['status'],'finished',job['message'])
+        self.assertEqual(job['fieldCounts']['stored'],4)
+        self.assertEqual(job['fieldCounts']['skipped'],1)
+        item=self.db.execute("SELECT doc,detail FROM items WHERE url LIKE '%f.pdf' AND city='Ashdod'").fetchone()
+        self.assertIsNone(item['doc'])
+        self.assertIn('No verified document year',item['detail'])
 
     def test_automatic_approval_modes_and_audit(self):
         body=start()

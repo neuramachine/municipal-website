@@ -21,13 +21,13 @@ LANES = ('process','classify','register','file','store')
 AGENT_CODEX_MODEL='codex:gpt-6.2-sol'
 DEFAULT = dict(archiveMode='manual',finishSaved=False,webProvider='',webQuery='',reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
                fieldReview=False,agentReview=False,scanOcr=False,paidOcr=False,economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
-               start=2023,end=date.today().year,undated=False,gap='',mode='due',seed='',webCacheDays=7,
+               start=2023,end=date.today().year,undated=False,requireYear=False,gap='',mode='due',seed='',webCacheDays=7,
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
 
 def validate(db, args):
     L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city'},'Unknown collection setting')
     s = {**DEFAULT,**args}
-    if s['webProvider'] and 'mode' not in args:
+    if (s['webProvider'] or s['workflow'] in ('complete','quick')) and 'mode' not in args:
         s['mode']='new'
     L.require(type(s['fieldReview']) is bool,'Unknown classification workflow')
     L.require(type(s['agentReview']) is bool and (not s['agentReview'] or s['fieldReview']),
@@ -84,6 +84,10 @@ def validate(db, args):
         L.require(isinstance(s[key],str) and len(s[key])<=2200,'Invalid '+key)
     L.require(all(type(s[k]) is bool for k in ('articles','undated','fresh','broad','onlySeed')),'Invalid option')
     L.require(s['lanes'] and set(s['lanes'])<=set(LANES),'Select at least one collection stage')
+    if 'requireYear' not in args and s['agentReview'] and 'file' in s['lanes']:
+        s['requireYear']=True
+    L.require(type(s['requireYear']) is bool and (not s['requireYear'] or s['agentReview']),
+              'Verified year filtering requires Source Agent.')
     L.require(set(s['families'])<=FAMILIES and s['mode'] in ('new','due','untried','refresh'),'Invalid family or source mode')
     L.require(type(s['webCacheDays']) is int and 0<=s['webCacheDays']<=365,
               'Choose 0–365 days between identical paid searches.')
@@ -231,7 +235,7 @@ def file_decision(db,arc,r,s,ys,plan,now):
     return 'fetch'
 
 
-def candidates(db,s,plan,seen,planning=False,*,dispatch=False):
+def candidates(db,s,plan,seen,planning=False,*,dispatch=False,skipped=None):
     """Rotate stages after each unit so new register links and originals enter this pass."""
     ys = years(db,s)
     selected=set(s['_items']) if s.get('history') else None
@@ -240,13 +244,13 @@ def candidates(db,s,plan,seen,planning=False,*,dispatch=False):
     now = time.time()
     if {'register','file'}.intersection(s['lanes']):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
-            yield from source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch)
+            yield from source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped)
     if planning:
         return
     yield from saved_candidates(db,s,ys,plan,seen,selected,now,dispatch)
 
 
-def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch):
+def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None):
     # The scheduler needs one candidate per lane, except ranked registers.
     # Avoid reopening archive metadata for every link after finding a file.
     found_file=False
@@ -268,14 +272,17 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch):
             continue  # The one explicit index is scheduled separately by seed_row.
         if lane not in s['lanes'] or (lane,r['id']) in seen:
             continue
-        if lane=='file' and (found_file or (r['due']>now and s['mode']!='refresh' and not s.get('finishSaved'))):
+        if lane=='file' and found_file:
             continue
         if lane=='file' and s['fresh'] and (not L.run_id.get() or not db.execute(
                 "SELECT 1 FROM sources WHERE id=? AND json_extract(proof,'$.run')=?",
                 (r['id'],L.run_id.get())).fetchone()):
             continue
         if lane=='file':
-            if file_decision(db,arc,r,s,ys,plan,now)=='fetch':
+            decision=file_decision(db,arc,r,s,ys,plan,now)
+            if decision=='known' and skipped is not None:
+                skipped.add(r['id'])
+            if decision=='fetch' and (r['due']<=now or s['mode']=='refresh' or s.get('finishSaved')):
                 found_file=dispatch
                 yield lane,r
             continue

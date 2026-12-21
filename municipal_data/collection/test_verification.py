@@ -1341,7 +1341,7 @@ class AdvancedReview(unittest.TestCase):
             return data,dict(final_url=row['url'],request_url=row['url'],http_status=200,
                              media='text/html',authentication='none')
         with patch('intake.fetch',side_effect=register):
-            prior=self.full_collection(finishSaved=False,undated=False)
+            prior=self.full_collection(finishSaved=False,undated=False,mode='due')
             self.assertEqual(prior['localFiles'],0)
             self.assertEqual(prior['completion'],'Finished with gaps')
             self.assertEqual(prior['linksReport']['counts'],dict(deferred=1,year=1,undated=1))
@@ -1415,7 +1415,7 @@ class AdvancedReview(unittest.TestCase):
                      media='application/pdf',authentication='none')
         with patch('intake.fetch',return_value=(raw,receipt)) as fetch,patch.object(
                 review_model,'call',side_effect=self.archive_answer):
-            job=self.full_collection()
+            job=self.full_collection(mode='due')
         self.assertEqual(fetch.call_count,1)
         self.assertEqual(job['waitingMerge'],1,job)
         self.assertEqual(job['results']['deliveries'],1)

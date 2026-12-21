@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS steps(
  label TEXT,status TEXT,detail TEXT);
 CREATE INDEX IF NOT EXISTS by_run ON steps(run,pass);
 CREATE TABLE IF NOT EXISTS link_outcomes(run INTEGER PRIMARY KEY,summary TEXT,reasons TEXT);
+CREATE TABLE IF NOT EXISTS skipped_urls(run INTEGER,source INTEGER,PRIMARY KEY(run,source));
 """
 
 def database():
@@ -1244,8 +1245,12 @@ class Manager:
             jobs=selected
             action='stop'
         limits={}
+        filters={}
         if action=='resume':
             L.running()
+            filters=body.get('collectionFilters',{})
+            L.require(isinstance(filters,dict),'Invalid collection filters.')
+            filters=filters.copy()
             requested=body.get('reviewLimits',{})
             L.require(isinstance(requested,dict),'Invalid classification limits.')
             limits=requested.copy()
@@ -1285,6 +1290,22 @@ class Manager:
                     L.require('batch' in body,issue)
                     skipped.append(dict(id=ident,city=job['city'],reason=issue))
                     continue
+                if str(ident) in filters:
+                    change=filters.pop(str(ident))
+                    L.require(isinstance(change,dict) and change.get('updated')==job['updated']
+                              and 'file' in spec['lanes'] and not spec.get('history'),
+                              'Run changed. Open Continue again.')
+                    mode=change.get('mode')
+                    L.require(mode in ('new','due','refresh') or mode=='untried' and not spec.get('finishSaved'),
+                              'Invalid source check.')
+                    spec['mode']=mode
+                    if 'requireYear' in change:
+                        L.require(spec.get('agentReview') and type(change['requireYear']) is bool
+                                  and (change['requireYear'] or not spec.get('requireYear')),
+                                  'Cannot relax verified year requirements on a saved run.')
+                        spec['requireYear']=change['requireYear']
+                    db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',
+                               (ident,time.time(),'Collection filters',L.encode(dict(mode=mode,requireYear=spec.get('requireYear',False)))))
                 if (body.get('upgradeAgent') is True and spec.get('agentReview')
                         and spec.get('agentPolicy') in (None, *approval.agent_source.UPGRADABLE)):
                     # Only unstarted work changes. An existing worker seals its own policy.
@@ -1416,7 +1437,7 @@ class Manager:
                 continue
             changed+=1
         L.require(changed,skipped[0]['reason'] if skipped else 'No runs available for this action. Refresh the history.')
-        L.require(not limits,'Paused jobs changed. Open Continue again.')
+        L.require(not limits and not filters,'Paused jobs changed. Open Continue again.')
         if editing:
             L.require(set(edited)==body['modelSnapshot'].keys(),'Paused jobs changed. Open Continue again.')
         self.keys.update(restored)
@@ -2019,7 +2040,11 @@ class Manager:
                     # Only the explicit recovery path may revisit a paid attempt.
                     seen.update(('classify',x[0]) for x in db.execute(
                         'SELECT item FROM verification_jobs WHERE run=?',(job['id'],)))
-                for k,r in scope.candidates(ledger,s,job['plan'],seen,dispatch=not limited):
+                skipped=set()
+                if s['mode']=='new' and 'file' in lanes:
+                    seen.update(('file',row[0]) for row in db.execute(
+                        'SELECT source FROM skipped_urls WHERE run=?',(job['id'],)))
+                for k,r in scope.candidates(ledger,s,job['plan'],seen,dispatch=not limited,skipped=skipped if not limited else None):
                     if limited and (k in ('file','register') or r['id'] not in picked):
                         continue
                     if k not in best or (k=='register' and r['id'] in rank and
@@ -2027,6 +2052,10 @@ class Manager:
                         best[k] = r['id']
                     if order[0] in best and (order[0]!='register' or not rank or best[order[0]]==rank[0]):
                         break
+                if skipped:
+                    with db:
+                        db.executemany('INSERT OR IGNORE INTO skipped_urls VALUES(?,?)',
+                                       ((job['id'],source) for source in skipped))
                 if not best:
                     if deferred:
                         return 'paused',message,0

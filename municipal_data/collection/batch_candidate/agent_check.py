@@ -193,7 +193,7 @@ def drive(db, control, script, ui):
     spec=dict(city='Ashdod',lanes=['process','classify','register','file','store'],
               fieldReview=True,agentReview=True,reviewBeforeMerge=True,completeArchive=True,sectional=True,
               classModel='gpt-6.2-sol',classEffort='low',budgetCents=100,workflow='complete',
-              grantUntil='2099-01-01',start=2020,end=2027,undated=True)
+              grantUntil='2099-01-01',start=2020,end=2027,undated=True,requireYear=False)
     auth=dict(apiKey='sk-'+'offline'*4,allowAPI=True,availableCents=1000)
     stops=[]
     launches=[]

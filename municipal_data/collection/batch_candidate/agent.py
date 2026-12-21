@@ -330,6 +330,14 @@ only supported findings for title, issuer, role, date with original refs and one
 date_observation for that date. Explain why it governs. Never use a comparative period,
 publication, deadline or incidental year. For missing, ambiguous, conflicting, multi-period
 or in-range evidence continue normal review. Never request this command after the first turn."""
+        if can_check_absence(s):
+            role += """
+For this single-page original a verified year is required even for context. If the entire
+page is readable and clearly has NO governing date, return inspect=["scope.undated"],
+only supported title, issuer and role with original refs, plus date with status absent,
+empty value and printed fields and a reason. Leave date_observations, notes and searchable
+empty. If a short date, ambiguous year, unclear ink or other possible governing date needs
+investigation, inspect it and continue full review instead."""
     if s.p['agent_policy'] in source.SCREEN_POLICIES and (not pending or 'date' in pending):
         role += DATE_OWNERSHIP
         if s.p['agent_policy'] == source.V461:
@@ -464,11 +472,20 @@ def repair(s, result, pending):
                              'in searchable or omit it. Report new warnings and subjects on remaining pages.'), commands
 
 
+def can_check_absence(s):
+    return s.p.get('require_year') and s.pdf and s.pages==1 and not s.p.get('register_date')
+
+
 def outside(s, answer, *, views=(), equivalent=False):
     """A short reading can only exclude. It can never authorize a positive classification."""
     expected = ['scope.outside']
     if views:
         expected = ['scope.equivalent'] if equivalent else []
+    missing=not views and can_check_absence(s) and answer.get('inspect')==['scope.undated']
+    if missing:
+        if answer.get('notes') or answer.get('date_observations'):
+            return None
+        expected=['scope.undated']
     if answer.get('inspect') != expected or answer.get('_rejected') or answer.get('searchable'):
         return None
     if views:
@@ -481,6 +498,17 @@ def outside(s, answer, *, views=(), equivalent=False):
         seen=set(opened)|set(output['text'])
     assessment=review.reading(s,answer,seen)
     rows=assessment['rows']
+    if missing:
+        # Only a complete original and two independent, matching readings can
+        # end work early. A partial date or an observation still gets full review.
+        date=rows.get('date',{})
+        if (assessment['rejected'] or set(rows)!={'title','issuer','role','date'}
+                or 'p1.image' not in seen
+                or date.get('status')!='absent' or date.get('value') or date.get('printed')
+                or not date['reason'].strip() or any(rows[k]['status']!='supported'
+                    or 'p1.image' not in rows[k]['refs'] for k in ('title','issuer','role'))):
+            return None
+        return {k:v['value'] for k,v in rows.items()}
     if (assessment['rejected'] or set(rows)!={'title','issuer','role','date'}
             or not all(v['status']=='supported' and v['reason'].strip() and v['evidence'] for v in rows.values())):
         return None
@@ -540,7 +568,8 @@ def skipped(scope, trace, groups):
     L.require(len(groups)==len(trace),'Trailing scope responses')
     return dict(state='skipped', classification='outside', scope=scope,
                 inspections=trace, merge_authorized=False,
-                label=dict(uncertainty='Verified year outside selected scope'))
+                label=dict(uncertainty='Verified year outside selected scope' if scope['date'] else
+                           'No governing date found by either reader on the original page. Verified year required.'))
 
 
 def screen_year(s, groups, trace, render):
@@ -717,7 +746,7 @@ def replay(p, groups, *, render=False, progress=None, retry=False):
             return step,exclusion
     elif p.get('scope_years') and p['agent_policy'] in source.SCOPE_POLICIES:
         initial=groups.get('agent.001',{}).get('initial',{})
-        if initial.get('inspect')==['scope.outside']:
+        if initial.get('inspect')==['scope.outside'] or can_check_absence(s) and initial.get('inspect')==['scope.undated']:
             first=outside(s,initial)
             trace.append(dict(section='agent.001',stage='initial',scope_check=True,structural_correction=False))
             if first:

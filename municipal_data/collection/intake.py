@@ -236,7 +236,7 @@ def record_response(db,row,response,hosts,archive_page,interval):
         storage.validate(db,L.get(db,'sources',row['id']),receipt)
     path = L.save_bytes(raw,'.response')
     receipt.update(sha256=path.stem,bytes=len(raw),path=str(path),observed_at=datetime.now(timezone.utc).isoformat())
-    outcome = {'unchanged':True}
+    outcome = {'unchanged':True,'downloaded':True}
     if path.stem!=row['sha']:
         if archive_page:
             if row['kind']=='table':

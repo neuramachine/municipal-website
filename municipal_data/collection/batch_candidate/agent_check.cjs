@@ -89,6 +89,7 @@ async function check(){
   const spec=preview.at(-1)
   assert.ok(spec.agentReview&&spec.fieldReview&&spec.reviewBeforeMerge&&!spec.economy)
   assert.equal(spec.archiveMode,'verified')
+  assert.ok(spec.requireYear)
   await p.locator('#archiveConsent').waitFor()
   assert.ok(!await p.isChecked('#archiveConsent'))
   assert.equal(spec.classModel,'gpt-6.2-sol')

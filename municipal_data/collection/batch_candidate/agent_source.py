@@ -111,6 +111,8 @@ def rebuild(item, packet):
     original = build(item, packet['bound'], policy=packet['agent_policy'])
     if packet['agent_policy'] in SCOPE_POLICIES and 'scope_years' in packet:
         original['scope_years']=packet['scope_years']
+        if packet.get('require_year') and packet['agent_policy']==V461:
+            original['require_year']=True
     return original
 
 

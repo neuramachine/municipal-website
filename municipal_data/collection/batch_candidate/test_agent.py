@@ -74,6 +74,25 @@ class YearScreen(TestCase):
         return submit(row('title',title), row('issuer',issuer), row('role',role),
                       row('date','reporting:'+year,printed=year),inspect=[command] if command else [],dates=[date])
 
+    def test_strict_single_page_date_gate(self):
+        p=dict(packet(),scope_years=[2024,2025],require_year=True)
+        absent=submit(row('title','Annex'),row('issuer','Council'),row('role','council_minutes'),
+                      row('date','',status='absent',reason='No date on the complete page'),
+                      inspect=['scope.undated'])
+        (sid,stage,body),_=run(p,absent)
+        self.assertEqual(stage,'independent')
+        self.assertIn('scope.undated',str(body))
+        self.assertNotIn('No date on the complete page',str(body))
+        _,result=run(p,absent,absent)
+        self.assertEqual(result['state'],'skipped')
+        self.assertFalse(result['merge_authorized'])
+        self.assertFalse(result['scope']['date'])
+        self.assertEqual(run(p,absent,reading())[0][1],'initial')
+        for uncertain in [dict(absent,notes=['unreadable']),dict(absent,date_observations=[{'printed':'2025'}])]:
+            self.assertEqual(run(p,absent,uncertain)[0][1],'initial')
+        self.assertNotIn('scope.undated',str(run(dict(packet(),scope_years=[2024]))[0][2]))
+        self.assertNotIn('scope.undated',str(run(dict(self.p,require_year=True))[0][2]))
+
     def test_compact_blind_views_no_topics_or_transcription(self):
         first=self.outside(title='PRIVATE INITIAL')
         (sid,stage,initial),_=run(self.p)

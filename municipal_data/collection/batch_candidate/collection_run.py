@@ -189,7 +189,7 @@ def execute(worker,control,ledger,job,item,api,admit):
     if not worker.execute('SELECT 1 FROM docs WHERE id=?',(i,)).fetchone():
         S.prepare(worker,[i],mode='verify',selective=True,agent=job['spec'].get('agentReview',False),
                   agent_policy=job['spec'].get('agentPolicy',S.agent_source.V3),
-                  scope_years=scope.years(ledger,job['spec']))
+                  scope_years=scope.years(ledger,job['spec']),require_year=job['spec'].get('requireYear',False))
     L.running()
     if not S.setting(worker,'config'):
         W.plan(worker,W.models(),mode)
@@ -252,6 +252,9 @@ def execute(worker,control,ledger,job,item,api,admit):
                 L.require(not step and checked==result and checked['classification']=='outside'
                           and set(packet['scope_years'])==scope.years(ledger,job['spec']),
                           'Scope or evidence changed during early verification')
+                if not result['scope']['date']:
+                    L.require(packet.get('require_year') and job['spec'].get('requireYear'),'Year requirement changed')
+                    raise OutsideScope('No governing date found by either reader on the original page. Verified year required.')
                 raise OutsideScope('Verified year outside selected scope · '+result['scope']['date'])
             blocked=[v for v in result.get('resolution_issues',[]) if v['outcome']=='blocked']
             if blocked:
@@ -275,9 +278,11 @@ def execute(worker,control,ledger,job,item,api,admit):
             with closing(L.connect(A.managed_path(i),'ro')) as source:
                 try:
                     return A.stage(ledger,i,source,run=job['id'],years=scope.years(ledger,job['spec']),
-                                   undated=job['spec']['undated'],reconsider=item['revision'] if retrying else None,
+                                   undated=allow_undated(job['spec']),reconsider=item['revision'] if retrying else None,
                                    consent=job['spec'].get('_archiveConsent'))
                 except A.ScopeHold as exc:
+                    if job['spec'].get('requireYear') and str(exc)=='Undated documents excluded by run settings':
+                        raise OutsideScope('No verified document year. Excluded from this collection.') from exc
                     if str(exc) in ('Verified year outside selected scope','Undated documents excluded by run settings'):
                         raise OutsideScope(str(exc)) from exc
                     raise DocumentHold(str(exc)) from exc
@@ -405,10 +410,15 @@ def reassess(control,ledger,body):
                   and record['calls']==source.execute("select count(*) from requests where job is not null").fetchone()[0],
                   'Review provider or request count changed')
         result=A.stage(ledger,i,source,run=record['run'],years=scope.years(ledger,spec),
-                       undated=spec['undated'],reconsider=item['revision'])
+                       undated=allow_undated(spec),reconsider=item['revision'])
     with control:
         control.execute("update field_work set status='staged',message=? where item=?",(result['detail'],i))
     return result
+
+
+def allow_undated(spec):
+    # Looking inside a link without a year is separate from archiving an undated document.
+    return spec['undated'] and not spec.get('requireYear')
 
 
 def skipped_ids(db,run=None):

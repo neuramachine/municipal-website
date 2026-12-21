@@ -104,8 +104,11 @@ def review_reasons(control,rows,skipped):
             basis=label.get('year_field')
             if basis:
                 date=label['dates'][basis]
-            elif result.get('scope'):
+            elif result.get('scope',{}).get('date'):
                 basis,date=result['scope']['date'].split(':',1)
+            elif spec.get('requireYear'):
+                row['reason']=f"No verified year · Required for {spec['start']}–{spec['end']}"
+                continue
             else:
                 continue
             if date[:4].isdigit() and not spec.get('gap'):

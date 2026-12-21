@@ -122,9 +122,23 @@ def results(db,control,q):
     selected=q.get('group','all')
     L.require(selected=='all' or selected in groups,'Unknown result group')
     members=runs.history_files(control,run)
-    matches={row[0] for row in control.execute("""SELECT coalesce(json_extract(detail,'$.same_bytes'),
-        json_extract(detail,'$.item')) FROM steps WHERE run=? AND status='ok' AND lane='file'
-        AND (json_extract(detail,'$.same_bytes') IS NOT NULL OR json_extract(detail,'$.step') IN ('done','recover'))""",(run,))}
+    matches=set()
+    downloads=dict(new=0,unchanged=0,updated=0)
+    for row in control.execute("SELECT detail FROM steps WHERE run=? AND status='ok' AND lane='file'",(run,)):
+        d=json.loads(row[0])
+        match=d.get('same_bytes') or (d.get('item') if d.get('step') in ('done','recover') else None)
+        if match:
+            matches.add(match)
+        if d.get('updated'):
+            downloads['updated']+=1
+        elif match or d.get('known') or d.get('unchanged') and d.get('downloaded'):
+            downloads['unchanged']+=1
+        elif d.get('step')=='process':
+            downloads['new']+=1
+    # Count only actual dispatch exclusions. Historical runs cannot be reconstructed
+    # from today's URLs without counting links first captured by that very run.
+    downloads['skipped']=control.execute('SELECT count(*) FROM skipped_urls WHERE run=?',(run,)).fetchone()[0]
+    spec=json.loads(job['spec'])
     writes={ref:json.loads(detail) for ref,detail in control.execute("""SELECT ref,detail FROM steps
         WHERE run=? AND status='ok' AND lane IN ('classify','store')
         AND (json_extract(detail,'$.readback') OR json_extract(detail,'$.stage')='enriched') ORDER BY id""",(run,))}
@@ -163,4 +177,4 @@ def results(db,control,q):
             files.append(row_view(db,control,arc,run,L.get(db,'items',ident),group,proposal))
     return dict(counts={k:len(v) for k,v in groups.items()},files=files,total=len(rows),offset=offset,
                 status=job['status'],web=web_discovery.report(control,run),
-                provider=json.loads(job['spec']).get('webProvider',''))
+                downloads=downloads if 'file' in spec['lanes'] else None,provider=spec.get('webProvider',''))

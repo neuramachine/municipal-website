@@ -23,7 +23,9 @@ const paidClass=s=>!!s.classModel&&!codexClass(s.classModel)
 // A running Desk can serve refreshed scripts before its backend is restarted.
 const supportedAgent=d=>['source-agent-4.6','source-agent-4.6.1'].includes(d?.sourceAgentPolicy)
 const agentVersion=d=>d?.sourceAgentPolicy==='source-agent-4.6'?'4.6':'4.6.1'
-const supervisedHelp='Supervised review checks the year before full classification of multi-page PDFs. Uncertain dates get full review. Enable undated documents to preserve sources with unresolved dates. Context-only archives cannot enter decision extraction. Manual approval is the default. Automatic approval applies only to new eligible results in this run.'
+const supervisedHelp='Source Agent checks the original for the document year first. Uncertain dates get full review. Context-only archives cannot enter decision extraction. Automatic approval applies only to new eligible results in this run.'
+const updateWarning='Update checks can download archived files again, even if the contents have not changed.'
+const sourceChecks={new:'New documents · skip saved URLs',due:'Check for updates when due',refresh:'Recheck even if recently checked'}
 const fieldChoice=(id,d=runsData)=>'<label '+(d?.fieldRuns||d?.supervisedAgent?'':'hidden')+'>Classification workflow<select id="'+id+'"><option value="legacy">Existing classifier</option>'+
  (d?.fieldRuns?'<option value="fields">Verified fields · GPT-6.2 Sol Low</option>':'')+
  (d?.supervisedAgent?(supportedAgent(d)?'<option value="agent">Source Agent '+agentVersion(d)+' · Supervised · GPT-6.2 Sol Low</option>':'<option disabled>Restart Collection Desk to load Source Agent 4.6.1</option>'):'')+'</select></label>'+
@@ -456,7 +458,8 @@ function previewResult(r,s){
  <p dir="auto">${esc(types.join(' · ')||'All document types')} · ${esc(s.spec.topics.join(', ')||'All topics')}</p>
  <p>${esc(workKind(s.spec).steps)}</p>
  ${s.spec.finishSaved?'<p class="destination"><b>'+fmt((r.counts.process||0)+(r.counts.classify||0))+' saved files eligible</b> · '+fmt(r.counts.file)+' download candidates. Matching saved documents also use the selected classifier. New links may add work.</p>':''}
- ${s.spec.classModel&&s.spec.lanes.includes('file')?'<small>'+(s.spec.undated?'Undated links included.':'Links without a year are excluded.')+' Confirmed dates outside this range stay out of the database.</small>':''}
+ ${s.spec.lanes.includes('file')&&s.spec.mode!=='new'?'<p class="flagged">'+updateWarning+'</p>':''}
+ ${s.spec.classModel&&s.spec.lanes.includes('file')?'<small>'+(s.spec.undated?'Undated links included.':'Links without a year are excluded.')+(s.spec.requireYear?' Only documents with a verified year in range can enter the archive.':s.spec.agentReview&&s.spec.undated?' Documents without a verified year may enter the archive as context.':' Confirmed dates outside this range stay out of the database.')+'</small>':''}
  ${s.spec.finishSaved?'<button type="button" class="link" id="toggleUndated">'+(s.spec.undated?'Exclude undated links':'Include undated links')+' and preview again</button>':''}
  <p>Search assistance · ${esc(s.spec.model||'Local')}${s.spec.investigator?' · Investigation · '+esc(s.spec.investigator):''}</p>
  ${s.spec.webProvider?'<details '+(count<=3?'open':'')+'><summary>Planned web searches</summary>'+
@@ -503,6 +506,7 @@ function runForm(d){
    <h2><span class="stepNum">2</span>Documents</h2>
    <div class="scopeInputs"><div class="runGrid">${numberField('From year','start',2023,2020,currentYear+1)}${numberField('Through','end',currentYear,2020,currentYear+1)}</div>
    <label>Topics <span class="optional">Optional</span><input dir="auto" name="topics" placeholder="Comma-separated phrases" maxlength="800"></label></div>
+   <label class="choice" id="yearRule" hidden><input type="checkbox" name="requireYear" checked><span>Require a verified year in this range<small>Check undated links, but keep documents without a verified year out of the archive, even as context.</small></span></label>
    <details id="categoryFilters"><summary id="categorySummary">All document types</summary>
     <label>Coverage target<select name="gap">${options({'':'All eligible years',...gaps},'')}</select></label>
     <fieldset id="families"><legend>Categories</legend>
@@ -717,6 +721,7 @@ function runSpec(){
    budgetCents:Math.round($('#apiBudget').valueAsNumber*100),grantUntil:$('#grantUntil').value})
  }
  if(s.classModel)applyFields(s,$('#classificationWorkflow'))
+ if(data.collectionFilters&&s.agentReview&&s.lanes.includes('file'))s.requireYear=fields.has('requireYear')
  if(codexClass(s.classModel)&&!s.paidOcr)Object.assign(s,{economy:false,budgetCents:0,grantUntil:''})
  if($('#planner').value==='codex'){
   s.model=$('#runModel').value;s.effort=$('#runEffort').value
@@ -771,6 +776,7 @@ function formState(save=true){
  const classify=f.querySelector('[name=lanes][value=classify]').checked
  const verified=classify&&$('#classificationWorkflow').value!=='legacy'
  const supervised=classify&&$('#classificationWorkflow').value==='agent'
+ $('#yearRule').hidden=!data.collectionFilters||!supervised||!f.querySelector('[name=lanes][value=file]').checked
  for(const option of f.elements.workflow.options){
   option.disabled=supervised&&['scheduled','persistent','continuous'].includes(option.value)
  }
@@ -824,7 +830,7 @@ function formState(save=true){
  $('#runPreview').hidden=true
  $('#runPreview').replaceChildren()
 }
-function useSettings(spec,homepages=false){
+function useSettings(spec,homepages=false,restoreDraft=false){
  const f=$('#runForm')
  f.reset()
  if(spec.lanes&&!Object.hasOwn(spec,'finishSaved'))f.elements.finishSaved.checked=false
@@ -833,6 +839,10 @@ function useSettings(spec,homepages=false){
   const val=spec[el.name]
   if(el.type==='checkbox')el.checked=Array.isArray(val)?val.includes(el.value):val
   else el.value=Array.isArray(val)?val.join(', '):String(val)
+ }
+ if(!restoreDraft&&data.collectionFilters&&spec.lanes?.includes('file')){
+  f.elements.mode.value='new'
+  f.elements.requireYear.checked=true
  }
  if(spec.gap&&!f.elements.gap.value){
   $('#runError').textContent='This gap is no longer open. Select a new scope.'
@@ -1307,6 +1317,8 @@ async function finalResults(j,group='all',offset=0){
  const show=(key,start=0)=>finalResults(j,key,start).catch(report)
  openDialog(heading,'<div class="row"><h2>Final results</h2><button class="link" id="refreshResults">Refresh</button></div>'+
   '<small>'+esc(human(d.status))+' · '+fmt(total)+(total===1?' local file':' local files')+'</small>'+
+  (d.downloads?'<p class="downloadCounts">Known URLs skipped ('+fmt(d.downloads.skipped)+') · Unchanged files downloaded ('+fmt(d.downloads.unchanged)+') · New documents downloaded ('+fmt(d.downloads.new)+')'+
+   (d.downloads.updated?' · Updated downloads ('+fmt(d.downloads.updated)+')':'')+'</p>':'')+
   webResults(d.web,d.provider)+'<div class="flex resultGroups">'+tabs.map(([key,n])=>
   '<button class="resultGroup '+(group===key?'primary':'secondary')+'" aria-pressed="'+(group===key)+'" data-group="'+key+'">'+
    (outcomeNames[key]||'All')+' ('+fmt(n)+')</button>').join('')+'</div>'+
@@ -1680,6 +1692,16 @@ function confirmContinue(body){
    (remaining==null?'':'<label class="choice"><input type="checkbox" id="removeReviewLimit'+suffix+'"> Continue without a classification limit</label>')+'</section>'
  }).join('')
  const target=body.diagnoseTarget
+ const downloads=data.collectionFilters&&!target?jobs.filter(j=>j.spec.lanes.includes('file')&&!j.spec.history):[]
+ const strictJobs=downloads.filter(j=>j.spec.agentReview&&j.spec.undated)
+ const checks={...sourceChecks}
+ if(downloads.some(j=>j.spec.mode==='untried')&&downloads.every(j=>!j.spec.finishSaved))checks.untried='Untried only'
+ const filterFields=downloads.length?'<section class="resumePlan"><label>Source checks<select id="resumeMode">'+
+  options(checks,downloads.every(j=>j.spec.mode==='untried')?'untried':'new')+'</select></label><small id="resumeModeHint"></small>'+
+  (strictJobs.length?'<label class="choice"><input type="checkbox" id="resumeYear" '+(strictJobs.every(j=>j.spec.requireYear===false)?'':'checked ')+(strictJobs.some(j=>j.spec.requireYear)?'disabled':'')+
+   '><span>Require a verified year in the selected range'+(single?' ('+spec.start+'–'+spec.end+')':'')+
+   '<small>Inspect undated links. Exclude documents with no verified year from the archive, including context-only records.</small></span></label>':'')+
+  '<small>Applies to remaining work. Existing archive records stay unchanged.</small></section>':''
  const name=target?'Diagnose pages '+target.span:continueLabel(spec)
  const saved=jobs.filter(j=>j.recoverable).length
  const recoveries=target?[]:jobs.map(j=>j.classificationRecovery).filter(Boolean)
@@ -1708,7 +1730,7 @@ function confirmContinue(body){
   ([k,v])=>jobs.every(j=>j.editableModels?.[k]===v)))
  const pinned=jobs.filter(j=>j.pinnedModel).map(j=>'#'+j.pinnedModel.item+' · '+j.pinnedModel.model+' / '+j.pinnedModel.effort)
  openDialog('Continue · #'+id,
-  '<h2>'+name+'?</h2><p class="resumeLead">'+esc(scope)+'</p>'+limitFields+
+  '<h2>'+name+'?</h2><p class="resumeLead">'+esc(scope)+'</p>'+filterFields+limitFields+
   (jobs.length>1?'<div class="resumeCities">'+cityList+'</div>':'')+
   (target?'<section class="resumePlan" id="diagnosisPlan"><b>Only document #'+target.item+' · Pages '+esc(target.span)+'</b>'+
    '<p>GPT-5.4 ('+esc(target.effort)+') will compare the two readings with the original pages and extracted text. If the source is unclear, the file stays held.</p>'+
@@ -1763,6 +1785,14 @@ function confirmContinue(body){
    '<p><label>'+(replaceKey?'Replacement project key':tabRef?'Saved key selected · Optional override':'Project key')+'<input id="resumeKey" type="password" autocomplete="off"></label></p>':'')+
   '<p id="resumeError" role="alert"></p><div class="flex"><button class="primary" id="confirmContinue">'+name+'</button>'+
   '<button id="cancelContinue" class="secondary">Cancel</button></div>')
+ if(downloads.length){
+  const mode=$('#resumeMode'),hint=$('#resumeModeHint')
+  mode.onchange=()=>{
+   hint.classList.toggle('flagged',mode.value!=='new')
+   hint.textContent=mode.value==='new'?'Skip previously captured URLs. Replacements at the same URL require an update check.':updateWarning
+  }
+  mode.onchange()
+ }
  if(needsKey){
   const balance=$('#resumeCredit'),snapshot=runsData.credit
   if(snapshot)balance.dataset.revision=snapshot.revision
@@ -1797,6 +1827,12 @@ function confirmContinue(body){
     return
    }
    const args={...body,...readModels()}
+   for(const j of downloads){
+    const edit={updated:j.updated,mode:$('#resumeMode').value}
+    if(strictJobs.includes(j))edit.requireYear=$('#resumeYear').checked
+    if(edit.mode!==j.spec.mode||!!edit.requireYear!==!!j.spec.requireYear)
+     (args.collectionFilters??={})[j.id]=edit
+   }
    for(const {job,input} of limits){
     if(!supportedAgent(fresh)||fresh.sourceAgentPolicy!==runsData.sourceAgentPolicy)throw Error('Collection Desk changed. Refresh before continuing.')
     if(!input.reportValidity())throw Error('Enter a positive whole number or choose to continue without a limit.')
@@ -2042,7 +2078,7 @@ async function renderRuns(n){
    restoreFollowup(saved)
   }else if(saved&&saved.cities.every(city=>catalog[city])){
    selectedCities=new Set(saved.cities)
-   useSettings(saved.spec,saved.homepages)
+   useSettings(saved.spec,saved.homepages,true)
    $('#preset').value=saved.preset==='all'&&!saved.spec.classModel?'custom':saved.preset||'custom'
    queueMicrotask(()=>{
     if(f.isConnected&&saved.preview&&$('#planner').value!=='codex')f.requestSubmit()

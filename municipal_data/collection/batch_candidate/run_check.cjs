@@ -76,6 +76,11 @@ async function check(){
    }
    await click('#moreSettings > summary')
    await p.selectOption('#classificationWorkflow',supervised?'agent':'fields')
+   if(supervised){
+    assert.ok(await p.isChecked('[name=requireYear]'))
+    // This fixture explicitly includes an undated context-only archive record.
+    await p.uncheck('[name=requireYear]')
+   }
    assert.ok(await p.isChecked('#reviewBeforeMerge')&&await p.isDisabled('#reviewBeforeMerge'))
    assert.ok(await p.isChecked('[name=finishSaved]'))
    if(signed){
@@ -124,6 +129,10 @@ async function check(){
    const d=await state()
    assert.ok(d.runs.some(j=>j.status==='paused'&&j.keyMissing))
    await click('#batchList [data-control=resume]')
+   if(supervised){
+    assert.equal(await p.inputValue('#resumeMode'),'new')
+    assert.ok(!await p.isChecked('#resumeYear'))
+   }
    const balance=p.locator('#resumeCredit')
    if(await balance.isEditable())await balance.fill('10')
    else assert.ok(Number(await balance.inputValue())>0)

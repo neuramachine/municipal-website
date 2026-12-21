@@ -66,7 +66,7 @@ def overview(db,city):
     cities = rows(db,'SELECT city,he,code FROM authorities ORDER BY city COLLATE NOCASE')
     baseline = json.loads(db.execute('SELECT baseline FROM authorities WHERE city=?',params).fetchone()[0]) if city else None
     return dict(service='municipal-collection',checkpoint=meta['checkpoint'],paused=bool(L.paused()),
-                cities=cities,stats=stats,baseline=baseline,token=TOKEN,updated=time.time(),finalResults=True,
+                cities=cities,stats=stats,baseline=baseline,token=TOKEN,updated=time.time(),finalResults=True,collectionFilters=True,
                 scanSearch=local_ocr.installed() or local_ocr.database().is_file())
 
 def archive_list(q):

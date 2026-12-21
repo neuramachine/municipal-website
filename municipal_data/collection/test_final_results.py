@@ -110,6 +110,22 @@ class Results(unittest.TestCase):
         self.assertTrue(archived['archiveText'])
         self.assertEqual(archived['eligibility'],'Unconfirmed')
 
+    def test_resume_changes_future_downloads_only(self):
+        prepare(self.case)
+        run=self.case.start(lanes=['file'],workflow='complete',mode='refresh',undated=True)
+        self.case.command('pause',id=run,city=CITY)
+        edit={'mode':'new','updated':self.case.job(run)['updated']}
+        for invalid in [dict(edit,mode='invalid'),dict(edit,updated=0),dict(edit,requireYear=True)]:
+            with self.assertRaises(ValueError):
+                self.case.command('resume',id=run,city=CITY,collectionFilters={str(run):invalid})
+            self.assertEqual(self.case.job(run)['status'],'paused')
+        self.case.command('resume',id=run,city=CITY,collectionFilters={str(run):edit})
+        self.assertEqual(self.case.job(run)['spec']['mode'],'new')
+        with patch.object(intake,'fetch') as fetch:
+            self.case.tick()
+            fetch.assert_not_called()
+        self.assertEqual(self.results(run)['downloads'],dict(new=0,unchanged=0,updated=0,skipped=1))
+
     def test_new_duplicate_and_replacement(self):
         first,raw=prepare(self.case)
         archived=self.results(first)
@@ -129,6 +145,7 @@ class Results(unittest.TestCase):
             self.assertCountEqual(requested,[NEW,ALIAS])
             result=self.results(run)
             self.assertEqual(result['web']['counts'],{'new':1,'known':1,'updated':0,'duplicate':2,'filtered':2})
+            self.assertEqual(result['downloads'],dict(new=1,unchanged=1,updated=0,skipped=1))
             self.assertEqual(result['counts']['archived'],0)
             self.assertEqual(result['counts']['local'],1)
             self.assertEqual(self.results(run,group='duplicates')['files'][0]['doc'],stored['doc'])
