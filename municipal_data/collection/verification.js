@@ -792,6 +792,7 @@ function reviewEntry(x){
  return {id:x.item,revision:x.revision,signature:x.signature}
 }
 function comparing(x){return ['queued','working'].includes(x.comparison?.status)}
+function opinionWarning(x){return !!x.comparison&&x.comparison.status!=='agreement'}
 function unsentOpinion(x){return x.comparison?.status==='interrupted'&&x.comparison.calls===0}
 function opinionProgress(rows){
  const opinions=rows.map(x=>x.comparison).filter(Boolean)
@@ -883,6 +884,7 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   (pending&&runsData?.workerErrors&&Object.keys(runsData.workerErrors).length?sub('Worker results blocked before review',runsData.workerErrors):'')+
   '<div class="reviewFilters"><label class="proposalSearch">Find a result<input type="search" id="proposalQuery" dir="auto" placeholder="Municipality, run, ID, type or title"></label>'+
   (pending?'<label>Additional opinion<select id="compareFilter"><option value="">All results</option><option value="flags">Differences or uncertain</option><option value="agreement">Agreement</option><option value="none">No additional opinion</option></select></label></div><div class="flex reviewTools"><button class="primary" id="approvePicked" disabled>Approve selected</button><button class="link" id="comparePicked" disabled>Request additional opinion</button><button class="link" id="pickAll">Select all</button><button class="link" id="pickUnreviewed"></button><button class="link" id="removePicked" disabled>Remove selected</button><button class="link" id="stopCompare" hidden>Stop review</button></div><small id="opinionTerms" hidden>An optional opinion uses Codex allowance or API credits. It cannot approve or change proposals.</small>':'</div>')+
+  (pending?'<p class="flagged" role="status" id="approvalWarning" hidden></p>':'')+
   '<small id="proposalCount"></small><div id="proposalRows"></div>')
  const input=$('#proposalQuery'),list=$('#proposalRows')
  input.value=query
@@ -924,6 +926,9 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   for(const id of ['#approvePicked','#removePicked','#comparePicked'])$(id).hidden=!picked.size
   $('#opinionTerms').hidden=!picked.size
   $('#approvePicked').disabled=!picked.size||removing
+  const warnings=eligible.filter(x=>picked.has(x.item)&&opinionWarning(x)).length
+  $('#approvalWarning').hidden=!warnings
+  $('#approvalWarning').textContent=warnings?warnings+' of '+picked.size+' selected proposals have review warnings. Open a title to compare readings. Approval keeps the original proposals and requires confirmation.':''
   $('#approvePicked').textContent='Approve selected ('+picked.size+')'
   $('#removePicked').disabled=!picked.size||removing
   $('#removePicked').textContent='Remove selected ('+picked.size+')'
@@ -941,11 +946,10 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   $('#approvePicked').onclick=async()=>{
    const selected=eligible.filter(x=>picked.has(x.item))
    if(removing||!selected.length)return
-   const flagged=selected.filter(x=>x.comparison&&x.comparison.status!=='agreement')
-   if(flagged.length){
-    $('#proposalCount').textContent='Open or deselect proposals with unresolved additional opinions first: '+flagged.map(x=>'#'+x.item).join(', ')
-    return
-   }
+   const flagged=selected.filter(opinionWarning)
+   if(flagged.length&&!confirm('Additional opinions did not confirm '+flagged.length+' of '+selected.length+' selected proposals.\n\n'+
+     flagged.map(x=>'#'+x.item+' · '+human(x.comparison.status)).join('\n')+
+     '\n\nKeep the original proposals despite these warnings? Cancel to inspect them. Nothing has been stored yet.'))return
    const context=selected.filter(x=>x.archiveClass==='context_only').length
    if(!confirm('Approve '+selected.length+' selected proposal(s) for archive storage?\n'+context+' context only (no decision extraction) · '+(selected.length-context)+' other archive imports or updates.\nNo model calls. No decisions will be extracted.\n\n'+
        selected.map(x=>'#'+x.item+' · '+x.city+' · '+(archiveName(x.archiveClass)||(x.doc?'Update':'New record'))).join('\n')))return
@@ -958,7 +962,7 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
      panel.querySelector('#approvePicked').textContent='Approving '+(n+1)+' of '+selected.length
      try{
       const result=await postRun({action:'mergeDecision',decision:'merge',item:x.item,signature:x.signature,
-        revision:x.revision,comparison:x.comparison?.id,allowStore:true})
+        revision:x.revision,comparison:x.comparison?.id,acknowledge:opinionWarning(x),allowStore:true})
       messages.push('#'+x.item+(result.awaitingStorage?' approved, awaiting storage.':' stored.'))
      }catch(e){messages.push('#'+x.item+' Check status. '+e.message)}
     }
@@ -1083,7 +1087,7 @@ async function openProposal(id,run=0,query='',resultFilter='',current=()=>true){
  async function decide(decision){
   const reason=$('#rejectReason')?.value.trim()
   if(decision==='reject'&&!reason){$('#mergeError').textContent='Enter a reason for rejecting this result.';return}
-  const warning=!!x.comparison&&x.comparison.status!=='agreement'
+  const warning=opinionWarning(x)
   if(decision==='merge'&&warning&&!confirm('The reviewer flagged differences or did not confirm the classification. Keep the original proposal anyway?'))return
   if(decision==='merge'&&!confirm('Merge '+x.city+' document #'+x.item+' into the main database?'))return
   const buttons=[...$('#detail').querySelectorAll('button')],err=$('#mergeError')

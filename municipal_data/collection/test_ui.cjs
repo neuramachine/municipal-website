@@ -1058,6 +1058,23 @@ async function run(){
    assert.equal(actions[3].item,2)
    assert.equal(actions[3].comparison,78)
    assert.equal(actions[3].allowStore,false)
+   await audit.fill('#proposalQuery','')
+   await audit.check('[data-pick="2"]')
+   await audit.check('[data-pick="5"]')
+   assert.match(await audit.innerText('#approvalWarning'),/1 of 2/)
+   await audit.click('#approvePicked') // dismiss the warning
+   assert.equal(actions.length,4)
+   audit.once('dialog',d=>d.accept())
+   await audit.click('#approvePicked') // dismiss the storage confirmation
+   assert.equal(actions.length,4)
+   const confirmations=[]
+   audit.on('dialog',d=>{confirmations.push(d.message());return d.accept()})
+   await audit.click('#approvePicked')
+   await audit.waitForSelector('text=#2 stored. #5 stored.')
+   assert.match(confirmations[0],/#2 · Differences/i)
+   assert.match(confirmations[1],/Approve 2 selected/)
+   assert.deepEqual(actions.slice(4).map(a=>[a.item,a.comparison,a.acknowledge,a.decision]),
+                    [[2,78,true,'merge'],[5,undefined,false,'merge']])
    console.log(width,'px passed. Model review, side-by-side differences, cancelled merge and rejection.')
    await context.close()
   }

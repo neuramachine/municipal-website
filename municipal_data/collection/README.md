@@ -133,6 +133,8 @@ Each reading uses a separate temporary Codex App Server thread. The desk sends p
 
 In **Review → Pending**, **Request additional opinion** starts a separate comparison. The progress line shows the active document, returned opinions and work that never started. Open a document to compare the readings and inspect any incomplete sections. A problem comparing a saved reply affects that document alone. Missing provider receipts can stop further calls. **Select without an opinion** includes interrupted documents with zero calls and excludes documents already sent. An opinion never changes or approves the proposal.
 
+**Approve selected** shows which additional opinions did not confirm the original proposals. Cancel to inspect a document or deselect it. To keep the originals, acknowledge the warnings and then confirm archive storage. Cancelling either prompt leaves the selection pending. A changed proposal or newer opinion requires another review.
+
 For archived PDFs that already have searchable text, the agent searches the text index and opens selected physical pages of the original. The independent reading sees no previous labels or focus note. One adjudication addresses disagreements. Citations must refer to opened pages. This checks document-level metadata and broad topics with sampled coverage. It cannot certify every page or replace archived text. New originals and scan transcriptions retain page checks and text proof. No local language model runs in this workflow. Local extraction, OCR and indexing remain available.
 
 ### Automatic classification and the document viewer
