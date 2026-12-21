@@ -95,8 +95,8 @@ def running():
 
 # A CLI command still needs exclusive access. Desk workers can overlap across
 # different municipalities, with one writer for deduplication and archive imports.
-def exclusive(name):
-    return _file_lock(name,fcntl.LOCK_EX)
+def exclusive(name, *, wait_check=None):
+    return _file_lock(name,fcntl.LOCK_EX,wait_check)
 
 def desk_slot():
     return _file_lock('.worker.lock',fcntl.LOCK_SH)
@@ -110,12 +110,17 @@ def worker_write(db):
         yield
 
 @contextmanager
-def _file_lock(name,mode):
+def _file_lock(name,mode,wait_check=None):
     with (STATE / name).open('a') as f:
-        try:
-            fcntl.flock(f, mode | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise ValueError('Another operation owns ' + str(f.name)) from None
+        while True:
+            try:
+                fcntl.flock(f, mode | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if wait_check is None:
+                    raise ValueError('Another operation owns ' + str(f.name)) from None
+                wait_check()
+                time.sleep(.1)
         yield
 
 def get(db, table, ident):

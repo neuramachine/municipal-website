@@ -30,6 +30,13 @@ For an existing PDF, open **Collect → Review → Pending** or **Approved**, or
 
 For new collections select **Source Agent** and enable **Read PDF scans locally for search**. The Desk queues retained PDFs after classification, including proposals awaiting approval. A single local worker reads pages without text and image-heavy pages with sparse text. Local-only processing adds no API requests and can finish after collection. Unfinished local work resumes from saved pages following a restart. Use **Retry local OCR only** after a failure.
 
+The two desks share Collection’s `state/scan-search.sqlite3` and local OCR
+lock. A page saved by either desk is available to the other for the same
+original, physical page, worker version and rendering. Older local readings
+from the two default Decision workspaces are checked on demand. Existing
+Collection corrections take priority. Only Collection can authorize paid
+checks. Reusing a page never changes approval or source-review permissions.
+
 The optional worker uses the OCR project's existing Paddle environment, PP-OCRv5 detector and retained Hebrew SVTRv2 epoch 6 checkpoint. See [the worker](ocr_worker.py) for the paths and expected hashes. Uncertain lines that fit the recognizer can receive a second reading with a different margin. Only identical, untruncated readings qualify for this recovery. Weak detections with an interior stroke crossing the crop are skipped. No weights are downloaded.
 
 **Automatic paid checks** are optional. Under the local OCR option, select **Check difficult scans with Terra Low · Paid API** and confirm the API budget. The Desk finishes classification first and uses the remaining shared batch budget, even when classification uses signed-in Codex. Earlier runs keep their original settings. For one existing PDF, choose **Search scanned pages → Check with Terra Low · Paid API → Run paid scan check**. Its separate manual dollar limit includes earlier manual checks on that PDF.

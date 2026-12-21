@@ -11,6 +11,11 @@ import local_ocr as O
 import test_collection
 
 
+def rendered(page,text):
+    pix=O.scan_pixels(page)
+    return dict(output(text),width=pix.width,height=pix.height,render_sha256=L.sha(pix.tobytes('png')))
+
+
 def output(text):
     return dict(version=O.worker.VERSION,width=3000,height=1320,
                 lines=[dict(text=text,status='SHORT_LINE_NORMAL',box=[1,2,12,20]),
@@ -92,7 +97,7 @@ class LocalScans(unittest.TestCase):
     def mock(self,check):
         def read(page):
             self.calls.append(page.number+1)
-            return output('local discovery only')
+            return rendered(page,'local discovery only')
         yield read
 
     def archive(self):
@@ -233,7 +238,7 @@ class LocalScans(unittest.TestCase):
             def read(p):
                 if p.number==2:
                     raise ValueError('bad page')
-                return output('kept')
+                return rendered(p,'kept')
             yield read
         with patch.object(O,'recognizer',partial):
             r=self.recover()

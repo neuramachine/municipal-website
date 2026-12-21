@@ -165,8 +165,8 @@ drawer.addEventListener('click',event=>{
    if(!valid()||ticket!==serial){bitmap?.close();return}
    const busy=['running','queued'].includes(x.state)
    const failed=['failed','partial'].includes(x.state)
-   const progress=x.total?fmt(x.processed)+' of '+fmt(x.total)+(x.total===1?' scan page read':' scan pages read'):x.processed?fmt(x.processed)+' pages read':''
-   const stateText={queued:'Queued for local OCR',running:'Reading scans',idle:'No local scan index yet',failed:'OCR stopped',partial:'Partial OCR'}[x.state]
+   const progress=x.total?fmt(x.processed)+' of '+fmt(x.total)+(x.total===1?' scan page read':' scan pages read'):x.processed?fmt(x.processed)+(x.processed===1?' page read':' pages read'):''
+   const stateText={queued:'Queued for local OCR',running:'Reading scans',idle:x.processed?'Saved scan pages available':'No local scan index yet',failed:'OCR stopped',partial:'Partial OCR'}[x.state]
    const money=n=>'$'+(n/1e9).toFixed(4)
    sourceHash=x.sha
    if(x.fieldSearch)one('.scanFind small').textContent='Dates can use slashes, dots or hyphens. Keep the printed year length. Thousands commas are optional.'

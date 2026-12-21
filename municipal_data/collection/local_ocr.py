@@ -1,5 +1,5 @@
 """Disposable local OCR search hints. No writes to the archive or to an existing review."""
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 import json
 from pathlib import Path
 import re
@@ -18,8 +18,8 @@ def database():
     return L.STATE / 'scan-search.sqlite3'
 
 
-def open_index():
-    db=L.connect(database(),'rwc')
+def open_index(path=None):
+    db=L.connect(database() if path is None else path,'rwc')
     try:
         db.execute('''CREATE TABLE IF NOT EXISTS scan_pages(sha TEXT,version TEXT,page INTEGER,
             payload TEXT,digest TEXT,draft TEXT,PRIMARY KEY(sha,version,page))''')
@@ -90,8 +90,15 @@ def scans(pdf, pages=None):
                 yield n
 
 
+def scan_pixels(p):
+    """Use identical geometry for recognition and checking cached locations."""
+    import pymupdf
+    scale=3000/max(p.rect.width,p.rect.height)
+    return p.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False)
+
+
 @contextmanager
-def recognizer(check):
+def recognizer(check, *, render_lock=nullcontext()):
     """One local CPU worker per document. Never inherit credentials or a model override."""
     L.require(installed(),'The local Hebrew OCR project or its weights are missing.')
     import os
@@ -101,11 +108,12 @@ def recognizer(check):
         env[key]='4'
     with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryFile() as log:
         def read(p):
-            scale=3000/max(p.rect.width,p.rect.height)
-            import pymupdf
-            path=Path(tmp)/f'{p.number}.png'
-            pixels=p.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False)
-            pixels.save(path)
+            with render_lock:
+                path=Path(tmp)/f'{p.number}.png'
+                pixels=scan_pixels(p)
+                size=pixels.width,pixels.height
+                pixels.save(path)
+                del pixels
             child.stdin.write((str(path)+'\n').encode())
             child.stdin.flush()
             deadline=time.monotonic()+300
@@ -119,7 +127,7 @@ def recognizer(check):
             data=path.with_suffix('.json')
             page=L.read(data)
             L.require('error' not in page,page.get('error'))
-            L.require((page['width'],page['height'])==(pixels.width,pixels.height),'Wrong OCR page dimensions')
+            L.require((page['width'],page['height'])==size,'Wrong OCR page dimensions')
             page['render_sha256']=L.digest(path)
             path.unlink()
             data.unlink()
@@ -137,50 +145,145 @@ def recognizer(check):
                     child.wait()
 
 
+def cached(db, sha, n, pdf, render_lock=nullcontext()):
+    """A locator is reusable only against the same physical rendering."""
+    row=db.execute('SELECT * FROM scan_pages WHERE sha=? AND version=? AND page=?',
+                   (sha,worker.VERSION,n)).fetchone()
+    if not row:
+        return None
+    page=result(row)
+    with render_lock:
+        pix=scan_pixels(pdf[n-1])
+        L.require((pix.width,pix.height)==(page['width'],page['height']) and
+                  L.sha(pix.tobytes('png'))==page['render_sha256'],'Different scan rendering')
+        for line in usable(page):
+            x,y,r,b=line['box']
+            L.require(0<=x<r<=pix.width and 0<=y<b<=pix.height,'Invalid scan location')
+    return page
+
+
+def lookup(db, sha, n, pdf, render_lock):
+    try:
+        return cached(db,sha,n,pdf,render_lock)
+    except (ValueError,KeyError,TypeError,IndexError,AttributeError,OverflowError):
+        return None
+
+
+# Only the two former application defaults are eligible for local-only reuse.
+# Never search arbitrary runs, qualification workspaces or copied paid results.
+DEFAULT_INDEX=L.HERE/'state/scan-search.sqlite3'
+LEGACY_INDEXES=tuple(L.HERE.parents[1]/'runs'/name/'scan-search.sqlite3'
+                     for name in ('municipal_decisions','decision-hebrew'))
+
+
+def legacy_page(sha, n, pdf, render_lock):
+    for path in LEGACY_INDEXES:
+        if not path.is_file() or path.resolve()!=path:
+            continue
+        try:
+            with closing(L.connect(path,'ro')) as db:
+                page=lookup(db,sha,n,pdf,render_lock)
+                if page and 'assist' not in page and 'local_error' not in page:
+                    return page
+        except (OSError,sqlite3.Error):
+            continue
+
+
+def read_scans(pdf, sha, wanted, *, original, check, progress=None, receive=None,
+               render_lock=nullcontext(), index=None):
+    """Local only. Readers keep their own snapshots. Each new page commits separately."""
+    from contextlib import ExitStack
+    index=database() if index is None else index
+    with render_lock:
+        info=dict(version=worker.VERSION,sha=sha,pages=len(pdf),scans=wanted,processed=[],
+                  cached=[],empty=[],errors={})
+
+    def record(n,page,via):
+        if receive:
+            receive(n,page,via)
+        if via!='local':
+            info['cached'].append(n)
+        info['processed'].append(n)
+        if not usable(page):
+            info['empty'].append(n)
+        if progress:
+            progress(info)
+
+    if progress:
+        progress(info)
+    if not wanted:
+        return info
+    check()
+    # Serve existing hints even on a read-only volume or without a local model.
+    if index.is_file():
+        with closing(L.connect(index,'ro')) as db:
+            ready=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='scan_pages'").fetchone()
+            for n in wanted if ready else ():
+                check()
+                page=lookup(db,sha,n,pdf,render_lock)
+                if page is not None:
+                    record(n,page,'collection')
+    missing=sorted(set(wanted)-set(info['processed']))
+    if not missing or original is None:
+        return info
+    path=Path(original).resolve()
+    L.require((index!=DEFAULT_INDEX or path.is_relative_to(L.DATA.resolve())) and
+              path.stat().st_size<=80_000_000 and info['pages']<=1500 and L.digest(path)==sha,
+              'Original missing, changed or too large for local OCR')
+    with L.exclusive(index.resolve().with_name('.scan-ocr.lock'),wait_check=check), \
+            closing(open_index(index)) as db, ExitStack() as stack:
+        read=None
+        for n in missing:
+            check()
+            # A competing job may have finished while this one was waiting.
+            page=lookup(db,sha,n,pdf,render_lock)
+            if page is not None:
+                record(n,page,'collection')
+                continue
+            via='desk'
+            if index==DEFAULT_INDEX:
+                page=legacy_page(sha,n,pdf,render_lock)
+            if page is None:
+                if not read:
+                    if receive and not installed():
+                        info['errors'][n]='Local OCR unavailable'
+                        continue  # Other pages may still have valid legacy locations.
+                    context=recognizer(check,render_lock=render_lock) if receive else recognizer(check)
+                    read=stack.enter_context(context)
+                try:
+                    with render_lock:
+                        source=pdf[n-1]
+                    page=read(source)
+                except ValueError as error:
+                    info['errors'][n]=str(error)
+                    continue
+                via='local'
+            check()
+            L.require(L.digest(path)==sha,'Original changed during OCR')
+            # Paid corrections may arrive outside the local worker lock.
+            with db:
+                db.execute('BEGIN IMMEDIATE')
+                newer=lookup(db,sha,n,pdf,render_lock)
+                if newer is not None:
+                    page,via=newer,'collection'
+                else:
+                    save(db,sha,n,page)
+            record(n,page,via)
+    for key in ('cached','processed','empty'):
+        info[key].sort()
+    return info
+
+
 def recover(path, sha, *, pages=None, check=L.running, progress=None):
     """Read an authenticated PDF, preserving each completed page across interruptions."""
     import pymupdf
-    from contextlib import ExitStack
     path=Path(path).resolve()
     L.require(path.is_relative_to(L.DATA.resolve()) and path.stat().st_size<=80_000_000
               and L.digest(path)==sha,'Original missing, changed or too large for local OCR')
     check()
-    with L.exclusive('.scan-ocr.lock'), closing(open_index()) as db, \
-            pymupdf.open(path,filetype='pdf') as pdf, ExitStack() as stack:
+    with pymupdf.open(path,filetype='pdf') as pdf:
         L.require(not pdf.needs_pass and 0<len(pdf)<=1500,'Locked or oversized PDF')
-        wanted=list(scans(pdf,pages))
-        info=dict(version=worker.VERSION,sha=sha,pages=len(pdf),scans=wanted,processed=[],
-                  cached=[],empty=[],errors={})
-        read=None
-        if progress:
-            progress(info)
-        for n in wanted:
-            check()
-            row=db.execute('SELECT * FROM scan_pages WHERE sha=? AND version=? AND page=?',
-                           (sha,worker.VERSION,n)).fetchone()
-            try:
-                page=result(row) if row else None
-            except ValueError:
-                page=None
-            if page is not None:
-                info['cached'].append(n)
-            else:
-                if not read:
-                    read=stack.enter_context(recognizer(check))
-                try:
-                    page=read(pdf[n-1])
-                except ValueError as error:
-                    info['errors'][n]=str(error)
-                    continue
-                check()
-                L.require(L.digest(path)==sha,'Original changed during OCR')
-                save(db,sha,n,page)
-            info['processed'].append(n)
-            if not usable(page):
-                info['empty'].append(n)
-            if progress:
-                progress(info)
-        return info
+        return read_scans(pdf,sha,list(scans(pdf,pages)),original=path,check=check,progress=progress)
 
 
 def comparison_views(db,pdf,sha,scans,n,problems,check):
