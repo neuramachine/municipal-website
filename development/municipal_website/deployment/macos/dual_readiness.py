@@ -1216,7 +1216,7 @@ def verify(original, reader, manifest, *, browser=True, test_recovery=False, off
                 mime, page = fetch(origin, route, expected)
                 require(mime == 'text/html', 'Wrong disclosure MIME type at ' + origin + route)
                 require(b'<h1>' in page, 'Missing disclosure heading at ' + origin + route)
-                require(b'mailto:neuramachine99@gmail.com' in page,
+                require(b'mailto:municipalityguide@gmail.com' in page,
                         'Missing support link at ' + origin + route)
                 link = f'href="{route}"'.encode()
                 require(link not in homepage, 'Unexpected homepage link to ' + origin + route)

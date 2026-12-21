@@ -110,7 +110,7 @@ export function tracking(c,{watched,watchTile,toggle,openItem,changed}){
       content=`<p>${title?"עדכונים על ״"+esc(title)+"״":"אחרי האימות בוחרים פריטים באמצעות הפעמון."}</p>
         <p class="simulation">הדמיה מקומית בלבד · לא יישלח דוא״ל אמיתי</p>
         ${mode==="email"?`<form data-alert="start"><label for="notify-email">כתובת דוא״ל</label>
-          <input dir="ltr" id="notify-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="name@example.com">
+          <input dir="ltr" id="notify-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="municipalityguide@gmail.com">
           <button class="solid" type="submit">קבלת קוד אימות</button></form>`:
           `<p>קוד האימות להדמיה <bdi class="demo-code">${esc(code)}</bdi> · תקף לעשר דקות</p>
           <form data-alert="verify"><label for="notify-code">קוד אימות</label>

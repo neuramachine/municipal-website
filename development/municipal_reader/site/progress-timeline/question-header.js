@@ -1066,7 +1066,7 @@ export function coverageDetails(doc, getCollection, getCity, getTimeline){
     }
     const checks=line('');
     const correction=doc.createElement('a');
-    correction.href='mailto:neuramachine@gmail.com';
+    correction.href='mailto:municipalityguide@gmail.com';
     correction.textContent='דיווח על טעות';
     line('לתיקון, צרפו קישור לפריט ואת מספר העמוד במקור. ').append(correction);
     const params=new URLSearchParams({research:'1',municipality:city});
