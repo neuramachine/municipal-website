@@ -239,7 +239,7 @@ function paintCities(){
  if(n!==1)f.elements.seed.value=''
  if(n!==1&&!$('#eachHome').checked)f.elements.onlySeed.checked=false
  f.elements.onlySeed.disabled=n!==1&&!$('#eachHome').checked
- $('#customIndex').hidden=n!==1||$('#eachHome').checked
+ $('#customIndex').hidden=$('#preset').value==='historical'||n!==1||$('#eachHome').checked
  $('#previewRun').textContent='Preview collection'+(n?' ('+n+')':'')
  $('#previewRun').disabled=!n
  $('#previewHelp').textContent=n?'Free preview. Nothing starts until you confirm.':'Choose at least one municipality.'
@@ -455,9 +455,20 @@ function launchPanel(r,s){
  '<p>'+(api&&!count?'Edit your selection and preview again.':r.turns?'Up to '+r.turns+' Codex turns · Uses Codex allowance':s.spec.webProvider?'':codexClass(s.spec.classModel)?'Search and extraction stay local.':'Local collection only')+'</p>'}
  ${s.spec.webProvider?'<p class="destination">'+esc(webNotice(s.spec,count))+'<small id="previewWebBalance"></small></p>':''}
 
+ ${followup?'':'<button type="button" class="secondary" id="backToSettings">← Back to settings</button>'}
  <button class="primary" id="startRun"  data-control="start" disabled>${esc(startCaption())}</button>
  <small id="startHint"></small></div>`
 }
+function editCollection(){
+ if(followup||!$('#editSettings')||$('#editSettings').disabled)return
+ formState()
+ $('#moreSettings').open=true
+ window.scrollTo(0,0)
+ $('#runCity').focus({preventScroll:true})
+}
+window.addEventListener('popstate',e=>{
+ if(e.state?.collectionSetup&&$('#setupDesk')&&!$('#setupDesk').hidden)editCollection()
+})
 function previewResult(r,s){
  readyCities=r.rows.filter(t=>!t.skip).map(t=>t.city)
  const api=usesAPI(s.spec), count=readyCities.length
@@ -466,7 +477,7 @@ function previewResult(r,s){
  <small>${esc(t.skip||Object.entries(t.counts).map(([k,v])=>fmt(v)+' '+({file:'files',register:'indexes',process:'to process',classify:'saved to classify',store:'to import'})[k]).join(' · '))}</small></div>`).join('')
  const types=s.spec.gap?[kinds[s.spec.gap]]:[...s.spec.families.map(k=>families[k]),...s.spec.types]
  $('#runPreview').innerHTML=`<div class="panel runBlock">
- <div class="row"><h2>Check your collection</h2><button class="link" id="editSettings">Edit settings</button></div>
+ <div class="row"><h2>Check your collection</h2><button type="button" class="secondary" id="editSettings">← Back to settings</button></div>
  <div class="previewHeading"><h2>${count} of ${r.rows.length} ready</h2>${pill('Free preview')}</div>
  <p class="citySummary">${esc(readyCities.slice(0,5).join(', '))}${count>5?' + '+fmt(count-5)+' more':''}</p>
  <p>${s.spec.start}–${s.spec.end} · <b>${esc(modeLabel(s.spec))}</b></p>
@@ -492,10 +503,10 @@ function previewResult(r,s){
  $('#runForm').hidden=true
  $('#runPreview').hidden=false
  showPreviewBalance()
- $('#editSettings').onclick=()=>{
-  formState()
-  window.scrollTo(0,0)
-  $('#runCity').focus({preventScroll:true})
+ $('#editSettings').onclick=$('#backToSettings').onclick=editCollection
+ if(!history.state?.collectionPreview){
+  history.replaceState({collectionSetup:true},'')
+  history.pushState({collectionPreview:true},'')
  }
  if($('#toggleUndated'))$('#toggleUndated').onclick=()=>{
   const form=$('#runForm')
@@ -508,9 +519,36 @@ function previewResult(r,s){
  updateRunStatus(runsData)
  if(!$('#setupDesk').hidden)window.scrollTo(0,0)
 }
+const goals={build:'Build the database',maintain:'Maintain the database',historical:'Complete historical records'}
+function databaseDefaults(f,goal='build'){
+ const picker=$('#preset')
+ if(!picker.querySelector('option[value="build"]'))return
+ picker.value=goal
+ const lanes=goal==='historical'?['process','classify']:stageSets.all
+ for(const el of f.querySelectorAll('[name=lanes]'))el.checked=lanes.includes(el.value)
+ $('#stagePicker').open=false
+ $('#eachHome').checked=false
+ f.elements.seed.value=''
+ paintCities()
+ f.elements.workflow.value='complete'
+ f.elements.mode.value=goal==='maintain'?'due':'new'
+ f.elements.finishSaved.checked=goal!=='maintain'
+ for(const name of ['requireYear','undated'])f.elements[name].checked=true
+ for(const name of ['fresh','onlySeed'])f.elements[name].checked=false
+ $('#planner').value=$('#investigator').value=''
+ $('#shareExcerpt').checked=$('#useWeb').checked=false
+ $('#classificationWorkflow').value='agent'
+ $('#classificationWorkflowProvider').value='responses'
+ $('#classificationWorkflowArchive').value='manual'
+ if($('#classificationWorkflowScanCoverage')){
+  $('#classificationWorkflowOcr').checked=$('#classificationWorkflowPaidOcr').checked=true
+  $('#classificationWorkflowScanCoverage').value='targeted'
+ }
+}
 function runForm(d){
  const classModel=localStorage.getItem('desk.review.providerModel')||'codex'
  const classEffort=localStorage.getItem('desk.review.effort')||'high'
+ const presets=d.supervisedAgent&&supportedAgent(d)&&data.collectionFilters&&data.finalResults?goals:{}
  const gaps=kinds
  return `<form id="runForm" class="runLayout">
  <div class="panel scopeCard">
@@ -547,7 +585,9 @@ function runForm(d){
   </div>
   <div class="runBlock taskOptions">
    <h2><span class="stepNum">3</span>Workflow &amp; approval</h2>
-   <label>Collection task<select id="preset">${options({...agendas,custom:'Custom stages'},'all')}</select></label>
+   ${presets===goals?'<div class="deskViews databaseGoals" role="group" aria-label="Database defaults">'+Object.entries(goals).map(([key,label])=>'<button type="button" class="link" data-goal="'+key+'">'+label+'</button>').join('')+'</div>':''}
+   <label>Collection task<select id="preset">${options({...presets,...agendas,custom:'Custom stages'},'all')}</select></label>
+   <small id="buildHelp" hidden></small>
    <details id="moreSettings"><summary>Schedule, models &amp; budget</summary>
    <div id="stageSettings">
     <div>
@@ -732,12 +772,12 @@ function runSpec(){
  }
  if(s.lanes.includes('classify')||s.lanes.includes('store'))s.reviewBeforeMerge=$('#reviewBeforeMerge').checked
  if(s.lanes.includes('classify')){
-  s.finishSaved=fields.has('finishSaved')&&s.lanes.includes('file')&&!s.onlySeed&&!s.fresh&&s.mode!=='untried'
+  s.finishSaved=fields.has('finishSaved')&&(s.lanes.includes('file')||$('#preset').value==='historical'&&$('#classificationWorkflow').value==='agent')&&!s.onlySeed&&!s.fresh&&s.mode!=='untried'
   Object.assign(s,{sectional:true,completeArchive:true,economy:$('#economy').checked,classModel:$('#classModel').value,classEffort:$('#classEffort').value,
    budgetCents:Math.round($('#apiBudget').valueAsNumber*100),grantUntil:$('#grantUntil').value})
  }
  if(s.classModel)applyFields(s,$('#classificationWorkflow'))
- if(data.collectionFilters&&s.agentReview&&s.lanes.includes('file'))s.requireYear=fields.has('requireYear')
+ if(data.collectionFilters&&s.agentReview&&(s.lanes.includes('file')||$('#preset').value==='historical'))s.requireYear=fields.has('requireYear')
  if(codexClass(s.classModel)&&!s.paidOcr)Object.assign(s,{economy:false,budgetCents:0,grantUntil:''})
  if($('#planner').value==='codex'){
   s.model=$('#runModel').value;s.effort=$('#runEffort').value
@@ -778,7 +818,11 @@ function formState(save=true){
  $('#stageSummary').textContent=lanes.length?lanes.map(k=>shortSteps[k]).join(' → '):'Choose stages'
  const categories=f.elements.gap.value?[kinds[f.elements.gap.value]]:fields.getAll('families').map(k=>families[k])
  $('#categorySummary').textContent=[...categories,...runText(f.elements.types.value)].join(' · ')||'All document types'
- $('#finishSavedOption').hidden=!lanes.includes('classify')||!lanes.includes('file')||fields.has('fresh')||fields.has('onlySeed')||fields.get('mode')==='untried'
+ const goal=$('#preset').value,historical=goal==='historical'
+ $('#customIndex').hidden=historical||selectedCities.size!==1||$('#eachHome').checked
+ for(const button of f.querySelectorAll('[data-goal]'))button.setAttribute('aria-pressed',String(button.dataset.goal===goal))
+ for(const el of [f.elements.mode,f.elements.fresh,f.elements.onlySeed,f.elements.broad,$('#eachHome'),$('#planner')])el.closest('label').hidden=historical
+ $('#finishSavedOption').hidden=!lanes.includes('classify')||(!lanes.includes('file')&&!historical)||fields.has('fresh')||fields.has('onlySeed')||fields.get('mode')==='untried'
  const filters=Array.from($('#advancedScope').querySelectorAll('input')).filter(el=>el.type==='checkbox'?el.checked!==el.defaultChecked:el.value).length+Number(f.elements.mode.value!=='new')
  $('#filterCount').textContent=filters?' ('+filters+')':''
  const mode=f.elements.workflow.value
@@ -792,7 +836,7 @@ function formState(save=true){
  const classify=f.querySelector('[name=lanes][value=classify]').checked
  const verified=classify&&$('#classificationWorkflow').value!=='legacy'
  const supervised=classify&&$('#classificationWorkflow').value==='agent'
- $('#yearRule').hidden=!data.collectionFilters||!supervised||!f.querySelector('[name=lanes][value=file]').checked
+ $('#yearRule').hidden=!data.collectionFilters||!supervised||(!historical&&!lanes.includes('file'))
  for(const option of f.elements.workflow.options){
   option.disabled=supervised&&['scheduled','persistent','continuous'].includes(option.value)
  }
@@ -806,6 +850,9 @@ function formState(save=true){
  if(verified)$('#reviewBeforeMerge').checked=true
  $('#mergeMode').hidden=classify&&$('#classificationWorkflow').value==='agent'||!classify&&!f.querySelector('[name=lanes][value=store]').checked
  $('#mergeExplanation').textContent=$('#reviewBeforeMerge').checked?'Review each proposal before approval adds or updates an archive record.':'Passing results can create or update archive records automatically.'
+ const help=$('#buildHelp')
+ help.hidden=!Object.hasOwn(goals,goal)
+ help.textContent=[historical?'Saved files only. No discovery or downloads.':goal==='maintain'?'Find new documents and check for updates when due.':'Find new documents and finish matching saved files.',supervised?'Source Agent · Sol Low.':'',supervised&&$('#classificationWorkflowArchive').value==='manual'?'Review before merge.':'',hybridScan($('#classificationWorkflow'))&&$('#classificationWorkflowScanCoverage')?.value==='targeted'?'Paid OCR only on request.':''].filter(Boolean).join(' ')
  const signed=signedWorkflow($('#classificationWorkflow'))||!verified&&codexClass($('#classModel').value)
  classReasoning($('#classModel'),$('#classEffort'))
  $('#classAgent').textContent=supervised?agentAccountNote:codexNote
@@ -866,7 +913,7 @@ function useSettings(spec,homepages=false,restoreDraft=false){
  }
  f.elements.workflow.value=spec.workflow||'advanced'
  if(spec.workflow==='scheduled')$('#schedule').value=String(spec.interval)
- $('#preset').value=spec.lanes?Object.keys(stageSets).find(k=>stageSets[k].length===spec.lanes.length&&stageSets[k].every(l=>spec.lanes.includes(l)))||'custom':'all'
+ $('#preset').value=spec.agentReview&&spec.finishSaved&&!spec.lanes?.includes('file')&&$('#preset option[value="historical"]')?'historical':spec.lanes?Object.keys(stageSets).find(k=>stageSets[k].length===spec.lanes.length&&stageSets[k].every(l=>spec.lanes.includes(l)))||'custom':'all'
  $('#stagePicker').open=$('#preset').value==='custom'
  $('#categoryFilters').open=!!(spec.gap||spec.families?.length||spec.types?.length)
  $('#planner').value=spec.provider||(spec.model?'codex':'')
@@ -1981,7 +2028,10 @@ async function renderRuns(n){
  $('#saveBrave').onclick=()=>webCredits('amount')
  $('#showWork').onclick=()=>collectionView('work')
  if(d.credit)$('#editApiCredit').onclick=editCredit
- $('#showSetup').onclick=()=>collectionView('setup')
+ $('#showSetup').onclick=()=>{
+  if(!$('#setupDesk').hidden&&$('#editSettings'))editCollection()
+  else collectionView('setup')
+ }
  $('#showResults').onclick=()=>collectionView('results')
  const previousView=sessionStorage.getItem(deskViewKey)
  collectionView(draft||state.city?'setup':previousView||(d.runs.some(openJob)?'work':'setup'),false)
@@ -2036,17 +2086,34 @@ async function renderRuns(n){
    formState()
   }catch(e){status.textContent=e.message}
  }
+ for(const button of f.querySelectorAll('[data-goal]'))button.onclick=()=>{
+  databaseDefaults(f,button.dataset.goal)
+  formState()
+ }
+ databaseDefaults(f)
  formState(false)
  updateRunStatus(d)
+ $('#resetSettings').onclick=e=>{
+  e.preventDefault()
+  f.reset()
+  databaseDefaults(f)
+ }
  f.onreset=()=>queueMicrotask(()=>{if(f.isConnected){
   $('#removeConfig').disabled=!$('#savedConfigs').value
   paintCities();formState()
  }})
- f.oninput=e=>{if(!e.target.closest('#citySelector'))formState()}
+ f.oninput=e=>{if(e.target.id!=='preset'&&!e.target.closest('#citySelector'))formState()}
  f.onchange=e=>{
   if(e.target.closest('#citySelector'))return
   const k=e.target.id
   if(k==='preset'){
+   if(Object.hasOwn(goals,e.target.value))databaseDefaults(f,e.target.value)
+   else if(!$('#buildHelp').hidden){
+    $('#classificationWorkflow').value='legacy'
+    $('#classificationWorkflowArchive').value='manual'
+    if($('#classificationWorkflowOcr'))$('#classificationWorkflowOcr').checked=false
+    if($('#classificationWorkflowPaidOcr'))$('#classificationWorkflowPaidOcr').checked=false
+   }
    $('#stagePicker').open=e.target.value==='custom'
    if(e.target.value==='custom')$('#moreSettings').open=true
   }
@@ -2108,7 +2175,17 @@ async function renderRuns(n){
   }else if(saved&&saved.cities.every(city=>catalog[city])){
    selectedCities=new Set(saved.cities)
    useSettings(saved.spec,saved.homepages,true)
-   $('#preset').value=saved.preset==='all'&&!saved.spec.classModel?'custom':saved.preset||'custom'
+   if(Object.hasOwn(goals,saved.preset)&&$('#preset option[value="build"]')){
+    $('#preset').value=saved.preset
+    if(saved.spec.agentReview){
+     $('#classificationWorkflowArchive').value=saved.spec.archiveMode||'manual'
+     if(saved.spec.paidOcr&&$('#classificationWorkflowScanCoverage')){
+      $('#classificationWorkflowPaidOcr').checked=true
+      $('#classificationWorkflowScanCoverage').value=saved.spec.ocrMode
+     }
+    }
+    formState(false)
+   }else if(!Object.hasOwn(goals,saved.preset))$('#preset').value=saved.preset==='all'&&!saved.spec.classModel?'custom':saved.preset||'custom'
    queueMicrotask(()=>{
     if(f.isConnected&&saved.preview&&$('#planner').value!=='codex')f.requestSubmit()
    })
@@ -2449,7 +2526,7 @@ async function commandRun(action,id,batch){
    launch.dataset.pending='1'
    launch.disabled=true
    if(followup)followup.form.querySelector('fieldset').disabled=true
-   else $('#editSettings').disabled=true
+   else $('#editSettings').disabled=$('#backToSettings').disabled=true
    launch.textContent=followup?'Starting processing…':'Starting collection…'
    if(api)$('#grantKey').value=''
   }
@@ -2475,7 +2552,7 @@ async function commandRun(action,id,batch){
   if(launch?.isConnected){
    delete launch.dataset.pending
    if(followup)followup.form.querySelector('fieldset').disabled=false
-   else $('#editSettings').disabled=false
+   else $('#editSettings').disabled=$('#backToSettings').disabled=false
    launch.textContent=startCaption()
    updateRunStatus(runsData)
   }

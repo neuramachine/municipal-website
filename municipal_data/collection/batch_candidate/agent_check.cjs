@@ -67,6 +67,21 @@ async function check(){
   await p.fill('#runCity','Karmiel')
   await p.check('[data-city-choice=Karmiel]')
   await click('#moreSettings > summary')
+  assert.equal(await p.inputValue('#preset'),'build')
+  assert.equal(await p.inputValue('#classificationWorkflow'),'agent')
+  assert.equal(await p.inputValue('#classificationWorkflowArchive'),'manual')
+  for(const goal of ['maintain','historical','build']){
+   await click('[data-goal="'+goal+'"]')
+   assert.equal(await p.isChecked('[name=finishSaved]'),goal!=='maintain')
+   assert.equal(await p.isChecked('[name=lanes][value=file]'),goal!=='historical')
+   assert.equal(await p.inputValue('[name=mode]'),goal==='maintain'?'due':'new')
+  }
+  assert.ok(await p.isChecked('[name=finishSaved]')&&await p.isChecked('[name=requireYear]'))
+  if(await p.locator('#classificationWorkflowScanCoverage').count()){
+   assert.ok(await p.isChecked('#classificationWorkflowPaidOcr'))
+   assert.equal(await p.inputValue('#classificationWorkflowScanCoverage'),'targeted')
+  }
+  await p.selectOption('#preset','all')
   assert.equal(await p.inputValue('#classificationWorkflow'),'legacy')
   assert.equal(await p.locator('#classificationWorkflow option').count(),2)
   assert.ok(await p.isHidden('#classificationWorkflowProvider'))

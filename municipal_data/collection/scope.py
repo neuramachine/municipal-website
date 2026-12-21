@@ -58,8 +58,10 @@ def validate(db, args):
     L.require(not s['completeArchive'] or (s['sectional'] and 'classify' in s['lanes']),'Enable classification first.')
     # Older saved runs never gain permission to spend on the local backlog.
     L.require(type(s['finishSaved']) is bool and (not s['finishSaved'] or
-              s['completeArchive'] and 'file' in s['lanes'] and not (s['onlySeed'] or s['fresh'])
-              and s['mode']!='untried'),'Use full collection to finish matching saved documents.')
+              s['completeArchive'] and not (s['onlySeed'] or s['fresh']) and s['mode']!='untried'
+              and ('file' in s['lanes'] or s['agentReview'] and set(s['lanes'])=={'process','classify'}
+                   and not any(s[k] for k in ('seed','provider','model','webProvider','history')))),
+              'Use full collection or saved-only Source Agent processing to finish matching documents.')
     if s['history']:
         L.require(s['completeArchive'] and set(s['lanes'])=={'classify','process','store'}
                   and s['workflow'] in ('complete','quick') and not s['seed'] and not s['model'] and not s['provider'],
@@ -304,7 +306,7 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None):
 def archive_work(s):
     # Verified workflows only gain access to historical records on explicit opt-in.
     return s.get('sectional') and (not s.get('fieldReview') or
-            s.get('completeArchive') and (s.get('history') or s.get('finishSaved') and 'file' in s['lanes']))
+            s.get('completeArchive') and (s.get('history') or s.get('finishSaved')))
 
 
 def archive_candidate(db,arc,item,s,ys):

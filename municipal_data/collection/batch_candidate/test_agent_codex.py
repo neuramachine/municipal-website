@@ -261,6 +261,20 @@ class SignedAgent(unittest.TestCase):
                 L.change(self.db,item['id'],'stored','done' if text else 'recover','Existing archive',doc=did,extraction=None)
         return ids
 
+    def test_historical_database_without_discovery(self):
+        ids=self.legacy_files()
+        body=start()
+        body['spec'].update(lanes=['process','classify'],finishSaved=True,requireYear=True)
+        with patch.object(check.intake,'fetch',side_effect=AssertionError('No network for saved files')):
+            preview=self.manager.command(self.db,dict(body,action='preview'))
+            self.assertEqual(preview['archiveUpdates'],2)
+            self.manager.command(self.db,body)
+            for _ in range(25):
+                if not self.manager.tick(self.control):
+                    break
+        for k in 'bd':
+            self.assertEqual(L.get(self.db,'items',ids[k])['step'],'merge')
+
     def test_matching_archive_and_new_files(self):
         ids=self.legacy_files()
         # The alternative Verified fields workflow must also be able to seal an

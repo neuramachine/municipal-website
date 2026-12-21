@@ -75,6 +75,8 @@ async function check(){
     await p.check('[data-city-choice="'+city+'"]')
    }
    await click('#moreSettings > summary')
+   // These fixtures exercise manual approval without paid OCR.
+   if(supervised)await p.selectOption('#preset','all')
    await p.selectOption('#classificationWorkflow',supervised?'agent':'fields')
    if(supervised){
     assert.ok(await p.isChecked('[name=requireYear]'))

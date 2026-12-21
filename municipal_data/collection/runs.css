@@ -175,6 +175,8 @@ body:has(#runForm) #heading{font-size:25px;letter-spacing:-.7px;margin:0}
 body:has(#runForm) .mast .controls{margin:0}
 #deskNav,.deskViews{display:flex;align-items:center;gap:6px}
 #deskNav{justify-content:space-between;margin:0 0 16px;scroll-margin-top:16px}
+.databaseGoals{margin-bottom:12px}
+.databaseGoals button{flex:1;white-space:normal;line-height:1.3}
 .deskViews{background:#e4edea;padding:4px;border-radius:11px}
 .deskViews button{padding:9px 15px;font-size:14px;font-weight:600;border-radius:8px;color:#44625d}
 .deskViews button:is([aria-pressed=true],:hover){background:white;color:var(--main);box-shadow:0 1px 4px #123d3020}
