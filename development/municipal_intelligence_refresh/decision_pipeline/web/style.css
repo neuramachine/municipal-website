@@ -1028,3 +1028,40 @@ pre {
     font-size: 20px;
   }
 }
+
+#autoBar, .autoHead, .autoFoot, #automation .autoCheck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#autoBar { margin: -6px 0 16px; color: var(--muted); font-size: 13px }
+#openAutomation { flex: none; padding: 6px 11px; color: var(--teal) }
+#automation {
+  width: min(480px, 96vw);
+  height: auto;
+  max-height: 94dvh;
+  margin: auto;
+  background: white;
+  border-radius: 16px;
+}
+.autoHead, .autoFoot {
+  position: sticky;
+  background: white;
+  z-index: 1;
+  padding: 14px 20px;
+}
+.autoHead { top: 0; justify-content: space-between; border-bottom: 1px solid var(--line) }
+.autoHead h2 { font-size: 20px; letter-spacing: -.5px }
+#closeAutomation { font-size: 22px; padding: 6px 9px; border: none }
+.autoFoot { bottom: 0; justify-content: flex-end; border-top: 1px solid var(--line) }
+.autoBody, #autoOptions { display: grid; gap: 12px }
+.autoBody { padding: 18px 20px }
+#automation label { color: var(--ink); font-weight: 600 }
+#automation input:not([type=checkbox]), #automation select { width: 100%; height: 40px; padding: 7px 9px }
+#automation input[type=checkbox] { margin: 2px 0; width: 17px; height: 17px; flex:none; accent-color: var(--teal) }
+#automation .autoCheck { align-items: flex-start; font-size: 14px }
+#automation p { color: var(--muted); font-size: 13px }
+#automation hr { width: 100%; border: none; border-top: 1px solid var(--line); margin: 2px 0 }
+.autoPair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+#automation #autoError { color: #96351e }
+#autoUsage { padding: 10px; background: var(--mist); border-radius: 8px }

@@ -151,8 +151,14 @@ function redraw() {
     process: '',
   }[view]
   $('#stamp').textContent = 'Last sync ' + stamp(info.last_sync.at)
-  $('#stamp').title =
-    'Automatic checks every 5 minutes. Last checked ' + stamp(info.watch.checked || info.last_sync.at)
+  $('#stamp').title = 'Last checked ' + stamp(info.watch.checked || info.last_sync.at)
+  $('#autoBar').hidden = !['queue', 'process'].includes(view)
+  const a = info.automation
+  const minutes = info.watch.interval / 60
+  const cadence = minutes ? 'Checks every ' + (minutes === 1 ? 'minute' : minutes + ' min') : 'Manual sync'
+  $('#autoStatus').textContent = a ? cadence + ' · ' +
+    (a.enabled ? (a.armed ? 'Automatic processing on' : 'Processing paused') + ' · ' + a.note : 'Automatic processing off')
+    : 'Restart the Desk server to configure automation.'
   $('#jobs').textContent =
     info.open_jobs.length +
     ' open assignments · ' +
@@ -403,6 +409,79 @@ for (const k of ['next', 'prev'])
     load()
     $('.sheet').scrollIntoView()
   }
+const autoDialog = $('#automation')
+let autoRef
+function autoFields() {
+  const enabled = $('#autoRun').checked
+  const timed = enabled && $('#autoSchedule').value === 'hours'
+  $('#autoOptions').hidden = !enabled
+  $('#autoWindow').hidden = !timed
+  $('#autoLimit').required = $('#autoConsent').required = enabled
+  $('#autoLimit').disabled = !enabled
+  $('#autoKey').required = enabled && !autoRef
+  $('#autoStart').required = $('#autoEnd').required = timed
+  $('#autoSave').textContent = enabled ? 'Enable automation' : 'Save settings'
+  $('#autoNote').textContent = !enabled && info.automation.enabled
+    ? 'Saving pauses automatic work at the next safe step. Turning it back on starts with new arrivals only.'
+    : info.automation.enabled ? 'Includes pending originals since the last activation.'
+    : 'Only originals added after activation qualify. Existing files stay available for manual batches.'
+}
+$('#openAutomation').onclick = () => {
+  const s = info.automation
+  if (!s) return tell('Restart the Desk server to load Automation.')
+  $('#monitor').value = s.interval
+  $('#autoCities').checked = s.expand
+  $('#autoRun').checked = s.enabled
+  $('#autoLimit').value = s.daily ? s.daily / 1e6 : ''
+  $('#autoSchedule').value = s.start ? 'hours' : 'now'
+  $('#autoStart').value = s.start || '22:00'
+  $('#autoEnd').value = s.end || '06:00'
+  autoRef = localStorage.getItem('desk-mac-key-v1')
+  $('#autoKey').disabled = !!autoRef
+  $('#autoKey').placeholder = autoRef ? 'Collection Desk · Mac Keychain' : 'sk-…'
+  $('#autoConsent').checked = false
+  $('#autoUsage').textContent = 'Automatic runs today · $' + (s.used / 1e9).toFixed(4) +
+    ' spent · $' + (s.reserved / 1e9).toFixed(4) + ' reserved'
+  $('#autoError').hidden = true
+  autoFields()
+  autoDialog.showModal()
+  autoDialog.scrollTop = 0
+}
+$('#autoRun').onchange = $('#autoSchedule').onchange = autoFields
+$('#autoCancel').onclick = $('#closeAutomation').onclick = () => autoDialog.close()
+autoDialog.oncancel = (e) => { if ($('#autoSave').disabled) e.preventDefault() }
+autoDialog.onclose = () => { $('#autoKey').value = ''; autoRef = null }
+$('#autoForm').onsubmit = async (event) => {
+  event.preventDefault()
+  const enabled = $('#autoRun').checked
+  const timed = enabled && $('#autoSchedule').value === 'hours'
+  const consent = enabled && $('#autoConsent').checked
+  const body = {
+    interval: Number($('#monitor').value), expand: $('#autoCities').checked, enabled,
+    daily: enabled ? Math.round(Number($('#autoLimit').value) * 1e6) : info.automation.daily,
+    start: enabled ? (timed ? $('#autoStart').value : '') : info.automation.start,
+    end: enabled ? (timed ? $('#autoEnd').value : '') : info.automation.end,
+    confirmed: consent, authorizeModels: consent, authorizeAPI: consent,
+  }
+  $('#autoSave').disabled = $('#autoCancel').disabled = $('#closeAutomation').disabled = true
+  try {
+    if (enabled) {
+      if (autoRef !== localStorage.getItem('desk-mac-key-v1')) throw Error('Key changed. Reopen Automation.')
+      if (autoRef) body.tabRef = autoRef
+      else body.key = $('#autoKey').value.trim()
+    }
+    await api('automation', body, true)
+    autoDialog.close()
+    await update()
+    tell('Automation settings saved.')
+  } catch (e) {
+    $('#autoError').hidden = false
+    $('#autoError').textContent = e.message
+    $('#autoError').scrollIntoView({block: 'nearest'})
+  } finally {
+    $('#autoSave').disabled = $('#autoCancel').disabled = $('#closeAutomation').disabled = false
+  }
+}
 function syncQueue(button, collectionAuthorities) {
   return busy(button, async () => {
     const v = await api('sync', {collectionAuthorities}, true)
@@ -412,7 +491,8 @@ function syncQueue(button, collectionAuthorities) {
 }
 $('#sync').onclick = () => syncQueue($('#sync'), false)
 $('#includeCollection').onclick = () => {
-  if (confirm('Include all approved Collection Desk municipalities in this work queue and future syncs? This starts no extraction and incurs no API charges.'))
+  if (confirm('Include all approved Collection Desk municipalities in this work queue and future syncs?' +
+      (info.automation?.armed ? ' New eligible documents can start paid automatic runs.' : ' This starts no extraction.')))
     syncQueue($('#includeCollection'), true)
 }
 $('#rows').onclick = (e) => {

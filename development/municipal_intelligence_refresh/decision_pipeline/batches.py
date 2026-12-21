@@ -177,7 +177,7 @@ def in_year_range(s, years):
     return any((s["start"] or 1900) <= year <= (s["end"] or 2100) for year in years)
 
 
-def selection(db, s, *, candidates=False):
+def selection(db, s, *, candidates=False, only_key=None):
     """Select exact source versions. Catalogue phrases only select work, never determine eligibility."""
     cities = s["cities"]
     stages = list(STAGES) if candidates else TASKS[s["mode"]]
@@ -238,6 +238,9 @@ def selection(db, s, *, candidates=False):
     if not candidates:
         q += " and (" + gate + ") is null"
     args = [*cities, *stages]
+    if only_key is not None:
+        q += " and d.key=?"
+        args.append(only_key)
     if s.get("gap"):
         q += " and json_extract(a.details,?) is not null"
         args.append("$.coverage." + s["gap"])
@@ -788,7 +791,8 @@ class Manager:
                         else:
                             continue
                         changed += 1
-                    require(changed, "No matching runs can take this action. Refresh the batch.")
+                    # Pause all also covers Hebrew candidates outside batch_runs.
+                    require(changed or action == "pause_all", "No matching runs can take this action. Refresh the batch.")
                     if replace_key:
                         self.keys[bid] = key
                 if bid:

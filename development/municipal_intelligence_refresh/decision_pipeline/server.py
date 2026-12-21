@@ -1,6 +1,7 @@
 """Loopback-only web UI. Reading the queue never triggers a conversion or model call."""
 
 import argparse
+from datetime import datetime
 import fcntl
 import json
 import mimetypes
@@ -16,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock, Thread
 from urllib.parse import parse_qs, urlsplit
 
+import automation
 import batches
 import decision_models
 import hebrew_runs
@@ -65,27 +67,46 @@ watch = {"error": "", "interval": 300}
 COUNT = 25
 manager = batches.Manager()
 candidates = hebrew_runs.Manager()
+automatic = automation.Automation(candidates)
+COLLECTION = HERE.parents[2] / "municipal_data/collection/state/collection.sqlite3"
 
 
 def refresh(force=False, *, collection_authorities=False):
     with sync_lock, connect() as db:
+        s = automation.settings(db)
+        watch["interval"] = s["interval"]
         last = db.execute("select fingerprint from syncs order by seq desc limit 1").fetchone()
-        if collection_authorities:
-            diff = sync(db, collection_authorities=True)
-        else:
-            diff = sync(db) if force or not last or last[0] != fingerprint(CORPUS) else None
-        watch.update(error="", checked=int(time.time()))
+        if not force and not s["interval"] and last:
+            return None
+        registry = fingerprint(COLLECTION) if s["expand"] else None
+        changed = (force or not last or last[0] != fingerprint(CORPUS)
+                   or registry != watch.get("registry") or collection_authorities)
+        diff = sync(db, collection_authorities=s["expand"] or collection_authorities) if changed else None
+        watch.update(error="", checked=time.time(), registry=registry)
         return diff
 
 
 def watch_catalogue():
     while True:
-        time.sleep(watch["interval"])
+        automatic.wake.clear()
+        interval = watch["interval"]
         try:
-            refresh()
+            if interval and time.time() >= watch.get("checked", 0) + interval:
+                refresh()
         except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, IndexError) as e:
-            watch.update(error=str(e))
+            watch.update(error=str(e), checked=time.time())
             print("Sync failed", e, flush=True)
+        if automatic.api and not watch["error"]:
+            try:
+                with sync_lock, connect() as db:
+                    automatic.dispatch(db, datetime.now())
+            except Exception as exc:
+                automatic.suspend("Automatic processing paused. Check Results and confirm again.")
+                print("Automation paused", type(exc).__name__, flush=True)
+        delay = max(1, watch.get("checked", 0) + watch["interval"] - time.time()) if watch["interval"] else None
+        if automatic.api:
+            delay = min(delay or 60, 5 if candidates.worker and candidates.worker.is_alive() else 30)
+        automatic.wake.wait(delay)
 
 
 def info(db):
@@ -97,7 +118,8 @@ def info(db):
         stages_map=STAGES,
         targets=batches.TARGETS,
         groups=GROUPS,
-        watch=watch.copy(),
+        watch={k: v for k, v in watch.items() if k != "registry"},
+        automation=automatic.status(db),
         note_choices=NOTES,
         cities=json.loads(db.execute("select value from meta where name='cities'").fetchone()[0]),
         collectionScope=bool(db.execute("select 1 from meta where name='collection_authorities'").fetchone()),
@@ -282,18 +304,38 @@ def preview(db, q):
 
 def change(db, action, q):
     require(isinstance(q, dict), "Expected an object")
+    if action == "automation":
+        with sync_lock:
+            automatic.save(db, q, CORPUS)
+            watch["interval"] = q["interval"]
+            if q["interval"] and q["expand"] and watch.get("registry") is None:
+                watch["checked"] = 0
+        automatic.wake.set()
+        return {"ok": True}
     if action == "candidate-control":
-        return candidates.control(q)
+        with candidates.lock:
+            result = candidates.control(q, resume_budget=lambda job: automatic.resume_budget(db, job))
+            if q["action"] in ("pause", "stop") and candidates.jobs[q["id"]].get("automatic"):
+                automatic.suspend("Automatic starts paused. Confirm to resume.")
+            return result
     if action in ("batch-preview", "batch-start") and q["spec"]["mode"] in hebrew_runs.MODES:
         if action == "batch-preview":
             return hebrew_runs.scope(db, q["spec"])[1]
         return candidates.start(db, q)
     if action == "batch-control" and q.get("action") == "pause_all":
+        if automatic.api:
+            automatic.suspend("Automatic starts paused. Confirm to resume.")
         candidates.pause_all()
     if action.startswith("batch-"):
         return manager.post(db, action, q)
     if action == "sync":
-        return refresh(True, collection_authorities=q.get("collectionAuthorities") is True)
+        try:
+            result = refresh(True, collection_authorities=q.get("collectionAuthorities") is True)
+        except Exception as exc:
+            watch.update(error=str(exc), checked=time.time())
+            raise
+        automatic.wake.set()
+        return result
     if action == "prepare":
         return prepare(db, q["key"])
     if action == "close":

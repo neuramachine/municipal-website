@@ -81,7 +81,7 @@ window.hebrewDesk = (() => {
     r.budget
       ? `${usd(r.costs.api.receipts)} spent · ${usd(r.costs.api.reserved)} reserved · ${usd(r.budget * 1000)} limit`
       : ''
-  const title = (r, modes) => (r.id === 'pilot' ? 'Saved Hebrew pilot' : modes[r.mode])
+  const title = (r, modes) => (r.id === 'pilot' ? 'Saved Hebrew pilot' : (r.automatic ? 'Automatic · ' : '') + modes[r.mode])
   const readable = (r) => ['hebrew_api', 'hebrew_direct'].includes(r.mode) && ['finished', 'review'].includes(r.state)
   function history(runs, modes) {
     const current = runs.filter(r => r.id !== 'pilot')

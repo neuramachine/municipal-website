@@ -72,13 +72,13 @@ class WorkerSource(Source):
             super().close()
 
 
-def scope(db, raw):
+def scope(db, raw, *, only_key=None):
     s = batches.validate(db, raw, {}, candidate=SERVICES)
     if "apiFirst" in raw:
         require(s["mode"] == "hebrew_pair" and type(raw["apiFirst"]) is bool, "Invalid candidate order.")
         if raw["apiFirst"]:
             s["apiFirst"] = True
-    groups, busy = batches.selection(db, s, candidates=True)
+    groups, busy = batches.selection(db, s, candidates=True, only_key=only_key)
     docs, excluded, cities = [], [], []
     windows = 0
     for city, rows in groups.items():
@@ -205,7 +205,8 @@ def process(src, dbs, api, job, folder, checkpoint):
             # A stopped provider must not erase the completed arm or turn absence into zero actions.
             runner.observe(src, ref, outputs, folder)
         if arm == "api":
-            ledger = Ledger(dbs["api"], api, plan.PER_REQUEST * responses.USD, spec["budget"] * 1000)
+            ledger = Ledger(dbs["api"], api, plan.PER_REQUEST * responses.USD,
+                            job.get("resumeCeiling", spec["budget"] * 1000))
             path = folder.parent / "api" / doc
             final = pipeline.run_document(src, ledger, path)
             initial = load(path / "initial.json")["answer"] if paired else {}
@@ -272,15 +273,19 @@ class Manager:
                     "This candidate batch already exists. Inspect Results or resume from Work.")
             self.available()
             api = authorize(manifest["spec"], body)
-            key = secrets.token_hex(8)
-            self.home.mkdir(mode=0o700, parents=True, exist_ok=True)
-            with ExitStack() as stack:
-                runner.open_ledgers(stack, self.home / key, preview["fingerprint"], True)
-            job = dict(id=key, manifest=manifest, fingerprint=preview["fingerprint"], started=time.time(),
-                       finished=[], elapsed=0, activity=[], note="", stage="Reading document")
-            self.jobs[key] = job
-            self.launch(job, api)
-            return dict(batch=key, documents=preview["total"])
+            return self.create(manifest, preview, api)
+
+    def create(self, manifest, preview, api, **metadata):
+        """Caller holds the candidate lock and has checked scope and authorization."""
+        key = secrets.token_hex(8)
+        self.home.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with ExitStack() as stack:
+            runner.open_ledgers(stack, self.home / key, preview["fingerprint"], True)
+        job = dict(**metadata, id=key, manifest=manifest, fingerprint=preview["fingerprint"], started=time.time(),
+                   finished=[], elapsed=0, activity=[], note="", stage="Reading document")
+        self.jobs[key] = job
+        self.launch(job, api)
+        return dict(batch=key, documents=preview["total"])
 
     def available(self):
         require(not self.worker or not self.worker.is_alive(), "A candidate batch is already running.")
@@ -291,7 +296,7 @@ class Manager:
                 if job["state"] in ("queued", "running"):
                     self.update(job, state="pausing")
 
-    def control(self, body):
+    def control(self, body, *, resume_budget=None):
         with self.lock:
             job = self.jobs.get(body.get("id"))
             require(job and job["state"] in OPEN + ("paused",), "No active candidate batch.")
@@ -302,7 +307,11 @@ class Manager:
                 safe_resume(self.home / job["id"])
                 require(fingerprint(job["manifest"]) == job["fingerprint"]
                         and job["manifest"]["version"] == plan.version(), "Candidate binding changed.")
-                self.launch(job, authorize(job["manifest"]["spec"], body))
+                api = authorize(job["manifest"]["spec"], body)
+                if job.get("automatic"):
+                    require(resume_budget, "Check the automatic spending limit before resuming.")
+                    job["resumeCeiling"] = resume_budget(job)
+                self.launch(job, api)
             elif action == "pause" and job["state"] in ("running", "queued"):
                 self.update(job, state="pausing")
             elif action == "stop":

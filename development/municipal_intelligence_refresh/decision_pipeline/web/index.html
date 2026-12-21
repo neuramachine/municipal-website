@@ -23,7 +23,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12M4 10h9M4 15h6M18 11v10m-5-5h10"/></svg>Enrichment
           </a>
         </nav>
-        <div class="live" title="Catalogue checked every five minutes while the desk runs">
+        <div class="live">
           <i></i><span id="connection">Local database</span>
         </div>
       </div>
@@ -38,6 +38,10 @@
         <div class="sync">
           <div id="processTools" hidden></div>
           <span id="stamp"></span><button class="primary" id="sync" title="Sync now" aria-label="Sync now">Sync now</button></div>
+      </div>
+      <div id="autoBar" hidden>
+        <button id="openAutomation" type="button">Automation</button>
+        <span id="autoStatus"></span>
       </div>
       <div id="warning" hidden role="alert"></div>
       <section id="batchDesk" hidden aria-label="Decision runs"></section>
@@ -66,6 +70,49 @@
         <span>Decision desk &nbsp; / &nbsp; Local research workspace</span><span id="jobs"></span>
       </footer>
     </main>
+    <dialog id="automation" aria-labelledby="autoTitle">
+      <form id="autoForm">
+        <div class="autoHead"><h2 id="autoTitle">Automation</h2>
+          <button id="closeAutomation" type="button" aria-label="Close automation">×</button>
+        </div>
+        <div class="autoBody">
+          <label>Check for new documents
+            <select id="monitor">
+              <option value="0">Manual · Sync now only</option>
+              <option value="60">Every minute</option>
+              <option value="300">Every 5 minutes</option>
+              <option value="900">Every 15 minutes</option>
+              <option value="1800">Every 30 minutes</option>
+              <option value="3600">Every hour</option>
+            </select>
+          </label>
+          <label class="autoCheck"><input type="checkbox" id="autoCities">Include new Collection municipalities</label>
+          <p>Sync adds approved municipalities and keeps those already included. Leave the Desk server running for scheduled checks.</p>
+          <hr>
+          <label class="autoCheck"><input type="checkbox" id="autoRun">Automatically process new documents</label>
+          <p id="autoNote"></p>
+          <div id="autoOptions" hidden>
+            <p>Hebrew decisions · API · GPT-6.2 Sol Low. One eligible original at a time across all included municipalities. Results stay in Process for review.</p>
+            <div class="autoPair">
+              <label>Daily limit (USD)<input type="number" min="1" max="100000" step="0.01" id="autoLimit" placeholder="Set a limit"></label>
+              <label>Start new runs<select id="autoSchedule"><option value="now">After sync</option><option value="hours">During set hours</option></select></label>
+            </div>
+            <div class="autoPair" id="autoWindow" hidden>
+              <label>From<input type="time" id="autoStart"></label>
+              <label>Until<input type="time" id="autoEnd"></label>
+            </div>
+            <p>Local time. A run can finish outside the window. Manual batches have separate budgets. New runs need at least $1 available.</p>
+            <label>Project API key<input type="password" id="autoKey" placeholder="sk-…" autocomplete="off"></label>
+            <p>Access lasts until you turn processing off or restart the server. Closing this tab leaves automation running.</p>
+            <label class="autoCheck"><input type="checkbox" id="autoConsent">I authorize sending municipal pages and text to OpenAI, counting tokens and paying for automatic runs within this daily limit.</label>
+          </div>
+          <p id="autoUsage"></p>
+          <p id="autoError" role="alert" hidden></p>
+        </div>
+        <div class="autoFoot"><button type="button" id="autoCancel">Cancel</button>
+          <button class="primary" id="autoSave">Save settings</button></div>
+      </form>
+    </dialog>
     <dialog id="drawer" aria-labelledby="docTitle"></dialog>
     <dialog id="batchDialog" aria-labelledby="batchDialogTitle"></dialog>
     <div id="toast" role="status" hidden></div>

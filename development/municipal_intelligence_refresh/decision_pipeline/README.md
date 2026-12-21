@@ -1,6 +1,16 @@
 # Decision desk
 
-Open [Process](http://127.0.0.1:8786/#process) to run batches or [Documents](http://127.0.0.1:8786/) to inspect individual sources. If the desk is stopped, double-click [start.command](start.command). The service listens on this Mac only. Leave it running to check the catalogue for changes every five minutes. **Sync now** forces a comparison. Stop the launcher with Control-C.
+Open [Process](http://127.0.0.1:8786/#process) to run batches or [Documents](http://127.0.0.1:8786/) to inspect individual sources. If the desk is stopped, double-click [start.command](start.command). The service listens on this Mac only. Leave it running for scheduled checks. The default is every five minutes. **Sync now** forces a comparison. Stop the launcher with Control-C.
+
+## Automation
+
+Open **Automation** in **Documents** or **Process**. Choose manual sync or checks every 1, 5, 15, 30 or 60 minutes. **Include new Collection municipalities** adds approved authorities on sync. Turning this off keeps existing selections. Manual mode waits for **Sync now**, including after a restart with an existing queue.
+
+Automatic processing is off by default. Set the daily USD limit, choose when new runs can start, and confirm the API key and charges. The Desk records hashes of originals already in the entire catalogue, including unselected municipalities. Only new eligible originals enter automatic Hebrew API batches, one at a time. Existing documents, other stages and retries remain available through manual processing. **Sync now** can trigger paid work when enabled. Find automatic batches under **Process → Results**.
+
+Start windows use the Mac's clock, can cross midnight and do not interrupt a document in progress. The daily cap counts automatic requests by submission day. New batches need at least $1 remaining. Unsettled reservations block new starts. Manual batches and Collection Desk have separate limits. A failed automatic run pauses new starts for inspection.
+
+Closing the browser leaves the scheduler running. A server restart or **Pause all** requires fresh confirmation to continue automatic starts, keeping pending arrivals. Paused batches require an explicit resume in **Work**. Turning automatic processing off pauses current work at the next safe step. Turning it back on takes a new snapshot and skips the backlog.
 
 ## Run a batch
 
@@ -8,7 +18,7 @@ Open [Process](http://127.0.0.1:8786/#process) to run batches or [Documents](htt
 2. Search **Municipalities** by English or Hebrew name or authority code. **Select all** selects the current matches. Use **Save or reuse settings** for named setups in this browser. The tab also restores your last valid form. Keys are never saved.
 3. Under **Documents**, enter years or topics if needed. Expand **Types** to choose a Collection Desk coverage target. Use **Sources, dates and exclusions** for priority, file format, undated files and excluded phrases.
 4. Choose the operation. **Prepare pages** runs locally. Choose **Full decision cycle** for reviewed decisions. For model work, expand **Models & reasoning** to set the service, model and effort for each role. **Limits** controls files per municipality and pages per file. **All** removes the corresponding limit.
-5. The count updates automatically. **Preview batch** shows scope, sample files, models and any API budget. Only **Start batch** starts work. The server checks that the selection is still current. New arrivals belong to a later batch.
+5. The count updates automatically. **Preview batch** shows scope, sample files, models and any API budget. Select **Start batch** to run this manual selection. The server checks that the selection is still current. New arrivals belong to a later batch.
 
 ## Follow progress and inspect results
 
@@ -44,7 +54,7 @@ inspect the original. A locator alone cannot support a finding.
 
 ### Matching Collection Desk
 
-In **Work queue**, select **Include Collection municipalities** to add approved Collection Desk authorities to this workspace. Future syncs retain the selection. Sync starts no model work. Then use **Process → New batch** and choose **Hebrew decisions · API** or **Hebrew decisions · Direct Codex**.
+In **Work queue**, select **Include Collection municipalities** to add approved Collection Desk authorities to this workspace. Future syncs retain the selection. With automation off, sync starts no model work. Then use **Process → New batch** and choose **Hebrew decisions · API** or **Hebrew decisions · Direct Codex**.
 
 Collection approval permits storage. A separate review grant allows the Desk to check the municipal issuer, date and date role against original pages in Hebrew. The reader does not see the proposed date. Only a confirmed match can proceed to independent extraction. **Process → Results** shows the check and its source page. Archive-only records remain restricted across aliases for the same municipality and original. The Desk checks live permissions again during processing.
 
@@ -128,7 +138,7 @@ A claim becomes overdue after an hour. Confirm the worker has stopped before usi
 ## Files and limits
 
 - The read-only [catalogue](../../../municipal_data/database/corpus.sqlite3) and [revision 29](../protocol_research/revision-29/research.sqlite3) supply the originals and prior research. The initial scope contains 29 municipalities, excluding Ramla. Exact byte matches within a municipality share a queue entry. Metadata and aliases remain separate.
-- For an authorized expansion, use `pipeline.py sync --collection-authorities` with the Decision Desk interpreter and the intended queue. This imports the current set of approved collection authorities into that queue’s scope. The ledger, catalogue and collection scope must agree on name and code, and the scope must say `collect`. Existing city IDs stay unchanged. Later syncs keep this selection and stop if a selected authority loses its binding. Adding future authorities requires the explicit option again. Expansion can bring existing archive records into the queue. It starts no model jobs and grants no translation, coverage or extraction approval.
+- For an authorized expansion, use `pipeline.py sync --collection-authorities` with the Decision Desk interpreter and the intended queue. This imports the current set of approved collection authorities into that queue’s scope. The ledger, catalogue and collection scope must agree on name and code, and the scope must say `collect`. Existing city IDs stay unchanged. Later syncs keep this selection and stop if a selected authority loses its binding. Use the explicit option again or enable automatic inclusion for future authorities. Expansion can bring existing archive records into the queue. It starts no model jobs and grants no translation, coverage or extraction approval.
 - The live [queue database](../../../runs/municipal_decisions/desk.sqlite3), page bundles and assignment packets live under [runs/municipal_decisions](../../../runs/municipal_decisions/). Keep these together when backing up. Stop the desk and let any active CLI writers finish before copying. The delivery ZIP excludes the large queue database. It contains the example and code, and requires the original project data to operate.
 - The development environment uses Python with PyMuPDF, LibreOffice for Office files, Node and global Playwright Chromium for offline HTML and text. The renderer runs one conversion at a time. Unavailable converters, password protection or unsupported formats create holds. There is no separate OCR repair step.
 - [Field notes](../protocol_research/field-notes/municipal-protocols.md), [English workflow](../../../docs/semantic_extraction_workflow.md) and [outcome rules](taxonomy.json) explain the evidence requirements. The local taxonomy is pinned. Change the rule version when the interpretation contract changes.

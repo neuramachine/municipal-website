@@ -67,7 +67,7 @@ def summary(job, costs):
     seen = {row["document"] for rows in costs.values() for row in rows}
     if here:
         seen.add(here["doc"])
-    return dict(id=job["id"], state=job["state"], stage=job["stage"], note=job["note"],
+    return dict(id=job["id"], automatic=bool(job.get("automatic")), state=job["state"], stage=job["stage"], note=job["note"],
                 mode=spec["mode"], budget=spec["budget"], started=job["started"], elapsed=elapsed,
                 total=len(docs), done=len(job["finished"]), counts=counts, attempted=len(seen),
                 current=here.get("title"), cities=list(dict.fromkeys(d["source"]["municipality"] for d in docs)),
