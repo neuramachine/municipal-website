@@ -11,6 +11,61 @@ assert(base.port && base.port !== '8786')
 const shot = async (p, file) => {
   if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, file + '.png') })
 }
+// Use a real catalogue match and its preview. Never authorize a paid request.
+async function singleOriginal(browser, width) {
+  const p = await browser.newPage({ viewport: { width, height: 850 } })
+  p.setDefaultTimeout(10000)
+  const errors = []
+  p.on('pageerror', e => errors.push(e.message))
+  let mismatch = false
+  await p.route('**/api/**', async route => {
+    const req = route.request()
+    if (req.method() === 'GET') return route.continue()
+    if (!req.url().endsWith('/api/batch-preview')) {
+      errors.push(req.url())
+      return route.abort()
+    }
+    if (!mismatch) return route.continue()
+    const response = await route.fetch()
+    const json = await response.json()
+    json.cities[0].sample[0].key = 'another-original'
+    return route.fulfill({ json })
+  })
+  await p.goto(base + '#process')
+  await p.click('#chooseApi')
+  await p.fill('#budget', '3')
+  await p.fill('[name=topics]', 'saved filter')
+  await p.click('[data-view=queue]')
+  // Unclassified incoming PDF, independent of archive-only records.
+  const id = 'doc-0c92b4c677a89a776a02'
+  await p.fill('#q', id)
+  await p.locator('button.line.queue', { hasText: id }).click()
+  await p.click('#extractOne')
+  await p.waitForSelector('#previewRun:enabled')
+  assert(await p.isHidden('#cityPicker'))
+  assert.equal(await p.inputValue('#budget'), '3')
+  assert.equal(await p.inputValue('[name=mode]'), 'hebrew_api')
+  assert.equal(await p.inputValue('[name=topics]'), id)
+  assert.match(await p.innerText('#countMessage'), /1 file · 1 page/)
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await p.click('#previewRun')
+  assert((await p.innerText('#batchDialog')).includes(id))
+  assert.equal(await p.locator('.previewCities [data-key]').count(), 1)
+  assert(!await p.isChecked('#modelsOK'))
+  assert(!await p.isChecked('#chargeOK'))
+  await p.keyboard.press('Escape')
+  mismatch = true
+  await p.fill('#budget', '2')
+  await p.getByText(/No other document will be selected/).waitFor()
+  assert(await p.isDisabled('#previewRun'))
+  await p.click('[data-cmd=batchSetup]')
+  assert(await p.isVisible('#cityPicker'))
+  assert.equal(await p.inputValue('[name=topics]'), 'saved filter')
+  assert.equal(await p.inputValue('#budget'), '3')
+  assert.deepEqual(errors, [])
+  await p.close()
+  console.log(width + 'px · original preview, mismatched source, consent and restored setup passed')
+}
 async function check(browser, width) {
   const p = await browser.newPage({ viewport: { width, height: width > 500 ? 1000 : 844 } })
   const errors = [],
@@ -198,7 +253,7 @@ async function check(browser, width) {
   await p.click('[data-h-tab=activity]')
   assert.equal(await p.locator('.hEvent').count(), 36)
   await fit()
-  await p.click('#showSetup')
+  await p.click('nav [data-view=process]')
   await p.fill('#citySearch', 'Ramat Gan')
   await p.click('#selectAll')
   await p.selectOption('[name=mode]', 'hebrew_direct')
@@ -442,7 +497,10 @@ async function simulatedWork(browser) {
 ;(async () => {
   const browser = await chromium.launch()
   try {
-    for (const width of [1380, 390]) await check(browser, width)
+    for (const width of [1380, 390]) {
+      await check(browser, width)
+      await singleOriginal(browser, width)
+    }
     await simulatedWork(browser)
   } finally {
     await browser.close()

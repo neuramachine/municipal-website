@@ -78,41 +78,42 @@ async function readOnly(browser, width) {
   assert(await p.isVisible('#workers'))
   await fit(p)
   await p.click('#showResults')
-  await p.waitForSelector('#historyPanel:visible, .decisionRow:visible')
-  if (await p.isVisible('#resultsPanel')) {
-    const result = p.locator('.decisionRow').first()
-    const firstId = await result.getAttribute('data-record')
-    if (await p.isVisible('#resultPager button:last-child')) {
-      await p.click('#resultPager button:last-child')
-      await p.waitForFunction(
-        (id) => document.querySelector('.decisionRow')?.dataset.record !== id,
-        firstId,
-      )
-      await p.click('#resultPager button:first-child')
-      await p.waitForFunction(
-        (id) => document.querySelector('.decisionRow')?.dataset.record === id,
-        firstId,
-      )
-    }
-    const entries = await (await p.request.get(base.href + 'api/list?view=decisions')).json()
-    const { city, code } = entries.rows[0]
-    await p.selectOption('#registerCity', city)
-    await p.selectOption('#registerOutcome', code)
-    const filtered = await (
-      await p.request.get(base.href + 'api/list?view=decisions&' + new URLSearchParams({ city, code }))
-    ).json()
-    await p.waitForFunction(
-      (expected) =>
-        Array.from(document.querySelectorAll('.decisionRow'), (r) => r.dataset.record).join() === expected,
-      filtered.rows.map((r) => r.id).join(),
-    )
-    await p.fill('#registerQuery', 'no-such-decision-for-ui-check')
-    await p.waitForSelector('#resultFeed .nothing')
-    await p.fill('#registerQuery', '')
-    await result.click()
-    await p.waitForSelector('#drawer .entry.focus')
-    await p.click('#dismiss')
+  await p.waitForSelector('#candidateHistory:visible')
+  assert.equal(new URL(p.url()).hash, '#results')
+  assert(await p.isHidden('#resultsPanel'))
+  await p.reload()
+  await p.waitForSelector('#candidateHistory:visible')
+  assert.equal(await p.getAttribute('#showResults', 'aria-current'), 'true')
+  // Register search, filters, paging and source links now have one home.
+  await p.click('#candidateHistory [data-cmd=register]')
+  await p.waitForSelector('button.line.decisions')
+  const result = p.locator('button.line.decisions').first()
+  const firstTitle = await result.innerText()
+  if (await p.isEnabled('#next')) {
+    await p.click('#next')
+    await p.waitForFunction(() => document.querySelector('#range').textContent.startsWith('26'))
+    assert.notEqual(await result.innerText(), firstTitle)
+    await p.click('#prev')
+    await p.waitForFunction(() => document.querySelector('#range').textContent.startsWith('1'))
+    assert.equal(await result.innerText(), firstTitle)
   }
+  const entries = await (await p.request.get(base.href + 'api/list?view=decisions')).json()
+  const { city, code } = entries.rows[0]
+  await p.selectOption('#city', city)
+  await p.selectOption('#code', code)
+  const filtered = await (
+    await p.request.get(base.href + 'api/list?view=decisions&' + new URLSearchParams({ city, code }))
+  ).json()
+  await p.waitForFunction((total) => document.querySelector('#count').textContent === total + ' outcomes', filtered.total.toLocaleString('en-US'))
+  assert.deepEqual(await p.locator('button.line.decisions b').allTextContents(), filtered.rows.map(r => r.label))
+  await p.fill('#q', 'no-such-decision-for-ui-check')
+  await p.waitForSelector('#rows .empty')
+  await p.fill('#q', '')
+  await result.click()
+  await p.waitForSelector('#drawer .entry.focus')
+  await p.click('#dismiss')
+  await p.click('nav [data-view=process]')
+  await p.waitForSelector('#runForm:visible')
   await p.click('#showReview')
   await p.waitForFunction(() => document.querySelector('#batchDialogTitle')?.textContent.includes('('))
   const queue = await (await p.request.get(base.href + 'api/list?view=queue&group=Review')).json()
@@ -152,7 +153,7 @@ async function readOnly(browser, width) {
   await p.selectOption('#cityFilter', 'selected')
   assert.equal(await p.locator('#cityList input').count(), 1)
   await p.click('#showResults')
-  await p.click('#showSetup')
+  await p.click('nav [data-view=process]')
   assert.equal(await p.locator('#cityList input:checked').count(), 1)
   await p.click('#limits summary')
   await p.click('#moreScope summary')

@@ -8,6 +8,7 @@ const esc = (x) =>
   )
 const icons = {
   queue: 'M4 4h16v16H4z M4 9h16M9 9v11',
+  results: 'M4 4h16v16H4z M8 9h8m-8 5h5',
   process: 'M5 4l14 8-14 8z',
   decisions: 'M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6',
   issues: 'M12 9v4m0 3v.2M10.5 4L2 19a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1L13.5 4a1.8 1.8 0 0 0-3 0Z',
@@ -63,7 +64,7 @@ const select = (id, name, obj) =>
 const json = (data) => '<pre>' + esc(JSON.stringify(data, null, 2)) + '</pre>'
 const drawer = $('#drawer')
 let info,
-  view = ['#decisions', '#issues','#process'].includes(location.hash) ? location.hash.slice(1) : 'queue',
+  view = location.hash === '#results' ? 'process' : route(),
   group = '',
   offset = 0,
   current,
@@ -110,31 +111,59 @@ async function busy(el, task) {
     el.disabled = false
   }
 }
+function route() {
+  return ['#decisions', '#issues', '#process', '#results'].includes(location.hash)
+    ? location.hash.slice(1) : 'queue'
+}
+function navigate(tab, source = null) {
+  if (!info) return
+  view = tab === 'results' ? 'process' : tab
+  history.replaceState(null, '', tab === 'queue' ? '/' : '/#' + tab)
+  if (view === 'process') window.processDesk.navigate(tab === 'results' ? 'results' : 'setup', source)
+  group = ''
+  $('#q').value = ''
+  $('#city').value = ''
+  $('#filterToggle').setAttribute('aria-expanded', 'false')
+  filtersVersion = ''
+  redraw()
+  load(true)
+  window.scrollTo(0, 0)
+}
 for (const b of $$('nav button')) {
   b.insertAdjacentHTML('afterbegin', icon(b.dataset.view))
-  b.onclick = () => {
-    if(!info)return
-    view = b.dataset.view
-    history.replaceState(null, '', view === 'queue' ? '/' : '#' + view)
-    group = ''
-    $('#q').value = ''
-    $('#city').value = ''
-    filtersVersion = ''
-    redraw()
-    load(true)
-  }
+  b.onclick = () => navigate(b.dataset.view)
+}
+$('#filterToggle').onclick = () => {
+  const toggle = $('#filterToggle')
+  toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'))
+  showFilters()
+}
+function showFilters() {
+  const toggle = $('#filterToggle')
+  const expanded = toggle.getAttribute('aria-expanded') === 'true'
+  toggle.hidden = view !== 'queue'
+  $('#stages').hidden = view !== 'queue' || !expanded
+  $('#filters').hidden = view === 'queue' && !expanded
+  const active = $$('#filters select').filter(el => el.value).length + Number(!!group)
+  toggle.textContent = 'Filters' + (active ? ' (' + active + ')' : '')
+}
+function markView(tab) {
+  for (const b of $$('nav button')) b.setAttribute('aria-current', String(b.dataset.view === tab))
+  $('#showResults').setAttribute('aria-pressed', String(tab === 'results'))
+  $('title').textContent = 'Decision desk · ' + $('nav [data-view="' + tab + '"]').textContent.trim()
 }
 $('#search').insertAdjacentHTML('afterbegin', icon('search'))
 $('#sync').insertAdjacentHTML('afterbegin', icon('sync'))
 function redraw() {
   const cnt = Object.values(info.issues).reduce((a, b) => a + b, 0)
   $('#issuesCount').textContent = num(cnt)
-  $('title').textContent = 'Decision desk · ' + prettify(view)
+  const results = view === 'process' && location.hash === '#results'
+  markView(results ? 'results' : view)
   $('#title').textContent = {
-    queue: 'Work queue',
+    queue: 'Documents',
     issues: 'Issues & gaps',
     decisions: 'Decision register',
-    process: 'Decision runs',
+    process: results ? 'Results' : 'Process documents',
   }[view]
   $('#intro').textContent = {
     queue:
@@ -152,12 +181,12 @@ function redraw() {
   }[view]
   $('#stamp').textContent = 'Last sync ' + stamp(info.last_sync.at)
   $('#stamp').title = 'Last checked ' + stamp(info.watch.checked || info.last_sync.at)
-  $('#autoBar').hidden = !['queue', 'process'].includes(view)
+  $('#autoBar').hidden = results || !['queue', 'process'].includes(view)
   const a = info.automation
   const minutes = info.watch.interval / 60
   const cadence = minutes ? 'Checks every ' + (minutes === 1 ? 'minute' : minutes + ' min') : 'Manual sync'
   $('#autoStatus').textContent = a ? cadence + ' · ' +
-    (a.enabled ? (a.armed ? 'Automatic processing on' : 'Processing paused') + ' · ' + a.note : 'Automatic processing off')
+    (a.enabled ? (a.armed ? 'Automatic processing on' : 'Processing paused') + ' · ' + a.note : 'Auto processing off')
     : 'Restart the Desk server to configure automation.'
   $('#jobs').textContent =
     info.open_jobs.length +
@@ -168,13 +197,12 @@ function redraw() {
   $('.live').classList.toggle('offline', !!info.watch.error)
   $('#warning').hidden = !info.watch.error
   $('#warning').textContent = info.watch.error
-  for (const b of $$('nav button')) b.setAttribute('aria-current', String(b.dataset.view === view))
   const isProcess=view==='process'
   $('#includeCollection').hidden = view !== 'queue' || info.collectionScope
   document.body.classList.toggle('processing',isProcess)
   $('#batchDesk').hidden=!isProcess
   $('.sheet').hidden=isProcess
-  $('#stages').hidden=isProcess
+  $('#stages').hidden = true
   if(isProcess){window.processDesk.show();return}
   window.processDesk.hide()
   const stageBar = $('#stages')
@@ -323,6 +351,7 @@ function cells(r) {
 }
 async function load(reset = false) {
   if(view==='process'){seq++;return}
+  showFilters()
   if (reset) offset = 0
   const n = ++seq,
     query = { view, offset, q: $('#q').value, city: $('#city').value, group }
@@ -603,11 +632,11 @@ function worker(d) {
       '</button><small>Creates local review files</small></div>'
   else if (d.command)
     action =
-      '<p>Use a unique worker ID. Independent reviewers must work in a separate, blind context.</p><div class="flex"><input id="actor" aria-label="Worker ID" placeholder="Worker ID" maxlength="64"><button id="copy" class="primary">' +
+      '<details id="manualClaim"><summary>Manual assignment</summary><p>Use a unique worker ID. Independent reviewers must work in a separate, blind context.</p><div class="flex"><input id="actor" aria-label="Worker ID" placeholder="Worker ID" maxlength="64"><button id="copy" class="primary">' +
       icon('copy') +
       'Copy claim</button></div><pre id="command">' +
       esc(d.command) +
-      ' WORKER_ID</pre>'
+      ' WORKER_ID</pre></details>'
   else if (d.jobs.length)
     action =
       '<p>Assigned to ' +
@@ -670,6 +699,10 @@ async function openSource(key, focus = '', n = 1) {
     const d = await api('source', { key })
     if (id !== requestSeq) return
     current = d
+    // New arrivals have no classification yet. The batch preview checks the live permissions.
+    const canExtract = view === 'queue' && d.active && d.doc && !d.sealed && d.kind !== 'archive_context' &&
+      !d.batch?.length && !d.jobs.length && !d.issues.some(i => i.blocking && !i.closed) &&
+      ['pdf', 'png', 'jpg', 'jpeg', 'tif', 'tiff', 'bmp'].includes(d.format)
     const canPreview = d.active && !d.sealed && (d.manifest || d.format === 'pdf')
     const link = /^https?:\/\//i.test(d.url)
       ? '<a target="_blank" rel="noopener noreferrer" href="' +
@@ -709,11 +742,12 @@ async function openSource(key, focus = '', n = 1) {
       ((d.physical || d.indexed) === 1 ? '' : 's') +
       (d.physical && d.physical !== d.indexed ? ' · ' + num(d.indexed) + ' indexed' : '') +
       '</div>' +
-      '<div class="sub">Collection Desk coverage · ' +
-      (d.coverage.map(c => esc(c.label + ' · ' + c.years.join(', ') + ' · ' + c.source)).join('<br>') ||
-        (d.sealed ? 'Sealed original' : 'No recorded target')) + '</div>' +
+      (d.coverage.length ? '<div class="sub">Collection Desk coverage · ' +
+        d.coverage.map(c => esc(c.label + ' · ' + c.years.join(', ') + ' · ' + c.source)).join('<br>') + '</div>'
+        : d.sealed ? '<div class="notice">Sealed original</div>' : '') +
       (d.archiveRole ? '<div class="sub">Archive description · ' + esc(d.archiveRole) + '</div>' : '') +
       '<div class="actions">' +
+      (canExtract ? '<button id="extractOne" class="primary">Extract decisions</button>' : '') +
       (canPreview ? '<button id="jump">' + icon('file') + 'View pages</button>' : '') +
       (d.active ? '<button id="log">' + icon('add') + 'Log issue</button>' : '') +
       (d.active &&
@@ -804,6 +838,10 @@ async function openSource(key, focus = '', n = 1) {
     if (!drawer.open) drawer.showModal()
     drawer.scrollTop = 0
     $('#dismiss').onclick = () => drawer.close()
+    if (canExtract) $('#extractOne').onclick = () => {
+      drawer.close()
+      navigate('process', d)
+    }
     if (canPreview) {
       $('#jump').onclick = () => showPage(n)
       $('#evidence').ontoggle = () => {
@@ -950,8 +988,7 @@ drawer.onclose = () => {
   current = null
 }
 window.addEventListener('hashchange', () => {
-  const tab = ['#decisions', '#issues','#process'].includes(location.hash) ? location.hash.slice(1) : 'queue'
-  if (info && tab !== view) document.querySelector('[data-view="' + tab + '"]').click()
+  if (info) navigate(route())
 })
 update()
 setInterval(() => {

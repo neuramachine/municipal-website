@@ -1,13 +1,20 @@
+.pilotLink {
+  padding: 14px var(--pad);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+.hReviewNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
 #candidateHistory {
   margin-bottom: 18px;
 }
 #candidateHistory .runCard {
   padding: 14px var(--pad);
-}
-#candidateHistory > details > summary {
-  padding: 14px var(--pad);
-  border-top: 1px solid var(--line);
-  color: var(--teal);
 }
 #candidateDetail,
 #candidateHistory,

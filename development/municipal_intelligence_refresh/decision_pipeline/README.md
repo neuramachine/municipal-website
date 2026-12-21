@@ -2,30 +2,36 @@
 
 Open [Process](http://127.0.0.1:8786/#process) to run batches or [Documents](http://127.0.0.1:8786/) to inspect individual sources. If the desk is stopped, double-click [start.command](start.command). The service listens on this Mac only. Leave it running for scheduled checks. The default is every five minutes. **Sync now** forces a comparison. Stop the launcher with Control-C.
 
+## Extract from one document
+
+Open **Documents** and search by title or ID. Select a PDF or image, then **Extract decisions**. Check the original, edit the USD spending limit if needed, and choose **Preview extraction**. The Desk checks eligibility and shows the file, page count and estimated cost. Only **Start extraction** submits the confirmed request. **Choose other files** restores the previous batch setup.
+
+Open [Results](http://127.0.0.1:8786/#results) for saved Hebrew results in this workspace. Search within a result by Hebrew text, amount or ID. Use a page link to see the evidence and **See why** to inspect a held detail when available. [Register](http://127.0.0.1:8786/#decisions) contains reviewed outcomes from the separate register workflow.
+
 ## Automation
 
 Open **Automation** in **Documents** or **Process**. Choose manual sync or checks every 1, 5, 15, 30 or 60 minutes. **Include new Collection municipalities** adds approved authorities on sync. Turning this off keeps existing selections. Manual mode waits for **Sync now**, including after a restart with an existing queue.
 
-Automatic processing is off by default. Set the daily USD limit, choose when new runs can start, and confirm the API key and charges. The Desk records hashes of originals already in the entire catalogue, including unselected municipalities. Only new eligible originals enter automatic Hebrew API batches, one at a time. Existing documents, other stages and retries remain available through manual processing. **Sync now** can trigger paid work when enabled. Find automatic batches under **Process → Results**.
+Automatic processing is off by default. Set the daily USD limit, choose when new runs can start, and confirm the API key and charges. The Desk records hashes of originals already in the entire catalogue, including unselected municipalities. Only new eligible originals enter automatic Hebrew API batches, one at a time. Existing documents, other stages and retries remain available through manual processing. **Sync now** can trigger paid work when enabled. Find automatic batches under **Results**.
 
 Start windows use the Mac's clock, can cross midnight and do not interrupt a document in progress. The daily cap counts automatic requests by submission day. New batches need at least $1 remaining. Unsettled reservations block new starts. Manual batches and Collection Desk have separate limits. A failed automatic run pauses new starts for inspection.
 
-Closing the browser leaves the scheduler running. A server restart or **Pause all** requires fresh confirmation to continue automatic starts, keeping pending arrivals. Paused batches require an explicit resume in **Work**. Turning automatic processing off pauses current work at the next safe step. Turning it back on takes a new snapshot and skips the backlog.
+Closing the browser leaves the scheduler running. A server restart or **Pause all** requires fresh confirmation to continue automatic starts, keeping pending arrivals. Paused batches require an explicit resume in **Process → Activity**. Turning automatic processing off pauses current work at the next safe step. Turning it back on takes a new snapshot and skips the backlog.
 
 ## Run a batch
 
-1. Open **+ New batch**. A fresh tab shows setup when idle and **Work** when a batch is active or paused. The tab remembers which view you last opened.
+1. Open **Process → New batch** and choose a task. **Prepare pages** is the local default. Choose **Hebrew decisions · API** for Hebrew extraction and set the spending limit. Direct Codex and paired comparison are also available.
 2. Search **Municipalities** by English or Hebrew name or authority code. **Select all** selects the current matches. Use **Save or reuse settings** for named setups in this browser. The tab also restores your last valid form. Keys are never saved.
-3. Under **Documents**, enter years or topics if needed. Expand **Types** to choose a Collection Desk coverage target. Use **Sources, dates and exclusions** for priority, file format, undated files and excluded phrases.
-4. Choose the operation. **Prepare pages** runs locally. Choose **Full decision cycle** for reviewed decisions. For model work, expand **Models & reasoning** to set the service, model and effort for each role. **Limits** controls files per municipality and pages per file. **All** removes the corresponding limit.
+3. Under **Documents**, enter years or topics if needed. Expand **Coverage** to choose a Collection Desk coverage target. Use **File type and other filters** for priority, file format, undated files and excluded phrases.
+4. Check **Limits** for files per municipality and pages per file. **All** removes the corresponding limit. For register tasks, expand **Models & reasoning** to choose the service, model and effort for each role.
 5. The count updates automatically. **Preview batch** shows scope, sample files, models and any API budget. Select **Start batch** to run this manual selection. The server checks that the selection is still current. New arrivals belong to a later batch.
 
 ## Follow progress and inspect results
 
-- **Work** lists active and paused batches. Use **Details** for settings and controls. **Usage & settings** shows model usage and sets parallel municipalities from 1 to 8. **Pause all** lets current steps finish before pausing. Resume per batch or municipality. **Stop** releases unfinished work and keeps saved results.
-- **Results** lists runs by municipality. Filter by batch or status, or search for a municipality. The operation name opens the whole batch. **Use settings** copies a selection without starting work. Before the first batch, Results shows searchable reviewed decisions from the existing register.
+- **Process → Activity** lists active and paused batches. Use **Details** for settings and controls. **Usage & settings** shows model usage and sets parallel municipalities from 1 to 8. **Pause all** lets current steps finish before pausing. Resume per batch or municipality. **Stop** releases unfinished work and keeps saved results.
+- **Results** lists Hebrew runs and register batches separately. Open **View results** for the decisions or **Costs and activity** for usage. Filter register batches by municipality, batch or status. **Use settings** copies a selection without starting work.
 - After starting a full cycle, **Decisions** opens automatically. Results update as each document completes review and any required edition check. Open a decision to see its evidence. Other stages open **Documents**. Click a title for its source and issues, **Text** for page text and validated English, or **Readings** for saved passes, including provisional drafts. **Activity** shows steps and usage.
-- **Review** opens the document queue for translation checks, decision checks, disagreements and edition comparisons. Switch to **On hold** or **With open issues** to inspect gaps. Viewing a document leaves its review status unchanged.
+- **Process → Review queue** opens the document queue for translation checks, decision checks, disagreements and edition comparisons. Switch to **On hold** or **With open issues** to inspect gaps. Viewing a document leaves its review status unchanged.
 
 | Stage | Where the run stops |
 | --- | --- |
@@ -34,7 +40,7 @@ Closing the browser leaves the scheduler running. A server restart or **Pause al
 | Validated translation | Independent Codex translation check and resolution of disagreements. Original proceedings can then enter extraction. |
 | Full decision cycle | Continue from the current stage through source review, extraction and independent review of outcomes. Unresolved evidence and edition comparisons stay visible for supervised work. |
 
-Finished files count progress through the selected stage. The **Decisions** register includes reviewed referrals and reports as well as votes. The controls do not publish anything.
+Finished files count progress through the selected stage. The **Register** tab includes reviewed referrals and reports as well as votes. The controls do not publish anything.
 
 ### Hebrew decision candidates
 
@@ -46,7 +52,7 @@ show completed requests, page coverage and interruptions. Unverified readings
 stay private. API spending and signed-in credits have separate controls.
 This workflow leaves the operational register and translation queue unchanged.
 
-In **Process → Results**, the OCR line above **Scan evidence** counts
+In **Results**, the OCR line above **Scan evidence** counts
 reused, newly read and unavailable pages for a document. Additional OCR
 API cost excludes prior Collection checks and the separate cost of decision
 extraction. Paired readers share the same page locations. Open a detail to
@@ -54,13 +60,13 @@ inspect the original. A locator alone cannot support a finding.
 
 ### Matching Collection Desk
 
-In **Work queue**, select **Include Collection municipalities** to add approved Collection Desk authorities to this workspace. Future syncs retain the selection. With automation off, sync starts no model work. Then use **Process → New batch** and choose **Hebrew decisions · API** or **Hebrew decisions · Direct Codex**.
+In **Documents**, select **Include Collection municipalities** to add approved Collection Desk authorities to this workspace. Future syncs retain the selection. With automation off, sync starts no model work. Then use **Process → New batch** and choose **Hebrew decisions · API** or **Hebrew decisions · Direct Codex**.
 
-Collection approval permits storage. A separate review grant allows the Desk to check the municipal issuer, date and date role against original pages in Hebrew. The reader does not see the proposed date. Only a confirmed match can proceed to independent extraction. **Process → Results** shows the check and its source page. Archive-only records remain restricted across aliases for the same municipality and original. The Desk checks live permissions again during processing.
+Collection approval permits storage. A separate review grant allows the Desk to check the municipal issuer, date and date role against original pages in Hebrew. The reader does not see the proposed date. Only a confirmed match can proceed to independent extraction. **Results** shows the check and its source page. Archive-only records remain restricted across aliases for the same municipality and original. The Desk checks live permissions again during processing.
 
 Hebrew candidates stay outside the operational register. The register retains its verified English workflow. Paired comparisons still exclude managed originals because their reference reader runs before the candidates. Historical approvals retain their original contracts.
 
-**Coverage target** in New batch and the work queue uses Collection Desk’s seven targets. Choose **All eligible years** to include sources without a recorded target. Totals under a target cover all municipalities and stages. The batch count applies your settings. Files with more than one target can match each one. For example, December minutes can cover the next budget year. Select council minutes to filter by meeting year or council budget adoption to filter by fiscal year.
+**Coverage target** in **Process → Coverage** and **Documents → Filters** uses Collection Desk’s seven targets. Choose **All eligible years** to include sources without a recorded target. Totals under a target cover all municipalities and stages. The batch count applies your settings. Files with more than one target can match each one. For example, December minutes can cover the next budget year. Select council minutes to filter by meeting year or council budget adoption to filter by fiscal year.
 
 Sync reads the stored Collection Desk review and its verified coverage. For older imports it also accepts the checked planning and programme inventory behind Collection Desk’s coverage table and source-reviewed held council records with matching receipts. A newer review takes precedence, including an empty target list. Archive descriptions and discovery clues never assign a target. Older saved filters remain visible until cleared. Coverage controls selection only. Sealed originals remain closed, and the decision evidence requirements are unchanged.
 
@@ -74,10 +80,10 @@ Sync reads the stored Collection Desk review and its verified coverage. For olde
 
 ## Daily work
 
-1. Open **Documents**. Select the **New** queue for arrivals or **Priority** for prior protocol leads. The seven stage totals cover the whole collection. Use the table filters to narrow the list. A discovery entry is an earlier screening result. A reviewed file can be a supporting source. Neither count measures the number of decisions.
-2. Open a source. Check the original, prepare pages and use **Copy claim** with a unique worker ID. A worker can also claim the next eligible source directly. Each claim creates a private request folder and prints the exact submit command.
+1. Open **Documents → Filters**. Select the **New** queue for arrivals or **Priority** for prior protocol leads. The seven stage totals cover the whole collection. Use the table filters to narrow the list. A discovery entry is an earlier screening result. A reviewed file can be a supporting source. Neither count measures the number of decisions.
+2. Open a source. Check the original, prepare pages and expand **Manual assignment** to use **Copy claim** with a unique worker ID. A worker can also claim the next eligible source directly. Each claim creates a private request folder and prints the exact submit command.
 3. Use **Log issue** for an uncertain reading, missing annex, reference, vote or amount. Add the page and item if known. **Block work and export** pauses that source until someone records a resolution. Closing a manual note preserves the note and its resolution. System and archive evidence gaps stay attached to their evidence.
-4. Open **Decisions** and select **New workflow**. The register includes other outcomes such as referrals and reports. Filter by **Approved** when counting approvals. Inspect the exact quote and open its source page. Check **Find references** for candidate documents. Inspect both originals before asserting a relationship.
+4. Open **Register** and select **New workflow**. The register includes other outcomes such as referrals and reports. Filter by **Approved** when counting approvals. Inspect the exact quote and open its source page. Check **Find references** for candidate documents. Inspect both originals before asserting a relationship.
 5. Check **Issues** before using the results. Follow links in both directions. Record a new lead when a later document could clarify an award, payment, correction or cancellation. A search match alone never creates a historical action.
 
 ## Operating the queue

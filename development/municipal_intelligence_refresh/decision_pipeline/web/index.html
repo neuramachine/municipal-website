@@ -17,12 +17,13 @@
       <div class="wrap">
         <div class="brand"><img src="/mark.svg" alt="" />Decision desk</div>
         <nav aria-label="Workspace">
-          <button data-view="queue">Documents</button><button data-view="process">Process</button><button data-view="decisions">Decisions</button
-          ><button data-view="issues">Issues <span id="issuesCount"></span></button>
-          <a class="desk-tab" href="http://127.0.0.1:31985/_account/desk/" title="Requires a local administrator account">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12M4 10h9M4 15h6M18 11v10m-5-5h10"/></svg>Enrichment
-          </a>
+          <button data-view="queue">Documents</button>
+          <button data-view="process">Process</button>
+          <button data-view="results" id="showResults" aria-controls="resultsDesk">Results</button>
+          <button data-view="decisions">Register</button>
+          <button data-view="issues">Issues <span id="issuesCount"></span></button>
         </nav>
+        <a class="desk-tab" href="http://127.0.0.1:31985/_account/desk/" title="Requires a local administrator account">Enrichment ↗</a>
         <div class="live">
           <i></i><span id="connection">Local database</span>
         </div>
@@ -31,7 +32,7 @@
     <main class="wrap">
       <div class="heading">
         <div>
-          <div class="deskKicker">Municipal research / Decision pipeline</div><h1 id="title">Work queue</h1>
+          <h1 id="title">Documents</h1>
           <p id="intro">Connecting to the local database…</p>
           <button id="includeCollection" class="textButton" hidden>Include Collection municipalities</button>
         </div>
@@ -45,7 +46,6 @@
       </div>
       <div id="warning" hidden role="alert"></div>
       <section id="batchDesk" hidden aria-label="Decision runs"></section>
-      <section id="stages" aria-label="Filter by workflow stage"></section>
       <div class="sheet">
         <div class="tools">
           <label id="search"
@@ -57,9 +57,11 @@
               aria-label="Search"
           /></label>
           <select id="city" aria-label="Municipality"></select>
+          <button id="filterToggle" type="button" aria-controls="filters stages" aria-expanded="false" hidden>Filters</button>
           <div id="filters"></div>
           <button id="clear" aria-label="Clear filters" title="Clear filters">Reset</button>
         </div>
+        <section id="stages" aria-label="Filter by workflow stage" hidden></section>
         <div class="summary"><strong id="count" aria-live="polite"></strong><span id="hint"></span></div>
         <section id="rows" aria-label="Results"></section>
         <div class="pager">
@@ -92,7 +94,7 @@
           <label class="autoCheck"><input type="checkbox" id="autoRun">Automatically process new documents</label>
           <p id="autoNote"></p>
           <div id="autoOptions" hidden>
-            <p>Hebrew decisions · API · GPT-6.2 Sol Low. One eligible original at a time across all included municipalities. Results stay in Process for review.</p>
+            <p>Hebrew decisions · API · GPT-6.2 Sol Low. One eligible original at a time across all included municipalities. Review saved decisions in Results.</p>
             <div class="autoPair">
               <label>Daily limit (USD)<input type="number" min="1" max="100000" step="0.01" id="autoLimit" placeholder="Set a limit"></label>
               <label>Start new runs<select id="autoSchedule"><option value="now">After sync</option><option value="hours">During set hours</option></select></label>

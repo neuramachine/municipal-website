@@ -34,7 +34,6 @@ nav {
   flex: 1;
 }
 header nav button,
-header nav .desk-tab,
 header nav button:hover:not(:disabled) {
   background: none;
   color: var(--muted);
@@ -42,8 +41,7 @@ header nav button:hover:not(:disabled) {
   white-space: nowrap;
 }
 header nav button[aria-current='true'],
-header nav button:hover:not(:disabled),
-header nav .desk-tab:hover {
+header nav button:hover:not(:disabled) {
   color: var(--teal);
   background: none;
   font-weight: 650;
@@ -75,15 +73,45 @@ header nav #issuesCount {
   color: #90550a;
   background: #fff2d9;
 }
-.deskKicker {
-  text-transform: uppercase;
-  letter-spacing: 1.55px;
-  color: var(--teal);
-  font-weight: 650;
-  font-size: 11px;
+header .desk-tab {
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  margin-left: auto;
 }
+header .desk-tab:hover { color: var(--teal); text-decoration: underline; }
+#manualClaim { border: 0; padding: 0; }
+#manualClaim summary { font-size: 13px; color: var(--teal); }
+#drawer:has(#extractOne) #prepare {
+  color: var(--teal);
+  background: white;
+  border: 1px solid var(--line);
+}
+header .live { margin-left: 0; }
+#filterToggle[aria-expanded="true"] {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: #edf7f3;
+}
+.tools:has(#filterToggle:not([hidden])) { flex-wrap: wrap; }
+#filterToggle:not([hidden]) + #filters {
+  order: 1;
+  flex-basis: 100%;
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#filterToggle + #filters select { max-width: 100%; width: 100%; }
+.sheet #stages {
+  margin: 0 0 12px;
+  border-radius: 0;
+  border-width: 1px 0;
+  box-shadow: none;
+}
+.sheet #stages button { padding-block: 8px; }
+.sheet #stages strong { font-size: 17px; }
 .heading {
-  margin: 36px 0 25px;
+  margin: 22px 0 18px;
 }
 .heading h1 {
   font-size: 34px;
@@ -186,7 +214,6 @@ header nav #issuesCount {
   margin-top: 2px;
 }
 
-.processing .deskKicker,
 .processing #intro,
 .processing footer {
   display: none;
@@ -194,6 +221,9 @@ header nav #issuesCount {
 
 .processing .heading {
   margin: 16px 0;
+}
+.processing:has(#showResults[aria-current="true"]) .heading:has(#liveCount:empty) .sync {
+  display: none;
 }
 .processing .heading > div:first-child {
   position: absolute;
@@ -255,21 +285,6 @@ header nav #issuesCount {
   font-size: 12px;
   font-weight: 500;
   color: inherit;
-}
-#showSetup {
-  padding: 8px 16px;
-  border: none;
-  background: var(--teal);
-  font-weight: 600;
-  color: white;
-}
-#showSetup[aria-pressed='true'] {
-  background: #e4edea;
-  color: var(--teal);
-}
-#showSetup:hover:not(:disabled) {
-  background: #035d55;
-  color: white;
 }
 #processTools #pauseAll {
   font-size: 13px;
@@ -522,10 +537,31 @@ header nav #issuesCount {
   font-weight: 600;
 }
 .taskOptions {
-  margin: 6px calc(-1 * var(--pad)) 0;
-  padding: 17px var(--pad) 0;
-  border-top: 1px solid var(--line);
+  padding: 15px var(--pad);
+  margin-bottom: 16px;
 }
+.taskRow, #selectedSource {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.taskRow > label {
+  width: min(40%, 370px);
+}
+.taskHelp { flex: 1; }
+#candidateOptions { width: 180px; }
+#batchDesk #candidateOptions .check { margin: 8px 0 0; }
+#selectedSource {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+#selectedSource > div { min-width: 0; overflow-wrap: anywhere; }
+#selectedSource h2 { margin-top: 5px; }
+#chooseApi { margin-top: 4px; }
 #batchDesk .taskOptions details {
   margin-top: 12px;
 }
@@ -533,12 +569,8 @@ header nav #issuesCount {
   margin: 9px 0 14px;
 }
 #batchDesk #modeHint {
-  margin-top: 14px;
-  background: #eff6f4;
-  border-radius: 10px;
-  color: #35534f;
-  font-size: 12.5px;
-  padding: 12px 14px;
+  margin: 0;
+  font-size: 14px;
 }
 .subform {
   gap: 12px;
@@ -898,6 +930,12 @@ header nav #issuesCount {
 .resultBody input {
   min-width: 0;
 }
+#batchDialog .reviewBody { gap: 12px; }
+#batchDialog .modelSummary details {
+  padding: 4px 0 0;
+  margin: 0;
+  border: 0;
+}
 .reviewBody .numbers {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -990,6 +1028,12 @@ header nav #issuesCount {
     justify-content: space-between;
     height: 42px;
   }
+  header .live:not(.offline) { display: none; }
+  .taskRow { flex-wrap: wrap; gap: 10px 12px; }
+  .taskRow > label { flex: 1 1 260px; }
+  .taskHelp { order: 2; flex-basis: 100%; }
+  #batchDesk #modeHint { font-size: 13px; }
+  #filterToggle:not([hidden]) + #filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .processing main {
     max-width: 660px;
   }
@@ -1046,7 +1090,6 @@ header nav #issuesCount {
     padding: 9px;
   }
   header nav button,
-  header nav .desk-tab,
   header nav button:hover:not(:disabled) {
     font-size: 13px;
   }
@@ -1059,56 +1102,19 @@ header nav #issuesCount {
     padding: 4px 8px;
   }
 
-  .processing .heading {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: center;
-    gap: 8px 6px;
-    margin: 10px 0 12px;
-  }
-  .processing .heading > div:first-child {
-    position: static;
-    width: auto;
-    height: auto;
-    clip-path: none;
-    grid-area: 1/1;
-  }
-  .processing .heading #title {
-    font-size: 19px;
-    margin: 0;
-    letter-spacing: -0.6px;
-  }
-  .processing .sync,
-  #processTools {
-    display: contents;
-  }
-  #pauseAll {
-    grid-area: 1/2;
-    padding-inline: 10px;
-    font-size: 12px;
-  }
-  .processing #sync {
-    grid-area: 1/3;
-  }
-  #showSetup {
-    grid-area: 2/2/3/4;
-    padding: 7px 9px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
+  .processing .heading { margin: 10px 0 13px; }
+  .processing .sync { gap: 6px; flex-wrap: wrap; }
+  #processTools { flex-wrap: wrap; gap: 6px; min-width: 0; }
+  #processTools #pauseAll { padding: 5px 9px; }
   .deskViews {
-    grid-area: 2/1;
     width: 100%;
     gap: 2px;
   }
   .deskViews button {
-    flex: 1;
+    flex: 1 0 auto;
     font-size: 12px;
     padding: 8px 4px;
     min-height: 36px;
-  }
-  .deskViews button span:not(:empty) {
-    display: none;
   }
   .processing .brand {
     font-size: 16px;
@@ -1162,17 +1168,22 @@ header nav #issuesCount {
     max-height: 165px;
   }
   #runForm :is(input, select, summary, button) {
-    scroll-margin-bottom: 138px;
+    scroll-margin-bottom: 95px;
   }
   #scopePreview {
-    grid-template-columns: minmax(0, 1fr);
-    text-align: center;
-    gap: 7px;
-    padding: 10px 12px;
-    bottom: 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 9px 10px;
+    bottom: 6px;
+    max-height: 40vh;
+    overflow: auto;
   }
+  #candidateOptions { width: 100%; }
+  #batchDesk #candidateOptions label:first-child { display: flex; align-items: center; gap: 10px; }
+  #batchDesk #candidateOptions #budget { margin: 0 0 0 auto; width: 95px; }
+  #previewRun { font-size: 13px; padding-inline: 10px; }
   #countMessage b {
-    font-size: 12px;
+    font-size: 13px;
   }
   #batchDesk #countMessage small {
     font-size: 11px;
@@ -1251,10 +1262,9 @@ header nav #issuesCount {
 }
 @media (max-width: 410px) {
   header nav {
-    gap: 7px;
+    gap: 3px;
   }
   header nav button,
-  header nav .desk-tab,
   header nav button:hover:not(:disabled) {
     font-size: 12px;
   }

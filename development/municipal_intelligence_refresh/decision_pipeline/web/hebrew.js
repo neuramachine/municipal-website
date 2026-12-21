@@ -1,5 +1,5 @@
 'use strict'
-// Candidate views live in Process. Never merge their results with the register.
+// Keep Hebrew results separate from the register.
 window.hebrewDesk = (() => {
   const names = { direct: 'Direct Codex', api: 'Responses API', evaluation: 'Independent evaluation' }
   const labels = {
@@ -43,14 +43,14 @@ window.hebrewDesk = (() => {
       : ''
   function preview(s, p) {
     return `<div class="modelSummary"><b>GPT-6.2 Sol · Low · Standard</b><p>${hint(s.mode)}</p>
-      <small>Scans use local OCR for search when available. Reviewers receive the original pages and selected enlargements.</small>
+      <small>Original pages and enlargements go to reviewers. Results stay separate from the register.</small>
       ${p.sourceReviews ? '<p>Hebrew source review · ' + num(p.sourceReviews) +
         (p.sourceReviews === 1 ? ' Collection original requires' : ' Collection originals require') +
         ' an independent issuer and date check before extraction.</p>' : ''}
       ${
         p.minimum
-          ? `<strong>Estimated API spend ${usd(p.estimateNano)} · Limit ${usd(s.budget * 1000)}</strong>
-      <small>Estimate includes three requests per page group and one per required source review, at 20k input and 8k output tokens each. Additional checks may cost more. Maximum $1 per request.</small>
+          ? `<strong>Batch limit ${usd(s.budget * 1000)} · $1 maximum per request</strong>
+      <details><summary>How the estimate works</summary><small>Three requests per page group and one per required source review, at 20k input and 8k output tokens each. Extra checks can cost more. Reservations are estimates. Local OCR helps locate evidence.</small></details>
       ${p.estimateNano > s.budget * 1000 ? '<p class="notice">The estimate exceeds the limit. The batch may stop early.</p>' : ''}`
           : ''
       }
@@ -61,7 +61,6 @@ window.hebrewDesk = (() => {
             '. Usage updates can arrive after a limit is exceeded.</small>'
           : ''
       }
-      <small>Sealed, blocked and assigned originals are excluded. Candidates stay outside the register.</small>
       ${exclusions(p.excluded)}</div>`
   }
 
@@ -93,21 +92,24 @@ window.hebrewDesk = (() => {
         ? (count ? num(count) + (count === 1 ? ' saved item' : ' saved items') : 'No saved decisions')
         : progress(r)
       return `<article class="runCard">
-        <div><h3>${r.id === 'pilot' ? mode : city}</h3><small>${r.id === 'pilot' ? city : mode}</small></div>
+        <div><h3>${city}</h3><small>${mode}${r.started ? ' · ' + stamp(r.started) : ''}</small></div>
         <div>${badge(r.state)}<small>${result}${r.total === 1 && r.current ? ' · ' + he(r.current) : ''}</small>
         ${r.note ? '<small>' + esc(r.note) + '</small>' : ''}</div>
         <div class="runButtons">${link(r, 'View results ' + icon('right'))}${link(r, 'Costs and activity', 'activity')}</div></article>`
     }
-    const pilot = runs.filter(r => r.id === 'pilot').map(card).join('')
-    return `<div class="panelHead"><h2>Extraction results</h2><small>Separate from the decision register</small></div>` +
-      current.map(card).join('') + (current.length ? fold('Earlier comparison · Saved Hebrew pilot', pilot) : pilot)
+    const pilot = runs.find(r => r.id === 'pilot')
+    return `<div class="panelHead"><h2>Hebrew results</h2>
+      <button class="textButton" data-cmd="register">Open decision register ${icon('right')}</button></div>` +
+      (current.length ? current.map(card).join('') :
+        '<div class="nothing">No Hebrew extractions in this workspace. <button class="textButton" data-cmd="setupPane">Set up a batch</button></div>') +
+      (pilot ? `<div class="pilotLink">Earlier comparison · ${link(pilot, 'Saved Hebrew pilot ' + icon('right'))}</div>` : '')
   }
   function work(runs, modes) {
     const current = runs.filter((r) => [...active, 'paused'].includes(r.state))
     const recent = runs.find((r) => r.id !== 'pilot')
     if (!current.length && recent)
       return `<article class="workCard">
-      <div class="spread"><h3>Last candidate batch · ${esc(title(recent, modes))}</h3>${badge(recent.state)}</div>
+      <div class="spread"><h3>Latest batch · ${esc(title(recent, modes))}</h3>${badge(recent.state)}</div>
       <small>${progress(recent)} · ${duration(recent.elapsed)} · ${funds(recent)}</small>
       <small>${esc(recent.note)}</small><div class="runButtons">${link(recent, 'View results')}${link(recent, 'Activity', 'activity')}</div>
       </article>`
@@ -315,7 +317,7 @@ window.hebrewDesk = (() => {
       if (key.startsWith('items:')) {
         if (!row.affects?.length) continue
       } else if (!key.startsWith('agenda:')) {
-        other += review(key, row, blocked[key])
+        other += '<div data-h-held="' + esc(key) + '">' + review(key, row, blocked[key]) + '</div>'
         continue
       }
       const parents = decisions.filter(([id, d]) => {
@@ -339,7 +341,7 @@ window.hebrewDesk = (() => {
     const items = decisions.map(([key, row]) =>
       '<div data-h-held="' + esc(key) + '">' + review(key, row, blocked[key], related.get(key)) + '</div>').join('')
     return (showSubjects ? items : fold('Rejected or held decisions (' + decisions.length + ')', items)) +
-      fold(decisions.length ? 'Other review issues' : 'Rejected or held entries', other)
+      fold(decisions.length ? 'Other review issues' : showSubjects ? 'Details needing review' : 'Rejected or held entries', other)
   }
   function rate(n) {
     return n == null ? '—' : (100 * n).toFixed(1).replace(/\.0$/, '') + '%'
@@ -628,7 +630,10 @@ window.hebrewDesk = (() => {
         documentDates.length === 1 ? (context ? 'Issued ' : 'Document date ') + documentDates[0] : ''
       const held = holds.filter(([key]) => key.startsWith('items:')).length
       const needsReview = holds.length || !['complete', 'context'].includes(final.status)
-      const reviewLabel = held ? num(held) + (held === 1 ? ' item needs review' : ' items need review') : 'Needs review'
+      const participantsOnly = holds.length && holds.every(([key]) => key.startsWith('participants:'))
+      const reviewLabel = held ? num(held) + (held === 1 ? ' item needs review' : ' items need review') :
+        participantsOnly ? num(holds.length) + (holds.length === 1 ? ' participant needs review' : ' participants need review') : 'Needs review'
+      const firstHold = holds.find(([key]) => key.startsWith('items:')) || holds.find(([key]) => !key.startsWith('agenda:'))
       const outcome = records.length ? outcomeSummary(records) : needsReview ? reviewLabel :
         context ? 'Background document' : 'No decisions recorded'
       return `<section class="hArm hReader">
@@ -636,7 +641,8 @@ window.hebrewDesk = (() => {
           <h2>${esc(doc.city)} · <span data-h-tally class="${needsReview && !records.length ? 'hPending' : ''}">${outcome}</span></h2>
           <small>${date ? esc(date) + ' · ' : ''}${he(doc.title)}</small>
         </div><a href="${original(doc)}" target="_blank" rel="noopener">Open original ${icon('open')}</a></div>
-        ${needsReview && records.length ? '<div class="notice">' + reviewLabel + ' · See below the saved results.</div>' : ''}
+        ${needsReview && records.length ? `<div class="notice hReviewNote">${reviewLabel}
+          ${firstHold ? `<button class="textButton" data-h-jump="${esc(firstHold[0])}">See why ${icon('right')}</button>` : ''}</div>` : ''}
         ${failure}
         ${final.verification_only ? '<div class="notice">Offline check only</div>' : ''}
         ${final.source_review?.confirmed === false ? sourceReview(final.source_review) : ''}
@@ -923,7 +929,7 @@ window.hebrewDesk = (() => {
   async function open(id, tab, labels, dialog) {
     leave()
     const n = version
-    $('#candidateDetail').textContent = 'Loading candidate results…'
+    $('#candidateDetail').textContent = 'Loading results…'
     const data = await api('candidate', { id })
     if (n !== version) return
     batch = data
