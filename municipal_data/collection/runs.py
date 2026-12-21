@@ -1,7 +1,8 @@
 """Local, persistent run controls. Bounded parallel work with one active run per municipality."""
 from contextlib import closing
 import json
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 import shutil
 import sqlite3
 import threading
@@ -159,24 +160,25 @@ def pipeline_next(db,ledger,job):
 
 def class_usage(db,*,batch=None,run=None):
     spent=held=inputs=outputs=0
-    where="b.batch=?" if batch else "j.run=?"
+    where="b.batch=?" if batch else "j.run=?" if run else "1"
+    params=(batch or run,) if batch or run else ()
     # Rolling jobs have one shared hold, even when two different models
     # contributed usage. Historical jobs retain their original reservation.
     held=db.execute("""SELECT coalesce(sum(w.remaining),0) FROM review_windows w
-        JOIN verification_jobs j ON j.id=w.job JOIN batches b ON b.run=j.run
-        WHERE j.status='working' AND """+where,(batch or run,)).fetchone()[0]*10_000_000
+        JOIN verification_jobs j ON j.id=w.job LEFT JOIN batches b ON b.run=j.run
+        WHERE j.status='working' AND """+where,params).fetchone()[0]*10_000_000
     # Missing usage keeps both the normal reservation and the larger
     # output allowance, even after a timeout or server restart.
     held+=db.execute("""SELECT coalesce(sum(e.extra_cents),0) FROM extended_review_calls e
         JOIN verification_calls c ON c.job=e.job AND c.step=e.step
-        JOIN verification_jobs j ON j.id=e.job JOIN batches b ON b.run=j.run
-        WHERE c.inputs IS NULL AND """+where,(batch or run,)).fetchone()[0]*10_000_000
-    for j in db.execute("""SELECT coalesce(m.model,j.model) model,w.job rolling,j.status,j.units,count(c.step)-count(c.inputs) missing,
+        JOIN verification_jobs j ON j.id=e.job LEFT JOIN batches b ON b.run=j.run
+        WHERE c.inputs IS NULL AND """+where,params).fetchone()[0]*10_000_000
+    for j in db.execute("""SELECT coalesce(m.model,j.model) model,w.job rolling,j.status,j.units,j.comparison,count(c.step)-count(c.inputs) missing,
          count(c.step) FILTER(WHERE instr(c.step,' / retry ')=0) started,
          coalesce(sum(c.inputs),0) i,coalesce(sum(c.outputs),0) o FROM verification_jobs j
-         JOIN batches b ON b.run=j.run LEFT JOIN verification_calls c ON c.job=j.id
+         LEFT JOIN batches b ON b.run=j.run LEFT JOIN verification_calls c ON c.job=j.id
          LEFT JOIN review_windows w ON w.job=j.id LEFT JOIN review_rates m ON m.job=j.id AND m.step=c.step
-         WHERE """+where+" GROUP BY j.id,coalesce(m.model,j.model)",(batch or run,)):
+         WHERE """+where+" GROUP BY j.id,coalesce(m.model,j.model)",params):
         if codex_review.agent(j['model']):
             continue
         rate=verification.model.OPTIONS[j['model']]
@@ -186,15 +188,17 @@ def class_usage(db,*,batch=None,run=None):
         spent+=cost
         # Count every unreported attempt, even after a retry. Reported calls
         # are already in spend. Only unstarted steps need another reservation.
-        remaining=4*j['units']-j['started'] if j['status']=='working' and not j['rolling'] else 0
+        remaining=(1 if j['comparison'] else 4)*j['units']-j['started'] if j['status'] in ('working','queued') and not j['rolling'] else 0
         held+=(j['missing']+max(0,remaining))*rate['cents']*10_000_000//4
     f=db.execute("""SELECT coalesce(sum(j.spent),0),coalesce(sum(j.held),0),
            coalesce(sum(j.inputs),0),coalesce(sum(j.outputs),0) FROM field_work j
-           JOIN batches b ON b.run=j.run WHERE """+where,(batch or run,)).fetchone()
+           LEFT JOIN batches b ON b.run=j.run WHERE """+where,params).fetchone()
     return spent+f[0],held+f[1],inputs+f[2],outputs+f[3]
 
 def batch_budget(db,batch):
     """Account for all members, even outside the history page. Use integer nanodollars."""
+    # A desk-wide read includes manual reviews and scans, and hidden/paused runs.
+    all_runs=batch is None
     spent=held=0
     limit=None
     editable=False
@@ -203,7 +207,9 @@ def batch_budget(db,batch):
         EXISTS(SELECT 1 FROM steps WHERE run=r.id AND lane='codex') planning,
         EXISTS(SELECT 1 FROM steps WHERE run=r.id AND lane='investigate') investigating
         FROM batches b JOIN runs r ON r.id=b.run LEFT JOIN api_usage a ON a.run=r.id
-        LEFT JOIN extra_usage e ON e.run=r.id WHERE b.batch=?""",(batch,)):
+        LEFT JOIN extra_usage e ON e.run=r.id WHERE """+
+        ("json_extract(r.spec,'$.provider')='responses'" if all_runs else "b.batch=?"),
+        () if all_runs else (batch,)):
         spec=json.loads(r['spec'])
         if spec.get('provider')!='responses' and not class_reserve(spec):
             return None
@@ -220,17 +226,79 @@ def batch_budget(db,batch):
             elif r[started]:
                 # An unreported or in-flight call may still incur the full cost.
                 held+=reserve*10_000_000
-    if limit is None:
+    if not all_runs and limit is None:
         return None
-    if class_reserve(spec):
+    if all_runs or class_reserve(spec):
         cost,inflight,_,_=class_usage(db,batch=batch)
         held+=inflight
         spent+=cost
     scan=db.execute("""SELECT coalesce(sum(spent),0),coalesce(sum(held),0)
-        FROM scan_calls JOIN batches USING(run) WHERE batch=?""",(batch,)).fetchone()
+        FROM scan_calls"""+("" if all_runs else " JOIN batches USING(run) WHERE batch=?"),
+        () if all_runs else (batch,)).fetchone()
     spent+=scan[0]
     held+=scan[1]
+    if all_runs:
+        return dict(spent=spent,held=held)
     return dict(limit=limit,spent=spent,held=held,left=max(0,limit*10_000_000-spent-held),editable=editable)
+
+
+def api_credit(db):
+    """One API organization per Desk. The operator's balance already reflects earlier spend."""
+    settings=dict(db.execute("SELECT name,value FROM desk_settings WHERE name LIKE 'credit-%'"))
+    totals=batch_budget(db,None)
+    if not settings:
+        return dict(revision=0,**totals)
+    until=date.fromordinal(settings['credit-until'])
+    expired=until<=datetime.now(ZoneInfo('Asia/Jerusalem')).date()
+    used=max(0,totals['spent']-settings['credit-spent'])
+    remaining=max(0,settings['credit-cents']*10_000_000-used)
+    return dict(revision=settings['credit-revision'],checked=settings['credit-at'],
+                cents=settings['credit-cents'],until=until.isoformat(),expired=expired,
+                used=used,remaining=remaining,available=0 if expired else max(0,remaining-totals['held']),**totals)
+
+
+def confirm_credit(db,body,until):
+    """Refresh explicitly. An old preview must never reset spend in a newer estimate."""
+    if not db.in_transaction:
+        db.execute('BEGIN IMMEDIATE')
+    previous=api_credit(db)
+    cents=body.get('availableCents')
+    L.require(type(cents) is int and 0<=cents<=900_000_000,'Enter the current API credit in USD.')
+    L.require(type(body.get('creditRevision')) is int and body['creditRevision']==previous['revision'],
+              'The API balance changed. Refresh and check the new estimate.')
+    api_plan.check_expiry(until)
+    settings={'credit-cents':cents,'credit-until':date.fromisoformat(until).toordinal(),
+              'credit-at':int(time.time()),'credit-spent':previous['spent'],
+              'credit-revision':previous['revision']+1}
+    db.executemany('INSERT OR REPLACE INTO desk_settings VALUES(?,?)',settings.items())
+
+
+def credit_left(db):
+    """Call inside the same write transaction as each new reservation."""
+    if not db.execute("SELECT 1 FROM desk_settings WHERE name='credit-revision'").fetchone():
+        return None
+    credit=api_credit(db)
+    return -1-credit['held'] if credit['expired'] else credit['remaining']-credit['held']
+
+
+CREDIT_PAUSE='Insufficient estimated API credit or expired cutoff. Check OpenAI Billing, update the Desk balance and resume.'
+
+
+def funded_budget(db,batch):
+    budget=batch_budget(db,batch)
+    if budget:
+        budget['creditLeft']=credit_left(db)
+    return budget
+
+
+def priced_documents(db,batch):
+    return db.execute("""SELECT count(DISTINCT item) FROM (
+        SELECT run,item FROM field_work WHERE spent>0
+        UNION ALL SELECT run,item FROM verification_jobs WHERE model NOT LIKE 'codex%' AND EXISTS
+            (SELECT 1 FROM verification_calls WHERE job=verification_jobs.id AND inputs IS NOT NULL)
+        UNION ALL SELECT run,item FROM scan_calls WHERE inputs IS NOT NULL
+        ) JOIN batches USING(run) WHERE batch=?""",(batch,)).fetchone()[0]
+
 
 def adjust_budget(db,body):
     if not db.in_transaction:
@@ -247,12 +315,24 @@ def adjust_budget(db,body):
         SELECT run,?,'Batch limit changed',? FROM batches WHERE batch=?""",
         (time.time(),L.encode(dict(previousCents=current['limit'],budgetCents=amount)),batch))
 
-def pending_credit(db,batch):
-    budget=batch_budget(db,batch)
-    # Document reservations include future reviews that have not been sent.
-    reserved=db.execute("""SELECT coalesce(sum(held),0) FROM field_work JOIN batches USING(run)
-                           WHERE batch=? AND status='active'""",(batch,)).fetchone()[0]
-    return (budget['left']+reserved+9_999_999)//10_000_000
+def start_reserve(spec,count=1):
+    # One-off reclassification is quoted as a fixed job. Collections reserve as they go.
+    if spec.get('reviewFile') and class_reserve(spec):
+        return spec['budgetCents'] if count else 0
+    return count*api_plan.allowance(spec)+(initial_reserve(spec) if count else 0)
+
+
+def check_balance(db,body,until,minimum):
+    """Only the first confirmation sets the balance. Later launches cannot replenish it."""
+    balance=api_credit(db)
+    revision=body.get('creditRevision',balance['revision'])
+    L.require(type(revision) is int and revision==balance['revision'],
+              'API balance changed. Reopen the preview before starting.')
+    if not revision:
+        confirm_credit(db,dict(body,creditRevision=0),until)
+        balance=api_credit(db)
+    L.require(not balance['expired'] and balance['available']>=minimum*10_000_000,CREDIT_PAUSE)
+
 
 def worker_limit(db):
     row=db.execute("SELECT value FROM desk_settings WHERE name='workers'").fetchone()
@@ -729,7 +809,10 @@ def activity(db,city='',ident=0):
             job['output_tokens']=(job['output_tokens'] or 0)+o
         if job['batch'] and (job['spec'].get('provider')=='responses' or class_reserve(job['spec'])):
             if job['batch'] not in budgets:
-                budgets[job['batch']]=batch_budget(db,job['batch'])
+                budget=batch_budget(db,job['batch'])
+                if budget:
+                    budget['documents']=priced_documents(db,job['batch'])
+                budgets[job['batch']]=budget
             if ident:  # Retain the single-run API's batch reference for older clients.
                 job['budget']=budgets[job['batch']]
         if ident:
@@ -783,7 +866,7 @@ def activity(db,city='',ident=0):
         LEFT JOIN batches b ON b.run=r.id WHERE r.status IN ('stopped','finished','failed')
         AND (?='' OR r.city=?) AND (?=0 OR r.id=?)
         ORDER BY s.value DESC,r.id DESC""",(city,city,ident,ident))]
-    return dict(usage=usage,usageCosts=run_costs.reported(db),budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
+    return dict(usage=usage,usageCosts=run_costs.reported(db),credit=api_credit(db),budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
                 key=pause_key() if paused else '',free=shutil.disk_usage(L.STATE).free//2**30,
                 reserve=intake.DOWNLOAD_DISK_RESERVE//2**30,
                 active=db.execute("SELECT count(*) FROM runs WHERE status IN ('queued','waiting','running','pausing','stopping')").fetchone()[0])
@@ -1111,9 +1194,7 @@ class Manager:
                              largest=max(r.get('largest',0)*class_reserve(s),initial_reserve(s) if r.get('topicCount') else 0),
                              unreadable=r.get('unreadable',0)))
         count=sum(not x['skip'] for x in rows)
-        reserve=count*api_plan.allowance(specs[0])+(initial_reserve(specs[0]) if count else 0)
-        if count and class_reserve(specs[0]):
-            reserve=max(reserve,specs[0]['budgetCents'])
+        reserve=start_reserve(specs[0],count)
         if specs[0]['workflow']!='advanced':
             maximum=None
         return dict(rows=rows,counts=counts,turns=turns,maximum=maximum,sample=sample,reserve=reserve)
@@ -1121,7 +1202,7 @@ class Manager:
     def change_jobs(self,db,body):
         action = body['action']
         deleting=action=='deleteWork'
-        if deleting:
+        if deleting or action=='resume':
             db.execute('BEGIN IMMEDIATE')
         if 'batch' in body:
             L.require(type(body['batch']) is int,'Select a batch')
@@ -1294,9 +1375,12 @@ class Manager:
                     if class_reserve(spec):
                         batch=db.execute('SELECT batch FROM batches WHERE run=?',(ident,)).fetchone()[0]
                         if batch not in renewed and not any(r[0] in self.keys for r in db.execute('SELECT run FROM batches WHERE batch=?',(batch,))):
-                            pending+=pending_credit(db,batch)
+                            # Existing reservations already cover work in progress.
+                            pending+=1
                             renewed.add(batch)
                     restored[ident]=api_plan.authorize(body,pending)
+                    if len(restored)==1 and ('creditRevision' in body or class_reserve(spec) and not spec.get('reviewFile')):
+                        check_balance(db,body,spec['grantUntil'],1)
                 try:
                     # A paused waiting job starts a fresh pass on explicit resume.
                     if job['due']<0:
@@ -1335,17 +1419,14 @@ class Manager:
 
     def pending(self,db):
         pending=self.verifier.reserve+self.scans.reserved()
-        batches=set()
-        for row in db.execute("""SELECT id,spec,batch FROM runs JOIN batches ON run=id
+        # Keep the fixed search allowance. Classification uses actual holds under
+        # the shared credit check, never the unused portion of another batch cap.
+        for row in db.execute("""SELECT id,spec FROM runs
             WHERE status IN ('queued','paused','waiting','running','pausing')"""):
-            if row['id'] not in self.keys:
-                continue
-            spec=json.loads(row['spec'])
-            if not class_reserve(spec):
-                pending+=api_plan.allowance(spec)
-            elif row['batch'] not in batches:
-                pending+=pending_credit(db,row['batch'])
-                batches.add(row['batch'])
+            if row['id'] in self.keys:
+                spec=json.loads(row['spec'])
+                if not class_reserve(spec):
+                    pending+=api_plan.allowance(spec)
         return pending
 
     def scan(self,ledger,body):
@@ -1448,8 +1529,8 @@ class Manager:
                 if 'cities' in body:
                     return self.preview(ledger,specs)
                 result=scope.preview(ledger,spec)
-                if class_reserve(spec):
-                    result['reserve']=max(spec['budgetCents'],api_plan.allowance(spec)+initial_reserve(spec))
+                if class_reserve(spec) or spec['provider']=='responses':
+                    result['reserve']=start_reserve(spec)
                 return result
             if spec.get('archiveMode','manual')!='manual':
                 L.require(body.get('authorizeArchive')==spec['archiveMode'] and spec.get('agentReview'),
@@ -1469,14 +1550,12 @@ class Manager:
             if spec['provider']=='responses' or class_reserve(spec):
                 L.require(not class_reserve(spec) or (body.get('shareOriginals') is True and body.get('allowStore') is (not spec['reviewBeforeMerge'])),
                           'Confirm sending original documents for classification and the selected merge mode.')
-                reserve=len(specs)*api_plan.allowance(spec)+initial_reserve(spec)
+                reserve=start_reserve(spec,len(specs))
                 # Legacy clients omitted the limit. They only authorized the exact initial reservation.
                 budget=spec['budgetCents'] if 'budgetCents' in body['spec'] else reserve
                 for settings in specs:
                     settings['budgetCents']=budget
                 L.require(reserve<=budget,'Batch exceeds the API spending limit. Reduce its scope or change the limit.')
-                if class_reserve(spec):
-                    reserve=budget
                 L.require(not spec.get('excerpt') or body.get('allowExcerpt') is True,'Confirm sending a document excerpt')
                 key = api_plan.authorize(body,reserve)
             if spec['model'] and spec['provider']!='responses':
@@ -1496,6 +1575,9 @@ class Manager:
                     L.require(not blocked,blocked)
                 L.require(shutil.disk_usage(L.STATE).free>=intake.DOWNLOAD_DISK_RESERVE,'Disk reserve reached')
                 if key:
+                    db.execute('BEGIN IMMEDIATE')
+                    if 'creditRevision' in body or class_reserve(spec) and not spec.get('reviewFile'):
+                        check_balance(db,body,spec['grantUntil'],reserve)
                     L.require(self.pending(db)+reserve<=body['availableCents'],
                               'Include credit for other pending API runs or reduce the selection.')
                 ids = []
@@ -1533,6 +1615,10 @@ class Manager:
                 L.require(type(limit) is int and 1<=limit<=MAX_WORKERS,f'Choose 1 to {MAX_WORKERS} workers.')
                 db.execute("INSERT OR REPLACE INTO desk_settings VALUES('workers',?)",(limit,))
                 result['workers']=limit
+            elif action=='updateCredit':
+                L.require(body.get('confirmed') is True,'Confirm the API balance and cutoff.')
+                confirm_credit(db,body,body.get('grantUntil'))
+                result['credit']=api_credit(db)
             elif action=='budget':
                 adjust_budget(db,body)
             elif action=='increaseLimit':
@@ -1843,6 +1929,9 @@ class Manager:
                     batch=db.execute('SELECT batch FROM batches WHERE run=?',(job['id'],)).fetchone()[0]
                     budget=batch_budget(db,batch)
                     needed=api_plan.RATES[s['model']][2]
+                    funds=credit_left(db)
+                    if funds is not None and funds<needed*10_000_000:
+                        return 'paused',CREDIT_PAUSE,0
                     if not budget or budget['left']<needed*10_000_000:
                         return 'paused',f'API budget too low for the next ${needed/100:.2f} reservation. Edit budget and resume.',0
                 step = log(db,job,task,None,s['model'],'active',dict(model=s['model'],effort=s['effort'],packet=packet))
@@ -1999,6 +2088,9 @@ class Manager:
                             return 'queued',f'Deferred #{ref}. Next section reserves ${amount/100:.2f}. Checking other files.',0
                         return 'paused',f'Insufficient remaining batch budget for classification #{ref}. Need ${amount/100:.2f} for {units} review unit(s). Edit budget and resume.',0
                     if not signed:
+                        funds=credit_left(db)
+                        if funds is not None and funds<amount*10_000_000:
+                            return 'paused',CREDIT_PAUSE,0
                         api_plan.check_expiry(s['grantUntil'])
                     key=None if signed else self.keys[job['id']]
                     if recover:
@@ -2017,7 +2109,7 @@ class Manager:
                     def admit(ceiling):
                         with self.lock:
                             L.running()
-                            fields.reserve(db,batch,ref,ceiling,batch_budget)
+                            fields.reserve(db,batch,ref,ceiling,funded_budget)
                     outcome=fields.classify(db,ledger,job,row,key,admit)
                     if (s.get('scanOcr') and not s.get('paidOcr') and outcome.get('stage')=='staged'
                             and not outcome.get('awaitingStorage')

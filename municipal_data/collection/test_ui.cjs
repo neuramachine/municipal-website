@@ -85,7 +85,7 @@ async function testFollowup(context,url,errors,width){
  let history=[paused(source),paused(other),child,{...paused(third),resumeBlocked:'Waiting for another task'}]
  await page.route('**/api/runs*',async route=>{
   const r=route.request()
-  if(r.method()==='GET')return route.fulfill({json:{...base,runs:history,groups,budgets,active:0,paused:false}})
+  if(r.method()==='GET')return route.fulfill({json:{...base,credit:{revision:0,held:0,spent:0},runs:history,groups,budgets,active:0,paused:false}})
   const body=r.postDataJSON()
   if(body.action==='models')return route.fulfill({json:{models:[{name:'fixture',efforts:['medium','high']}]}})
   actions.push(body)
@@ -728,7 +728,16 @@ async function run(){
    await page.fill('#grantUntil','2099-01-01')
    await page.selectOption('#preset','local')
    await click('#previewRun');await wait('#grantKey')
-   await page.fill('#grantBalance','1.00')
+   // A second browser uses the same Desk ledger as the first.
+   if(await page.locator('#grantBalance').isEditable()){
+    await page.fill('#grantBalance','1.00')
+   }else{
+    await click('#editPreviewCredit')
+    await page.fill('#creditAmount','1.00')
+    await page.check('#confirmCredit')
+    await click('#saveApiCredit')
+    await page.waitForSelector('#creditAmount',{state:'hidden'})
+   }
    await page.fill('#grantKey','sk-'+'sample'.repeat(4))
    assert.ok(!await page.isVisible('#saveMacKey'))
    await click('#keyTools > summary')
@@ -787,7 +796,13 @@ async function run(){
     console.log(await page.innerText('#runPreview'),await page.innerText('#runError'),await page.inputValue('#planner'),errors)
     throw e
    })
-   assert.equal(await page.inputValue('#grantBalance'),'0.94')
+   // The two small calls consumed less than one cent. Drop fractional cents
+   // in the authorization field, and check the precise estimate independently.
+   const estimate=async()=> (await (await fetch(url+'/api/runs')).json()).credit
+   const first=await estimate()
+   assert.ok(first.used>0&&first.used<1e7)
+   assert.equal(first.available,1e9-first.used)
+   assert.equal(await page.inputValue('#grantBalance'),'0.99')
    assert.ok(await page.isChecked('#grantVerified'))
    await click('#startRun')
    await page.waitForFunction(()=>!document.querySelector('#grantKey'))
@@ -801,7 +816,8 @@ async function run(){
    await wait('#runList .runCard:first-child:has-text("Finished")')
    await click('#showSetup')
    await click('#previewRun');await wait('#grantKey:disabled[data-ref]')
-   assert.equal(await page.inputValue('#grantBalance'),'0.88')
+   assert.equal((await estimate()).used,2*first.used)
+   assert.equal(await page.inputValue('#grantBalance'),'0.99')
    if(width===390){
     const other=await page.context().newPage()
     await other.goto(url+'/#collect')
@@ -814,12 +830,18 @@ async function run(){
     await other.fill('[name=topics]','another topic')
     await other.click('#previewRun')
     await other.waitForSelector('#grantKey:disabled[data-ref]')
-    assert.equal(await other.inputValue('#grantBalance'),'0.88')
+    assert.equal(await other.inputValue('#grantBalance'),'0.99')
     assert.ok(await other.isChecked('#grantVerified'))
-    await other.fill('#grantBalance','0.80')
+    await other.click('#editPreviewCredit')
+    await other.fill('#creditAmount','0.80')
+    await other.check('#confirmCredit')
+    await other.click('#saveApiCredit')
+    await other.waitForSelector('#creditAmount',{state:'hidden'})
     await other.close()
+    await click('#refresh')
+    await wait('#apiCreditSummary:has-text("$0.80")')
     await click('#startRun')
-    assert.match(await page.innerText('#runError'),/changed in another preview/)
+    assert.match(await page.innerText('#runError'),/API balance changed/)
     await click('#editSettings')
     await click('#previewRun');await wait('#grantKey:disabled[data-ref]')
     assert.equal(await page.inputValue('#grantBalance'),'0.80')

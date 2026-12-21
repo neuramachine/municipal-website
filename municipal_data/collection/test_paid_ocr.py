@@ -187,6 +187,20 @@ class PaidScans(unittest.TestCase):
         self.assertEqual(self.provider.counts,1)
         self.assertEqual(len(self.provider.requests),1)
 
+    def test_paid_ocr_cannot_spend_credit_reserved_by_other_work(self):
+        self.manager.command(self.db,dict(action='updateCredit',availableCents=2,grantUntil=UNTIL,
+                                          creditRevision=0,confirmed=True))
+        with self.control:
+            self.control.execute("""INSERT INTO field_work(item,run,revision,sha,status,held)
+                                  VALUES(5,1,1,'other','active',10000000)""")
+        with self.assertRaisesRegex(ValueError,'API credit'):
+            self.call(self.grant())
+        self.assertFalse(self.provider.requests)
+        with self.control:
+            self.control.execute("UPDATE field_work SET held=0")
+        self.call(self.grant())
+        self.assertEqual(runs.credit_left(self.control),18_500_000)
+
     def test_exact_batch_balance_and_pause(self):
         start=self.manager.command(self.db,dict(action='start',spec=self.spec,shareOriginals=True,
              allowStore=False,apiKey=KEY,allowAPI=True,allowPaidOcr=True,availableCents=3))

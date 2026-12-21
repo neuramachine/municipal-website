@@ -338,9 +338,15 @@ class AdvancedReview(unittest.TestCase):
         self.manager.command(self.db,self.pending())
         self.assertEqual(self.metadata()['collection_review']['judgments']['initial']['body']['decision'],'retain')
 
+    def refresh_credit(self,cents):
+        # Raising a run limit cannot replenish the separate organization balance.
+        self.manager.command(self.db,dict(action='updateCredit',availableCents=cents,confirmed=True,
+                                          grantUntil='2099-01-01',creditRevision=1))
+
     def test_retry_pending_rejected_and_failed(self):
         self.sectional_run(reviewBeforeMerge=True)
         first=self.pending()
+        self.refresh_credit(500)
         args=self.retry_args()
         self.overrides={k:dict(decision='unable_to_judge') for k in ('initial','independent')}
         self.retry_one(args)
@@ -1010,6 +1016,7 @@ class AdvancedReview(unittest.TestCase):
             self.assertEqual(self.metadata(),old)
             self.assertEqual(runs.recovery(c,run)['saved'],2)
             self.assertEqual(runs.batch_budget(c,run)['held'],0)
+            self.refresh_credit(120)
             self.manager.command(self.db,dict(action='budget',batch=run,previous=96,cents=120))
             self.manager.command(self.db,dict(action='resume',batch=run))
             self.manager.tick(c)
@@ -1063,6 +1070,7 @@ class AdvancedReview(unittest.TestCase):
             self.assertEqual(L.get(self.db,'items',newer)['step'],'initial')
             self.manager.tick(c)
             self.assertEqual(runs.activity(c,ident=job['id'])['runs'][0]['status'],'paused')
+            self.refresh_credit(300)
             self.manager.command(self.db,dict(action='budget',batch=job['id'],previous=120,cents=300))
             self.manager.command(self.db,dict(action='resume',batch=job['id']))
         with closing(runs.database()) as c:

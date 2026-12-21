@@ -807,6 +807,21 @@ class Controls(unittest.TestCase):
         self.assertFalse(self.manager.tick(self.control))
         connection.assert_not_called()
 
+    def test_shared_credit_during_search_and_restart(self):
+        args=self.api_args()
+        group=self.command('start',**args,creditRevision=0)
+        snapshot=runs.api_credit(self.control)
+        self.assertEqual(snapshot['available'],60_000_000)
+        self.manager=runs.Manager()
+        self.command('resume',batch=group['batch'],allowAPI=True,apiKey=args['apiKey'],
+                     creditRevision=1,availableCents=6)
+        with self.control:
+            self.control.execute("INSERT INTO steps(run,pass,lane,status) VALUES(1,1,'codex','active')")
+        self.assertEqual(runs.credit_left(self.control),30_000_000)
+        with self.control:
+            self.control.execute('INSERT INTO api_usage VALUES(1,30,12)')
+        self.assertEqual(runs.credit_left(self.control),60_000_000-30*750-12*4500)
+
     @patch.object(api_plan,'HTTPSConnection')
     def test_responses_plan_and_usage(self,connection):
         args=self.api_args()

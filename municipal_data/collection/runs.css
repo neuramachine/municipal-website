@@ -450,3 +450,8 @@ input[data-select-review]{margin:0 9px 0 0;vertical-align:middle;width:17px;heig
 .scanPanel .scanPaid summary{font-weight:650;cursor:pointer;color:#006651}
 .scanPanel .scanPaid .runGrid{grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));margin:12px 0}
 .scanPanel .scanPaid small{display:block;margin-bottom:10px}
+#apiCreditPanel{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding:14px 20px}
+#apiCreditPanel>div{flex:1 1 380px;min-width:0;overflow-wrap:anywhere}
+#apiCreditPanel small{display:block;margin-top:4px}
+#apiCreditSummary{color:var(--main);margin-inline-start:8px}
+#apiCreditPanel a{white-space:nowrap}

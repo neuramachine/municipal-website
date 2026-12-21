@@ -439,8 +439,11 @@ class Grant:
         check()
         with db:
             db.execute('BEGIN IMMEDIATE')
+            import runs
             L.require(self.available(db,sha)>=amount,
                       f'OCR needs ${amount/1e9:.4f} of available budget. Completed readings are saved.')
+            funds=runs.credit_left(db)
+            L.require(funds is None or funds>=amount,runs.CREDIT_PAUSE)
             db.execute("""INSERT INTO scan_calls(sha,version,page,phase,body_hash,ticket,run,item,created,expected,held)
                   VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
                        (*identity,phase,digest,ticket,self.run,self.item,time.time(),count,amount))

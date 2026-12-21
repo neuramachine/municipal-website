@@ -66,6 +66,9 @@ def reserve_call(control,job,step,attempt,name,extended=False):
     if runs.batch_budget(control,batch)['left']<needed*10_000_000:
         raise BudgetPause(f"Insufficient remaining batch budget for #{job['item']} at {step}. "
                           f"Next reservation ${needed/100:.2f}. Saved replies will be reused on continue.")
+    funds=runs.credit_left(control)
+    if funds is not None and funds<needed*10_000_000:
+        raise BudgetPause(runs.CREDIT_PAUSE)
     control.execute('UPDATE review_windows SET remaining=? WHERE job=?',(needed-charge,job['id']))
     control.execute('INSERT INTO review_rates VALUES(?,?,?)',(job['id'],attempt,name))
     if extended:
@@ -389,6 +392,9 @@ def run_file(db,control,job,key,until):
                 import runs
                 batch=control.execute('SELECT batch FROM batches WHERE run=?',(job['run'],)).fetchone()[0]
                 cents=model.OPTIONS[body['model']]['cents']//4
+                funds=runs.credit_left(control)
+                if funds is not None and funds<cents*10_000_000:
+                    raise BudgetPause(runs.CREDIT_PAUSE)
                 if runs.batch_budget(control,batch)['left']<cents*10_000_000:
                     raise BudgetPause(f"Insufficient remaining batch budget for reviewer on #{ident}. Reserve ${cents/100:.2f} more and continue.")
             elif automatic and not job['run']:
@@ -683,6 +689,12 @@ class Verifier:
             key=api_plan.authorize(body,pending+amount)
         batch=None
         with closing(L.connect(L.ARCHIVE,'ro')) as arc, control:
+            if key:
+                import runs
+                if not control.in_transaction:
+                    control.execute('BEGIN IMMEDIATE')
+                funds=runs.credit_left(control)
+                L.require(funds is None or funds>=amount*10_000_000,runs.CREDIT_PAUSE)
             for index,(entry,count) in enumerate(zip(items,units,strict=True)):
                 item=L.get(db,'items',entry['id']) if compare or retry else check_item(db,arc,entry['id'],entry['revision'],body)
                 j=control.execute("""INSERT INTO verification_jobs(batch,item,revision,city,status,message,updated,model,effort)

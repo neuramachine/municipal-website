@@ -123,6 +123,9 @@ def reserve(db,batch,i,ceiling,budget):
         L.require(row,'Review is outside this batch')
         balance=budget(db,batch)
         available=balance['limit']*10_000_000-balance['spent']-balance['held']+row['spent']+row['held']
+        credit=balance.get('creditLeft')
+        if credit is not None and ceiling-row['spent']-row['held']>credit:
+            raise Pause(f'Insufficient estimated API credit or expired cutoff for #{i}. Next step needs ${(ceiling-row["spent"])/1e9:.4f}. Check OpenAI Billing, update the Desk balance and resume.')
         if ceiling>available:
             raise Pause(f'Insufficient remaining batch budget for #{i}. Next step needs ${(ceiling-row["spent"])/1e9:.4f}. Edit the limit and resume.')
         L.require(ceiling>=row['spent'],'Reservation changed')

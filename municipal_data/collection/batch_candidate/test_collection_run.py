@@ -62,9 +62,106 @@ class ManagedReview(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=2) as pool:
             self.assertCountEqual(list(pool.map(admit,[1,2])),[True,False])
         self.assertEqual(runs.batch_budget(self.ctrl,1)['held'],700_000_000)
-        self.assertEqual(runs.pending_credit(self.ctrl,1),100)
+        self.assertEqual(runs.batch_budget(self.ctrl,1)['left'],300_000_000)
+        self.assertEqual(runs.api_credit(self.ctrl)['available'],9_300_000_000)
         with self.assertRaisesRegex(ValueError,'reserved'),self.ctrl:
             runs.adjust_budget(self.ctrl,dict(batch=1,cents=65,previous=100))
+
+    def test_limit_is_not_an_upfront_charge(self):
+        self.spec['budgetCents']=5000
+        body=dict(self.body,availableCents=1,creditRevision=0)
+        preview=self.m.command(self.db,dict(body,action='preview'))
+        self.assertEqual(preview['reserve'],1)
+        with self.assertRaises(ValueError):
+            self.m.command(self.db,dict(body,availableCents=0))
+        self.m.command(self.db,body)
+        initial=runs.activity(self.ctrl)
+        self.assertEqual(initial['budgets'][1]['left'],50_000_000_000)
+        self.assertEqual(initial['credit']['available'],10_000_000)
+        with patch.object(F.Provider,'create_response') as send:
+            self.m.tick(self.ctrl)
+            self.assertEqual(self.status()[0],'paused')
+            self.assertIn('estimated API credit',self.status()[1])
+            send.assert_not_called()
+        self.m.command(self.db,dict(action='budget',batch=1,previous=5000,cents=6000))
+        self.assertEqual(runs.credit_left(self.ctrl),10_000_000)
+        self.m.command(self.db,dict(action='updateCredit',confirmed=True,availableCents=100,
+                                   creditRevision=1,grantUntil=self.spec['grantUntil']))
+        self.assertEqual(self.status()[0],'paused')
+        self.assertEqual(runs.credit_left(self.ctrl),1_000_000_000)
+        self.assertEqual(runs.batch_budget(self.ctrl,1)['limit'],6000)
+        self.m.keys.clear()
+        self.m.command(self.db,dict(action='resume',batch=1,**dict(self.auth,creditRevision=2,availableCents=100)))
+        self.assertEqual(self.status()[0],'queued')
+        self.assertEqual(runs.api_credit(self.ctrl)['revision'],2)
+
+    def test_estimate_tracks_receipts_hidden_work_and_replaced_holds(self):
+        self.m.command(self.db,dict(self.body,availableCents=100))
+        with self.ctrl:
+            self.ctrl.execute("""INSERT INTO field_work(item,run,revision,sha,status,spent,held,calls)
+                          VALUES(1,1,1,'sha','active',150000000,500000000,1)""")
+        F.reserve(self.ctrl,1,1,900_000_000,runs.funded_budget)
+        self.assertEqual(runs.api_credit(self.ctrl)['available'],100_000_000)
+        with self.assertRaisesRegex(F.Pause,'API credit'):
+            F.reserve(self.ctrl,1,1,1_000_000_001,runs.funded_budget)
+        with self.ctrl:
+            self.ctrl.execute("UPDATE field_work SET spent=200000000,held=0,status='held'")
+            self.ctrl.execute("UPDATE runs SET status='paused'")
+        view=runs.activity(self.ctrl)
+        self.assertEqual(view['budgets'][1]['documents'],1)
+        self.assertEqual(view['credit']['available'],800_000_000)
+        with self.ctrl:
+            self.ctrl.execute("UPDATE runs SET status='finished'")
+            self.ctrl.execute("INSERT INTO desk_settings VALUES('deleted-result:1',1)")
+        hidden=runs.activity(self.ctrl)
+        self.assertFalse(hidden['runs'])
+        self.assertEqual(hidden['credit'],view['credit'])
+        self.m.command(self.db,dict(self.body,cities=['Ashdod'],creditRevision=1))
+        self.assertEqual(runs.api_credit(self.ctrl)['available'],800_000_000)
+
+    def test_two_batches_cannot_spend_the_same_credit(self):
+        for city in ('Karmiel','Ashdod'):
+            self.m.command(self.db,dict(self.body,cities=[city],availableCents=100))
+        with self.ctrl:
+            self.ctrl.executemany("""INSERT INTO field_work(item,run,revision,sha,status)
+                                  VALUES(?,?,1,'sha','active')""",[(1,1),(2,2)])
+        barrier=Barrier(2)
+        def admit(i):
+            with closing(runs.database()) as conn:
+                barrier.wait(timeout=5)
+                try:
+                    F.reserve(conn,i,i,600_000_000,runs.funded_budget)
+                except F.Pause as exc:
+                    self.assertIn('API credit',str(exc))
+                    return False
+                return True
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertCountEqual(list(pool.map(admit,[1,2])),[True,False])
+        self.assertEqual(runs.api_credit(self.ctrl)['available'],400_000_000)
+
+    def test_credit_confirmation_rejects_stale_edits_and_keeps_unreported_work(self):
+        self.assertEqual(runs.api_credit(self.ctrl)['revision'],0)
+        self.m.command(self.db,self.body)
+        with self.ctrl:
+            self.ctrl.execute("""INSERT INTO field_work(item,run,revision,sha,status,spent,held)
+                          VALUES(1,1,1,'sha','held',350000000,200000000)""")
+        body=dict(action='updateCredit',confirmed=True,creditRevision=1,availableCents=80,
+                  grantUntil=self.spec['grantUntil'])
+        for change in (dict(confirmed=False),dict(availableCents=-1),dict(availableCents=True),
+                       dict(grantUntil='2000-01-01'),dict(creditRevision=0)):
+            with self.assertRaises(ValueError):
+                self.m.command(self.db,dict(body,**change))
+        self.m.command(self.db,body)
+        with self.assertRaisesRegex(ValueError,'balance changed'):
+            self.m.command(self.db,body)
+        c=runs.api_credit(self.ctrl)
+        self.assertEqual((c['used'],c['remaining'],c['available']),(0,800_000_000,600_000_000))
+        with self.ctrl:
+            self.ctrl.execute("UPDATE desk_settings SET value=1 WHERE name='credit-until'")
+        self.assertTrue(runs.api_credit(self.ctrl)['expired'])
+        self.assertEqual(runs.api_credit(self.ctrl)['available'],0)
+        with self.assertRaisesRegex(ValueError,'expired'):
+            self.m.command(self.db,dict(self.body,cities=['Ashdod']))
 
     def test_lost_acknowledgement_and_restart(self):
         self.m.command(self.db,self.body)

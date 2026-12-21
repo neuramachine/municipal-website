@@ -27,7 +27,7 @@ const supervisedHelp='Supervised review checks the year before full classificati
 const fieldChoice=(id,d=runsData)=>'<label '+(d?.fieldRuns||d?.supervisedAgent?'':'hidden')+'>Classification workflow<select id="'+id+'"><option value="legacy">Existing classifier</option>'+
  (d?.fieldRuns?'<option value="fields">Verified fields · GPT-6.2 Sol Low</option>':'')+
  (d?.supervisedAgent?(supportedAgent(d)?'<option value="agent">Source Agent '+agentVersion(d)+' · Supervised · GPT-6.2 Sol Low</option>':'<option disabled>Restart Collection Desk to load Source Agent 4.6.1</option>'):'')+'</select></label>'+
- '<label hidden>Archive approval<select id="'+id+'Archive"><option value="manual">Manual · Review every document</option><option value="verified">Automatic · Verified only</option><option value="eligible">Automatic · Verified and context only</option></select></label>'+
+ '<label hidden>Archive approval<select id="'+id+'Archive"><option value="manual">Manual · Review every document</option><option value="verified">Automatic · Verified only</option><option value="eligible">Automatic · Verified + context-only</option></select><small>Verified documents can continue to Decision Desk for source review. Context-only documents are for reference and never enter decision extraction. Choose Manual to inspect every proposal first.</small></label>'+
  '<label hidden>Classification provider<select id="'+id+'Provider">'+
  '<option value="responses">Responses API · API credits</option>'+
  (d?.agentCodex?'<option value="codex">Signed-in Codex · Account allowance</option>':
@@ -303,13 +303,19 @@ function creditStore(){
  return localStorage.getItem(macRef)?localStorage:sessionStorage
 }
 function creditDetails(){
- return JSON.parse(creditStore().getItem(balanceKey)||'{}')
+ const saved=JSON.parse(creditStore().getItem(balanceKey)||'{}')
+ const credit=runsData?.credit
+ if(credit?.revision)return {...saved,balance:creditValue(credit),estimated:true}
+ // Old browser balances deducted whole batch limits and cannot seed a fresh estimate.
+ if(credit&&saved.estimated)return {}
+ return saved
 }
 function sameBalance(input,saved){
  // Browsers can format the same amount as 145 or 145.00.
  return input.value!==''&&input.validity.valid&&input.valueAsNumber===Number(saved)
 }
 function deductCredit(cents,initial,ref){
+ if(runsData?.credit?.revision)return
  const saved=creditDetails()
  if(saved.ref!==ref)return
  const rest=Math.max(0,Math.min(Math.round(Number(saved.balance)*100),initial)-cents)
@@ -323,7 +329,13 @@ function attachCredit(scopeKey,reserve){
  const saved=creditDetails()
  const mac=$('#saveMacKey')
  const same=saved.until===cutoff&&saved.day===today
- if(saved.until===cutoff)balance.value=saved.balance||''
+ const credit=runsData?.credit
+ if(credit)balance.dataset.revision=credit.revision
+ if(credit?.revision){
+  balance.value=creditValue(credit)
+  balance.readOnly=true
+  $('#editPreviewCredit').onclick=editCredit
+ }else if(saved.until===cutoff)balance.value=saved.balance||''
  balance.dataset.reserve=reserve
  const update=()=>creditStore().setItem(balanceKey,JSON.stringify({day:new Date().toDateString(),balance:balance.value,
   until:cutoff,confirmed:verified.checked,ref:input.dataset.ref||''}))
@@ -400,7 +412,7 @@ function launchPanel(r,s){
  ${codexClass(s.spec.classModel)?'<p><b>'+esc(s.spec.agentReview?'Source Agent '+agentVersion(runsData)+' · Codex · GPT-6.2 Sol':s.spec.classModel==='codex'?'Codex · account default':s.spec.classModel)+' · '+esc(s.spec.classEffort)+'</b><br>'+(s.spec.agentReview?agentAccountNote+' Public originals and extracted text go to OpenAI.':codexNote)+'</p>':''}
  ${api&&count?`<section class="creditCheck">
  <h3>$${(s.spec.budgetCents/100).toFixed(2)} batch limit</h3>
- <small>Credit set aside $${(r.reserve/100).toFixed(2)} · Stop before ${esc(s.spec.grantUntil)}</small>
+ <small>Minimum to start $${(r.reserve/100).toFixed(2)} · Stop before ${esc(s.spec.grantUntil)}</small>
  ${r.reserve>s.spec.budgetCents?'<strong>Over budget. Reduce the selection or raise the limit.</strong>':''}
  ${paidClass(s.spec)?`<p><b>${s.spec.agentReview?'Supervised classification':'Automatic classification'} · ${esc(s.spec.classModel)} · ${esc(s.spec.classEffort)}</b></p>
  <small>Public originals and extracted content go to OpenAI. ${s.spec.fieldReview?'Each request is reserved separately. A budget pause preserves completed checks.':'An incomplete check gets one automatic review within your limit.'}</small>
@@ -409,9 +421,10 @@ function launchPanel(r,s){
  <small>Purchased credits may be used if the grant runs out.</small>
  <details><summary>How the estimate works</summary>
  ${paidClass(s.spec)&&!s.spec.fieldReview?`<p>${s.spec.lanes.includes('file')?'New downloads and incomplete archived PDFs.':'Eligible local documents.'} Up to four regular calls per section, plus one replacement per failed check. Long files can require several sections.</p>`:''}
- <p>The desk subtracts reservations locally. Actual charges depend on usage. Check for spending elsewhere.</p></details>
+ <p>The batch limit caps estimated spending. Each paid step checks the remaining budget and estimated credit. A document may need more than the minimum to start. Update the balance after spending elsewhere.</p></details>
  <p><a target="_blank" rel="noopener noreferrer" href="https://platform.openai.com/settings/organization/billing/credit-grants">Check remaining grant</a> · <a target="_blank" rel="noopener noreferrer" href="https://platform.openai.com/api-keys">Project API keys</a></p>
- <label>Available promotional credit (USD)<input type="number" id="grantBalance" min="${(r.reserve/100).toFixed(2)}" step="0.01" placeholder="Enter your current balance"></label>
+ <label>${runsData?.credit?.revision?'Estimated API credit before reservations':'Current API credit from OpenAI Billing'} (USD)<input type="number" id="grantBalance" min="${(r.reserve/100).toFixed(2)}" step="0.01" placeholder="Enter your current balance"></label>
+ ${runsData?.credit?.revision?'<button class="link" type="button" id="editPreviewCredit">Update balance</button>':runsData?.credit?'<small>Starting saves this balance and cutoff for all API work on this Desk.</small>':''}
  <label>Linked organization’s project key<input type="password" id="grantKey" autocomplete="off" placeholder="sk-…" spellcheck="false"></label>
  <details id="keyTools"><summary>Save key for future collections</summary>
  <button type="button" class="secondary" id="saveMacKey">Save in Mac Keychain</button>
@@ -591,7 +604,7 @@ function runForm(d){
    </div>
    <div id="paidSettings" hidden>
    <div class="runGrid"><label>Batch limit (USD)<input id="apiBudget" type="number" min="0.01" step="0.01" max="100000" value="10"></label>
-   <label>Stop before<input type="date" id="grantUntil" value="2026-12-23"></label></div>
+   <label>Stop before<input type="date" id="grantUntil" required value="${esc(d.credit?.until||'')}"></label></div>
    <small id="apiScope">Shared by all municipalities, search and classification.</small>
    </div>
    <button type="reset" class="link" id="resetSettings">Reset settings</button>
@@ -1079,6 +1092,7 @@ function updateRunStatus(d){
  const u=d.usage
  $('#usageTotals').textContent=tokenText(u.inputs,u.outputs)+' · '+fmt(u.calls)+' reported calls'+(d.usageCosts?' · '+costParts(d.usageCosts):'')
  runsData=d
+ if(d.credit)renderCredit(d.credit)
  const paused=d.paused
  const counts={}
  for(const j of d.runs)counts[j.status]=(counts[j.status]||0)+1
@@ -1119,12 +1133,55 @@ function updateRunStatus(d){
  if(connection.hidden)stamp()
 }
 const money=n=>'$'+(n/1e9).toFixed(4).replace(/(\.\d{2})0+$/,'$1')
+// API amounts are integer nanodollars. Never round the editable balance up.
+const creditValue=c=>(Math.floor(c.remaining/1e7)/100).toFixed(2)
+const billingLinks='<a href="https://platform.openai.com/settings/organization/billing/" target="_blank" rel="noopener noreferrer">OpenAI Billing ↗</a> · <a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">Credit grants ↗</a>'
+function renderCredit(c){
+ const summary=$('#apiCreditSummary')
+ if(!summary)return
+ summary.textContent=!c.revision?'Balance unknown':c.expired?'Credit cutoff reached':
+  money(c.remaining)+' estimated left · '+money(c.available)+' available after reservations'
+ $('#apiCreditUsage').textContent=(c.revision?money(c.used)+' estimated spend since update':money(c.spent)+' recorded by this Desk')+
+  ' · '+money(c.held)+' reserved or unreported'+(c.revision?' · Updated '+date(c.checked)+' · Stop before '+c.until:'')
+ $('#editApiCredit').textContent=c.revision?'Update balance':'Set balance'
+}
+function editCredit(){
+ const c=runsData.credit
+ openDialog('OpenAI API','<h2>Update API credit</h2>'+
+  '<p>Check the organization linked to your project key in '+billingLinks+'. Enter the balance shown there before subtracting any Desk reservations.</p>'+
+  '<p>This Desk assumes one API organization. It deducts new reported usage and sets aside pending amounts across all batches. Refresh after purchases or spending elsewhere.</p>'+
+  '<div class="runGrid"><label>Current API credit (USD)<input type="number" id="creditAmount" min="0" max="9000000" step="0.01" required></label>'+
+  '<label>Stop before<input type="date" id="creditUntil" required value="'+esc(c.until||$('#grantUntil')?.value||'')+'"></label></div>'+
+  '<p>Updating the estimate leaves individual batch limits and stop dates unchanged. Paused work stays paused.</p>'+
+  '<label class="choice"><input id="confirmCredit" type="checkbox" required>I checked the organization, API credit and cutoff.</label>'+
+  '<p id="creditError" role="alert"></p><button class="primary" id="saveApiCredit">Save balance</button>')
+ $('#saveApiCredit').onclick=async()=>{
+  const amount=$('#creditAmount'),until=$('#creditUntil'),button=$('#saveApiCredit'),error=$('#creditError')
+  if(!amount.reportValidity()||!until.reportValidity()||!$('#confirmCredit').reportValidity())return
+  button.disabled=true
+  try{
+   const res=await postRun({action:'updateCredit',availableCents:Math.round(amount.valueAsNumber*100),grantUntil:until.value,confirmed:true,creditRevision:c.revision})
+   drawer.close()
+   runsData.credit=res.credit
+   renderCredit(res.credit)
+   const balance=$('#grantBalance')
+   if(balance){
+    balance.value=creditValue(res.credit)
+    balance.dataset.revision=res.credit.revision
+    balance.readOnly=true
+    balance.oninput()
+   }else if($('#grantUntil')&&(!c.until||$('#grantUntil').value===c.until))$('#grantUntil').value=res.credit.until
+   await refreshRuns()
+  }catch(e){error.textContent=e.message;button.disabled=false}
+ }
+}
 function budgetLine(batch,inGroup=false){
  const b=runsData.budgets[batch]
  if(!b)return ''
  return '<div class="liveBudget" data-budget="'+batch+'">'+(inGroup?'':'Batch #'+batch+' · ')+
   '<strong>'+money(b.left)+' remaining</strong> of $'+(b.limit/100).toFixed(2)+' batch limit'+
   '<small>Recorded usage estimate '+money(b.spent)+' · Reserved or unreported '+money(b.held)+'</small>'+
+  (b.documents?'<small>Average API cost '+money(b.spent/b.documents)+' per document · '+fmt(b.documents)+' with reported usage, including work in progress. Includes batch search costs.</small>':'')+
   (b.editable?'<button class="link" data-control="budget" data-batch="'+batch+'">Edit batch budget</button>':'')+'</div>'
 }
 function editBudget(batch){
@@ -1584,7 +1641,15 @@ function confirmContinue(body){
    '<p><label>'+(tabRef?'Saved key selected · Optional override':'Project key')+'<input id="resumeKey" type="password" autocomplete="off"></label></p>':'')+
   '<p id="resumeError" role="alert"></p><div class="flex"><button class="primary" id="confirmContinue">'+name+'</button>'+
   '<button id="cancelContinue" class="secondary">Cancel</button></div>')
- if(needsKey&&tabRef&&credit.ref===tabRef&&credit.day===new Date().toDateString())$('#resumeCredit').value=credit.balance||''
+ if(needsKey){
+  const balance=$('#resumeCredit'),snapshot=runsData.credit
+  if(snapshot)balance.dataset.revision=snapshot.revision
+  if(snapshot?.revision){
+   balance.value=creditValue(snapshot)
+   balance.readOnly=true
+   balance.parentNode.insertAdjacentHTML('afterend','<small>Desk estimate. To change it, close this panel and choose Update balance.</small>')
+  }else if(tabRef&&credit.ref===tabRef&&credit.day===new Date().toDateString())balance.value=credit.balance||''
+ }
  $('#cancelContinue').onclick=()=>drawer.close()
  const button=$('#confirmContinue'),error=$('#resumeError')
  const limits=editors.map(j=>{
@@ -1630,6 +1695,7 @@ function confirmContinue(body){
    if(needsKey){
     const balance=$('#resumeCredit'),key=$('#resumeKey')
     if(!balance.reportValidity()||(!tabRef&&!key.value.trim()))throw Error('Enter the available credit and a project key.')
+    if(balance.dataset.revision)args.creditRevision=Number(balance.dataset.revision)
     Object.assign(args,{tabRef,apiKey:key.value.trim(),availableCents:Math.round(balance.valueAsNumber*100),allowAPI:true})
     key.value=''
    }
@@ -1684,6 +1750,10 @@ async function renderRuns(n){
  <div class="deskCommands"><button id="toggleCollection" class="secondary"></button>
  <button id="showSetup" aria-controls="setupDesk">+ New collection</button></div>
  </div>
+ ${d.credit?`<section id="apiCreditPanel" class="panel" aria-label="OpenAI API spending">
+ <div><strong>OpenAI API</strong> <b id="apiCreditSummary"></b><small id="apiCreditUsage"></small>
+ <small>One organization · Excludes Codex, web search providers and spending elsewhere. ${billingLinks}</small></div>
+ <button type="button" class="secondary" id="editApiCredit">Set balance</button></section>`:''}
  <section id="setupDesk">${runForm(d)}
  <section id="finishDesk" hidden></section>
  <div class="runLayout" id="runPreview" hidden></div>
@@ -1723,6 +1793,7 @@ async function renderRuns(n){
  $('#saveWebKey').onclick=()=>webCredits('save')
  $('#saveBrave').onclick=()=>webCredits('amount')
  $('#showWork').onclick=()=>collectionView('work')
+ if(d.credit)$('#editApiCredit').onclick=editCredit
  $('#showSetup').onclick=()=>collectionView('setup')
  $('#showResults').onclick=()=>collectionView('results')
  const previousView=sessionStorage.getItem(deskViewKey)
@@ -2147,19 +2218,21 @@ async function commandRun(action,id,batch){
    if(api){
     const balance=$('#grantBalance')
     reservation=Number(balance.dataset.reserve)
+    if(balance.dataset.revision)body.creditRevision=Number(balance.dataset.revision)
     const key=$('#grantKey'),ref=key.dataset.ref,verified=$('#grantVerified')
     if(verified.disabled)throw Error('Checking the saved key. Try Start again in a moment.')
+    if(body.creditRevision!==runsData.credit?.revision)throw Error('API balance changed. Reopen the preview before starting.')
     if(!ref&&!key.value.trim()){
      key.focus()
      throw Error('Enter the project key or connect a saved key.')
     }
-    if(!balance.value||!balance.reportValidity()){
+    if(!balance.value||!balance.reportValidity()||Math.round(balance.valueAsNumber*100)<reservation){
      balance.focus()
-     throw Error('Enter an available balance that covers this batch.')
+     throw Error('Check the minimum to start and update your API balance.')
     }
     const saved=creditDetails()
     if(ref&&ref!==keyRef())throw Error('The saved key changed. Preview again to reconnect.')
-    if(ref&&saved.ref===ref&&(!sameBalance(balance,saved.balance)||saved.until!==s.grantUntil))
+    if(ref&&saved.ref===ref&&(!balance.readOnly&&!sameBalance(balance,saved.balance)||saved.until!==s.grantUntil))
      throw Error('The saved balance or expiry changed in another preview. Preview again to load it.')
     if(!verified.checked||ref&&(saved.ref!==ref||saved.day!==new Date().toDateString()||!saved.confirmed)){
      verified.checked=false
@@ -2193,7 +2266,7 @@ async function commandRun(action,id,batch){
    if(api)$('#grantKey').value=''
   }
   const result=await postRun(body)
-  if(reservation)deductCredit(reservation,body.availableCents,body.tabRef)
+  if(reservation&&!runsData.credit)deductCredit(reservation,body.availableCents,body.tabRef)
   if(action==='start'&&$('#runForm')){
    if(!followup)formState()
    collectionView('work')
