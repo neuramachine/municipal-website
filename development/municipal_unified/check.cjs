@@ -65,7 +65,7 @@ async function check(engine,width,height){
       assert.equal(await next.count(),1);
       assert.equal(await next.innerText(),new URL(p.url()).searchParams.has("record")?"לעיון בהחלטה":"לעיון במקורות");
     }
-    assert.equal(await get(".tools .account").count(),n===1?0:1);
+    assert.equal(await get(".tools .account").count(),n===1&&!await get(".reading .brief").count()?0:1);
     assert.ok(await get("#top .share").isVisible());
     assert.ok(await get("#top .tools").evaluate(el=>Math.abs(el.getBoundingClientRect().top-
       document.querySelector("#top .logo").getBoundingClientRect().top)<10),"toolbar wrapped");
@@ -297,7 +297,7 @@ async function check(engine,width,height){
     assert.equal(await get("#top .tab").count(),1);
     await p.goBack();assert.deepEqual(await counts(),before);
     assert.equal(await selectedGroup(),"questions");
-    assert.equal(accounts.length,0);
+    assert.ok(accounts.length>0&&accounts.every(url=>new URL(url).pathname==="/_account/session"));
     await click('.result-types [data-id="records"]');
     const totals=async()=>{
       await get("#near-results:not([aria-busy]) [data-marker] .number").first().waitFor();
@@ -372,7 +372,12 @@ async function check(engine,width,height){
     assert.equal(await get("#modal-top [data-range]").count(),0);
     const total=await get('#panel .counter[aria-busy="false"]').textContent();
     await get("#modal-top textarea").press("Escape");await close();
-    assert.equal(accounts.length,0);
+    assert.ok(accounts.length>0&&accounts.every(url=>new URL(url).pathname==="/_account/session"));
+    step="brief sign-in";
+    await click("#top .account");
+    await get("#identity[open] #email").waitFor();
+    await click("#account-close");
+    await get(".brief .facts").waitFor();
     step="guest follow sign-in";
     const briefURL=p.url();
     await click("#top .watches");

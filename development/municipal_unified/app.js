@@ -26,7 +26,7 @@ const privateViews=new Map();
 const topicList=$("#open-topics");
 const depth=$("#depth");
 const layerOf=t=>t.layer===3?3:t.layer===2?2:1;
-const canIdentify=t=>layerOf(t)>1;
+const canIdentify=t=>layerOf(t)>1||(!t.big&&!t.ask&&!!rowOf(t));
 const defaultLevel=row=>["project","finance","official"].includes(row?.kind)?2:1;
 const uid=()=>crypto.randomUUID();
 const rowOf=t=>c.items.get(t.key);
