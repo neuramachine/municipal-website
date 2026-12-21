@@ -20,7 +20,7 @@ FAMILIES = {'protocols','finance','planning','audit','procurement','work_plans',
 LANES = ('process','classify','register','file','store')
 AGENT_CODEX_MODEL='codex:gpt-6.2-sol'
 DEFAULT = dict(archiveMode='manual',finishSaved=False,webProvider='',webQuery='',reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
-               fieldReview=False,agentReview=False,scanOcr=False,paidOcr=False,economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
+               fieldReview=False,agentReview=False,scanOcr=False,paidOcr=False,ocrMode="after",economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
                start=2023,end=date.today().year,undated=False,requireYear=False,gap='',mode='due',seed='',webCacheDays=7,
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
 
@@ -37,6 +37,11 @@ def validate(db, args):
     L.require(type(s['paidOcr']) is bool and (not s['paidOcr'] or s['scanOcr']
               and type(s['budgetCents']) is int and s['budgetCents']>0),
               'Paid OCR requires local scan search and a positive API spending limit.')
+    # Earlier runs authorized scan checks only after classification.
+    L.require(s['ocrMode']=='after' or s['scanOcr'] and
+              (s['ocrMode']=='local' and not s['paidOcr'] or
+               s['ocrMode'] in ('targeted','full') and s['paidOcr']),
+              'Choose local OCR or authorize paid scan checks.')
     L.require(not s['agentReview'] or s['workflow'] in ('complete','quick','advanced'),
               'Supervised Source Agent requires a finite run. Turn off repeating collection.')
     L.require(s['archiveMode'] in ('manual','verified','eligible') and

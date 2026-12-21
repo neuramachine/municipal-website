@@ -635,7 +635,17 @@ def read_role(s, stage, pending, groups, trace, render, *, retry=False, restart=
         feedback=dict(instructions='Full review required. Complete normal coverage without a scope shortcut.')
     for turn in range(int(restart),limit):
         sid = f'agent.{len(trace)+1:03}'
-        output, views = s.open(commands)
+        tools = commands
+        target = None
+        if 'scan' in s.p and s.p['scan']['mode'] in ('targeted', 'full'):
+            # A page check is a tool request, never a new citation address.
+            eligible = {f'ocr:{n}': n for n in s.p['scan']['pages'] if f'p{n}.image' in seen}
+            if len(commands) == 1 and commands[0] in eligible:
+                target = eligible[commands[0]]
+                tools = [f'p{target}.image']
+        output, views = s.open(tools)
+        if target:
+            output['scan_check'] = target
         seen.update(views)
         seen.update(output['text'])
         if sid not in groups:
@@ -842,4 +852,7 @@ def message(db, p, sid, stage, render):
            AND (length(section),section) < (length(?),?)""", (p['bound']['id'], C.digest(p), sid, sid))}
     step, _ = replay(p, history, render=render, retry=bool(db.execute("SELECT 1 FROM config WHERE name='loop_recovery'").fetchone()))
     L.require(step and step[:2] == (sid, stage), 'Unexpected agent request')
+    if 'scan' in p:
+        from . import agent_ocr
+        agent_ocr.attach(db,p,step[2],prepare=False)
     return step[2]

@@ -470,6 +470,9 @@ def request_id(i,seal,sid,stage,body,transport):
 def queue(db,p,sid,stage,answers):
     i=p['bound']['id']
     if agent_source.active(p):
+        if 'scan' in p:
+            from . import agent_ocr
+            agent_ocr.attach(db,p,answers,prepare=True)
         body=agent.for_transport(p,answers,mode(db))
     elif I.active(p) and stage=='adjudicate':
         # This group has already been derived from the authenticated answers.

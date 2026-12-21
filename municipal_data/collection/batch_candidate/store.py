@@ -135,7 +135,7 @@ def current_contract(p):
     return True
 
 
-def prepare(db,ids=E.PILOT,*,mode='primary',selective=False,agent=False,agent_policy=agent_source.POLICY,scope_years=None,require_year=False):
+def prepare(db,ids=E.PILOT,*,mode='primary',selective=False,agent=False,agent_policy=agent_source.POLICY,scope_years=None,require_year=False,ocr_mode="after"):
     L.require(not agent or (mode=='verify' and selective),'Source agent requires verified fields')
     L.require(not setting(db,'limit') and not db.execute('SELECT 1 FROM jobs').fetchone(),
               'Authorized or submitted sample is frozen')
@@ -156,7 +156,7 @@ def prepare(db,ids=E.PILOT,*,mode='primary',selective=False,agent=False,agent_po
                             setting(db,'aliases/'+str(i),b['links'])
                     continue
             if agent:
-                p=agent_source.prepare(i,policy=agent_policy)
+                p=agent_source.prepare(i,policy=agent_policy,ocr_mode=ocr_mode)
                 if agent_policy in agent_source.SCOPE_POLICIES and scope_years:
                     p['scope_years']=sorted(scope_years)
                     if require_year and agent_policy==agent_source.V461:

@@ -55,9 +55,9 @@ def authenticated(b):
             and all(v['city'] == b['city'] for v in b['links']))
 
 
-def prepare(i, *, policy=POLICY):
+def prepare(i, *, policy=POLICY, ocr_mode="after"):
     item, bound = E.origin(i)
-    packet = build(item, bound, policy=policy)
+    packet = build(item, bound, policy=policy, ocr_mode=ocr_mode)
     # 4.7 was limited to PDFs the readers could inspect in one group.
     # Choose before sealing. Rebuild and resume always honor the saved policy.
     if policy == V47 and packet['format'] == '.pdf' and packet['coverage']['pages'] > MAX_VIEWS:
@@ -65,7 +65,7 @@ def prepare(i, *, policy=POLICY):
     return packet
 
 
-def build(item, bound, *, policy=POLICY):
+def build(item, bound, *, policy=POLICY, ocr_mode="after"):
     path = L.original(item)
     L.require(policy in POLICIES and authenticated(bound) and item['city'] == bound['city'],
               'Missing publisher or conflicting original')
@@ -98,6 +98,14 @@ def build(item, bound, *, policy=POLICY):
                 coverage=dict(units=len(texts), pages=pages, ocr=doc['ocr'], headings=headings,
                               flags={str(k): v for k, v in flags.items()}),
                 render=E.digest([bound['sha'], L.digest(Path(review_source.__file__))]))
+    if ocr_mode != 'after' and ext == '.pdf':
+        import local_ocr
+        import pymupdf
+        L.require(ocr_mode in ('local','targeted','full'), 'Unknown scan mode')
+        with pymupdf.open(path, filetype='pdf') as pdf:
+            pages = list(local_ocr.scans(pdf))
+        if pages:
+            packet['scan'] = dict(mode=ocr_mode, pages=pages)
     if policy == V461 and ext == '.pdf':
         with closing(L.ledger('ro')) as db:
             register = attribution.register_date(db, item)
@@ -107,7 +115,8 @@ def build(item, bound, *, policy=POLICY):
 
 
 def rebuild(item, packet):
-    original = build(item, packet['bound'], policy=packet['agent_policy'])
+    original = build(item, packet['bound'], policy=packet['agent_policy'],
+                     ocr_mode=packet.get('scan', {}).get('mode', 'after'))
     if packet['agent_policy'] in SCOPE_POLICIES and 'scope_years' in packet:
         original['scope_years']=packet['scope_years']
         if packet.get('require_year') and packet['agent_policy']==V461:
@@ -278,6 +287,7 @@ class Source:
             if f'p{u}.image' in seen:
                 continue
             if self.pdf and (int(u) in (1, self.pages) or u in self.p['coverage']['flags']
+                             or int(u) in self.p.get('scan', {}).get('pages', ())
                              or not self.p['excerpts'][u].strip()):
                 missing.append(f'p{u}.image')
             elif self.p['agent_policy'] != LEGACY and self.lines[u][-1]>MAX_CHARS:

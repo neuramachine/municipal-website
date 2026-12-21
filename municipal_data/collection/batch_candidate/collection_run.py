@@ -7,7 +7,7 @@ import sqlite3
 import api_plan
 import ledger as L
 import scope
-from . import agent_codex, approval as A, precision as X, store as S, transport, workflow as W
+from . import agent_codex, agent_ocr, approval as A, precision as X, store as S, transport, workflow as W
 
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS field_work(
@@ -195,6 +195,7 @@ def execute(worker,control,ledger,job,item,api,admit):
     if not worker.execute('SELECT 1 FROM docs WHERE id=?',(i,)).fetchone():
         S.prepare(worker,[i],mode='verify',selective=True,agent=job['spec'].get('agentReview',False),
                   agent_policy=job['spec'].get('agentPolicy',S.agent_source.V3),
+                  ocr_mode=job['spec'].get('ocrMode','after'),
                   scope_years=scope.years(ledger,job['spec']),require_year=job['spec'].get('requireYear',False))
     L.running()
     if not S.setting(worker,'config'):
@@ -322,7 +323,8 @@ def classify(control,ledger,job,item,key,admit):
             retrying=control.execute('SELECT message FROM field_work WHERE item=?',(i,)).fetchone()[0]==RETRY
             token=S.continuation.set(i if retrying else None)
             try:
-                outcome=execute(worker,control,ledger,job,item,api,admit)
+                with agent_ocr.session(job,item,key):
+                    outcome=execute(worker,control,ledger,job,item,api,admit)
             finally:
                 S.continuation.reset(token)
         except (OSError,transport.RemoteError) as exc:

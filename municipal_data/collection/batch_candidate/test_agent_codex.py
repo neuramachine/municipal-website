@@ -132,6 +132,108 @@ class SignedAgent(unittest.TestCase):
         self.manager=runs.Manager(supervised_agent=True)
         self.addCleanup(self.manager.shutdown)
 
+    def scan_run(self, mode, *, budget=100, lost=False, api=False, failed_page=False):
+        import local_ocr as O
+        import test_local_ocr as local
+        import test_paid_ocr as paid
+        provider=paid.Provider()
+        provider.lost=lost
+        readings=[]
+        seen=[]
+        @contextmanager
+        def recognizer(check,**kwargs):
+            def read(page):
+                readings.append(page.number+1)
+                if failed_page and page.number==0:
+                    raise ValueError('Detector failed')
+                result=local.rendered(page,'incorrect')
+                result['lines'][0]['box']=[50,20,500,140]
+                return result
+            yield read
+        self.enterContext(patch.object(O,'installed',return_value=True))
+        self.enterContext(patch.object(O,'recognizer',recognizer))
+        self.enterContext(patch.object(F.transport,'API',return_value=provider))
+        reply=self.client.script.reply
+        def inspect(job,rid,body,transport):
+            data=json.loads(body['input'][0]['content'][0]['text'])
+            response,request=reply(job,rid,body,transport)
+            if data['source']['publication']['file'].endswith('c.pdf'):
+                seen.append(data)
+                if mode!='local' and data['role']!='adjudicate' and not data.get('scope_check') and not data['draft']:
+                    response['output'][0]['content'][0]['text']=L.encode(check.T.submit(inspect=['ocr:1']))
+            else:
+                self.assertNotIn('scan_hints',data)
+            return response,request
+        self.client.script.reply=inspect
+        args=start()
+        args['spec'].update(scanOcr=True,ocrMode=mode)
+        if api:
+            args['spec']['classModel']='gpt-6.2-sol'
+            self.enterContext(patch.object(F.Provider,'count',return_value=1000))
+            self.enterContext(patch.object(F.Provider,'create_response',side_effect=inspect))
+        if mode!='local':
+            args['spec'].update(paidOcr=True,grantUntil=paid.UNTIL,budgetCents=budget)
+            args.update(allowPaidOcr=True,apiKey=paid.KEY,allowAPI=True,availableCents=1000)
+        self.manager.command(self.db,args)
+        for _ in range(35):
+            if not self.manager.tick(self.control):
+                break
+        status=runs.activity(self.control)['runs'][0]
+        self.assertEqual(status['status'],'finished',status['message'])
+        item=self.db.execute("SELECT * FROM items WHERE city='Ashdod' AND url LIKE '%c.pdf'").fetchone()
+        self.assertEqual(item['step'],'merge',str(tuple(self.control.execute(
+            'select status,message from field_work where item=?',(item['id'],)).fetchone())))
+        self.assertEqual(sorted(readings),list(range(1,8)))
+        if failed_page:
+            self.assertIn('unavailable',seen[0]['scan_hints']['p1.image'])
+        else:
+            self.assertEqual(seen[0]['scan_hints']['p1.image']['text'],'incorrect')
+        return item['id'],seen,provider
+
+    def test_scan_hints_before_review_and_targeted_replay(self):
+        import local_ocr as O
+        i,seen,provider=self.scan_run('targeted')
+        checked=[x for x in seen if x.get('results',{}).get('scan_check')]
+        self.assertEqual([x['role'] for x in checked],['initial','independent'])
+        self.assertTrue(all(x['scan_hints']['p1.image']['text']=='5000' for x in checked))
+        self.assertEqual(len(provider.requests),2)
+        self.assertEqual([tuple(r) for r in self.control.execute(
+            'SELECT page,count(*),sum(held) FROM scan_calls GROUP BY page')],[(1,2,0)])
+        self.assertEqual(O.status(self.db,dict(item=i,q='5000'))['hits'],[1])
+        # Recreate the controller and remove the mutable cache before approval.
+        self.manager.shutdown()
+        self.manager=runs.Manager(supervised_agent=True)
+        self.addCleanup(self.manager.shutdown)
+        O.database().unlink()
+        request=dict(action='mergeDecision',**check.H.selection(self.db,i))
+        self.assertTrue(self.manager.command(self.db,request)['ok'])
+        self.assertEqual(len(provider.requests),2)
+        doc=L.get(self.db,'items',i)['doc']
+        self.assertEqual(check.H.archive_row(self.arc,doc)['text_pages'],0)
+
+    def test_full_ocr_with_api_classifier_after_local_failure(self):
+        _,seen,provider=self.scan_run('full',api=True,failed_page=True)
+        checks=[x['scan_hints']['p1.image'] for x in seen if x.get('results',{}).get('scan_check')]
+        self.assertEqual([v['text'] for v in checks],['Library hours']*2)
+        self.assertEqual([tuple(r) for r in self.control.execute(
+            'SELECT page,count(*),sum(held) FROM scan_calls GROUP BY page ORDER BY page')],
+            [(n,2,0) for n in range(1,8)])
+        self.assertEqual(len(provider.requests),14)
+
+    def test_local_scan_no_paid_fallback(self):
+        _,_,provider=self.scan_run('local')
+        self.assertEqual(provider.counts,0)
+
+    def test_ocr_budget_exhaustion_does_not_stop_readers(self):
+        _,seen,provider=self.scan_run('targeted',budget=1)
+        self.assertFalse(provider.requests)
+        self.assertTrue(any('unavailable' in x.get('scan_hints',{}).get('p1.image',{}) for x in seen))
+
+    def test_lost_ocr_receipt_keeps_reservation_without_repeat(self):
+        _,_,provider=self.scan_run('targeted',lost=True)
+        self.assertEqual(len(provider.requests),1)
+        self.assertGreater(self.control.execute('SELECT sum(held) FROM scan_calls').fetchone()[0],0)
+
     def legacy_files(self):
         self.manager.command(self.db,dict(action='start',spec=dict(city='Ashdod',lanes=['register','file'],
                                           workflow='complete',start=2020,end=2027,undated=True)))

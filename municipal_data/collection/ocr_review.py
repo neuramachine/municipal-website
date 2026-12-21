@@ -391,7 +391,7 @@ def seal(row):
 
 class Grant:
     """Memory-only credentials. A collection shares its API budget. Manual work has a per-PDF limit."""
-    def __init__(self,key,until,*,run=None,item=None,cents=None):
+    def __init__(self,key,until,*,run=None,item=None,cents=None,targeted=False):
         import api_plan
         from batch_candidate import transport
         api_plan.check_key(key)
@@ -399,6 +399,7 @@ class Grant:
         L.require((run and item and cents is None) or
                   (run is None and type(cents) is int and 0<cents<=100000),
                   'Choose a positive OCR spending limit.')
+        self.targeted=targeted
         self.api=transport.API(key)
         self.until,self.run,self.item,self.cents=until,run,item,cents
 
@@ -411,8 +412,11 @@ class Grant:
             return self.cents*10_000_000-used['spent']-used['held']
         job=db.execute("""SELECT b.batch,r.spec FROM runs r JOIN batches b ON b.run=r.id
             JOIN field_work f ON f.run=r.id WHERE r.id=? AND f.item=? AND f.sha=?
-            AND f.status='staged' AND r.status='running'""",(self.run,self.item,sha)).fetchone()
-        L.require(job and json.loads(job['spec']).get('paidOcr') is True,
+            AND f.status=? AND r.status='running'""",
+            (self.run,self.item,sha,'active' if self.targeted else 'staged')).fetchone()
+        spec=json.loads(job['spec']) if job else {}
+        L.require(spec.get('paidOcr') is True and
+                  (spec.get('ocrMode') in ('targeted','full') if self.targeted else spec.get('ocrMode')!='targeted'),
                   'This run is no longer authorized for paid OCR.')
         return runs.batch_budget(db,job['batch'])['left']
 

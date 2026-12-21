@@ -750,6 +750,7 @@ class Handler(BaseHTTPRequestHandler):
                 data['supervisedAgent']=self.server.manager.supervised_agent
                 data['localOcr']=local_ocr.installed()
                 data['paidScan']=data['localOcr']
+                data['agentOcr']=data['localOcr']
                 data['sourceAgentPolicy']=runs.approval.agent_source.POLICY if data['supervisedAgent'] else None
                 data['agentCodex']=self.server.manager.supervised_agent
                 for job in data['runs']:

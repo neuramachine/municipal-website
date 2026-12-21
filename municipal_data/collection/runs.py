@@ -1792,7 +1792,7 @@ class Manager:
             with closing(L.ledger()) as ledger:
                 status,reason,due = self.unit(db,ledger,job)
                 partial=0
-                if job['spec'].get('paidOcr') and (status in ('finished','limit') or
+                if job['spec'].get('paidOcr') and job['spec'].get('ocrMode')!='targeted' and (status in ('finished','limit') or
                         status=='paused' and job['spec'].get('_pauseAfterReview') and not cancel.is_set()):
                     partial=self.finish_scans(db,ledger,job)
                 if status=='finished' and 'file' in job['spec']['lanes']:
@@ -2190,7 +2190,8 @@ class Manager:
                             L.running()
                             fields.reserve(db,batch,ref,ceiling,funded_budget)
                     outcome=fields.classify(db,ledger,job,row,key,admit)
-                    if (s.get('scanOcr') and not s.get('paidOcr') and outcome.get('stage')=='staged'
+                    if (s.get('scanOcr') and not s.get('paidOcr') and s.get('ocrMode','after')=='after'
+                            and outcome.get('stage')=='staged'
                             and not outcome.get('awaitingStorage')
                             and (row['media'] or '').startswith('application/pdf')):
                         # A separate search aid must never pause or repeat a paid reading.

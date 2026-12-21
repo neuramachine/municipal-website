@@ -34,8 +34,19 @@ const fieldChoice=(id,d=runsData)=>'<label '+(d?.fieldRuns||d?.supervisedAgent?'
  '<option value="responses">Responses API · API credits</option>'+
  (d?.agentCodex?'<option value="codex">Signed-in Codex · Account allowance</option>':
   '<option value="codex" disabled>Signed-in Codex · Restart Collection Desk to enable</option>')+'</select></label>'+
- (d?.localOcr?'<label class="choice" hidden><input type="checkbox" id="'+id+'Ocr"><span>Read PDF scans locally for search<small>Hebrew OCR runs after classification. Check matches on the original page.</small></span></label>':'')+
- (d?.paidScan?'<label class="choice" hidden><input type="checkbox" id="'+id+'PaidOcr"><span>Check difficult scans with Terra Low · Paid API<small>Checks every scanned page for missed handwriting and other errors. A second reading checks proposed changes on the original crops. Uses the batch API limit, even with Codex classification.</small></span></label>':'')
+ (d?.localOcr?'<label class="choice" hidden><input type="checkbox" id="'+id+'Ocr"><span>Read PDF scans locally for search'+
+  (d.agentOcr?' and classification<small>Source Agent receives OCR hints with the scans. Findings still require original evidence.':'<small>Hebrew OCR runs after classification. Check matches on the original page.')+'</small></span></label>':'')+
+ (d?.paidScan?'<label class="choice" hidden><input type="checkbox" id="'+id+'PaidOcr"><span>Check difficult scans with Terra Low · Paid API<small>'+
+  (d.agentOcr?'Source Agent can request a closer reading of a difficult page before finishing.':'Check every retained scan after classification.')+' Uses the shared API budget, even with Codex classification.</small></span></label>':'')+
+ (d?.agentOcr?'<label hidden>Paid OCR coverage<select id="'+id+'ScanCoverage"><option value="targeted">Only pages requested by Source Agent</option><option value="full">Requested pages plus all remaining retained scans</option></select></label>':'')
+function scanSummary(s){
+ if(!s.scanOcr)return ''
+ if(s.ocrMode==='local')return 'The selected classifier receives local OCR hints with scanned pages. Hints can add input tokens and remain available for private search.'
+ if(!s.paidOcr)return 'Local OCR runs on retained scans after classification.'
+ const pages=s.ocrMode==='targeted'?'only scanned pages requested during classification, even if the document is later excluded':
+  s.ocrMode==='full'?'requested pages during classification and remaining scans in retained documents afterwards':'retained scans after classification'
+ return 'Terra Low checks '+pages+'. OpenAI receives the page and local readings. Up to three paid requests per page use the shared API limit. Check findings against the original.'
+}
 const hybridScan=select=>select.value==='agent'&&!!$('#'+select.id+'Ocr')?.checked&&!!$('#'+select.id+'PaidOcr')?.checked
 const archivePolicy=s=>s.archiveMode==='eligible'?'Automatically archive verified and context-only documents. Context stays out of decision extraction.':
  s.archiveMode==='verified'?'Automatically archive verified documents. Context-only documents wait in Review.':''
@@ -49,6 +60,8 @@ function signedWorkflow(select){
   const show=select.value==='agent'&&ocr?.checked
   paid.closest('label').hidden=!show
   if(!show)paid.checked=false
+  const coverage=$('#'+select.id+'ScanCoverage')
+  if(coverage)coverage.closest('label').hidden=!show||!paid.checked
  }
  const provider=agentProvider(select)
  provider.closest('label').hidden=select.value!=='agent'
@@ -78,6 +91,8 @@ function applyFields(s,select){
   s.agentReview=true;s.archiveMode=$('#'+select.id+'Archive').value
   s.scanOcr=!!$('#'+select.id+'Ocr')?.checked
   if(hybridScan(select))s.paidOcr=true
+  const coverage=$('#'+select.id+'ScanCoverage')
+  if(s.scanOcr&&coverage)s.ocrMode=s.paidOcr?coverage.value:'local'
  }
  Object.assign(s,{fieldReview:true,classModel:signedWorkflow(select)?'codex:gpt-6.2-sol':'gpt-6.2-sol',classEffort:'low',economy:false,reviewBeforeMerge:true})
  if(!s.lanes.includes('process'))s.lanes.push('process')
@@ -414,7 +429,7 @@ function launchPanel(r,s){
  <h2>${!count?'No municipalities ready':api?'Confirm API use':'Ready to start?'}</h2>
  <p class="destination"><b>${auto?'Automatic archive approval':!write?'No database writes.':s.spec.reviewBeforeMerge?'Review before merge is on.':'Automatic import is on.'}</b> ${auto||( !write?'Files stay in the collection desk.':s.spec.reviewBeforeMerge?'Passing files wait for approval in Review.':'Passing files go straight to the main database.')}</p>
  ${auto?'<label class="choice"><input type="checkbox" id="archiveConsent"> I authorize these automatic imports for this run, including after a pause. Existing proposals stay unchanged.</label>':''}
- ${s.spec.paidOcr?'<p><b>Paid scan checks · GPT-6.1 Terra Low</b><br>After classification, OpenAI checks each retained scan and its local text. Only proposed changes get a second reading of the original crops. '+(agentVersion(runsData)==='4.6'?'Up to two':'Disputed readings get one closer check with surrounding context. Up to three')+' paid requests per scanned page within the remaining batch limit. Search hints stay separate from approved text.</p>':s.spec.scanOcr?'<p>Local OCR will index scans in retained PDFs for private search. This may continue after collection finishes.</p>':''}
+ ${s.spec.scanOcr?'<p>'+scanSummary(s.spec)+'</p>':''}
  ${codexClass(s.spec.classModel)?'<p><b>'+esc(s.spec.agentReview?'Source Agent '+agentVersion(runsData)+' · Codex · GPT-6.2 Sol':s.spec.classModel==='codex'?'Codex · account default':s.spec.classModel)+' · '+esc(s.spec.classEffort)+'</b><br>'+(s.spec.agentReview?agentAccountNote+' Public originals and extracted text go to OpenAI.':codexNote)+'</p>':''}
  ${api&&count?`<section class="creditCheck">
  <h3>$${(s.spec.budgetCents/100).toFixed(2)} batch limit</h3>
@@ -507,6 +522,7 @@ function runForm(d){
    <div class="scopeInputs"><div class="runGrid">${numberField('From year','start',2023,2020,currentYear+1)}${numberField('Through','end',currentYear,2020,currentYear+1)}</div>
    <label>Topics <span class="optional">Optional</span><input dir="auto" name="topics" placeholder="Comma-separated phrases" maxlength="800"></label></div>
    <label class="choice" id="yearRule" hidden><input type="checkbox" name="requireYear" checked><span>Require a verified year in this range<small>Check undated links, but keep documents without a verified year out of the archive, even as context.</small></span></label>
+   <label class="choice" id="finishSavedOption"><input type="checkbox" name="finishSaved" checked> <span>Finish matching saved files and incomplete archive records<small>Use the selected classifier on saved files and fill gaps in archived PDFs. Keep existing data.</small></span></label>
    <details id="categoryFilters"><summary id="categorySummary">All document types</summary>
     <label>Coverage target<select name="gap">${options({'':'All eligible years',...gaps},'')}</select></label>
     <fieldset id="families"><legend>Categories</legend>
@@ -522,7 +538,6 @@ function runForm(d){
     <label class="choice"><input type="checkbox" name="broad"> Check general indexes for topic-specific documents</label>
     <small>General indexes may skip the topic and custom type match. Document filters still apply.</small>
     <label class="choice"><input type="checkbox" name="fresh"> Only download and process links discovered in this run</label>
-    <label class="choice" id="finishSavedOption"><input type="checkbox" name="finishSaved" checked> <span>Finish matching saved files and incomplete archive records<small>Use the selected classifier on saved files and fill gaps in archived PDFs. Keep existing data.</small></span></label>
     <label class="choice"><input type="checkbox" name="articles"> Include approved text articles</label>
     <label class="choice"><input id="eachHome" type="checkbox"> Start at each municipal homepage</label>
     <label id="customIndex">Starting index on an approved host<input name="seed" type="url" placeholder="Optional official register URL" maxlength="2200"></label>
@@ -1756,7 +1771,7 @@ function confirmContinue(body){
   (spec.history?'<p>'+esc(sourceLabel(jobs[0]))+' keeps its current status.</p>':'')+
   (blocked.length?'<details><summary>'+blocked.length+' will stay paused</summary>'+blocked.map(j=>'<p>'+esc(j.city)+' · '+esc(j.resumeBlocked)+'</p>').join('')+'</details>':'')+
   (budget?'<p><b>'+money(budget.left)+' remaining</b> of the $'+(budget.limit/100).toFixed(2)+' batch limit</p>':'')+
-  (spec.paidOcr?'<p>Paid scan checks are on. Terra Low uses the remaining API budget to check retained scans and local readings after classification.</p>':'')+
+  (spec.scanOcr?'<p>'+scanSummary(spec)+'</p>':'')+
   (pinned.length&&!target?'<p>Already started · '+esc(pinned.join(', '))+'<br>These files finish with their original settings to preserve saved checks.</p>':'')+
   (Object.keys(fields).length?'<details id="resumeModels" class="resumePlan"><summary>Change models &amp; reasoning</summary>'+
    '<small>Changes apply when you continue. Completed work stays saved.</small>'+
@@ -2420,7 +2435,7 @@ async function commandRun(action,id,batch){
    const confirmation=[
     followup?'Start processing saved files for '+count+' '+(count===1?'municipality':'municipalities')+' from '+sourceName(s.history)+'? Saved files only.':'Start '+count+' of '+selection.cities.length+' municipalities? '+modeLabel(s)+'.',
     api?'API limit $'+(s.budgetCents/100).toFixed(2)+'. Purchased credits may be used if the grant runs out.':'',
-    s.paidOcr?'Send retained scans and local OCR to OpenAI for paid Terra Low checks within the API limit.':'',
+    s.paidOcr?scanSummary(s):'',
     s.webProvider?webNotice(s,count):'',
     s.classModel?'Send public originals and extracted text to '+s.classModel+' ('+s.classEffort+').':'',
     s.economy?economyText(s.classModel):'',
