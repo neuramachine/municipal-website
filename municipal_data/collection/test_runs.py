@@ -902,6 +902,82 @@ class Controls(unittest.TestCase):
         self.assertEqual(connection.call_count,1)
 
     @patch.object(api_plan,'HTTPSConnection')
+    def test_search_authentication_pause_and_resume(self,connection):
+        args=self.api_args()
+        group=self.command('start',**args)
+        response=connection.return_value.getresponse.return_value
+        response.status=401
+        self.tick()
+        self.assertFalse(self.manager.tick(self.control))
+        self.assertFalse(self.manager.keys)
+        self.assertEqual(connection.call_count,1)
+        self.assertEqual(runs.batch_budget(self.control,group['batch'])['held'],0)
+        for i in group['ids']:
+            job=self.job(i)
+            self.assertEqual(job['status'],'paused')
+            self.assertFalse(job['resumeBlocked'])
+            self.assertIn('OpenAI HTTP 401',job['message'])
+        with self.assertRaisesRegex(ValueError,'temporary API key'):
+            self.command('resume',batch=group['batch'])
+        replacement='sk-'+'replacement'*3
+        self.command('resume',batch=group['batch'],apiKey=replacement,allowAPI=True,availableCents=6)
+        response.status=200
+        content=dict(type='output_text',text=json.dumps(dict(aliases=['biblioteca'],routes=[])))
+        response.read.return_value=json.dumps(dict(status='completed',model=api_plan.MODEL,
+            output=[dict(type='message',content=[content])],usage=dict(input_tokens=50,output_tokens=10))).encode()
+        self.tick()
+        self.assertEqual(connection.return_value.request.call_args.kwargs['headers']['Authorization'],'Bearer '+replacement)
+        self.assertTrue(any(self.job(i)['plan'] for i in group['ids']))
+        self.assertNotIn(replacement,json.dumps(runs.activity(self.control)))
+
+    def test_investigation_auth_keeps_completed_search(self):
+        args=self.api_args()
+        args.update(cities=[CITY],availableCents=13)
+        args['spec'].update(investigator='gpt-5.4',workflow='complete')
+        i=self.command('start',**args)['id']
+        plan=dict(aliases=[],routes=[],investigate_now=True)
+        with self.control:
+            self.control.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(plan),i))
+            self.control.execute('INSERT INTO api_usage VALUES(?,30,12)',(i,))
+        with patch.object(api_plan,'plan',side_effect=api_plan.AuthenticationError(api_plan.AUTH_PAUSE)):
+            self.tick()
+        self.assertEqual(self.job(i)['status'],'paused')
+        self.assertFalse(self.job(i)['resumeBlocked'])
+        self.command('resume',id=i,city=CITY,apiKey='sk-'+'replacement'*3,allowAPI=True,availableCents=13)
+        with patch.object(api_plan,'plan',return_value=dict(aliases=[],routes=[],lead='Fixture')) as call:
+            self.tick()
+        self.assertEqual(call.call_args.args[0]['model'],'gpt-5.4')
+        self.assertIn('followup',self.job(i)['plan'])
+
+    def test_opt_in_keychain_replacement(self):
+        import dashboard
+        ref='mac-'+'A'*43
+        key=self.api_args()['apiKey']
+        with patch.object(dashboard.mac_key,'lookup',return_value=True) as lookup:
+            result=dashboard.tab_key(dict(action='saveMacKey',tabRef=ref,replaceSaved=True,apiKey=key))
+            lookup.assert_called_once_with(ref,replacement=key)
+            self.assertEqual(result,dict(tabRef=ref))
+            lookup.return_value=None
+            with self.assertRaisesRegex(ValueError,'no longer exists'):
+                dashboard.tab_key(dict(action='saveMacKey',tabRef=ref,replaceSaved=True,apiKey=key))
+
+    def test_restore_legacy_search_authentication(self):
+        args=self.api_args()
+        group=self.command('start',**args)
+        with patch.object(api_plan,'plan',side_effect=api_plan.BatchError(api_plan.LEGACY_AUTH)):
+            self.tick()
+        i=next(i for i in group['ids'] if self.job(i)['message']==api_plan.LEGACY_AUTH)
+        self.assertTrue(self.job(i)['restorable'])
+        with self.control:
+            self.control.execute('INSERT INTO api_usage VALUES(?,30,12)',(i,))
+            self.assertFalse(self.job(i)['restorable'])
+            self.control.execute('DELETE FROM api_usage WHERE run=?',(i,))
+        self.command('restore',batch=group['batch'],ids=[i])
+        self.assertEqual(self.job(i)['status'],'paused')
+        self.assertFalse(self.job(i)['resumeBlocked'])
+        self.assertEqual(runs.batch_budget(self.control,group['batch'])['held'],0)
+
+    @patch.object(api_plan,'HTTPSConnection')
     def test_api_quota_error_stops_pending_requests(self,connection):
         args=self.api_args()
         response=connection.return_value.getresponse.return_value

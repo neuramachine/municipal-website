@@ -445,8 +445,11 @@ def tab_key(body):
             key=body.get('apiKey')
             api_plan.check_key(key)
             if action=='saveMacKey':
-                ref='mac-'+secrets.token_urlsafe(32)
-                mac_key.save(ref,key)
+                if persistent and body.get('replaceSaved') is True:
+                    L.require(mac_key.lookup(ref,replacement=key),'Saved key no longer exists. Refresh and try again.')
+                else:
+                    ref='mac-'+secrets.token_urlsafe(32)
+                    mac_key.save(ref,key)
             else:
                 _sessions.pop(ref,None)
                 ref=secrets.token_urlsafe(32)

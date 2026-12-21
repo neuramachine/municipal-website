@@ -35,6 +35,8 @@ def waiting(*args):
     raise RuntimeError('Test timeout')
 intake.fetch=waiting
 def fake_plan(spec,packet,key,record_usage):
+    if key=='sk-'+'rejected'*4:
+        raise api_plan.AuthenticationError(api_plan.AUTH_PAUSE)
     if key!='sk-'+'sample'*4:
         raise ValueError('Wrong fixture key')
     # Keep the first simulated API call active while Playwright edits the batch.
@@ -793,7 +795,7 @@ async function run(){
     await click('#saveApiCredit')
     await page.waitForSelector('#creditAmount',{state:'hidden'})
    }
-   await page.fill('#grantKey','sk-'+'sample'.repeat(4))
+   await page.fill('#grantKey','sk-'+(width===390?'sample':'rejected').repeat(4))
    assert.ok(!await page.isVisible('#saveMacKey'))
    await click('#keyTools > summary')
    await click(width===390?'#saveMacKey':'#rememberKey')
@@ -818,6 +820,19 @@ async function run(){
    assert.equal(await page.inputValue('#classEffort'),'medium')
    await click('#startRun')
    await page.waitForFunction(()=>!document.querySelector('#grantKey'))
+   if(width!==390){
+    await wait('#batchList :text("OpenAI rejected the API key")')
+    await click('#batchList [data-control=resume]')
+    await wait('#saveReplacement')
+    assert.ok(!await page.isChecked('#saveReplacement'))
+    await click('#confirmContinue')
+    await wait('#resumeError:has-text("project key")')
+    await page.fill('#resumeKey','sk-'+'sample'.repeat(4))
+    await page.check('#saveReplacement')
+    await click('#confirmContinue')
+    await page.waitForSelector('#resumeKey',{state:'hidden'})
+    assert.ok(!await page.evaluate(()=>JSON.stringify([sessionStorage,localStorage]).includes('sk-'+'sample'.repeat(4))))
+   }
    await click('#batchList .workDetails > summary')
    await wait('#batchList [data-control=budget]')
    assert.equal(await page.locator('#batchList .liveBudget').count(),1)
@@ -858,6 +873,10 @@ async function run(){
    assert.ok(first.used>0&&first.used<1e7)
    assert.equal(first.available,1e9-first.used)
    assert.equal(await page.inputValue('#grantBalance'),'0.99')
+   if(width!==390){
+    assert.ok(!await page.isChecked('#grantVerified'))
+    await page.check('#grantVerified')
+   }
    assert.ok(await page.isChecked('#grantVerified'))
    await click('#startRun')
    await page.waitForFunction(()=>!document.querySelector('#grantKey'))

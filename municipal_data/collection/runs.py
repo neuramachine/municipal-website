@@ -212,8 +212,8 @@ def batch_budget(db,batch):
     editable=False
     for r in db.execute("""SELECT r.status,r.spec,a.input_tokens ai,a.output_tokens ao,
         e.input_tokens ei,e.output_tokens eo,
-        EXISTS(SELECT 1 FROM steps WHERE run=r.id AND lane='codex') planning,
-        EXISTS(SELECT 1 FROM steps WHERE run=r.id AND lane='investigate') investigating
+        EXISTS(SELECT 1 FROM steps WHERE run=r.id AND lane='codex' AND status!='auth_rejected') planning,
+        EXISTS(SELECT 1 FROM steps WHERE run=r.id AND lane='investigate' AND status!='auth_rejected') investigating
         FROM batches b JOIN runs r ON r.id=b.run LEFT JOIN api_usage a ON a.run=r.id
         LEFT JOIN extra_usage e ON e.run=r.id WHERE """+
         ("json_extract(r.spec,'$.provider')='responses'" if all_runs else "b.batch=?"),
@@ -390,7 +390,7 @@ def completed_response(db,ident,spec,lane):
     except (KeyError,ValueError,TypeError,AttributeError,IndexError):
         return None
 
-def resume_check(db,ident,spec,plan):
+def resume_check(db,ident,spec,plan,*,legacy_auth=False):
     """Use the same eligibility rules in history and in the locked Resume command."""
     if db.execute("""SELECT 1 FROM runs WHERE city=? AND status IN
             ('running','queued','waiting','pausing','stopping')""",(spec['city'],)).fetchone():
@@ -398,8 +398,14 @@ def resume_check(db,ident,spec,plan):
     recovered=None
     lane='investigate' if plan else 'codex'
     if not plan or spec.get('investigator') and 'followup' not in plan:
-        steps=list(db.execute("SELECT status,detail FROM steps WHERE run=? AND lane=?",(ident,lane)))
-        if steps:
+        steps=list(db.execute("SELECT status,detail FROM steps WHERE run=? AND lane=? AND status!='auth_rejected'",(ident,lane)))
+        if legacy_auth:
+            table='extra_usage' if plan else 'api_usage'
+            if (len(steps)!=1 or steps[0][0]!='error' or
+                    json.loads(steps[0][1]).get('error')!=api_plan.LEGACY_AUTH or
+                    db.execute(f'SELECT 1 FROM {table} WHERE run=?',(ident,)).fetchone()):
+                return 'Cannot confirm the rejected search request.',None
+        elif steps:
             if spec.get('provider')=='responses' and len(steps)==1 and (
                     steps[0][0]=='interrupted' or (steps[0][0]=='error' and
                     json.loads(steps[0][1]).get('error')=='Unknown Codex register')):
@@ -469,7 +475,7 @@ def restorable(job):
     # Never revive a user stop, an unrelated failure, or an unverified planning request.
     if job['status']!='failed' or job['spec'].get('provider')!='responses':
         return False
-    return job['message'] in ('Unknown Codex register',
+    return job['message'] in (api_plan.LEGACY_AUTH,'Unknown Codex register',
             'Batch halted after API error. Review usage and start a fresh run.',
             'Batch halted after API error. Review usage before a fresh run.')
 
@@ -764,7 +770,7 @@ def activity(db,city='',ident=0):
             with closing(L.ledger('ro')) as ledger:
                 job['heldReviews']=len(merge_queue.queue(ledger,job['id'],control=db,status='held'))
         candidate=restorable(job)
-        issue,recovered=resume_check(db,r['id'],job['spec'],job['plan']) if r['status']=='paused' or candidate else ('',None)
+        issue,recovered=resume_check(db,r['id'],job['spec'],job['plan'],legacy_auth=candidate and job['message']==api_plan.LEGACY_AUTH) if r['status']=='paused' or candidate else ('',None)
         job['restorable']=candidate and not issue
         if r['status']!='paused':
             issue,recovered='',None
@@ -1296,11 +1302,18 @@ class Manager:
                 spec=json.loads(job['spec'])
                 if ident not in body['ids'] or not restorable(dict(job,spec=spec)):
                     continue
-                issue,_=resume_check(db,ident,spec,json.loads(job['plan'] or '{}'))
+                legacy_auth=job['message']==api_plan.LEGACY_AUTH
+                plan=json.loads(job['plan'] or '{}')
+                issue,_=resume_check(db,ident,spec,plan,legacy_auth=legacy_auth)
                 if issue:
                     skipped.append(dict(id=ident,city=job['city'],reason=issue))
                     continue
-                set_state(db,ident,'paused','Restored to paused. Resume to continue. Previous failure saved in Terminal.')
+                if legacy_auth:
+                    db.execute("UPDATE steps SET status='auth_rejected' WHERE run=? AND lane=? AND status='error'",
+                               (ident,'investigate' if plan else 'codex'))
+                    self.keys.pop(ident,None)
+                set_state(db,ident,'paused',api_plan.AUTH_PAUSE if legacy_auth else
+                          'Restored to paused. Resume to continue. Previous failure saved in Terminal.')
             elif action=='resume' and state=='paused':
                 spec,plan=json.loads(job['spec']),json.loads(job['plan'] or '{}')
                 self.check_workflow(spec)
@@ -1963,7 +1976,7 @@ class Manager:
         follow=bool(s.get('investigator') and job['plan'] and 'followup' not in job['plan'] and job['plan'].get('investigate_now'))
         if not seed and not follow_item and s['model'] and (not job['plan'] or follow):
             task='investigate' if follow else 'codex'
-            if db.execute("SELECT 1 FROM steps WHERE run=? AND lane=?",(job['id'],task)).fetchone():
+            if db.execute("SELECT 1 FROM steps WHERE run=? AND lane=? AND status!='auth_rejected'",(job['id'],task)).fetchone():
                 return 'failed','Planning was interrupted. Start a new run to authorize another turn.',0
             if follow:
                 s=dict(s,model=s['investigator'])
@@ -2017,6 +2030,19 @@ class Manager:
                     combined=combined_plan(job['plan'],plan)
                     db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(combined),job['id']))
                     db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(plan),step))
+            except api_plan.AuthenticationError:
+                # Only a definite HTTP 401 can be retried without a usage receipt.
+                with self.lock,db:
+                    db.execute("UPDATE steps SET status='auth_rejected',detail=? WHERE id=?",
+                               (L.encode(dict(error=api_plan.AUTH_PAUSE)),step))
+                    self.keys.pop(job['id'],None)
+                    for peer, in db.execute("""SELECT run FROM batches JOIN runs ON runs.id=batches.run
+                            WHERE batch=? AND status IN ('queued','waiting')""",(batch,)):
+                        if self.keys.get(peer)==key and peer not in self.cancels:
+                            self.keys.pop(peer)
+                            self.deferred.pop(peer,None)
+                            set_state(db,peer,'paused',api_plan.AUTH_PAUSE)
+                return 'paused',api_plan.AUTH_PAUSE,0
             except (Exception,SystemExit) as exc:
                 self.failed_step(db,step,exc)
                 with self.lock,db:

@@ -1088,6 +1088,7 @@ function workCard(jobs,group,expanded){
   j.message?.startsWith('Reviewer could not resolve #')&&j.message.endsWith('Continue to move on.')
  const deferred=jobs.reduce((n,x)=>n+(x.budgetDeferred||0),0)
  const progress=current.length?[activity,completed&&!activity.includes('Section ')?fmt(completed)+' steps done':''].filter(Boolean).join(' · '):
+  jobs.some(x=>x.restorable&&x.message?.includes('HTTP 401'))?'OpenAI rejected the search assistance key (401). Restore to paused, then choose Continue to enter a replacement.':
   paused.some(rejectedKey)?'OpenAI rejected the API key (401). Choose Continue and enter a valid project key. Completed replies are saved.':
   legacyHold?'The disputed file is in Review → Held. Continue to move on to other documents.':
   pending?.cutoff?'#'+pending.item+' · Response limit reached on pages '+pending.cutoff.span+'. Confirm one retry.':
@@ -1564,7 +1565,7 @@ function renderHistory(){
    ${(!j.spec.workflow||j.spec.workflow==='advanced')?`<small>Pass ${j.pass} of ${j.spec.passes} · ${j.used} of ${j.spec.limit} steps</small>
   <progress value="${j.used}" max="${j.spec.limit}" aria-label="Pass progress"></progress>`:''}
 
-   ${warn||activeRuns.includes(j.status)?`<small dir="auto">${j.failures?j.failures+' failed step'+(j.failures===1?'':'s')+' · ':''}${esc(j.resumeBlocked||(j.restorable?(j.message==='Unknown Codex register'?'The planner suggested links outside the source list.':'Another API request halted this run.')+' Restore from batch #'+j.batch+' to keep your progress.':j.recoverable?'The saved API response will be reused when you continue.':j.message))}</small>`:''}
+   ${warn||activeRuns.includes(j.status)?`<small dir="auto">${j.failures?j.failures+' failed step'+(j.failures===1?'':'s')+' · ':''}${esc(j.resumeBlocked||(j.restorable?(j.message?.includes('HTTP 401')?'OpenAI rejected the search assistance key (401).':j.message==='Unknown Codex register'?'The planner suggested links outside the source list.':'Another API request halted this run.')+' Restore from batch #'+j.batch+' to keep your progress.':j.recoverable?'The saved API response will be reused when you continue.':j.message))}</small>`:''}
     <small>${esc(modeLabel(j.spec))} · ${esc(j.spec.model||'Local search')}${j.spec.classModel?' · Classification '+esc(j.spec.classModel)+' / '+esc(j.spec.classEffort):''}${archivePolicy(j.spec)?' · '+archivePolicy(j.spec):j.spec.reviewBeforeMerge?' · Review before merge':''}</small>
     ${j.agentTokens?.inputs!=null?'<small>Codex · '+classificationTokens(j)+'</small>':''}
     ${j.input_tokens!=null?'<small>API · '+apiTokens(j)+'</small>':''}
@@ -1856,8 +1857,9 @@ function confirmContinue(body){
     ' ($'+(retryCost/100).toFixed(2)+' reserved). The earlier requests have no saved reply and may still be billed.</label>':'')+
   (budget||paidClass(spec)?'<small>New API calls can incur charges.</small>':'')+
   (needsKey?'<p><label>Available credit (USD)<input id="resumeCredit" type="number" min="0.01" step="0.01" required></label></p>'+
-   (replaceKey?'<p class="flagged">OpenAI rejected the previous key (401). Enter a valid key for this project. Completed replies are saved. This won’t replace a saved key.</p>':'')+
-   '<p><label>'+(replaceKey?'Replacement project key':tabRef?'Saved key selected · Optional override':'Project key')+'<input id="resumeKey" type="password" autocomplete="off"></label></p>':'')+
+   (replaceKey?'<p class="flagged">OpenAI rejected the previous key (401). Enter a valid key for this project. Completed replies are saved. By default, this change applies only to the runs you continue.</p>':'')+
+   '<p><label>'+(replaceKey?'Replacement project key':tabRef?'Saved key selected · Optional override':'Project key')+'<input id="resumeKey" type="password" autocomplete="off"></label></p>'+
+   (replaceKey?'<label class="check"><input type="checkbox" id="saveReplacement"> '+(tabRef?.startsWith('mac-')?'Replace the saved Mac Keychain key':'Save this key in Mac Keychain')+' for future collections</label>':''):'')+
   '<p id="resumeError" role="alert"></p><div class="flex"><button class="primary" id="confirmContinue">'+name+'</button>'+
   '<button id="cancelContinue" class="secondary">Cancel</button></div>')
  if(downloads.length){
@@ -1929,7 +1931,16 @@ function confirmContinue(body){
     const balance=$('#resumeCredit'),key=$('#resumeKey')
     if(!balance.reportValidity()||((replaceKey||!tabRef)&&!key.value.trim()))throw Error('Enter the available credit and a project key.')
     if(balance.dataset.revision)args.creditRevision=Number(balance.dataset.revision)
-    Object.assign(args,{tabRef,apiKey:key.value.trim(),availableCents:Math.round(balance.valueAsNumber*100),allowAPI:true})
+    if($('#saveReplacement')?.checked){
+     if(keyRef()!==tabRef)throw Error('The saved key changed. Open Continue again.')
+     const saved=await postRun({action:'saveMacKey',tabRef,replaceSaved:true,apiKey:key.value.trim()})
+     localStorage.setItem(macRef,saved.tabRef)
+     localStorage.removeItem(balanceKey)
+     sessionStorage.removeItem(refKey)
+     sessionStorage.removeItem(balanceKey)
+     Object.assign(args,{tabRef:saved.tabRef})
+    }else Object.assign(args,{tabRef,apiKey:key.value.trim()})
+    Object.assign(args,{availableCents:Math.round(balance.valueAsNumber*100),allowAPI:true})
     key.value=''
    }
    const result=await postRun(args)

@@ -25,7 +25,7 @@ def save(ref, key):
         None, len(_SERVICE), _SERVICE, len(ref), ref.encode(), len(key), key.encode(), None))
 
 
-def lookup(ref, *, remove=False):
+def lookup(ref, *, remove=False, replacement=None):
     security, core = _libraries(ref)
     size, data, item = C.c_uint32(), C.c_void_p(), C.c_void_p()
     status = security.SecKeychainFindGenericPassword(
@@ -38,6 +38,10 @@ def lookup(ref, *, remove=False):
         if remove:
             _check(security.SecKeychainItemDelete(item))
             return None
+        if replacement is not None:
+            encoded=replacement.encode('ascii')
+            _check(security.SecKeychainItemModifyAttributesAndData(item,None,len(encoded),encoded))
+            return True
         return C.string_at(data, size.value).decode('ascii')
     finally:
         if data:

@@ -53,6 +53,12 @@ def authorize(body,total):
 class BatchError(ValueError):
     """The provider rejected access or capacity for the shared project."""
 
+class AuthenticationError(BatchError):
+    """A definitive rejection before planning started."""
+
+AUTH_PAUSE = 'OpenAI HTTP 401. Search assistance paused. Choose Continue and enter a valid project key.'
+LEGACY_AUTH = 'OpenAI API returned HTTP 401. Check access, limits and service status.'
+
 def payload(packet,effort,model=MODEL,*,legacy=False):
     packet = dict(packet, registers=list(packet['registers']))
     params = dict(model=model,store=False,service_tier='default',reasoning=dict(effort=effort),
@@ -89,7 +95,9 @@ def plan(spec, packet, key, record_usage):
         conn.request('POST','/v1/responses',body=raw,headers={
             'Authorization':'Bearer '+key,'Content-Type':'application/json'})
         response = conn.getresponse()
-        if response.status in (401,403,429) or 500<=response.status<600:
+        if response.status==401:
+            raise AuthenticationError(AUTH_PAUSE)
+        if response.status in (403,429) or 500<=response.status<600:
             raise BatchError(f'OpenAI API returned HTTP {response.status}. Check access, limits and service status.')
         L.require(response.status==200,f'OpenAI API returned HTTP {response.status}. Check the project key, limits and credit grant.')
         result = json.loads(response.read(512000))

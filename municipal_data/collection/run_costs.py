@@ -203,7 +203,7 @@ def breakdown(db, run, spec, plan, class_cost):
         model=spec.get(field)
         if not model:
             continue
-        started=db.execute('SELECT 1 FROM steps WHERE run=? AND lane=? LIMIT 1',(run,lane)).fetchone()
+        started=db.execute("SELECT 1 FROM steps WHERE run=? AND lane=? AND status!='auth_rejected' LIMIT 1",(run,lane)).fetchone()
         if spec.get('provider')=='responses':
             used=db.execute(f'SELECT input_tokens,output_tokens FROM {table} WHERE run=?',(run,)).fetchone()
             if model in api_plan.RATES:
