@@ -100,7 +100,7 @@ async function check(){
    await p.fill('#apiBudget',phase==='start'||supervised?'1':'0.01')
    await p.fill('#grantUntil','2099-01-01')
    await click('#previewRun')
-   if(supervised)await wait('.launchCard:has-text("Source Agent 4")')
+   if(supervised)await wait('.launchCard:has-text("Supervised classification · gpt-6.2-sol · low")')
    await p.fill('#grantBalance','10')
    await p.fill('#grantKey',fake)
    await p.check('#grantVerified')
@@ -124,7 +124,9 @@ async function check(){
    const d=await state()
    assert.ok(d.runs.some(j=>j.status==='paused'&&j.keyMissing))
    await click('#batchList [data-control=resume]')
-   await p.fill('#resumeCredit','10')
+   const balance=p.locator('#resumeCredit')
+   if(await balance.isEditable())await balance.fill('10')
+   else assert.ok(Number(await balance.inputValue())>0)
    await p.fill('#resumeKey',fake)
    await click('#confirmContinue')
    if(supervised){
@@ -132,6 +134,7 @@ async function check(){
    }else{
     await until(d=>d.runs.length===2&&d.runs.every(j=>j.status==='finished'))
     await click('#showResults')
+    for(const summary of await p.locator('#runList details[data-run]:not([open]) > summary').all())await summary.click()
     await wait('#runList .fieldCounts:has-text("Awaiting approval 1")')
     await wait('#runList .fieldCounts:has-text("Failed 1")')
     assert.ok(!await p.locator('#runList .fieldCounts:has-text("Stored 1")').count())

@@ -1,0 +1,264 @@
+"""Disposable ledger and archive. No external searches, downloads or inference."""
+from contextlib import closing
+import time
+import unittest
+from unittest.mock import patch
+
+import dashboard
+import final_results
+import intake
+import ledger as L
+import merge_queue
+import runs
+import scope
+import test_collection as fixtures
+import test_runs
+import web_discovery as web
+
+CITY=fixtures.CITY
+BASE='https://example.test/'
+KNOWN=fixtures.URL
+ALIAS=BASE+'mirror-2025.pdf'
+NEW=BASE+'minutes-2025.pdf?v=2'
+SPEC=dict(city=CITY,webProvider='brave',lanes=['file'],workflow='complete',mode='new',
+          start=2023,end=2025,undated=True)
+
+
+def prepare(case):
+    """Exercise actual processing, archive storage and readback with fixture readings."""
+    f=case.fixture
+    raw=fixtures.fixture()
+    f.poll(f.route('file',KNOWN),raw)
+    with f.db:
+        fixtures.process.process(f.db,L.get(f.db,'items',1))
+    review_fixture(f)
+    first=case.start(lanes=['store'])
+    case.tick()
+    case.tick()
+    return first,raw
+
+
+def review_fixture(f):
+    f.submit_label('first','initial')
+    f.submit_label('second','independent')
+    packet=fixtures.review.take(f.db,'second','proof',1)
+    fixtures.review.submit(f.db,'second',dict(id=1,step='proof',sha256=packet['sha256'],accept=True,
+        observations={'1':'Vote 7 to 1'},evidence='Page 1',reason='Fixture input',text_sha256=packet['text_sha256']))
+
+
+def hits(provider,query):
+    return [{'url' if provider=='brave' else 'link':url,'title':'Minutes 2025'} for url in
+            (KNOWN,NEW,NEW+'#page=2',ALIAS,'https://other.test/wrong.pdf',BASE+'index.html')]
+
+
+def response(row,raw):
+    return raw,dict(final_url=row['url'],request_url=row['url'],http_status=200,
+                    media='application/pdf',authentication='none',etag='fixture')
+
+
+class Results(unittest.TestCase):
+    def setUp(self):
+        self.case=test_runs.Controls()
+        self.case.setUp()
+        self.addCleanup(self.case.doCleanups)
+        self.db=self.case.db
+        self.control=self.case.control
+        key=patch.object(web,'key',return_value='fixture')
+        key.start()
+        self.addCleanup(key.stop)
+
+    def results(self,run,**kwargs):
+        return final_results.results(self.db,self.control,dict(run=run,**kwargs))
+
+    def run_web(self,**options):
+        spec={**SPEC,**options}
+        run=self.case.command('start',spec=spec,allowSearch=spec['webProvider'])['id']
+        for _ in range(12):
+            self.case.tick()
+            if self.case.job(run)['status'] not in ('queued','running'):
+                break
+        self.assertEqual(self.case.job(run)['status'],'finished',self.case.job(run)['message'])
+        return run
+
+    def test_search_to_approval_updates_the_original_run(self):
+        spec=dict(SPEC,lanes=['file','process','store'],reviewBeforeMerge=True)
+        raw=fixtures.fixture()
+        with patch.object(web,'search',return_value=[dict(url=KNOWN,title='Minutes 2025')]) as provider, \
+             patch.object(intake,'fetch',side_effect=lambda row,hosts:response(row,raw)) as fetch:
+            run=self.case.command('start',spec=spec,allowSearch='brave',allowStore=False)['id']
+            for _ in range(3):  # search, download, extract
+                self.case.tick()
+            self.assertEqual(L.get(self.db,'items',1)['step'],'initial')
+            review_fixture(self.case.fixture)
+            self.case.tick()
+            self.case.tick()
+            provider.assert_called_once()
+            fetch.assert_called_once()
+        self.assertEqual(self.case.job(run)['status'],'finished')
+        result=self.results(run)
+        self.assertEqual(result['web']['counts']['new'],1)
+        pending,=result['files']
+        self.assertEqual((pending['group'],pending['step'],pending['doc']),('local','merge',None))
+        self.assertEqual(pending['eligibility'],'Not ready')
+        item,row,_=merge_queue.load(self.db,pending['id'])
+        approved=merge_queue.decide(self.db,dict(item=item['id'],decision='merge',revision=item['revision'],
+                                                signature=row['signature'],allowStore=True))
+        archived,=self.results(run)['files']
+        self.assertEqual((archived['group'],archived['doc']),('archived',approved['document']))
+        self.assertEqual(archived['dates'],{'meeting':'2025-06-12'})
+        self.assertEqual(archived['subjects'],['library'])
+        self.assertTrue(archived['archiveText'])
+        self.assertEqual(archived['eligibility'],'Unconfirmed')
+
+    def test_new_duplicate_and_replacement(self):
+        first,raw=prepare(self.case)
+        archived=self.results(first)
+        self.assertEqual(archived['counts']['archived'],1)
+        stored=archived['files'][0]
+        self.assertEqual(stored['subjects'],['library'])
+        self.assertEqual(stored['dates'],{'meeting':'2025-06-12'})
+        self.assertEqual(stored['role'],'minutes')
+        self.assertEqual(stored['eligibility'],'Unconfirmed')
+        self.assertTrue(stored['candidate'] and stored['archiveText'] and stored['scan'])
+        requested=[]
+        def fetch(row,hosts):
+            requested.append(row['url'])
+            return response(row,raw if row['url']==ALIAS else row['url'].encode())
+        with patch.object(web,'search',side_effect=hits) as provider,patch.object(intake,'fetch',fetch):
+            run=self.run_web()
+            self.assertCountEqual(requested,[NEW,ALIAS])
+            result=self.results(run)
+            self.assertEqual(result['web']['counts'],{'new':1,'known':1,'updated':0,'duplicate':2,'filtered':2})
+            self.assertEqual(result['counts']['archived'],0)
+            self.assertEqual(result['counts']['local'],1)
+            self.assertEqual(self.results(run,group='duplicates')['files'][0]['doc'],stored['doc'])
+            self.assertEqual(self.results(first)['counts']['archived'],1)
+            self.case.manager=runs.Manager()
+            again=self.run_web()
+            self.assertEqual(self.results(again)['web']['previous']['run'],run)
+            self.assertEqual(provider.call_count,1)
+            self.assertNotIn('webUSD',self.case.job(again)['charges']['total'])
+            updated=self.results(self.run_web(mode='refresh',webCacheDays=0))
+            self.assertIn(KNOWN,requested)
+            self.assertEqual(updated['web']['counts']['updated'],1)
+            self.assertEqual(updated['counts']['protected'],1)
+            self.assertEqual(self.case.fixture.arc.execute('select count(*) from documents').fetchone()[0],1)
+            self.assertEqual(provider.call_count,2)
+
+    def test_stored_fields_match_sqlite_and_exclude_collection_only_values(self):
+        run,_=prepare(self.case)
+        doc=self.results(run)['files'][0]['doc']
+        arc=self.case.fixture.arc
+        saved=dict(arc.execute('SELECT * FROM documents WHERE id=?',(doc,)).fetchone())
+        with self.db:
+            self.db.execute("UPDATE items SET title='Changed local title' WHERE doc=?",(doc,))
+        self.assertNotIn('stored',dashboard.detail(self.db,'archive',doc))
+        record=dashboard.detail(self.db,'archive',doc,stored=True)
+        self.assertEqual(record['stored'],saved)
+        self.assertEqual(record['title'],'Ordinary council minutes')
+        self.assertEqual(record['eligibility'],self.results(run)['files'][0]['eligibility'])
+        self.assertNotIn('eligibility',record['stored'])
+        with self.db:
+            self.db.execute("UPDATE items SET step='recover',detail='Existing archive hash' WHERE doc=?",(doc,))
+        recovery=dashboard.detail(self.db,'archive',doc,stored=True)
+        self.assertEqual(recovery['reason'],'Archive match requires text recovery.')
+        self.assertEqual(recovery['reason'],self.results(run)['files'][0]['reason'])
+        with self.assertRaisesRegex(ValueError,'not found'):
+            dashboard.detail(self.db,'archive','missing',stored=True)
+
+    def test_gap_priority_and_search_window(self):
+        with self.db:
+            self.db.execute('INSERT INTO gaps VALUES(?,?,?,NULL)',(CITY,'planning',0))
+            self.db.execute('INSERT INTO gaps VALUES(?,?,?,NULL)',(CITY,'signed_audit',2024))
+            self.db.execute("UPDATE gaps SET closed_by='old' WHERE kind='council'")
+            for year,family in [(2024,'audit'),(2025,'protocols'),(2025,'planning')]:
+                L.add_source(self.db,CITY,'file',BASE+family+'.pdf',family,[family],[year],'fixture',{},[fixtures.HOST])
+        s=scope.validate(self.db,SPEC)
+        self.assertIn('תכנון ובניה 2025',web.query(self.db,s)[0])
+        self.assertEqual([x['title'] for x in scope.preview(self.db,s)['sample']],['planning','protocols','audit'])
+        self.assertIn('מבוקר 2024',web.query(self.db,dict(s,families=['audit']))[0])
+        self.assertEqual(web.query(self.db,dict(s,webQuery='old notices'))[0],'site:example.test old notices')
+        for invalid in (-1,True,1.5,366):
+            with self.assertRaises(ValueError):
+                scope.validate(self.db,dict(SPEC,webCacheDays=invalid))
+        with self.db:
+            self.db.execute("UPDATE sources SET status='check'")
+        with patch.object(web,'search',return_value=[]) as send:
+            run=self.run_web()
+            self.run_web(webProvider='serper')
+            self.run_web(webQuery='different')
+            with self.control:
+                self.control.execute('update steps set at=? where run=? and lane=?',(time.time()-2*86400,run,'web'))
+            self.run_web(webCacheDays=3)
+            self.run_web(webCacheDays=1)
+            self.assertEqual(send.call_count,4)
+
+    def test_archive_url_without_local_copy_and_versioned_link(self):
+        arc=self.case.fixture.arc
+        with arc:
+            arc.execute("INSERT INTO documents(id,municipality,sha256) VALUES('old',?,'digest')",(CITY,))
+            arc.execute("INSERT INTO source_urls VALUES(?,'old','{}')",(KNOWN,))
+        with self.db:
+            for url in (KNOWN,KNOWN+'?v=2'):
+                L.add_source(self.db,CITY,'file',url,'Minutes',[],[2025],'fixture',{},[fixtures.HOST])
+        spec=scope.validate(self.db,SPEC)
+        self.assertEqual([r['url'] for r in scope.preview(self.db,spec)['sample']],[KNOWN+'?v=2'])
+        self.assertEqual(scope.preview(self.db,dict(spec,mode='refresh'))['counts']['file'],2)
+
+    def test_uncertain_send_suppresses_repeat_without_extending_window(self):
+        run=self.case.start()
+        with self.control:
+            runs.log(self.control,{'id':run,'pass':1},'web',0,'brave','running',
+                     dict(query='site:example.test council minutes'))
+        self.case.command('stop',id=run,city=CITY)
+        with patch.object(web,'search',return_value=[]) as provider:
+            repeated=self.run_web(webQuery='  council   minutes ')
+            provider.assert_not_called()
+            self.assertEqual(self.results(repeated)['web']['previous']['status'],'running')
+            with self.control:
+                self.control.execute("UPDATE steps SET at=0 WHERE run=?",(run,))
+            self.run_web(webQuery='council minutes')
+            provider.assert_called_once()
+
+    def test_exclusion_and_queue_identity(self):
+        first,_=prepare(self.case)
+        item=L.get(self.db,'items',1)
+        path=L.STATE/'decision'
+        path.mkdir()
+        with closing(L.connect(path/'desk.sqlite3','rwc')) as q:
+            q.executescript("""create table docs(key,sha,stage,active); create table aliases(doc,key);
+                create table issues(id,key,note,closed,blocking);
+                insert into docs values(1,'wrong','extract',1);
+                insert into issues values(1,1,'Translation needs review',NULL,1);""")
+            with q:
+                q.execute('insert into aliases values(?,1)',(item['doc'],))
+            self.assertEqual(self.results(first)['files'][0]['eligibility'],'Unconfirmed')
+            with q:
+                q.execute('update docs set sha=?',(item['sha'],))
+            self.assertEqual(self.results(first)['files'][0]['eligibility'],'Ready')
+            with q:
+                q.execute("update docs set stage='hold'")
+            self.assertEqual(self.results(first)['files'][0]['reason'],'Translation needs review')
+            detail=dashboard.detail(self.db,'archive',item['doc'],stored=True)
+            self.assertEqual(detail['reason'],'Translation needs review')
+            self.assertEqual(detail['eligibility'],'Excluded')
+        arc=self.case.fixture.arc
+        with arc:
+            meta=dict(collection_evidence=dict(archive_class='context_only',limitations=['No governing date']),
+                      catalog_date='2025-04-09')
+            arc.execute('update documents set metadata_json=?',(L.encode(meta),))
+        row=self.results(first)['files'][0]
+        self.assertIn('No governing date',row['reason'])
+        self.assertEqual(row['dates'],{'catalogue_only':'2025-04-09'})
+        detail=dashboard.detail(self.db,'archive',item['doc'],stored=True)
+        self.assertEqual(detail['reason'],row['reason'])
+        self.assertEqual(detail['eligibility'],'Excluded')
+        with arc:
+            arc.execute("update documents set retrieval_status='sealed_not_opened'")
+        protected=self.results(first)['files'][0]
+        self.assertNotIn('doc',protected)
+        self.assertNotIn('original',protected)
+        sealed=dashboard.detail(self.db,'archive',item['doc'],stored=True)
+        self.assertEqual(sealed,dict(id=item['doc'],city=CITY,sealed=True))
+        with self.assertRaises(ValueError):
+            self.results(999)

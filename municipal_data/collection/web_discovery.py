@@ -1,5 +1,6 @@
 """Optional external discovery. Search hits are leads, never publisher evidence."""
 import json
+from contextlib import closing
 import os
 from pathlib import Path, PurePosixPath
 import stat
@@ -10,6 +11,7 @@ from urllib.parse import urlencode, urlsplit, unquote, urldefrag
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 import ledger as L
+import scope
 from bootstrap import survey_tools
 from document_links_2020 import DOCUMENT_SUFFIXES
 
@@ -84,14 +86,44 @@ def balance(db,body):
                 milliUSD=max(0,settings['brave.balance']-5*calls))
 
 
+# Search hints only. A hit cannot close a gap or establish a document type.
+GAP_TERMS={'council':'פרוטוקול מליאה','signed_audit':'דוח כספי מבוקר',
+           'budget_book':'ספר תקציב','adoption':'פרוטוקול אישור תקציב',
+           'ministry':'משרד הפנים תקציב','planning':'תכנון ובניה','programme':'תכנית עבודה'}
+FAMILY_TERMS={'protocols':'פרוטוקול','finance':'תקציב','audit':'ביקורת',
+              'planning':'תכנון ובניה','work_plans':'תכנית עבודה','procurement':'מכרזים'}
+
+
 def query(db,s):
     home,hosts=db.execute('SELECT home,hosts FROM authorities WHERE city=?',(s['city'],)).fetchone()
     hosts=json.loads(hosts)
     host=L.domain(home) if home else ''
     host=host if host in hosts else next(iter(hosts),'')
     L.require(host,'Web search requires an approved municipal domain.')
-    terms=s['webQuery'].strip() or ' '.join(s['types']+s['topics'])[:200] or 'filetype:pdf'
+    terms=' '.join(s['webQuery'].split())
+    if not terms:
+        targets=scope.coverage_targets(db,s,scope.years(db,s))
+        # A specific type or topic should never be narrowed by an unrelated gap.
+        clues=' '.join(s['types']+s['topics'])[:200]
+        year=s['end']
+        if targets and (not clues or s['gap']):
+            year,kind=targets[0]
+            clues=(GAP_TERMS[kind]+' '+clues).strip()
+        if not clues:
+            clues=next((FAMILY_TERMS[f] for f in s['families'] if f in FAMILY_TERMS),'')
+        terms=f'{clues} {year} filetype:pdf'.strip()
     return f'site:{host} {terms}',hosts
+
+
+def recent(db,s,q):
+    days=s.get('webCacheDays',7)
+    if not days:
+        return None
+    # Include interrupted sends. An unknown acknowledgement can still be billable.
+    row=db.execute("""SELECT run,at,status FROM steps WHERE lane='web' AND label=?
+        AND status!='skipped' AND at>=? AND json_extract(detail,'$.query')=?
+        ORDER BY id DESC LIMIT 1""",(s['webProvider'],time.time()-days*86400,q)).fetchone()
+    return dict(row) if row else None
 
 
 class Hits(list):
@@ -124,14 +156,15 @@ def search(provider,q):
         raise ValueError(f'{provider} search unavailable or invalid response.') from None
 
 
-def discover(ledger,job):
+def discover(ledger,job,q,hosts):
     s=job['spec']
     provider=s['webProvider']
-    q,hosts=query(ledger,s)
     hits=search(provider,q)
     tools=survey_tools()
-    added=0
-    with L.desk_slot(),L.worker_write(ledger):
+    seen=set()
+    leads={}
+    repeated=added=0
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc,L.desk_slot(),L.worker_write(ledger):
         for hit in hits:
             if not isinstance(hit,dict):
                 continue
@@ -141,17 +174,57 @@ def discover(ledger,job):
             url=urldefrag(url).url
             if PurePosixPath(unquote(urlsplit(url).path)).suffix.lower() not in DOCUMENT_SUFFIXES:
                 continue
+            if url in seen:
+                repeated+=1
+                continue
+            seen.add(url)
+            captured=scope.known_url(ledger,arc,s['city'],url)
             title=str(hit.get('title') or '')[:480]
             hints=tools.register_types(title,url)
             years=tools.YEARS.findall(title) or tools.url_year_cues(url)
             proof=dict(run=job['id'],provider=provider,query=q,discovery_only=True)
-            if L.add_source(ledger,s['city'],'file',url,title,hints,years,'web_search',proof,hosts):
+            source=L.add_source(ledger,s['city'],'file',url,title,hints,years,'web_search',proof,hosts)
+            if source:
                 added+=1
-    result=dict(provider=provider,query=q,results=len(hits),added=added)
+            existing=not source
+            if existing:
+                source=ledger.execute("SELECT id FROM sources WHERE city=? AND kind='file' AND url=?",
+                                      (s['city'],url)).fetchone()[0]
+            leads[str(source)]='known' if captured or existing else 'new'
+    result=dict(provider=provider,query=q,results=len(hits),added=added,leads=leads,
+                repeated=repeated,filtered=len(hits)-len(leads)-repeated)
     if provider=='brave':
         result['estimatedNanoUSD']=5000000  # same local estimate as balance()
     elif getattr(hits,'credits',None) is not None:
         result['searchCredits']=hits.credits
+    return result
+
+
+def report(db,run):
+    """One bucket per provider hit. Reconcile URL novelty with actual downloads."""
+    step=db.execute("SELECT status,label,detail FROM steps WHERE lane='web' AND run=? ORDER BY id DESC LIMIT 1",
+                    (run,)).fetchone()
+    if not step:
+        return None
+    info=json.loads(step['detail'])
+    result=dict(provider=step['label'],status=step['status'],**{k:info[k] for k in
+                ('query','previous','error','reason','results','added') if k in info})
+    if 'leads' in info:
+        leads=info['leads']
+        for ref,raw in db.execute("SELECT ref,detail FROM steps WHERE run=? AND lane='file' AND status='ok' ORDER BY id",(run,)):
+            key=str(ref)
+            if key not in leads:
+                continue
+            file=json.loads(raw)
+            if file.get('updated'):
+                leads[key]='updated'
+            elif file.get('unchanged') or file.get('known'):
+                leads[key]='known'
+            elif file.get('same_bytes') or file.get('step') in ('done','recover'):
+                leads[key]='duplicate'
+        result['counts']={k:list(leads.values()).count(k) for k in ('new','known','updated','duplicate')}
+        result['counts']['duplicate']+=info['repeated']
+        result['counts']['filtered']=info['filtered']
     return result
 
 

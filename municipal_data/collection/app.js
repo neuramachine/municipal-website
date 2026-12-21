@@ -4,6 +4,7 @@ const fmt=n=>Number(n||0).toLocaleString('en-US')
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date=t=>t?new Date(t*1000).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'Never'
 const human=s=>String(s||'').replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())
+const subjectNames=topics=>Array.isArray(topics)?topics.map(t=>human(t).replaceAll('.',' / ')).join(', '):topics
 const join=s=>JSON.parse(s||'[]').map(human).join(', ')
 const paths={
   pin:'M3 21h18M5 21V7l7-4 7 4v14M9 10v2m6-2v2m-6 4v5m6-5v5',
@@ -73,10 +74,10 @@ function toolbar(){
  (view==='issues'?'<button class="primary" id="newNote">+ Log issue</button>':'')+'</div><div id="results" class="panel"></div>'
 }
 // Search stays inside the Desk. Show original pixels at the hit, never OCR-generated prose.
-function scanPanel(target,term=''){
+function scanPanel(target,term='',label='Search scanned pages'){
  if(!data?.scanSearch)return ''
  return `<section class="inspection scanPanel" data-target="${esc(JSON.stringify(target))}">
-  <button type="button" class="link scanToggle" aria-expanded="false">Search scanned pages</button>
+  <button type="button" class="link scanToggle" aria-expanded="false">${esc(label)}</button>
   <div class="scanBody" hidden>
    <small>Use OCR to find the original. Check names, places, dates and table cells in the highlighted area. Search hints cannot establish dates or decisions.</small>
    <p class="scanStatus" role="status"></p>
@@ -113,7 +114,8 @@ drawer.addEventListener('click',event=>{
  const open=body.hidden
  body.hidden=!open
  toggle.setAttribute('aria-expanded',String(open))
- toggle.textContent=open?'Close scan search':'Search scanned pages'
+ toggle.dataset.label??=toggle.textContent
+ toggle.textContent=open?'Close scan search':toggle.dataset.label
  clearTimeout(root.timer)
  const session=root.session=(root.session||0)+1
  if(!open)return
@@ -318,7 +320,7 @@ async function api(path,params={},body){
  let r,d
  try{
   r=await fetch('/api/'+path+'?'+new URLSearchParams(params),body?{method:'POST',headers:{'Content-Type':'application/json','X-Desk-Token':data.token},body:JSON.stringify(body)}:
-   status?{signal:AbortSignal.timeout(15000)}:['review-page','scan'].includes(path)?{headers:{'X-Desk-Token':data.token}}:{})
+   status?{signal:AbortSignal.timeout(15000)}:(['review-page','scan'].includes(path)||params.stored)?{headers:{'X-Desk-Token':data.token}}:{})
   d=await r.json()
  }catch(e){
   // A lost reply does not tell us whether a command ran. Never resend it.
@@ -429,18 +431,18 @@ async function show(){
   documentCities()
   $('#status').textContent=d.paused?'Collection paused':'Collection enabled'
   $('#status').className='badge '+(d.paused?'warn':'')
+  $('#eyebrow').hidden=v!=='overview'
   $('#eyebrow').textContent='Municipal archive  /  Checkpoint '+d.checkpoint
   $('#heading').textContent=name[v]
   $('#subtitle').textContent={runs:'Select municipalities, preview shared settings and control the batch or individual runs.',
-    archive:'Search by passage, file name or ID. Context-only records are for reference.'+
-      (d.scanSearch?' Use Scan OCR to find possible matches on scanned pages. Open a PDF record for local or paid checks.':''),
+    archive:'Open a record to view stored fields, text and evidence.',
     overview:fmt(s.archive)+' archive records  ·  '+(state.city||d.cities.length+' eligible municipalities'),
-    documents:'Track local files and their next step. Filter by municipality, type or status, inspect the original and select eligible files to classify.',
+    documents:'Select local files to classify. Initial judgment means the first reading is pending.',
     registry:state.city?'Archive links are suggestions. Verify a public address before adding it to collection.':'Choose a municipality to see its publishers and add a source. Municipalities without an active index appear first.',
-    sources:'Check where collection looks for documents. Choose a municipality to inspect links or open the source registry to verify and add a public index.',
-    gaps:'Find gaps in the archive. Choose a municipality or a budget stage to see missing evidence and years. Use those gaps to target the next collection.',
+    sources:'Inspect publisher links or add a verified index in the source registry.',
+    gaps:'Find missing years and document types to target in your next collection.',
     missing:'No active register route in this ledger. Earlier archived documents are still available.',
-    issues:'Investigate download, processing and review problems. Open a record to inspect it or add a note. Resolving a log entry does not retry a file.'}[v]
+    issues:'Open an issue to review it or add a note. Resolving it does not retry the file.'}[v]
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===(v==='missing'?'gaps':v==='registry'?'sources':v)))
   if(v==='runs'){await renderRuns(n);stamp()}
   else if(v==='overview'){screenEl.innerHTML=overview();stamp()}
@@ -460,21 +462,119 @@ const sub=(k,v)=>'<details><summary>'+esc(k)+'</summary><pre>'+esc(typeof v==='s
 function noteButton(city,entity='',ref=''){
  return '<button class="secondary" data-note="'+esc(city)+'" data-entity="'+entity+'" data-ref="'+ref+'">Log issue</button>'
 }
+// The archive row is authoritative. A linked collection review and Decision Desk
+// status are separate, read-only context and never populate missing stored values.
+function storedFields(values){
+ return '<dl class="storedFields">'+Object.entries(values).map(([key,v])=>{
+  const label=human(key)
+  const empty=v==null||v===''||typeof v==='object'&&!Object.keys(v).length
+  const value=empty?'<span class="muted">Not recorded</span>':
+   Array.isArray(v)&&v.every(s=>typeof s==='string')?v.map(s=>'<bdi>'+esc(s)+'</bdi>').join(', '):
+   typeof v==='object'?'<pre dir="auto">'+esc(JSON.stringify(v,null,2))+'</pre>':
+   key==='source_url'?safeUrl(v):esc(v)
+  return '<dt title="'+esc(key)+'">'+esc(label)+'</dt><dd dir="auto">'+value+'</dd>'
+ }).join('')+'</dl>'
+}
+function storedRecord(x){
+ const row=x.stored,m=JSON.parse(row.metadata_json||'{}')||{}
+ const evidence=m.collection_evidence||{},approval=m.collection_approval
+ const pdf=/\.pdf$/i.test(row.source_path)
+ const section=(label,body,id='')=>body?'<details class="recordSection" '+(id?'id="'+id+'"':'')+'><summary>'+label+'</summary>'+body+'</details>':''
+ const dates=m.verified_source_dates||m.reviewed_source_dates||{}
+ const dateText=Object.entries(dates).filter(([k,v])=>k!=='catalogue_year'&&v).map(([k,v])=>human(k)+' · '+v).join(', ')
+ const pick=keys=>{
+  const pairs=keys.filter(k=>Object.hasOwn(m,k)).map(k=>[k,m[k]])
+  return pairs.length?storedFields(Object.fromEntries(pairs)):''
+ }
+ const status=archiveName(evidence.archive_class)||human(row.metadata_status)
+ const text=fmt(row.text_pages)+' / '+fmt(row.pages)+(pdf?' pages':' sections')+' with text'
+ const brief={Type:[human(x.role),m.document_subtype].filter(Boolean).join(' · '),
+  Date:dateText||'No verified date',Subjects:subjectNames(m.source_topics)}
+ if(m.document_purpose)brief.Purpose=m.document_purpose
+ const review=approval?storedFields({Method:human(approval.method),Run:approval.run?'#'+approval.run:null,
+  Approved:approval.approved_at?date(approval.approved_at):null,Policy:approval.policy}):''
+ return '<article class="storedRecord">'+
+  '<div class="storedHeader"><strong>'+esc(x.city||'Shared archive')+'</strong>'+pill(status||'Archived',evidence.archive_class==='verified'?'':'neutral')+'</div>'+
+  '<h2 dir="auto">'+esc(x.title||x.id)+'</h2>'+
+  storedFields(brief)+
+  '<div class="recordDecision"><b>Decision extraction · '+esc(x.eligibility)+'</b><p>'+esc(x.reason)+'</p></div>'+
+  '<div class="documentLinks"><a class="readingLink" target="_blank" rel="noopener" href="/api/reading-original?doc='+encodeURIComponent(x.id)+'">Original'+(pdf?' PDF':'')+' ↗</a>'+
+  readingLink(x.id,x.text_pages?'archive':'',true)+'</div>'+
+  section('Document information',storedFields({Municipality:row.municipality})+
+   pick(['publisher_title','catalog_title','actual_publisher','actual_issuer','issuer_relationship','document_type','original_document_role','document_subtype','document_purpose','meeting_number','document_type_validation','verified_document_type','catalog_document_types']))+
+  section('Dates &amp; subjects',pick(['verified_source_dates','reviewed_source_dates','date_validation','meeting_date','catalog_date','catalog_dates','catalog_year_strings','catalogue_year_basis','source_topics','collection_topic_coverage'])+
+   (evidence.governing_date?storedFields({Governing_date:evidence.governing_date,Date_basis:evidence.date_basis,Date_value:evidence.date_value}):'')+
+   (x.fields?.date_notes?.length?sub('Date evidence and uncertainty',x.fields.date_notes):'')+
+   (x.fields?subjectEvidence(x.fields):'')||'<p>No dates or subjects recorded.</p>')+
+  section('Text &amp; OCR <small>'+text+'</small>',
+   '<p>'+fmt(row.characters)+' stored characters</p>'+pick(['text_validation','retrieval_text_extent','page_locator_kind'])+
+   (row.text_pages?'<div id="storedPages" aria-live="polite"></div>':'<p>No text stored in the archive.</p>')+
+   (pdf?scanPanel({doc:x.id},state.filter==='ocr'?state.q:'','OCR results · Search scanned pages')||'<small>Scan search unavailable on this Desk.</small>':''),
+   'storedText')+
+  section('Verification &amp; approval',review+storedFields({Metadata_status:row.metadata_status,Retrieval_status:row.retrieval_status,Semantic_status:row.semantic_status})+
+   (evidence.limitations?.length?storedFields({Limitations:evidence.limitations}):'')+
+   (x.fields?'<details><summary>Collection review &amp; citations</summary>'+fieldEvidence(x.fields)+'</details>':'')+
+   (approval?sub('Approval receipt',approval):'')+(m.collection_evidence?sub('Stored evidence',evidence):''))+
+  section('Sources &amp; storage',storedFields({Archive_ID:row.id,Source_path:row.source_path,SHA256:row.sha256})+
+   pick(['acquisition_collection','retrieved_at'])+
+   '<h3>Publisher sources</h3>'+(x.urls.map(u=>'<p>'+safeUrl(u)+'</p>').join('')||'<p>No URL binding.</p>'))+
+  section('Raw database record (JSON)','<p>SQLite · documents · '+fmt(Object.keys(row).length)+' columns · '+fmt(Object.keys(m).length)+' metadata fields</p>'+
+   sub('Expanded metadata',m)+'<pre id="rawRecord" dir="ltr">'+esc(JSON.stringify(row,null,2))+'</pre>','storedRaw')+'</article>'
+}
+
+function bindStoredText(x){
+ const text=$('#storedText'),pages=$('#storedPages')
+ if(pages)text.ontoggle=async()=>{
+  if(!text.open||pages.children.length)return
+  pages.textContent='Loading archive text…'
+  try{
+   const {packet}=await api('reading',{doc:x.id})
+   if(!pages.isConnected)return
+   if(packet.sha256!==x.sha256)throw Error('Archive identity changed. Reopen this record.')
+   const sections=Object.entries(packet.sections).filter(([,s])=>s.trim())
+   if(!sections.length)throw Error('No text found in the stored sections.')
+   const label=/\.pdf$/i.test(x.source_path)?'Page':'Section'
+   pages.innerHTML='<label>Stored text<select aria-label="Stored text section">'+sections.map(([n],i)=>
+    '<option value="'+i+'">'+label+' '+esc(n)+'</option>').join('')+'</select></label><pre dir="auto"></pre>'
+   const picker=pages.querySelector('select')
+   picker.onchange=()=>{pages.querySelector('pre').textContent=sections[picker.value][1]}
+   picker.onchange()
+  }catch(e){pages.textContent=e.message}
+ }
+ if(state.filter==='ocr'){
+  text.open=true
+  text.querySelector('.scanToggle')?.click()
+ }
+}
+
+async function viewStored(id,back){
+ const title='Stored fields · '+id
+ const goBack=back?'<button class="link" id="backToResults">← Final results</button>':''
+ const show=body=>{
+  openDialog(title,goBack+body)
+  if(back)$('#backToResults').onclick=back
+ }
+ show('<p role="status" id="recordLoading">Loading stored fields…</p>')
+ const pending=$('#recordLoading')
+ try{
+  const x=await api('detail',{entity:'archive',id,stored:1})
+  if(!pending.isConnected||!drawer.open)return
+  if(x.sealed)return show('<h2>'+esc(x.city)+'</h2><p>Sealed original. No file access.</p>')
+  if(!x.stored)throw Error('Restart Collection Desk to load stored fields.')
+  show(storedRecord(x))
+  bindStoredText(x)
+ }catch(e){
+  if(!pending.isConnected||!drawer.open)return
+  show('<p role="alert">'+esc(e.message)+'</p><button id="retryStored" class="secondary">Try again</button>')
+  $('#retryStored').onclick=()=>viewStored(id,back)
+ }
+}
+
 async function details(entity,id){
+ if(entity==='archive')return viewStored(id)
  const x=await api('detail',{entity,id})
  let html='<h2>'+esc(x.city)+'</h2>'
- if(entity==='archive'){
-   if(x.sealed)html+='<p>Sealed original. No file access.</p>'
-   else html+='<h3 dir="auto">'+esc(x.title)+'</h3>'+readingLink(id,x.text_pages?'archive':'',true)+line('With text',fmt(x.text_pages)+' / '+fmt(x.pages))+line('Recorded role',x.role||'Undetermined')+line('Metadata status',human(x.metadata_status))+line('Retrieval',human(x.retrieval_status))+line('Catalogue years',x.years?.length?x.years:'Unknown')+line('Reviewed topics',x.topics||'—')+sub('Archive path and checksum',x.source_path+'\n'+x.sha256)+'<h3>Publisher sources</h3>'+(x.urls.map(u=>'<p>'+safeUrl(u)+'</p>').join('')||'<p>No URL binding.</p>')
-   if(!x.sealed&&/\.pdf$/i.test(x.source_path))html+=scanPanel({doc:id},state.filter==='ocr'?state.q:'')
-   if(!x.sealed&&x.archiveEligibility?.archive_class){
-    const a=x.archiveEligibility
-    html+='<a class="readingLink" target="_blank" rel="noopener" href="/api/reading-original?doc='+encodeURIComponent(id)+'">Original ↗</a>'
-    if(!x.fields)html+=line('Archive status',archiveName(a.archive_class))+line('Decision Desk',
-       a.source_review_eligible?'Requires independent review, verified English and a governing date':'Archive only. Decision extraction is blocked.')
-   }
-   if(x.fields)html+=fieldEvidence(x.fields)
- }else if(entity==='authority'){
+ if(entity==='authority'){
   const b=x.baseline,early=b.council_audit_scope.startsWith('earlier')
   html+='<p>'+esc(x.he)+' · '+id+'</p>'+safeUrl(x.home)+'<h3>Archive at checkpoint '+data.checkpoint+'</h3>'+line('Documents',fmt(x.archive_count))+line('With text',fmt(x.searchable))+
    '<h3>Open evidence checks</h3><p>One dated sitting covers a council year. Recent planning and programme checks cover 2023 onward.</p>'
@@ -493,7 +593,7 @@ async function details(entity,id){
   html+='<h3 dir="auto">'+esc(x.title||'Untitled publisher link')+'</h3><p>'+safeUrl(x.url)+'</p>'
   if(entity==='item'){
     html+=documentLinks(x)+line('Stage',human(x.stage))+line('Next step',labels[x.step])+verifyButton(x)+line('Media',x.media)+line('File size',fmt(x.size)+' bytes')+'<p>'+esc(x.detail)+'</p>'
-    if(x.doc)html+='<h3>Database record</h3><button class="link" data-detail="archive" data-id="'+esc(x.doc)+'">View in archive →</button>'+line('ID',x.doc)+(x.archive?line('Sections with text',x.archive.text_pages+' / '+x.archive.pages)+line('Recorded role',x.archive.role||'Undetermined'):'<p>Archive binding needs rechecking.</p>')
+    if(x.doc)html+='<h3>Database record</h3><button class="link" data-detail="archive" data-id="'+esc(x.doc)+'">View stored fields →</button>'+line('ID',x.doc)+(x.archive?line('Sections with text',x.archive.text_pages+' / '+x.archive.pages)+line('Recorded role',x.archive.role||'Undetermined'):'<p>Archive binding needs rechecking.</p>')
     html+=sub('Original and checksum',x.path+'\n'+x.sha)+sub('Publisher links',x.locations)
     if(x.receipt)html+=sub('Verification receipt',JSON.parse(x.receipt))
     if(!x.sealed&&x.archiveEligibility?.archive_class){
@@ -521,7 +621,6 @@ async function details(entity,id){
   html+='<div class="flex">'+noteButton(x.city,entity,id)+'<button class="secondary" data-view="overview" data-city="'+esc(x.city)+'">Municipality overview</button></div>'
  }
  openDialog(human(entity)+' #'+id,html)
- if(entity==='archive'&&state.filter==='ocr')$('#detail .scanToggle')?.click()
 }
 function noteForm(city,resolve='',entity='',ref=''){
  return '<form id="noteForm"><h3>'+(resolve?'Record a resolution':'Log an issue')+'</h3><p>This changes the local issue log only. Coverage requires verified archive evidence.</p>'+
@@ -592,6 +691,9 @@ window.addEventListener('hashchange',()=>{
  else if(!location.hash)go('overview','','')
 })
 $('#pin').innerHTML=icon('pin');$('#refresh').innerHTML=icon('refresh')
-show()
+show().then(()=>{
+ const doc=new URLSearchParams(location.search).get('archive')
+ if(doc)return details('archive',doc)
+}).catch(report)
 setInterval(()=>{if(!document.hidden&&!drawer.open&&state.view==='overview')show()},60000)
 

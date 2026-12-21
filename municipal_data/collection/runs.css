@@ -190,7 +190,8 @@ body:has(#runForm) .mast .controls{margin:0}
 #runList details .flex{margin-top:5px}
 .resultActions{justify-content:flex-end}
 .resultActions .link{white-space:normal}
-.resultActions [data-control=files]{background:#e6f4ef;border-radius:7px;padding:7px 11px}
+.resultActions [data-control=finalResults]{background:var(--main);color:white;border-radius:7px;padding:9px 13px}
+.resultActions [data-control=finalResults]:hover{background:#084d40}
 .resultActions [data-control=reprocess]{text-align:right}
 #history .historySearch{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
 #history .historySearch .row{grid-column:1/-1;flex-wrap:wrap;justify-content:flex-start;margin:0;gap:6px 16px}
@@ -329,7 +330,7 @@ body:has(#runForm) .mast .controls{flex:none}
 .reviewerHistory .reviewProgress,.topicEvidence .reviewProgress{margin-block:8px}
 .reviewerHistory .readingLink,.topicEvidence .readingLink{display:inline-block;margin-top:5px}
 .topicEvidence details{margin:10px 0 10px 12px;overflow-wrap:anywhere}
-#drawer:has(#localDocs){width:min(680px,100%)}
+#drawer:has(#localDocs),#drawer:has(#refreshResults){width:min(680px,100%)}
 #drawer:has(#proposalQuery),#drawer:has(.diffGrid){width:min(640px,100%)}
 .docRow a{font-size:13px;overflow-wrap:anywhere;direction:ltr;text-align:left;color:var(--main);text-decoration:underline}
 .docRow .filePath{font-family:ui-monospace,monospace;background:#eff6f4;padding:9px;border-radius:6px}
@@ -450,8 +451,71 @@ input[data-select-review]{margin:0 9px 0 0;vertical-align:middle;width:17px;heig
 .scanPanel .scanPaid summary{font-weight:650;cursor:pointer;color:#006651}
 .scanPanel .scanPaid .runGrid{grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));margin:12px 0}
 .scanPanel .scanPaid small{display:block;margin-bottom:10px}
-#apiCreditPanel{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding:14px 20px}
-#apiCreditPanel>div{flex:1 1 380px;min-width:0;overflow-wrap:anywhere}
+#apiCreditPanel{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px;padding:11px 16px;font-size:13px}
+#apiCreditPanel>details{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
 #apiCreditPanel small{display:block;margin-top:4px}
-#apiCreditSummary{color:var(--main);margin-inline-start:8px}
+#apiCreditSummary{color:var(--main);margin-inline-start:6px}
 #apiCreditPanel a{white-space:nowrap}
+#batchList .workPrimary .link{margin-top:7px;min-height:26px}
+.resultGroups{gap:8px;margin:15px 0}
+.resultGroups .resultGroup{padding:8px 12px;min-height:40px;font-size:.9rem}
+.webCounts{display:flex;flex-wrap:wrap;gap:5px 18px;margin:10px 0}
+.webResults details{margin:4px 0 0}
+.webResults small{display:block;overflow-wrap:anywhere}
+.resultCaption,.storedHeader{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.resultCaption small,.finalDocument .documentLinks .readingLink{margin:0}
+.finalDocument bdi{margin:6px 0 2px;font-size:16px}
+.resultFacts,.decisionReason{color:var(--muted);font-size:13px}
+.finalDocument .documentLinks{margin:10px 0 2px;gap:8px 15px}
+.viewStored{font-size:13px;background:#e6f4ef;padding:7px 12px;border-radius:7px;color:var(--main)}
+.viewStored:hover{background:#d9ebe4}
+.finalDocument .resultEvidence summary{padding:4px 0}
+.finalDocument .resultEvidence summary span{color:var(--muted);font-weight:400}
+.finalDocument .scanPanel{margin:6px 0 0;padding:0;border:0}
+#drawer:has(.storedRecord){width:min(680px,100%)}
+#drawer .dialogHead{z-index:2}
+#backToResults{margin:0 0 14px}
+.storedHeader{color:var(--main);margin:4px 0 10px}
+.storedRecord h2{font-size:21px;line-height:1.35}
+.storedRecord .documentLinks{margin:10px 0 16px}
+.storedRecord .storedFields{display:grid;grid-template-columns:minmax(94px,26%) minmax(0,1fr);gap:8px 15px;margin:14px 0}
+.storedFields dt{color:var(--muted)}
+.storedFields dd{margin:0;text-align:left;white-space:pre-wrap}
+.storedFields dd pre{margin:0}
+.recordDecision{padding:12px 14px;background:var(--wash);border-radius:8px}
+.recordDecision p{margin:2px 0 0}
+.storedRecord .recordSection{margin:0;border-top:1px solid var(--line)}
+.recordSection>summary{font-size:15px;padding:14px 0;color:var(--main);font-weight:600}
+.recordSection>summary small{display:inline-block;margin-left:6px}
+.recordSection[open]{padding-bottom:10px}
+.recordSection[open]>summary{padding-bottom:6px}
+.recordSection details{margin:10px 0}
+.recordSection pre{max-height:50vh;overflow:auto}
+.storedRecord #storedPages pre{font:inherit;white-space:pre-wrap}
+.storedRecord #storedPages select{margin-bottom:0}
+.storedRecord #storedPages select:has(option:only-child){color:var(--muted)}
+.storedRecord .scanPanel{margin:12px 0}
+.reviewFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,35%);gap:12px}
+.reviewFilters label:only-child{grid-column:1/-1}
+.reviewFilters .proposalSearch{min-width:0;margin:0}
+.reviewFilters input,.reviewFilters select{margin:4px 0 0;min-height:38px}
+#reviewStates{gap:3px}
+#reviewStates button{padding:8px 9px;font-size:13px}
+.reviewTools [hidden],#opinionTerms[hidden],.reviewFilters label[hidden]{display:none}
+#reviewActivity,#docSummary{margin:10px 0 0}
+.reviewPanel .row{align-items:baseline}
+#selectionCount:empty{display:none}
+@media(max-width:600px){
+ #reviewStates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #reviewStates button{padding:5px;font-size:12px;height:100%}
+ .reviewFilters{grid-template-columns:minmax(0,1fr);gap:8px;font-size:13px}
+ #detail .reviewTools .link{white-space:normal;text-align:start}
+ .reviewTools button{min-height:32px}
+ #apiCreditPanel{padding:10px 12px;gap:6px}
+ #apiCreditSummary{display:block;margin-left:0}
+ .storedRecord h2{font-size:18px}
+ .storedRecord .storedFields{grid-template-columns:minmax(76px,29%) minmax(0,1fr);font-size:13px;gap:7px 11px}
+ .recordSection .storedFields{grid-template-columns:minmax(0,1fr);gap:2px}
+ .recordSection dt:not(:first-child){margin-top:8px}
+ .resultGroups .resultGroup{padding:7px 9px;font-size:13px;min-height:38px}
+}

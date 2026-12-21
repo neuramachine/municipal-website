@@ -396,10 +396,10 @@ function setupReview({items,groups,eligible,archived=[]},selectDocuments=false){
  clearInterval(verifyTimer)
  const panel=document.createElement('section')
  panel.className='panel reviewPanel'
- panel.innerHTML='<div class="row"><div><b>Document classification</b><small>Initial judgment means the text is ready for its first classification. Choose Classify to preview the model and merge settings.</small></div>'+
+ panel.innerHTML='<div class="row"><b>Classification</b>'+
   '<div class="flex"><button class="link" id="openMergeList">Review queue</button></div></div>'+
   '<div id="typeScope"></div><details id="docSummary"><summary></summary><p>Counts use the recorded document type. Discovery clues are separate. Choose a row to filter the list.</p>'+
-  '<div class="docTotals"></div></details><div id="reviewProgress"></div>'
+  '<div class="docTotals"></div></details><details id="reviewActivity" hidden><summary>Classification history</summary><div id="reviewProgress"></div></details>'
  panel.querySelector('#openMergeList').onclick=()=>openMergeList().catch(report)
  if(state.filter!=='advanced'){
   const queue=document.createElement('button')
@@ -501,12 +501,12 @@ function setupReview({items,groups,eligible,archived=[]},selectDocuments=false){
   pageBox.checked=!!onPage&&onPage===boxes.length
   pageBox.indeterminate=!!onPage&&onPage<boxes.length
   const n=ready().length
-  $('#selectionCount').textContent=picked.size?fmt(picked.size)+' selected · '+fmt(n)+' ready for classification':'Select rows or choose Classify on a ready document.'
+  $('#selectionCount').textContent=picked.size?fmt(picked.size)+' selected · '+fmt(n)+' ready for classification':''
   const repeat=retries().length
   const retry=$('#retrySelected')
   retry.hidden=!repeat
   retry.textContent=repeat>500?'Reclassify first 500 of '+fmt(repeat):'Reclassify selected ('+fmt(repeat)+')'
-  $('#reviewSelected').hidden=!!repeat&&!n
+  $('#reviewSelected').hidden=!picked.size||!!repeat&&!n
   if(repeat)$('#selectionCount').textContent=fmt(picked.size)+' selected · '+fmt(repeat)+' archived'+(n?' · '+fmt(n)+' ready for first classification':'')+(picked.size>repeat+n?' · '+fmt(picked.size-repeat-n)+' need another step':'')
   $('#reviewSelected').disabled=!n
   $('#reviewSelected').textContent=n>25?'Classify first 25 of '+fmt(n):'Classify selected ('+fmt(n)+')'
@@ -550,6 +550,11 @@ function setupReview({items,groups,eligible,archived=[]},selectDocuments=false){
    if(wasBusy&&!working&&!drawer.open&&state.view==='documents'){await showList();return}
    wasBusy=working||(wasBusy&&drawer.open)
    const status=panel.querySelector('#reviewProgress')
+   const activity=panel.querySelector('#reviewActivity')
+   activity.hidden=!jobs.length
+   if(working&&!activity.dataset.active)activity.open=true
+   activity.dataset.active=working?'1':''
+   activity.querySelector('summary').textContent=working?'Classification in progress':'Classification history'
    const stamp=JSON.stringify(jobs)
    if(status.snapshot===stamp)return
    status.snapshot=stamp
@@ -853,13 +858,13 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
  let rows=await fetchRows()
  const picked=new Set()
  openDialog('Review before merge','<h2>'+names[status]+' ('+fmt(rows.length)+')</h2>'+
-  (run?'<p>Run #'+run+' · <button class="link" id="allProposals">All runs</button></p>':'<small>All runs · Search by run number to narrow the list.</small>')+
+  (run?'<p>Run #'+run+' · <button class="link" id="allProposals">All runs</button></p>':'')+
   '<p role="status">'+esc(notice)+'</p><div class="deskViews" id="reviewStates" style="flex-wrap:wrap" role="group" aria-label="Review status">'+
   Object.entries(names).map(([key,label])=>'<button data-review-state="'+key+'" aria-pressed="'+(key===status)+'">'+label+'</button>').join('')+'</div>'+
-  '<p><small>'+({pending:'Source Agent results have already had independent review. An additional opinion is optional, uses model allowance or API credits and cannot approve or change a proposal. Approving saves the original and verified evidence. Context-only files stay out of decision extraction.',skipped:'The listing can omit the year. Once the original shows a date outside your settings, collection skips it. No action is needed.',held:'These reviews did not change the archive. Collection can continue. Open a file for the evidence or to reclassify it.',rejected:'Proposals you rejected. Open one to reconsider it.',storage:'Already approved. Open a file to inspect the problem or retry storage without another model call.',approved:'Stored after manual approval or an authorized run policy.'})[status]+'</small></p>'+
+  '<p><small>'+({pending:'Approval saves the original and verified evidence. Context-only records stay out of decision extraction.',skipped:'The original showed a date outside your selection.',held:'Open a file to check the evidence or reclassify it. Other files can continue.',rejected:'Open a rejected proposal to reconsider it.',storage:'Already approved. Open a file to retry storage without another model call.',approved:'Stored after manual approval or an authorized run policy.'})[status]+'</small></p>'+
   (pending&&runsData?.workerErrors&&Object.keys(runsData.workerErrors).length?sub('Worker results blocked before review',runsData.workerErrors):'')+
-  '<label class="proposalSearch">Find a result<input type="search" id="proposalQuery" dir="auto" placeholder="Municipality, run, ID, type or title"></label>'+
-  (pending?'<label>Additional opinion<select id="compareFilter"><option value="">All results</option><option value="flags">Differences or uncertain</option><option value="agreement">Agreement</option><option value="none">No additional opinion</option></select></label><div class="flex reviewTools"><button class="primary" id="approvePicked" disabled>Approve selected</button><button class="link" id="comparePicked" disabled>Request additional opinion</button><button class="link" id="pickAll">Select all</button><button class="link" id="pickUnreviewed"></button><button class="link" id="removePicked" disabled>Remove selected</button><button class="link" id="stopCompare" hidden>Stop review</button></div>':'')+
+  '<div class="reviewFilters"><label class="proposalSearch">Find a result<input type="search" id="proposalQuery" dir="auto" placeholder="Municipality, run, ID, type or title"></label>'+
+  (pending?'<label>Additional opinion<select id="compareFilter"><option value="">All results</option><option value="flags">Differences or uncertain</option><option value="agreement">Agreement</option><option value="none">No additional opinion</option></select></label></div><div class="flex reviewTools"><button class="primary" id="approvePicked" disabled>Approve selected</button><button class="link" id="comparePicked" disabled>Request additional opinion</button><button class="link" id="pickAll">Select all</button><button class="link" id="pickUnreviewed"></button><button class="link" id="removePicked" disabled>Remove selected</button><button class="link" id="stopCompare" hidden>Stop review</button></div><small id="opinionTerms" hidden>An optional opinion uses Codex allowance or API credits. It cannot approve or change proposals.</small>':'</div>')+
   '<small id="proposalCount"></small><div id="proposalRows"></div>')
  const input=$('#proposalQuery'),list=$('#proposalRows')
  input.value=query
@@ -887,7 +892,7 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
    '<article class="proposal">'+(pending&&!comparing(x)?'<input type="checkbox" aria-label="Select document '+x.item+'" data-pick="'+x.item+'" '+(picked.has(x.item)?'checked':'')+'>':'')+'<small>'+esc(x.city)+' · #'+x.item+(x.run?' · Run #'+x.run:'')+' · '+(x.doc?'Update':'New')+'</small>'+
     '<button class="link" data-proposal="'+x.item+'" dir="auto">'+esc(x.title||'Document #'+x.item)+'</button><small>'+esc([human(x.role),archiveName(x.archiveClass)].filter(Boolean).join(' · '))+'</small>'+
     (x.archiveClass?'<small>'+esc(x.archiveClass==='context_only'?'For reference only · No decision extraction':'Independent review complete · Further checks before decision extraction')+'</small>':'')+
-    '<small class="'+(x.comparison&&!comparing(x)&&x.comparison.status!=='agreement'?'flagged':'')+'">'+esc(reviewSummary(x.comparison))+'</small>'+inspectOriginal(x.item,x.revision)+'</article>').join('')||
+    (x.comparison?'<small class="'+(!comparing(x)&&x.comparison.status!=='agreement'?'flagged':'')+'">'+esc(reviewSummary(x.comparison))+'</small>':'')+inspectOriginal(x.item,x.revision)+'</article>').join('')||
     '<p>'+(q||filter?'No matching results.':pending?'No results waiting for review.':'No '+names[status].toLowerCase()+' results.')+'</p>'
  }
  function update(){
@@ -897,6 +902,8 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   $('#pickAll').disabled=!eligible.length
   $('#pickAll').textContent=picked.size?'Clear selection':'Select all ('+eligible.length+')'
   $('#pickUnreviewed').hidden=!!picked.size
+  for(const id of ['#approvePicked','#removePicked','#comparePicked'])$(id).hidden=!picked.size
+  $('#opinionTerms').hidden=!picked.size
   $('#approvePicked').disabled=!picked.size||removing
   $('#approvePicked').textContent='Approve selected ('+picked.size+')'
   $('#removePicked').disabled=!picked.size||removing

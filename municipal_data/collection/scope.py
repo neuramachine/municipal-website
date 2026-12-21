@@ -21,12 +21,14 @@ LANES = ('process','classify','register','file','store')
 AGENT_CODEX_MODEL='codex:gpt-6.2-sol'
 DEFAULT = dict(archiveMode='manual',finishSaved=False,webProvider='',webQuery='',reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
                fieldReview=False,agentReview=False,scanOcr=False,paidOcr=False,economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
-               start=2023,end=date.today().year,undated=False,gap='',mode='due',seed='',
+               start=2023,end=date.today().year,undated=False,gap='',mode='due',seed='',webCacheDays=7,
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
 
 def validate(db, args):
     L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city'},'Unknown collection setting')
     s = {**DEFAULT,**args}
+    if s['webProvider'] and 'mode' not in args:
+        s['mode']='new'
     L.require(type(s['fieldReview']) is bool,'Unknown classification workflow')
     L.require(type(s['agentReview']) is bool and (not s['agentReview'] or s['fieldReview']),
               'Source agent requires verified fields and operator approval')
@@ -82,7 +84,9 @@ def validate(db, args):
         L.require(isinstance(s[key],str) and len(s[key])<=2200,'Invalid '+key)
     L.require(all(type(s[k]) is bool for k in ('articles','undated','fresh','broad','onlySeed')),'Invalid option')
     L.require(s['lanes'] and set(s['lanes'])<=set(LANES),'Select at least one collection stage')
-    L.require(set(s['families'])<=FAMILIES and s['mode'] in ('due','untried','refresh'),'Invalid family or source mode')
+    L.require(set(s['families'])<=FAMILIES and s['mode'] in ('new','due','untried','refresh'),'Invalid family or source mode')
+    L.require(type(s['webCacheDays']) is int and 0<=s['webCacheDays']<=365,
+              'Choose 0–365 days between identical paid searches.')
     L.require(not s['fresh'] or 'register' in s['lanes'],'New links only requires register checks')
     L.require(not (s['workflow']=='advanced' and s['model'] and s['seed'] and s['limit']==1),'Allow at least two steps to use planning with a starting index')
     if s['workflow']=='quick':
@@ -143,6 +147,25 @@ def years(db,s):
 def phrase(s):
     return ' '.join(s.casefold().split())
 
+def coverage_targets(db,s,ys):
+    """Newest open coverage cells in scope. Zero denotes a cross-year gap."""
+    targets=[]
+    for kind,year in db.execute('SELECT kind,year FROM gaps WHERE city=? AND closed_by IS NULL',(s['city'],)):
+        if kind not in GAPS or (s['gap'] and kind!=s['gap']):
+            continue
+        if s['families'] and not set(s['families']).intersection(GAPS[kind]):
+            continue
+        for y in ys:
+            if year==y or (year==0 and y>=2023):
+                targets.append((y,kind))
+    return sorted(targets,key=lambda pair:(-pair[0],pair[1]))
+
+def known_url(db,arc,city,url):
+    # Preserve query parameters including publisher version numbers. An untried
+    # lead alone is never proof of a capture, nor is a URL proof of identical bytes.
+    return bool(db.execute('SELECT 1 FROM links WHERE city=? AND url=? LIMIT 1',(city,url)).fetchone()
+                or arc.execute('SELECT 1 FROM source_urls WHERE url=?',(url,)).fetchone())
+
 def eligible(row,s,ys,plan,lane,ignore_topics=False):
     if not ys:
         return False
@@ -176,6 +199,8 @@ def file_decision(db,arc,r,s,ys,plan,now):
     # Never bypass publisher backoff or shorten an actual HTTP check interval.
     if r['due']>now and r['attempts']:
         return 'retry'
+    if s['mode']=='new' and known_url(db,arc,s['city'],r['url']):
+        return 'known'
     if s['mode']=='refresh' or r['due']<=now:
         return 'fetch'
     if r['last'] is not None or r['origin']!='register':
@@ -226,8 +251,17 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch):
     # Avoid reopening archive metadata for every link after finding a file.
     found_file=False
     city=s['city']
-    for found in db.execute("""SELECT id,kind,title,url,hints,years,last,due,attempts,origin FROM sources
-        WHERE city=? AND status='ready' ORDER BY priority,due,id""",(city,)):
+    rows=db.execute("""SELECT id,kind,title,url,hints,years,last,due,attempts,origin FROM sources
+        WHERE city=? AND status='ready' ORDER BY priority,due,id""",(city,))
+    if s.get('webProvider') or s['mode']=='new':
+        gaps={(year,family) for year,kind in coverage_targets(db,s,ys) for family in GAPS[kind]}
+        def rank(row):
+            dates=ys.intersection(int(y) for y in json.loads(row['years']) if str(y).isdigit())
+            families=json.loads(row['hints'])
+            # Keep the established priority and due order for ties.
+            return (-max(dates,default=0),not any((y,f) in gaps for y in dates for f in families))
+        rows=sorted(rows,key=rank)
+    for found in rows:
         r = dict(found)
         lane = 'file' if r['kind'] in ('file','article') else 'register'
         if lane=='register' and s['onlySeed']:

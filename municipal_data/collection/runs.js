@@ -122,7 +122,11 @@ function fieldProgress(jobs){
  const rows=jobs.map(j=>j.fieldCounts).filter(Boolean)
  if(!rows.length)return ''
  const labels={discovered:'Discovered',downloaded:'Downloaded',processed:'Processed',waiting:'Awaiting classification',working:'Classifying',recovering:'Recovering',skipped:'Skipped',interrupted:'Interrupted',verified:'Verified',context:'Context only',held:'Held',failed:'Failed',approval:'Awaiting approval',storage:'Awaiting storage',stored:'Stored'}
- return '<small class="fieldCounts">'+Object.entries(labels).map(([k,label])=>label+' '+fmt(rows.reduce((n,r)=>n+(r[k]||0),0))).join(' · ')+'</small>'+
+ const counts=Object.entries(labels).flatMap(([k,label])=>{
+  const count=rows.reduce((n,r)=>n+(r[k]||0),0)
+  return count?[label+' '+fmt(count)]:[]
+ })
+ return (counts.length?'<small class="fieldCounts">'+counts.join(' · ')+'</small>':'')+
   jobs.filter(j=>j.reviewRemaining!=null).map(j=>'<small>#'+j.id+' · '+(j.reviewRemaining?fmt(j.reviewRemaining)+' classifications left before automatic pause':'Classification limit reached')+'</small>').join('')
 }
 const usesAPI=s=>s.provider==='responses'||paidClass(s)||!!s.paidOcr
@@ -455,6 +459,9 @@ function previewResult(r,s){
  ${s.spec.classModel&&s.spec.lanes.includes('file')?'<small>'+(s.spec.undated?'Undated links included.':'Links without a year are excluded.')+' Confirmed dates outside this range stay out of the database.</small>':''}
  ${s.spec.finishSaved?'<button type="button" class="link" id="toggleUndated">'+(s.spec.undated?'Exclude undated links':'Include undated links')+' and preview again</button>':''}
  <p>Search assistance · ${esc(s.spec.model||'Local')}${s.spec.investigator?' · Investigation · '+esc(s.spec.investigator):''}</p>
+ ${s.spec.webProvider?'<details '+(count<=3?'open':'')+'><summary>Planned web searches</summary>'+
+  r.rows.filter(t=>!t.skip&&t.search).map(t=>'<p><b>'+esc(t.city)+'</b> · '+(t.search.previous?'Skip repeat from run #'+t.search.previous.run:'One paid search')+
+  '<small dir="auto">'+esc(t.search.query)+'</small></p>').join('')+'</details>':''}
  <details><summary>Current counts by step</summary><div class="estimateList">
  ${Object.keys(stages).filter(k=>Object.hasOwn(r.counts,k)).map(k=>'<div class="row estimate"><span>'+stages[k]+'</span><b>'+fmt(r.counts[k])+'</b></div>').join('')}
  </div></details>
@@ -506,7 +513,8 @@ function runForm(d){
    <details id="advancedScope"><summary>Sources, dates and exclusions<span id="filterCount"></span></summary>
     <label class="choice"><input type="checkbox" name="undated" checked> Include undated links and check dates during classification</label>
     <label>Exclude phrases<input name="exclude" dir="auto" placeholder="Comma-separated phrases" maxlength="800"></label>
-    <label>Source checks<select name="mode"><option value="due">Due and untried</option><option value="untried">Untried only</option><option value="refresh">Recheck even if recently checked</option></select></label>
+    <label>Source checks<select name="mode">${data.finalResults?'<option value="new">New documents · skip saved URLs</option>':''}<option value="due">Check for updates when due</option><option value="untried">Untried only</option><option value="refresh">Recheck even if recently checked</option></select>
+    <small>${data.finalResults?'The default skips URLs already captured locally or archived. Choose an update check to catch a replacement at the same URL.':'Restart Collection Desk to load new URL filters.'}</small></label>
     <label class="choice"><input type="checkbox" name="broad"> Check general indexes for topic-specific documents</label>
     <small>General indexes may skip the topic and custom type match. Document filters still apply.</small>
     <label class="choice"><input type="checkbox" name="fresh"> Only download and process links discovered in this run</label>
@@ -565,7 +573,12 @@ function runForm(d){
     </div>
     <label class="choice"><input id="useWeb" type="checkbox"> Use web search for candidate links</label>
     <small id="webTerms"></small>
-    <label id="webQueryField" hidden>Search terms (optional)<input id="webQuery" dir="auto" maxlength="200" placeholder="Defaults to your filters or PDF files"></label>
+    <div id="webQueryField" hidden>
+     <label>Search terms (optional)<input id="webQuery" dir="auto" maxlength="200" placeholder="${data.finalResults?'Automatic · recent coverage gaps':'Your filters or PDF files'}"></label>
+     <small>${data.finalResults?'Automatic search uses your filters and prioritizes recent gaps. Enter terms to replace the automatic query.':'Restart Collection Desk before using gap targeting and repeat protection.'}</small>
+     <label>Days before repeating a paid query<input type="number" id="webCacheDays" min="0" max="365" value="7" required></label>
+     ${data.finalResults?'<small>Identical queries to this provider are skipped. Saved links remain available. Enter 0 to allow repeats.</small>':''}
+    </div>
    </div>
    <div id="creditFields" hidden>
     <div class="runGrid"><label>Discovery model<select id="apiModel">${options(apiNames,'gpt-5.4-mini')}</select></label>
@@ -695,6 +708,7 @@ function runSpec(){
  if($('#useWeb').checked&&!$('#useWeb').disabled){
   s.webProvider=$('#webProvider').value
   s.webQuery=$('#webQuery').value.trim()
+  if(data.finalResults)s.webCacheDays=$('#webCacheDays').valueAsNumber
  }
  if(s.lanes.includes('classify')||s.lanes.includes('store'))s.reviewBeforeMerge=$('#reviewBeforeMerge').checked
  if(s.lanes.includes('classify')){
@@ -744,7 +758,7 @@ function formState(save=true){
  const categories=f.elements.gap.value?[kinds[f.elements.gap.value]]:fields.getAll('families').map(k=>families[k])
  $('#categorySummary').textContent=[...categories,...runText(f.elements.types.value)].join(' · ')||'All document types'
  $('#finishSavedOption').hidden=!lanes.includes('classify')||!lanes.includes('file')||fields.has('fresh')||fields.has('onlySeed')||fields.get('mode')==='untried'
- const filters=Array.from($('#advancedScope').querySelectorAll('input')).filter(el=>el.type==='checkbox'?el.checked!==el.defaultChecked:el.value).length+Number(f.elements.mode.value!=='due')
+ const filters=Array.from($('#advancedScope').querySelectorAll('input')).filter(el=>el.type==='checkbox'?el.checked!==el.defaultChecked:el.value).length+Number(f.elements.mode.value!=='new')
  $('#filterCount').textContent=filters?' ('+filters+')':''
  const mode=f.elements.workflow.value
  $('#modeHelp').textContent=helpModes[mode]
@@ -801,6 +815,7 @@ function formState(save=true){
  $('#webTerms').textContent=web.disabled?'Enable downloads and clear the single-index restriction to search.':
   'One query per municipality, billed separately. Checking credits alone runs no search.'
  $('#webQueryField').hidden=!web.checked
+ $('#webCacheDays').disabled=!web.checked||!data.finalResults
  if(save)rememberScope()
  readyCities=[]
  $('#runError').textContent=''
@@ -832,6 +847,7 @@ function useSettings(spec,homepages=false){
  $('#webProvider').value=spec.webProvider||''
  $('#useWeb').checked=!!spec.webProvider
  $('#webQuery').value=spec.webQuery||''
+ $('#webCacheDays').value=spec.webCacheDays??7
  webCredits('select')
  $('#eachHome').checked=homepages
  restoreWorkflow($('#classificationWorkflow'),spec)
@@ -853,7 +869,7 @@ function useSettings(spec,homepages=false){
   $('#apiEffort').value=spec.effort
  }
  paintCities()
- $('#advancedScope').open=!!(homepages||spec.seed||spec.fresh||spec.broad||spec.exclude?.length||spec.mode&&spec.mode!=='due'||spec.articles||spec.undated===false||spec.finishSaved===false)
+ $('#advancedScope').open=!!(homepages||spec.seed||spec.fresh||spec.broad||spec.exclude?.length||spec.mode&&spec.mode!=='new'||spec.articles||spec.undated===false||spec.finishSaved===false)
  formState()
  if($('#planner').value==='codex')loadModels(spec.model,spec.effort)
 }
@@ -1016,7 +1032,7 @@ function workCard(jobs,group,expanded){
    <div class="workTitle"><h3>${kind.label}</h3>${pill(summary,settling||running.length?'blue':'warn')}
     <small>${esc(scope)} · #${id}${esc(source)}${!batch&&j.status==='paused'?' · Paused since '+date(j.updated):''}</small>
    </div>
-   <div class="workSteps">${esc(kind.steps)}${state?'<small>'+esc(state)+'</small>':progress?'<small>'+esc(progress)+'</small>':''}
+   <div class="workSteps">${state?'<small>'+esc(state)+'</small>':progress?'<small>'+esc(progress)+'</small>':''}
     ${costSummary(group?[...jobs,...(group.extraCosts||[])]:jobs,button)}
     ${!batch&&j.fieldCounts?'<small>'+[
      j.fieldCounts.approval&&button('mergeQueue','Review pending ('+fmt(j.fieldCounts.approval)+')'),
@@ -1025,10 +1041,11 @@ function workCard(jobs,group,expanded){
      j.fieldCounts.interrupted&&(fmt(j.fieldCounts.interrupted)+' interrupted')
     ].filter(Boolean).join(' · ')+'</small>':''}
     ${limits}${deferred?'<small>'+fmt(deferred)+' deferred for budget</small>':''}</div>
-   <div class="workPrimary">${main}${!batch&&j.heldReviews?button('heldReviews','View held ('+fmt(j.heldReviews)+')'):''}</div>
+   <div class="workPrimary">${main}${!batch?button('finalResults','Final results'):''}${!batch&&j.heldReviews?button('heldReviews','View held ('+fmt(j.heldReviews)+')'):''}</div>
   </div>
   ${settling?'':button('deleteWork',batch&&total>1?'Delete group…':'Delete…','link workDelete')}
   <details class="workDetails" ${expanded.has(String(id))?'open':''}><summary>Details</summary>
+   <small>${esc(kind.steps)}</small>
    <small>${esc(metadata.join(' · '))}</small>
    ${fieldProgress(jobs)}
    ${group?batchProgress(group,spec):'<p dir="auto">'+(j.topicPlan&&!spec.economy?'Previous reservation · ':'')+esc(j.message)+'</p>'}
@@ -1211,6 +1228,7 @@ function documentName(x){
  return 'Document #'+x.id
 }
 const linkReasons={
+ known:'Known URL · download skipped',
  checked:'Publisher checked',failed:'Download failed or interrupted',articles:'Articles excluded',undated:'No year clue · excluded',
  year:'Outside selected years',filters:'Outside selected filters',archiveYear:'Archive date outside selected years',
  deferred:'Known URL · postponed despite missing work',scheduled:'Next check scheduled',retry:'Waiting for publisher retry',
@@ -1223,6 +1241,94 @@ function linkBreakdown(report){
  return '<section class="destination"><b>Link breakdown</b>'+
   Object.entries(report.counts).sort((a,b)=>b[1]-a[1]).map(([kind,n])=>line(linkReasons[kind]||kind,fmt(n))).join('')+
   (report.reconstructed?'<small>Reconstructed from the saved settings and current source records.</small>':'')+'</section>'
+}
+const outcomeNames={archived:'Newly archived',duplicates:'Existing duplicates',updated:'Updated records',
+ existing:'Existing records',local:'Local only',protected:'Restricted'}
+function webResults(web,provider){
+ if(!web)return provider?'<small>Web search has no results yet.</small>':''
+ let body=''
+ if(web.counts){
+  const c=web.counts
+  body='<div class="webCounts">'+[['New',c.new],['Previously known',c.known],['Updated',c.updated],
+   ['Duplicates',c.duplicate],['Filtered out',c.filtered]].map(([label,n])=>'<span><b>'+fmt(n)+'</b> '+label+'</span>').join('')+'</div>'+
+   '<details><summary>Search details</summary><small dir="auto">'+esc(web.query)+'</small><small>New and known count URLs. Updates are changed files. Duplicates include repeated URLs and identical files. Filters exclude off-site and unsupported links.</small></details>'
+ }else if(web.status==='ok'){
+  body='<p>'+fmt(web.results)+' hits · '+fmt(web.added)+' links added. This earlier search did not record a breakdown.</p>'
+ }else{
+  body='<p>'+esc(web.reason||web.error||human(web.status))+(web.previous?' Last attempt in run #'+web.previous.run+' · '+esc(date(web.previous.at))+' · '+esc(human(web.previous.status))+'. No new charge.':'')+'</p>'
+ }
+ return '<section class="destination webResults"><b>Web search · '+esc(human(web.provider))+'</b>'+
+  (!web.counts&&web.query?'<small dir="auto">'+esc(web.query)+'</small>':'')+body+'</section>'
+}
+function resultDocument(x,run){
+ const subjects=subjectNames(x.subjects)
+ const dates=Object.entries(x.dates||{}).map(([k,v])=>human(k)+' · '+v).join(', ')
+ const original=x.original?'<a class="readingLink" href="/api/reading-original?'+new URLSearchParams(x.original)+'" target="_blank" rel="noopener">Original'+(x.pdf?' PDF':'')+' ↗</a>':''
+ const record=x.doc?'<a class="readingLink" target="_blank" rel="noopener" href="/?archive='+encodeURIComponent(x.doc)+'">Archive record ↗</a>':''
+ const accessible=x.group!=='protected'
+ const status=archiveName(x.classification)||labels[x.classification]||human(x.classification)||'Unclassified'
+ const summary=[human(x.role),dates||(x.doc?'No verified date':''),subjects].filter(Boolean).join(' · ')
+ return '<section class="docRow finalDocument" data-run="'+run+'" data-file-id="'+x.id+'">'+
+  '<div class="resultCaption"><small>#'+x.id+' · '+outcomeNames[x.group]+'</small>'+
+  (accessible?pill(status,x.classification==='verified'?'':'neutral'):'')+'</div>'+
+  '<bdi>'+esc(x.title||'Untitled document')+'</bdi>'+
+  (accessible?'<div class="resultFacts">'+esc(summary)+'</div>':'')+
+  (x.doc?'<div class="documentLinks"><button class="viewStored" data-stored="'+esc(x.doc)+'">View stored fields</button>'+original+'</div>':'')+
+  '<details class="resultEvidence"'+(x.doc?'':' open')+'><summary>Decision extraction · '+esc(x.eligibility)+' <span>· Details &amp; files</span></summary>'+
+  '<p class="decisionReason">'+esc(x.reason)+'</p>'+
+  (x.subtype?'<small>Subtype · '+esc(x.subtype)+'</small>':'')+
+  (x.dateNotes?.length?'<details><summary>Date evidence</summary>'+x.dateNotes.map(note=>'<p dir="auto">'+esc(note)+'</p>').join('')+'</details>':'')+
+  (accessible?'<div class="documentLinks">'+(x.doc?'':original)+readingLink(x.id,x.candidate?'candidate':'')+
+   readingLink(x.doc,x.archiveText?'archive':'',true)+classLink(x.id)+record+'</div>'+
+   (!x.candidate&&!x.archiveText?'<small>No extracted text available.</small>':'')+
+   (x.scan&&data?.scanSearch?scanPanel(x.scan,'','OCR results · Search scanned pages'):x.pdf?'<small>OCR results unavailable.</small>':''):'')+'</details></section>'
+}
+async function finalResults(j,group='all',offset=0){
+ const heading='Run #'+j.id+' · '+j.city
+ openDialog(heading,'<h2>Final results</h2><p id="loadingResults" role="status">Loading documents…</p>')
+ const pending=$('#loadingResults')
+ let d
+ try{
+  d=await api('final-results',{run:j.id,group,offset})
+ }catch(error){
+  if(!pending.isConnected||!drawer.open)return
+  const message=error.message==='Unknown route'?'This Desk is running an older backend. Restart Collection Desk, then try again.':error.message
+  openDialog(heading,'<h2>Final results</h2><p role="alert">'+esc(message)+'</p><button class="secondary" id="retryResults">Try again</button>')
+  $('#retryResults').onclick=()=>finalResults(j,group,offset).catch(report)
+  return
+ }
+ if(!pending.isConnected||!drawer.open)return
+ const total=Object.values(d.counts).reduce((a,b)=>a+b,0)
+ const tabs=Object.entries({all:total,...d.counts}).filter(([key,n])=>n||['all','archived','duplicates'].includes(key))
+ const show=(key,start=0)=>finalResults(j,key,start).catch(report)
+ openDialog(heading,'<div class="row"><h2>Final results</h2><button class="link" id="refreshResults">Refresh</button></div>'+
+  '<small>'+esc(human(d.status))+' · '+fmt(total)+(total===1?' local file':' local files')+'</small>'+
+  webResults(d.web,d.provider)+'<div class="flex resultGroups">'+tabs.map(([key,n])=>
+  '<button class="resultGroup '+(group===key?'primary':'secondary')+'" aria-pressed="'+(group===key)+'" data-group="'+key+'">'+
+   (outcomeNames[key]||'All')+' ('+fmt(n)+')</button>').join('')+'</div>'+
+  (d.files.map(x=>resultDocument(x,j.id)).join('')||'<p>No documents in this group.</p>')+
+  '<div class="flex">'+(d.total>20?'<button class="secondary" id="resultPrev" '+(d.offset?'':'disabled')+'>Previous</button>'+
+   '<span>'+fmt(d.offset+1)+'–'+fmt(d.offset+d.files.length)+' of '+fmt(d.total)+'</span>'+
+   '<button class="secondary" id="resultNext" '+(d.offset+20>=d.total?'disabled':'')+'>Next</button>':'')+
+  '<button class="link" id="backToFiles">Run documents</button></div>')
+ returnToFiles=()=>show(group,d.offset)
+ for(const btn of drawer.querySelectorAll('[data-stored]')){
+  btn.onclick=()=>{
+   const top=drawer.scrollTop,file=btn.closest('.finalDocument').dataset.fileId
+   viewStored(btn.dataset.stored,async()=>{
+    await show(group,d.offset)
+    const link=$('.finalDocument[data-file-id="'+file+'"] [data-stored]')
+    if(link){link.focus({preventScroll:true});drawer.scrollTop=top}
+   })
+  }
+ }
+ $('#refreshResults').onclick=returnToFiles
+ $('#backToFiles').onclick=()=>runFiles(j).catch(report)
+ for(const btn of drawer.querySelectorAll('.resultGroup'))btn.onclick=()=>show(btn.dataset.group)
+ if(d.total>20){
+  $('#resultPrev').onclick=()=>show(group,d.offset-20)
+  $('#resultNext').onclick=()=>show(group,d.offset+20)
+ }
 }
 async function runFiles(j,kind='files',offset=0,anchor=null,previous=''){
  const d=await api('run-files',{run:j.id,offset})
@@ -1245,8 +1351,9 @@ async function runFiles(j,kind='files',offset=0,anchor=null,previous=''){
  const heading='Run #'+j.id+' · '+j.city
  const html='<h2>Run documents</h2><div class="flex">'+
   '<button id="localDocs" '+(!d.localTotal&&d.linkTotal?'disabled ':'')+'class="'+(kind==='files'?'primary':'secondary')+'">Local files ('+d.localTotal+')</button>'+
-  '<button id="sourceDocs" class="'+(kind==='links'?'primary':'secondary')+'">Discovered links ('+d.linkTotal+')</button></div>'+
-  '<p>'+(kind==='files'?'Choose Classify and review to preview one file for free.':'These links were discovered during this run. Some may fall outside the collection filters.')+'</p>'+
+  '<button id="sourceDocs" class="'+(kind==='links'?'primary':'secondary')+'">Discovered links ('+d.linkTotal+')</button>'+
+  '<button id="finalDocs" class="secondary">Final results</button></div>'+
+  '<p>'+(kind==='files'?'Local files include archive matches and unfinished work. Open Final results to see what was stored.':'These links were discovered during this run. Some may fall outside the collection filters.')+'</p>'+
   (kind==='links'?linkBreakdown(d.linksReport):'')+
   (rows||'<p>No documents in this section yet.</p>')+
   '<div class="flex"><button class="secondary" id="docPrev" '+(offset?'':'disabled')+'>Previous</button>'+
@@ -1269,6 +1376,7 @@ async function runFiles(j,kind='files',offset=0,anchor=null,previous=''){
  returnToFiles=()=>show(kind,offset)
  $('#localDocs').onclick=()=>show('files')
  $('#sourceDocs').onclick=()=>show('links')
+ $('#finalDocs').onclick=()=>finalResults(j).catch(report)
  $('#docPrev').onclick=()=>show(kind,offset-20)
  $('#docNext').onclick=()=>show(kind,offset+20)
 }
@@ -1339,6 +1447,13 @@ function renderHistory(){
   const action=['queued','running','waiting'].includes(j.status)?ctl('pause','Pause')+ctl('stop','Stop'):
     j.status==='paused'?(paused||j.resumeBlocked?'':ctl('resume',continueLabel(j.spec)+'…'))+ctl('stop','Stop'):j.status==='pausing'?ctl('stop','Stop'):''
   const warn=j.resumeBlocked||j.restorable||j.recoverable||j.failures||j.status==='failed'
+  const progress=[
+   j.localFiles!=null?fmt(j.localFiles)+(origin?(j.localFiles===1?' file in this run':' files in this run'):(j.localFiles===1?' local file':' local files')):fmt(j.counts.process)+' processed',
+   j.fieldCounts?.stored&&fmt(j.fieldCounts.stored)+' stored',
+   j.fieldCounts?.interrupted&&fmt(j.fieldCounts.interrupted)+' interrupted',
+   !j.fieldCounts&&j.incomplete&&fmt(j.incomplete)+' incomplete',
+   j.waitingMerge&&fmt(j.waitingMerge)+' awaiting review'
+  ].filter(Boolean).join(' · ')
   return `<article class="runCard">
   <div class="runIdentity">
    ${resultPicker(j)}<button data-job="${j.id}" data-control="detail">${esc(j.city)}</button>
@@ -1346,13 +1461,14 @@ function renderHistory(){
    <small>#${j.id}${j.batch&&j.batch!==j.id?' · Batch #'+j.batch:''} · ${j.status==='waiting'?'Next '+date(j.due):date(j.updated)}</small>
   </div>
   <div class="runOutcome">
-   ${costSummary([j],ctl)}${fieldProgress([j])}
    <div class="flex">${pill(j.completion||human(j.status),j.status==='failed'?'fail':j.status==='paused'||j.incomplete||j.failures||j.linksReport?.unresolved?'warn':activeRuns.includes(j.status)?'blue':'neutral')}
-   <span class="runTotals">${j.localFiles!=null?fmt(j.localFiles)+(origin?(j.localFiles===1?' file in this run':' files in this run'):' saved'):fmt(j.counts.process)+' processed'}${j.incomplete?' · '+fmt(j.incomplete)+' incomplete':''}${j.waitingMerge?' · '+fmt(j.waitingMerge)+' awaiting review':''}</span></div>
+   <span class="runTotals">${progress}</span></div>
+   ${costSummary([j],ctl)}
    ${j.linksReport?.unresolved?'<small>'+fmt(j.linksReport.unresolved)+' discovered links need attention · See Documents</small>':''}
    ${j.outside?'<small>'+fmt(j.outside)+' outside the selected date settings · '+ctl('skippedReviews','View skipped')+'</small>':''}
    <details data-run="${j.id}" ${expanded.has(String(j.id))?'open':''}>
     <summary>Details</summary>
+   ${fieldProgress([j])}
    <span class="runTotals">${origin?'Saved files only':fmt(j.results.links)+' links · '+fmt(j.results.deliveries)+' deliveries'} · ${fmt(j.fieldCounts?.processed??j.counts.process)} processed · ${(j.spec.classModel||j.spec.lanes.includes('store'))?fmt(j.fieldCounts?.stored??j.results.imports)+' imported'+(j.results.enriched?' · '+fmt(j.results.enriched)+' updated':''):'Archive writes off'}</span>
    ${j.localFiles?'<small>'+[fmt(j.localFiles)+(origin?' touched in this job':' unique files'),j.incomplete&&fmt(j.incomplete)+' incomplete',j.waitingMerge&&fmt(j.waitingMerge)+' awaiting review',j.awaitingStorage&&fmt(j.awaitingStorage)+' awaiting storage',j.fieldImports&&fmt(j.fieldImports)+' verified imports',j.rejected&&fmt(j.rejected)+' rejected',j.results.duplicates&&fmt(j.results.duplicates)+' duplicates'].filter(Boolean).join(' · ')+'</small>':''}
    ${origin?'<small>'+esc(j.spec.classModel)+' · '+(archivePolicy(j.spec)||(j.spec.reviewBeforeMerge?'Review before merge':'Automatic merge'))+'</small>':''}
@@ -1371,7 +1487,7 @@ function renderHistory(){
     ${unfinishedFiles(j)&&!linked?ctl('reprocess','Start processing saved files…'):''}</div>
    </details>
   </div>
-  <div class="flex resultActions">${ctl('files','Documents')}
+  <div class="flex resultActions">${ctl('finalResults','Final results')}${ctl('files','Documents')}
    ${j.linksReport?.counts?.deferred&&j.spec.completeArchive&&!j.spec.fresh&&!j.spec.onlySeed&&j.spec.mode==='due'?ctl('catchUp','Preview remaining work…'):''}
    ${j.heldReviews?ctl('heldReviews','View held ('+fmt(j.heldReviews)+')'):''}
    ${j.waitingMerge?ctl('mergeQueue','Review results ('+j.waitingMerge+')'):''}
@@ -1751,9 +1867,9 @@ async function renderRuns(n){
  <button id="showSetup" aria-controls="setupDesk">+ New collection</button></div>
  </div>
  ${d.credit?`<section id="apiCreditPanel" class="panel" aria-label="OpenAI API spending">
- <div><strong>OpenAI API</strong> <b id="apiCreditSummary"></b><small id="apiCreditUsage"></small>
- <small>One organization · Excludes Codex, web search providers and spending elsewhere. ${billingLinks}</small></div>
- <button type="button" class="secondary" id="editApiCredit">Set balance</button></section>`:''}
+ <details><summary>OpenAI API <b id="apiCreditSummary"></b></summary><small id="apiCreditUsage"></small>
+ <small>One organization · Excludes Codex, web search providers and spending elsewhere. ${billingLinks}</small></details>
+ <button type="button" class="link" id="editApiCredit">Set balance</button></section>`:''}
  <section id="setupDesk">${runForm(d)}
  <section id="finishDesk" hidden></section>
  <div class="runLayout" id="runPreview" hidden></div>
@@ -2166,6 +2282,7 @@ async function commandRun(action,id,batch){
    return
   }
   if(action==='files')return await runFiles(job)
+  if(action==='finalResults')return await finalResults(job)
   if(action==='console')return showConsole(id||0,batch||0)
   if(action==='resume')return confirmContinue(batch?{action,batch}:body)
   if(batch){

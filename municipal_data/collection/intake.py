@@ -243,7 +243,23 @@ def record_response(db,row,response,hosts,archive_page,interval):
                 receipt['request_sha256']=json.loads(row['proof'])['request_sha256']
             outcome = register(db,row,raw,receipt,hosts)
         else:
+            # Only a different digest at this exact publisher URL proves an update.
+            prior=row['sha']
+            if not prior:
+                old=db.execute("""SELECT i.sha FROM items i JOIN links l ON l.item=i.id
+                    WHERE l.url=? AND l.city=? AND i.city=l.city ORDER BY i.id DESC LIMIT 1""",
+                    (row['url'],row['city'])).fetchone()
+                prior=old and old[0]
+            if not prior:
+                with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+                    old=arc.execute("""SELECT d.sha256 FROM documents d JOIN source_urls u ON u.document_id=d.id
+                        WHERE u.url=? AND d.municipality=?""",(row['url'],row['city'])).fetchone()
+                prior=old and old[0]
             outcome = delivery(db,row,raw,receipt)
+            if prior and prior!=path.stem:
+                outcome['updated']=True
+            elif prior:
+                outcome['known']=True
     db.execute('UPDATE sources SET last=?,due=?,attempts=0,etag=?,modified=?,sha=? WHERE id=?',
                (now,now+interval,receipt.get('etag'),receipt.get('modified'),path.stem,row['id']))
     L.event(db,'source',row['id'],'checked',dict(receipt=receipt,outcome=outcome))

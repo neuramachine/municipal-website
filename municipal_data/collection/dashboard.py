@@ -15,6 +15,7 @@ import threading
 import ledger as L
 import local_ocr
 import runs
+import final_results
 import reader
 import source_registry
 import review
@@ -65,7 +66,7 @@ def overview(db,city):
     cities = rows(db,'SELECT city,he,code FROM authorities ORDER BY city COLLATE NOCASE')
     baseline = json.loads(db.execute('SELECT baseline FROM authorities WHERE city=?',params).fetchone()[0]) if city else None
     return dict(service='municipal-collection',checkpoint=meta['checkpoint'],paused=bool(L.paused()),
-                cities=cities,stats=stats,baseline=baseline,token=TOKEN,updated=time.time(),
+                cities=cities,stats=stats,baseline=baseline,token=TOKEN,updated=time.time(),finalResults=True,
                 scanSearch=local_ocr.installed() or local_ocr.database().is_file())
 
 def archive_list(q):
@@ -118,14 +119,17 @@ def archive_list(q):
         x['title'] = 'Sealed original' if x['retrieval_status']=='sealed_not_opened' else L.Path(path or '').name
     return dict(items=selected,offset=offset,total=total)
 
-def archive_detail(ident):
+def archive_detail(ident,*,stored=False):
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
-        x = dict(arc.execute("""SELECT id,municipality city,source_path,pages,text_pages,sha256,
-                    metadata_status,retrieval_status,metadata_json FROM documents WHERE id=?""",(ident,)).fetchone())
-        metadata = x.pop('metadata_json')
-        if x['retrieval_status']=='sealed_not_opened':
-            return dict(id=ident,city=x['city'],sealed=True)
-        m = json.loads(metadata or '{}')
+        row=arc.execute('SELECT * FROM documents WHERE id=?',(ident,)).fetchone()
+        L.require(row is not None,'Archive record not found.')
+        if row['retrieval_status']=='sealed_not_opened':
+            return dict(id=ident,city=row['municipality'],sealed=True)
+        x={k:row[k] for k in ('id','source_path','pages','text_pages','sha256','metadata_status','retrieval_status')}
+        x['city']=row['municipality']
+        if stored:
+            x['stored']=dict(row)
+        m = json.loads(row['metadata_json'] or '{}')
         x['title'] = m.get('publisher_title') or m.get('catalog_title') or L.Path(x['source_path'] or '').name
         # Historical imports can carry a source-reviewed role alongside a
         # null catalogue type. Keep the original evidence and date status separate.
@@ -140,7 +144,7 @@ def archive_detail(ident):
         x['archiveReview'] = m.get('collection_archive_review')
         x['topicReview'] = m.get('collection_topic_review')
         x['archiveEligibility'] = m.get('collection_evidence')
-        x['urls'] = [r[0] for r in arc.execute('SELECT url FROM source_urls WHERE document_id=? LIMIT 10',(ident,))]
+        x['urls'] = [r[0] for r in arc.execute('SELECT url FROM source_urls WHERE document_id=? LIMIT ?',(ident,-1 if stored else 10))]
         return x
 
 def verifiable(item):
@@ -303,12 +307,19 @@ def gaps(db,city):
         result.setdefault(k,[]).append(y)
     return result
 
-def detail(db,entity,ident,outcomes=None):
+def detail(db,entity,ident,outcomes=None,*,stored=False):
     if entity=='archive':
-        record=archive_detail(ident)
+        record=archive_detail(ident,stored=stored)
         if not record.get('sealed'):
             link=db.execute('SELECT * FROM items WHERE doc=? AND city=? AND sha=?',
                             (ident,record['city'],record['sha256'])).fetchone()
+            if stored:
+                # Older imports can predate the collection ledger. Match the downstream
+                # queue by archive ID and hash in exactly the same way as Final results.
+                source=link or dict(doc=ident,sha=record['sha256'],step='done')
+                record['eligibility'],record['reason']=final_results.decision(
+                    source,record,json.loads(record['stored']['metadata_json'] or '{}'),
+                    final_results.item_reason(link) if link else '')
             if link:
                 if (link['step']=='done' and json.loads(link['receipt'] or '{}').get('verification')==runs.approval.FORMAT
                         and not (record.get('archiveReview') or {}).get('reclassified')):
@@ -666,6 +677,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Content-Length',str(len(raw)))
                 self.end_headers()
                 return self.wfile.write(raw)
+            elif url.path=='/api/final-results':
+                with closing(L.connect(L.STATE/'runs.sqlite3','ro')) as control:
+                    control.execute('BEGIN')
+                    db.execute('BEGIN')
+                    data=final_results.results(db,control,q)
             elif url.path in ('/api/run-files','/api/original'):
                 with closing(runs.database()) as control:
                     L.require(('item' in q)==(url.path=='/api/original'),'Invalid document request')
@@ -736,7 +752,10 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path=='/api/list':
                 data = listing(db,q)
             elif url.path=='/api/detail':
-                data = detail(db,q['entity'],q['id'],self.server.manager.storage_outcomes)
+                stored=q['entity']=='archive' and q.get('stored')=='1'
+                if stored and self.headers.get('X-Desk-Token')!=TOKEN:
+                    return self.reply(403,{'error':'Open stored fields from Collection Desk.'})
+                data = detail(db,q['entity'],q['id'],self.server.manager.storage_outcomes,stored=stored)
                 if data.get('fields',{}).get('can_reassess') and not self.server.manager.supervised_agent:
                     data['fields']['can_reassess']=False
                 if data.get('storage'):

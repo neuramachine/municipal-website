@@ -639,25 +639,38 @@ def open_desk(worker):
         yield db,outcomes
 
 
-def decision_status(item):
+def decision_stage(item):
     """Read the matching active original only. Never open a live queue from a fixture."""
-    if item['step']!='done':
-        return 'Requires archive storage first'
     root=(Path(os.environ.get('DECISION_WORK',L.DATA.parent/'runs/municipal_decisions'))
           if L.STATE==LIVE_STATE else L.STATE/'decision')
     try:
         with closing(L.connect(root/'desk.sqlite3','ro')) as desk:
             desk.execute('pragma busy_timeout=200')
             # Decision Desk uses its own city IDs. Match the archive alias and full digest.
-            row=desk.execute("""select d.stage from aliases a join docs d on d.key=a.key
+            row=desk.execute("""select d.stage,d.key from aliases a join docs d on d.key=a.key
                 where a.doc=? and d.sha=? and d.active=1""",(item['doc'],item['sha'])).fetchone()
+            if not row:
+                return None,'No active Decision Desk record matches this archive ID and file hash.'
+            if row[0]=='hold':
+                reasons=desk.execute("""SELECT note FROM issues WHERE key=? AND blocking=1 AND closed IS NULL
+                                        ORDER BY id DESC""",(row[1],))
+                return row[0],' · '.join(dict.fromkeys(r[0] for r in reasons if r[0]))
+            return row[0],''
     except (OSError,sqlite3.Error):
+        return 'unavailable','Decision Desk status unavailable.'
+
+
+def decision_status(item):
+    if item['step']!='done':
+        return 'Requires archive storage first'
+    current,_=decision_stage(item)
+    if current=='unavailable':
         return 'Original stored · sync status unavailable'
-    if not row:
+    if not current:
         return 'Awaiting synchronization or outside Decision Desk scope'
     stage={'inbox':'Awaiting page preparation','read':'Source review',
            'check_read':'Independent English verification','resolve_read':'Translation adjudication',
-           'extract':'Ready for extraction'}.get(row[0],str(row[0]).replace('_',' '))
+           'extract':'Ready for extraction'}.get(current,str(current).replace('_',' '))
     return 'Synced · '+stage
 
 

@@ -1170,8 +1170,13 @@ class Manager:
         return result
 
     def preview(self,ledger,specs):
+        searches={}
         with closing(database()) as db:
             busy = {r[0] for r in db.execute("SELECT city FROM runs WHERE status IN ('queued','running','waiting','stopping','pausing')")}
+            for spec in specs:
+                if spec.get('webProvider'):
+                    query,_=web_discovery.query(ledger,spec)
+                    searches[spec['city']]=dict(query=query,previous=web_discovery.recent(db,spec,query))
         rows = []
         counts = {lane:0 for lane in specs[0]['lanes']}
         sample = []
@@ -1189,6 +1194,7 @@ class Manager:
                 if len(sample)<6:
                     sample.extend(dict(t,city=s['city']) for t in r['sample'][:6-len(sample)])
             rows.append(dict(city=s['city'],years=r['years'],counts=r['counts'],skip=reason,
+                             search=searches.get(s['city']),
                              deferred=s.get('_deferred',0),
                              topicCount=r.get('topicCount',0),topicEstimate=r.get('topicEstimate',0),
                              largest=max(r.get('largest',0)*class_reserve(s),initial_reserve(s) if r.get('topicCount') else 0),
@@ -1796,18 +1802,25 @@ class Manager:
             provider=job['spec']['webProvider']
             if db.execute('''SELECT 1 FROM steps s JOIN batches b ON b.run=s.run
                 WHERE b.batch=(SELECT batch FROM batches WHERE run=?) AND s.lane='web'
-                AND s.status!='ok' LIMIT 1''',(job['id'],)).fetchone():
+                AND s.status NOT IN ('ok','skipped') LIMIT 1''',(job['id'],)).fetchone():
                 with db:
                     log(db,job,'web',0,provider,'skipped',dict(reason='Earlier batch search failed'))
                 return 'paused','Batch web search interrupted. Continue without further external queries.',0
+            q,hosts=web_discovery.query(ledger,job['spec'])
             with db:
-                step=log(db,job,'web',0,provider,'running',{})
+                db.execute('BEGIN IMMEDIATE')
+                previous=web_discovery.recent(db,job['spec'],q)
+                if previous:
+                    log(db,job,'web',0,provider,'skipped',dict(query=q,previous=previous,
+                        reason='Identical query within the repeat window. Using saved links.'))
+                    return 'queued','Recent web search skipped. Checking saved links.',0
+                step=log(db,job,'web',0,provider,'running',dict(query=q))
             try:
-                result=web_discovery.discover(ledger,job)
+                result=web_discovery.discover(ledger,job,q,hosts)
             except Exception as exc:
                 message=str(exc) if isinstance(exc,ValueError) else 'Web search interrupted.'
                 with db:
-                    db.execute("UPDATE steps SET status='error',detail=? WHERE id=?",(L.encode(dict(error=message)),step))
+                    db.execute("UPDATE steps SET status='error',detail=? WHERE id=?",(L.encode(dict(query=q,error=message)),step))
                 return 'paused',message+' Continue to skip web search.',0
             with db:
                 db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(result),step))
