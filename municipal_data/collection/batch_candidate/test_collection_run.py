@@ -191,6 +191,22 @@ class ManagedReview(unittest.TestCase):
             self.assertEqual(runs.batch_budget(self.ctrl,1)['spent'],0)
             self.assertEqual(L.get(self.db,'items',self.i)['step'],'initial')
 
+    def test_invalidated_key_at_count_reuses_worker(self):
+        self.m.command(self.db,self.body)
+        with patch.object(F.Provider,'count',side_effect=F.transport.RemoteError(401,'token_invalidated')), \
+             patch.object(F.Provider,'create_response') as send:
+            self.m.tick(self.ctrl)
+            send.assert_not_called()
+        self.assertEqual(self.status()[0],'paused')
+        self.assertIn('valid project key',self.status()[1])
+        self.assertFalse(self.m.keys)
+        self.assertEqual(runs.batch_budget(self.ctrl,1)['held'],0)
+        self.m.command(self.db,dict(action='resume',id=1,city='Karmiel',**self.auth))
+        with patch.object(F.Provider,'create_response',side_effect=OSError('lost reply')) as send:
+            self.m.tick(self.ctrl)
+        self.assertEqual(send.call_count,1)
+        self.assertGreater(runs.batch_budget(self.ctrl,1)['held'],0)
+
     def test_bad_credentials_pause_batch(self):
         self.m.command(self.db,dict(self.body,cities=['Karmiel','Ashdod']))
         with patch.object(F.Provider,'create_response',side_effect=F.transport.RemoteError(401,'invalid_key')) as send:

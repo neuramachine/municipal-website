@@ -872,12 +872,103 @@ class AdvancedReview(unittest.TestCase):
         self.assertEqual(self.metadata(),old)
         self.assertFalse(self.f.arc.execute('SELECT * FROM page_search').fetchone())
 
+    def test_comparison_structured_sections(self):
+        original=dict(dates={'meeting':'2025-06-12'},coverage={})
+        first=dict(original,decision='retain')
+        other=dict(first,dates={'issued':'2025-06-30','year':'2025'},
+                   coverage={'council':{'date_field':'issued'}})
+        changes=verification.second_read.compare(original,[first,other,first])
+        self.assertEqual(changes,[dict(field='dates',original=original['dates'],
+            reviewer=[first['dates'],other['dates'],first['dates']]),
+            dict(field='coverage',original={},reviewer=[{},dict(council='issued'),{}])])
+
+    def comparison_pair(self):
+        other=self.f.poll(self.f.route('file',fixture.URL+'?other'),fixture.fixture()+b'\n')['item']
+        process.process(self.db,L.get(self.db,'items',other))
+        items=[dict(id=i,revision=L.get(self.db,'items',i)['revision']) for i in (self.ident,other)]
+        self.manager.command(self.db,dict(self.args,items=items,reviewBeforeMerge=True,allowStore=False,
+                                         availableCents=480,limitCents=480))
+        self.manager.verifier.thread.join(20)
+        for entry in items:
+            p=runs.merge_queue.detail(self.db,entry['id'])
+            entry.update(revision=p['revision'],signature=p['signature'])
+        return dict(self.args,items=items,compare=True,reviewBeforeMerge=True,allowStore=False,limitCents=120)
+
+    def test_opinion_local_failure_continues_and_recovers_saved_reply(self):
+        args=self.comparison_pair()
+        compare=verification.second_read.compare
+        fail=[True]
+        def once(*a):
+            if fail:
+                fail.pop()
+                raise RuntimeError('unexpected local comparison error')
+            return compare(*a)
+        with patch.object(verification.second_read,'compare',side_effect=once):
+            self.manager.command(self.db,args)
+            self.manager.verifier.thread.join(20)
+        with closing(runs.database()) as control:
+            jobs=[j for j in verification.status(control)['jobs'] if j['comparison']]
+            self.assertEqual([(j['status'],j['calls']) for j in jobs],[('needs review',1),('agreement',1)])
+            jid=jobs[0]['id']
+            with patch.object(review_model,'call',side_effect=AssertionError('Duplicate call')):
+                self.assertEqual(verification.recover_comparison(self.db,control,jid)[0],'agreement')
+                with self.assertRaisesRegex(ValueError,'unfinished'):
+                    verification.recover_comparison(self.db,control,jid)
+        self.assertEqual(len(runs.merge_queue.queue(self.db)),2)
+        self.assertFalse(self.f.arc.execute('SELECT 1 FROM documents').fetchone())
+
+    def test_opinion_unconfirmed_request_stops_and_cannot_replay(self):
+        args=self.comparison_pair()
+        self.response.status=403
+        self.manager.command(self.db,args)
+        self.manager.verifier.thread.join(20)
+        with closing(runs.database()) as control:
+            jobs=[j for j in verification.status(control)['jobs'] if j['comparison']]
+            self.assertEqual([(j['status'],j['calls']) for j in jobs],[('needs review',1),('interrupted',0)])
+            with patch.object(review_model,'call',side_effect=AssertionError('Duplicate call')):
+                with self.assertRaisesRegex(ValueError,'Missing saved opinion'):
+                    verification.recover_comparison(self.db,control,jobs[0]['id'])
+
+    def test_opinion_incomplete_section_cannot_agree(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        self.overrides['independent']=dict(all_pages_inspected=False)
+        result=self.compare_pending()
+        self.assertEqual(result['status'],'uncertain')
+        self.assertEqual(result['issues'][0]['section'],1)
+        self.assertEqual(result['evidence'],[])
+
+    def test_incomplete_section_leaves_next_section_visible(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        original=verification.second_read.model.submission
+        seen=[]
+        def partial(*args):
+            seen.append(1)
+            if len(seen)==1:
+                raise ValueError('Incomplete section')
+            return original(*args)
+        entry=self.pending()
+        items=[dict(id=self.ident,revision=entry['revision'],signature=entry['signature'])]
+        args=dict(self.args,items=items,compare=True,reviewBeforeMerge=True,allowStore=False,limitCents=120)
+        with patch.object(verification.second_read,'WIDTH',1),patch.object(review_model,'submission',side_effect=partial):
+            self.manager.command(self.db,args)
+            self.manager.verifier.thread.join(15)
+        with closing(runs.database()) as control:
+            row=runs.merge_queue.detail(self.db,self.ident)
+            verification.second_read.attach(control,[row],True)
+        result=row['comparison']
+        self.assertEqual(result['status'],'uncertain')
+        self.assertEqual(result['calls'],2)
+        self.assertEqual([r['section'] for r in result['issues']],[1])
+        self.assertEqual(result['issues'][0]['reason'],'Printed decision')
+        self.assertEqual([r['section'] for r in result['evidence']],[2])
+
     def test_comparison_multiple_sections(self):
         self.sectional_run(reviewBeforeMerge=True)
         entry=self.pending()
         items=[dict(id=self.ident,revision=entry['revision'],signature=entry['signature'])]
         seen=[]
         def read_section(body,key,usage):
+            self.assertIn(verification.second_read.SECTION_SCOPE,body['instructions'])
             content=body['input'][0]['content']
             count=sum(v['type']=='input_image' for v in content)
             seen.append(count)

@@ -315,6 +315,8 @@ def classify(control,ledger,job,item,key,admit):
             finally:
                 S.continuation.reset(token)
         except (OSError,transport.RemoteError) as exc:
+            if isinstance(exc,transport.RemoteError) and exc.status==401:
+                raise SharedFailure(f'OpenAI HTTP 401 ({exc.code}) on #{i}. Enter a valid project key to continue. Completed replies are saved.') from exc
             if getattr(exc,'status',None) not in (400,413,422):
                 raise SharedFailure('Provider or storage unavailable. '+str(exc)[:160]) from exc
             outcome=hold(ledger,item,exc,failed=True)

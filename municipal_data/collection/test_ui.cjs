@@ -949,6 +949,8 @@ async function run(){
     evidence:'Vote',text:{1:'Checked text'}}}
    const actions=[]
    const others=Array.from({length:27},(_,i)=>({...proposed,item:i+3,city:'District'}))
+   others[0].comparison={id:50,status:'interrupted',calls:0,model:'codex',message:'Never sent'}
+   others[1].comparison={id:51,status:'interrupted',calls:1,model:'codex',message:'Interrupted after send'}
    await audit.route('**/api/merge*',route=>route.fulfill({json:route.request().url().includes('item=')?proposed:[proposed,...others]}))
    await audit.route('**/api/runs*',async route=>{
     if(route.request().method()==='GET')return route.continue()
@@ -962,6 +964,11 @@ async function run(){
    await audit.goto(url+'/#collect')
    await audit.waitForSelector('#classModel option[value="codex:gpt-6.2-sol"]',{state:'attached'})
    await audit.click('#mergeQueue')
+   assert.match(await audit.innerText('#reviewNotice'),/1 never sent.*1 interrupted after submission/)
+   await audit.selectOption('#compareFilter','none')
+   assert.equal(await audit.locator('[data-pick]').count(),27)
+   assert.equal(await audit.locator('[data-pick="4"]').count(),0)
+   await audit.selectOption('#compareFilter','')
    await audit.click('#pickAll')
    assert.equal(await audit.locator('[data-pick]:checked').count(),28)
    const image=await audit.evaluate(()=>document.createElement('canvas').toDataURL('image/jpeg').split(',')[1])
@@ -986,6 +993,8 @@ async function run(){
    await audit.click('#pickAll')
    await audit.click('#pickUnreviewed')
    assert.equal(await audit.locator('[data-pick]:checked').count(),25)
+   assert.ok(await audit.isChecked('[data-pick="3"]'))
+   assert.ok(!await audit.isChecked('[data-pick="4"]'))
    await audit.fill('#proposalQuery','Town')
    assert.equal(await audit.locator('[data-pick]:checked').count(),0)
    await audit.click('#pickUnreviewed')
@@ -1013,6 +1022,7 @@ async function run(){
    await audit.click('#verifyForm button')
    await audit.waitForSelector('#compareFilter')
    assert.equal(await audit.inputValue('#proposalQuery'),'Town')
+   assert.match(await audit.innerText('#reviewNotice'),/1 of 3 returned.*1 with differences/)
    assert.ok(await audit.isDisabled('#pickUnreviewed'))
    await audit.selectOption('#compareFilter','flags')
    await audit.click('[data-proposal="2"]')

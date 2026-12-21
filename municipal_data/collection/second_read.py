@@ -10,6 +10,11 @@ import review_model as model
 import review_source
 
 WIDTH=12
+SECTION_SCOPE="""
+This independent reading covers only the images supplied in this section. Set all_pages_inspected
+to true only if you actually inspected every image supplied in this request, including the cover.
+Pages assigned to other sections are outside this check. Never claim to have read those pages.
+Report uncertainty about the document's meaning separately in decision and uncertainty."""
 
 def inspect(db,entry):
     item,row,data=merge_queue.load(db,entry['id'])
@@ -38,7 +43,9 @@ def normalized(v):
     if isinstance(v,str):
         return ' '.join(v.casefold().split())
     if isinstance(v,list):
-        return sorted(set(normalized(x) for x in v))
+        # Sections can disagree on structured values such as dates or coverage.
+        # Compare canonical keys only. Preserve the original objects and section order for display.
+        return sorted({L.encode(normalized(x)) for x in v})
     if isinstance(v,dict):
         return {k:normalized(val) for k,val in v.items()}
     return v
@@ -96,6 +103,7 @@ def run(db,control,job,ask):
     L.require(count==job['units'],'Page count changed.')
     process.capture(db,item)
     answers=[]
+    issues=[]
     for index in range(count):
         L.running()
         pages=list(range(1+index*WIDTH,min(total,(index+1)*WIDTH)+1))
@@ -111,34 +119,51 @@ Use local image numbering for page_checks, absolute numbers in evidence. Page 1 
 identity. Give document-level role, title, dates and publisher. Report topics specific to pages
 {pages[0]} through {pages[-1]}. Abstain when the original does not support a conclusion."""
         raw,receipt=ask(f"comparison {index+1}/{count}",body)
-        answer=model.submission(packet,raw,doc,receipt)
-        L.require(answer['source_only'] is True,'Reviewer did not attest to a source-only reading.')
-        review.valid_label(answer,item)
+        try:
+            answer=model.submission(packet,raw,doc,receipt)
+            L.require(answer['source_only'] is True,'Reviewer did not attest to a source-only reading.')
+            review.valid_label(answer,item)
+        except (ValueError,KeyError,TypeError,IndexError,AttributeError) as exc:
+            # A reply is already saved. Do not repeat it or lose unrelated readings.
+            issues.append(dict(section=index+1,problem=str(exc)[:240]))
+            continue
+        answer['section']=index+1
         answers.append(answer)
     L.original(item)
     L.require(L.get(db,'items',item['id'])==item,'Proposal changed during review.')
-    changes=compare(proposal,answers)
-    initial=initial_fields(db,control,item,proposal)
+    changes=compare(proposal,answers) if answers else []
+    initial=initial_fields(db,control,item,proposal) if answers else {}
     initial_changes=[c for c in compare(initial,answers) if c not in changes]
     if initial.get('decision','retain')!='retain':
         initial_changes.append(dict(field='decision',original=initial['decision'],reviewer=answers[0]['decision']))
-    uncertain=any(a['decision']=='unable_to_judge' for a in answers)
+    uncertain=bool(issues) or any(a['decision']=='unable_to_judge' for a in answers)
     state='uncertain' if uncertain else 'differences' if changes or initial_changes else 'agreement'
-    result=dict(changes=changes,initialChanges=initial_changes,evidence=[dict(section=i+1,reason=a['reason'],evidence=a['evidence'],
-                uncertainty=a['uncertainty'],decision=a['decision']) for i,a in enumerate(answers)])
+    result=dict(changes=changes,initialChanges=initial_changes,evidence=[dict(section=a['section'],reason=a['reason'],evidence=a['evidence'],
+                uncertainty=a['uncertainty'],decision=a['decision']) for a in answers])
+    if issues:
+        result['issues']=issues
     with control:
         control.execute('UPDATE verification_jobs SET comparison_result=? WHERE id=?',(L.encode(result),job['id']))
-    return state,('Reviewer could not confirm the source.' if uncertain else
+    return state,(f'Incomplete opinion. {len(answers)} of {count} sections passed validation.' if issues else
+                  'Reviewer could not confirm the source.' if uncertain else
                   f'{len({c["field"] for c in changes+initial_changes})} differing field(s).' if changes or initial_changes else 'Compared fields agree.')
 
 def attach(control,rows,detail=False):
     for row in rows:
-        job=control.execute("""SELECT id,status,message,model,effort,comparison_result FROM verification_jobs
+        job=control.execute("""SELECT id,status,message,model,effort,comparison_result,units,
+            (SELECT count(*) FROM verification_calls WHERE job=verification_jobs.id) calls FROM verification_jobs
             WHERE item=? AND comparison=? ORDER BY id DESC LIMIT 1""",(row['item'],row['signature'])).fetchone()
         if job:
-            row['comparison']={k:job[k] for k in ('id','status','message','model','effort')}
+            row['comparison']={k:job[k] for k in ('id','status','message','model','effort','calls')}
             if detail and job['comparison_result']:
                 row['comparison'].update(json.loads(job['comparison_result']))
+                # Show the original agent's explanation without accepting unverified fields.
+                for issue in row['comparison'].get('issues',[]):
+                    saved=control.execute("""SELECT json_extract(answer,'$.reason') FROM section_reviews
+                        WHERE job=? AND step=? AND json_valid(answer)""",
+                        (job['id'],f"comparison {issue['section']}/{job['units']}")).fetchone()
+                    if saved and isinstance(saved[0],str):
+                        issue['reason']=saved[0]
 
 def guard(control,body):
     job=control.execute("""SELECT id,status FROM verification_jobs

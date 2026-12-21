@@ -2,6 +2,7 @@
 from contextlib import closing
 import json
 import re
+import sqlite3
 import threading
 import time
 
@@ -280,6 +281,19 @@ def archive_preview(db,control,items,blocker,*,starting=False):
                 reviewUnits=[p['units'] for p in plans],archiveSignature=merge_queue.digest(plans),skipped=skipped)
 
 
+def recover_comparison(db,control,ident):
+    """Finish an interrupted opinion locally, with no authorization for new calls."""
+    job=control.execute('SELECT * FROM verification_jobs WHERE id=?',(ident,)).fetchone()
+    L.require(job and job['comparison'] and job['hold'] and not job['run']
+              and job['status'] in ('needs review','interrupted') and not job['comparison_result'],
+              'No unfinished opinion to recover.')
+    L.require(not control.execute('SELECT 1 FROM verification_jobs WHERE item=? AND id>?',
+                                 (job['item'],ident)).fetchone(),'A newer review exists.')
+    steps=[f'comparison {n+1}/{job["units"]}' for n in range(job['units'])]
+    state,message=run_file(db,control,dict(job,pendingSteps=steps),None,None)
+    set_status(control,ident,state,message)
+    return state,message
+
 def run_file(db,control,job,key,until):
     ident=job['item']
     window=control.execute('SELECT topics FROM review_windows WHERE job=?',(job['id'],)).fetchone()
@@ -323,11 +337,15 @@ def run_file(db,control,job,key,until):
     def send(step,body,pages,source=None):
         nonlocal window
         L.running()
-        if not codex_review.agent(job['model']):
+        replay_only=recovering and job['comparison']
+        if not replay_only and not codex_review.agent(job['model']):
             api_plan.check_expiry(until)
         old=control.execute("""SELECT coalesce(json_extract(receipt,'$.sourceContract'),1),
-                json_extract(receipt,'$.outputLimit')
+                json_extract(receipt,'$.outputLimit'),json_extract(receipt,'$.comparisonScope')
                 FROM section_reviews WHERE job=? AND step=?""",(job['id'],step)).fetchone() if recovering else None
+        section_scope=job['comparison'] and job['units']>1 and (not old or old[2])
+        if section_scope:
+            body=dict(body,instructions=body['instructions']+second_read.SECTION_SCOPE)
         scan='transcriptions' in body['text']['format']['schema']['properties']
         version=old[0] if old else (10 if scan else 9 if automatic else 2)
         special=diagnosis.STEPS.fullmatch(step)
@@ -344,6 +362,9 @@ def run_file(db,control,job,key,until):
         if recovering and job['pendingSteps']:
             L.require(job['pendingSteps'].pop(0)==step,'Review step changed. No paid retry. Inspect the saved review.')
             saved=restored_response(control,job,item,step,body)
+        if replay_only:
+            L.require(saved,'Missing saved opinion. No new request authorized.')
+            return saved
         # An earlier, billed attempt without a usable reply is not a replay.
         ask.replayed=bool(saved)
         if targeted and spec.get('_sectionSpan') and not saved:
@@ -422,6 +443,8 @@ def run_file(db,control,job,key,until):
         else:
             response,receipt=model.call(body,key,usage)
         receipt=dict(receipt,sourceContract=version,attribution=evidence)
+        if section_scope:
+            receipt['comparisonScope']=1
         if scoped:
             receipt['scopedReview']=True
         if signed and not legacy_catalogue:
@@ -734,8 +757,17 @@ class Verifier:
                     except Exception as exc:
                         cancelled=self.cancel.is_set() or L.paused()
                         set_status(control,job['id'],'interrupted' if cancelled else 'needs review',str(exc) or 'Review failed')
-                        # Stop on a request failure rather than spending more across the selection.
-                        if cancelled or control.execute('SELECT 1 FROM verification_calls WHERE job=?',(job['id'],)).fetchone():
+                        if cancelled:
+                            break
+                        # Comparison failures after a saved reply are local to this document.
+                        # Stop on provider failures, unknown usage and missing receipts.
+                        if job['comparison'] and not isinstance(exc,(OSError,sqlite3.Error,MemoryError,ReviewPause)):
+                            pending=control.execute("""SELECT 1 FROM verification_calls c LEFT JOIN section_reviews s
+                                ON s.job=c.job AND s.step=c.step WHERE c.job=? AND
+                                (s.job IS NULL OR c.inputs IS NULL OR c.outputs IS NULL) LIMIT 1""",(job['id'],)).fetchone()
+                            if not pending:
+                                continue
+                        if control.execute('SELECT 1 FROM verification_calls WHERE job=?',(job['id'],)).fetchone():
                             break
                 with control:
                     control.execute("""UPDATE verification_jobs SET status='interrupted',

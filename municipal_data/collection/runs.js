@@ -968,6 +968,9 @@ function sourceLabel(job){
  const parent=parentWork(job)
  return parent?.batch?'Collection #'+parent.batch:sourceName(job.spec.history)
 }
+function rejectedKey(job){
+ return job.keyMissing&&job.needsKey&&job.message?.includes('OpenAI HTTP 401')
+}
 function workCard(jobs,group,expanded){
  const j=jobs[0],spec=j.spec,kind=workKind(spec)
  const batch=group?.batch, id=batch||j.id
@@ -1012,6 +1015,7 @@ function workCard(jobs,group,expanded){
   j.message?.startsWith('Reviewer could not resolve #')&&j.message.endsWith('Continue to move on.')
  const deferred=jobs.reduce((n,x)=>n+(x.budgetDeferred||0),0)
  const progress=current.length?[activity,completed&&!activity.includes('Section ')?fmt(completed)+' steps done':''].filter(Boolean).join(' · '):
+  paused.some(rejectedKey)?'OpenAI rejected the API key (401). Choose Continue and enter a valid project key. Completed replies are saved.':
   legacyHold?'The disputed file is in Review → Held. Continue to move on to other documents.':
   pending?.cutoff?'#'+pending.item+' · Response limit reached on pages '+pending.cutoff.span+'. Confirm one retry.':
   pending?.citation?'#'+pending.item+' · Pages '+pending.citation+' need a new check against the original PDF':
@@ -1659,6 +1663,7 @@ function increaseLimit(job){
 }
 function confirmContinue(body){
  const {jobs,blocked,budget,needsKey,signature}=resumeScope(body,runsData)
+ const replaceKey=jobs.some(rejectedKey)
  if(!jobs.length||runsData.paused)throw Error('This work is no longer available to continue. Refresh Work for the latest status.')
  const spec=jobs[0].spec,kind=workKind(spec)
  if(jobs.some(j=>j.spec.agentReview)&&!supportedAgent(runsData))throw Error('Restart Collection Desk to load Source Agent 4.6.1 before continuing.')
@@ -1754,7 +1759,8 @@ function confirmContinue(body){
     ' ($'+(retryCost/100).toFixed(2)+' reserved). The earlier requests have no saved reply and may still be billed.</label>':'')+
   (budget||paidClass(spec)?'<small>New API calls can incur charges.</small>':'')+
   (needsKey?'<p><label>Available credit (USD)<input id="resumeCredit" type="number" min="0.01" step="0.01" required></label></p>'+
-   '<p><label>'+(tabRef?'Saved key selected · Optional override':'Project key')+'<input id="resumeKey" type="password" autocomplete="off"></label></p>':'')+
+   (replaceKey?'<p class="flagged">OpenAI rejected the previous key (401). Enter a valid key for this project. Completed replies are saved. This won’t replace a saved key.</p>':'')+
+   '<p><label>'+(replaceKey?'Replacement project key':tabRef?'Saved key selected · Optional override':'Project key')+'<input id="resumeKey" type="password" autocomplete="off"></label></p>':'')+
   '<p id="resumeError" role="alert"></p><div class="flex"><button class="primary" id="confirmContinue">'+name+'</button>'+
   '<button id="cancelContinue" class="secondary">Cancel</button></div>')
  if(needsKey){
@@ -1810,7 +1816,7 @@ function confirmContinue(body){
    }
    if(needsKey){
     const balance=$('#resumeCredit'),key=$('#resumeKey')
-    if(!balance.reportValidity()||(!tabRef&&!key.value.trim()))throw Error('Enter the available credit and a project key.')
+    if(!balance.reportValidity()||((replaceKey||!tabRef)&&!key.value.trim()))throw Error('Enter the available credit and a project key.')
     if(balance.dataset.revision)args.creditRevision=Number(balance.dataset.revision)
     Object.assign(args,{tabRef,apiKey:key.value.trim(),availableCents:Math.round(balance.valueAsNumber*100),allowAPI:true})
     key.value=''

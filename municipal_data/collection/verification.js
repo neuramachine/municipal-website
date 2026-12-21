@@ -712,7 +712,7 @@ async function previewVerification(items,compare=false,run=0,query='',file=null,
     }).catch(report)
     return
    }
-   if(compare){await openMergeList(run,false,query,'Independent review started. Status updates automatically.');return}
+   if(compare){await openMergeList(run,false,query);return}
    drawer.close()
    go('documents','advanced',state.view==='documents'?undefined:'')
   }catch(error){
@@ -792,6 +792,21 @@ function reviewEntry(x){
  return {id:x.item,revision:x.revision,signature:x.signature}
 }
 function comparing(x){return ['queued','working'].includes(x.comparison?.status)}
+function unsentOpinion(x){return x.comparison?.status==='interrupted'&&x.comparison.calls===0}
+function opinionProgress(rows){
+ const opinions=rows.map(x=>x.comparison).filter(Boolean)
+ if(!opinions.length)return ''
+ const count=s=>opinions.filter(c=>c.status===s).length
+ const active=rows.find(x=>x.comparison?.status==='working')
+ const complete=count('agreement')+count('differences')+count('uncertain')
+ const unsent=rows.filter(unsentOpinion).length
+ return ['Additional opinions',complete+' of '+opinions.length+' returned',
+  active&&'#'+active.item+' · '+active.comparison.message,
+  count('queued')&&count('queued')+' queued',count('differences')&&count('differences')+' with differences',
+  count('uncertain')&&count('uncertain')+' uncertain',count('needs review')&&count('needs review')+' failed',
+  unsent&&unsent+' never sent',count('interrupted')>unsent&&(count('interrupted')-unsent)+' interrupted after submission'
+ ].filter(Boolean).join(' · ')
+}
 function reviewSummary(c){
  if(!c)return 'No additional opinion'
  return human(c.status)+' · '+c.model+' · '+c.message
@@ -804,6 +819,8 @@ function reviewDiff(c){
    c.changes.map(d=>'<strong>'+esc(human(d.field))+'</strong><span dir="auto">'+show(d.original)+'</span><span dir="auto">'+show(d.reviewer)+'</span>').join('')+'</div>':'')+
   (c.initialChanges?.length?'<div class="diffGrid"><b>Initial classifier</b><b>Reviewer</b>'+
    c.initialChanges.map(d=>'<strong>'+esc(human(d.field))+'</strong><span dir="auto">'+show(d.original)+'</span><span dir="auto">'+show(d.reviewer)+'</span>').join('')+'</div>':'')+
+  (c.issues||[]).map(x=>'<p class="flagged">Section '+esc(x.section)+' · '+esc(x.problem)+'</p>'+
+   (x.reason?'<p>Reviewer’s explanation (unverified)</p><p dir="auto">'+esc(x.reason)+'</p>':'')).join('')+
   (c.evidence?sub('Reviewer evidence and uncertainty',c.evidence):'')+
   '<small>Wording differences can trigger a flag. Agreement does not establish correctness. Merging uses the original proposal.</small></section>'
 }
@@ -859,7 +876,8 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
  const picked=new Set()
  openDialog('Review before merge','<h2>'+names[status]+' ('+fmt(rows.length)+')</h2>'+
   (run?'<p>Run #'+run+' · <button class="link" id="allProposals">All runs</button></p>':'')+
-  '<p role="status">'+esc(notice)+'</p><div class="deskViews" id="reviewStates" style="flex-wrap:wrap" role="group" aria-label="Review status">'+
+  (notice?'<p role="status">'+esc(notice)+'</p>':'')+
+  (pending?'<p role="status" id="reviewNotice"></p>':'')+'<div class="deskViews" id="reviewStates" style="flex-wrap:wrap" role="group" aria-label="Review status">'+
   Object.entries(names).map(([key,label])=>'<button data-review-state="'+key+'" aria-pressed="'+(key===status)+'">'+label+'</button>').join('')+'</div>'+
   '<p><small>'+({pending:'Approval saves the original and verified evidence. Context-only records stay out of decision extraction.',skipped:'The original showed a date outside your selection.',held:'Open a file to check the evidence or reclassify it. Other files can continue.',rejected:'Open a rejected proposal to reconsider it.',storage:'Already approved. Open a file to retry storage without another model call.',approved:'Stored after manual approval or an authorized run policy.'})[status]+'</small></p>'+
   (pending&&runsData?.workerErrors&&Object.keys(runsData.workerErrors).length?sub('Worker results blocked before review',runsData.workerErrors):'')+
@@ -877,15 +895,16 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
  }
  function paint(){
   $('#detail h2').textContent=names[status]+' ('+fmt(rows.length)+')'
+  if(pending)$('#reviewNotice').textContent=opinionProgress(rows)
   for(const el of [input.closest('label'),$('#compareFilter')?.closest('label'),$('#detail .reviewTools'),$('#proposalCount')]){
    if(el)el.hidden=!rows.length
   }
   const q=input.value.trim().toLowerCase(),filter=$('#compareFilter')?.value
-  const filtered=rows.filter(x=>!filter||(filter==='none'?!x.comparison:filter==='flags'?x.comparison&&!comparing(x)&&x.comparison.status!=='agreement':x.comparison?.status===filter)).filter(x=>[x.city,x.title,x.role,human(x.role),'#'+x.item,'run #'+x.run].join(' ').toLowerCase().includes(q))
+  const filtered=rows.filter(x=>!filter||(filter==='none'?!x.comparison||unsentOpinion(x):filter==='flags'?x.comparison&&!comparing(x)&&x.comparison.status!=='agreement':x.comparison?.status===filter)).filter(x=>[x.city,x.title,x.role,human(x.role),'#'+x.item,'run #'+x.run].join(' ').toLowerCase().includes(q))
   eligible=filtered.filter(x=>!comparing(x))
   const available=new Set(eligible.map(x=>x.item))
   for(const id of picked)if(!available.has(id))picked.delete(id)
-  unreviewed=filtered.filter(x=>!x.comparison).slice(0,25)
+  unreviewed=filtered.filter(x=>!x.comparison||unsentOpinion(x)).slice(0,25)
   $('#proposalCount').textContent=fmt(filtered.length)+' of '+fmt(rows.length)+' results'
   list.innerHTML=filtered.map(x=>history?
    '<article class="proposal"><small>'+esc(x.city)+' · #'+x.item+(x.run?' · Run #'+x.run:'')+'</small><button class="link" data-result="'+x.item+'" dir="auto">'+esc(x.title||'Document #'+x.item)+'</button><small>'+esc([archiveName(x.archiveClass),x.reason||human(x.detail||x.role||status)].filter(Boolean).join(' · '))+'</small>'+inspectOriginal(x.item,x.revision)+'</article>':
