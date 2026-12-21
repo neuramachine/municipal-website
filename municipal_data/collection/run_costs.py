@@ -34,6 +34,64 @@ def codex(model, tokens):
     return usage
 
 
+def opinion_progress(db):
+    """One additional-opinion batch, independent of the pending archive queue."""
+    import review_model
+    jobs=db.execute("""SELECT batch,item,status,message,model,units,updated FROM verification_jobs
+        WHERE batch=(SELECT max(batch) FROM verification_jobs WHERE comparison IS NOT NULL)
+        AND comparison IS NOT NULL ORDER BY id""").fetchall()
+    if not jobs:
+        return None
+    batch=jobs[0]['batch']
+    active=next((j for j in jobs if j['status']=='working'),None)
+    queued=sum(j['status']=='queued' for j in jobs)
+    finished=[j for j in jobs if j['status'] not in ('queued','working')]
+    returned=sum(j['status'] in ('agreement','differences','uncertain') for j in finished)
+    calls=db.execute("""SELECT c.at,c.inputs,c.outputs,j.model,j.status,
+            CASE WHEN json_valid(s.receipt) THEN s.receipt END receipt
+        FROM verification_jobs j JOIN verification_calls c ON c.job=j.id
+        LEFT JOIN section_reviews s ON s.job=c.job AND s.step=c.step
+        WHERE j.batch=? AND j.comparison IS NOT NULL ORDER BY c.at""",(batch,)).fetchall()
+    cost=Counter()
+    awaiting=bool(calls and calls[-1]['status']=='working' and calls[-1]['inputs'] is None)
+    for call in calls:
+        i,o,name=call['inputs'],call['outputs'],call['model']
+        if i is None or o is None:
+            cost['unknown']+=1
+        elif name.startswith('codex:'):
+            receipt=json.loads(call['receipt'] or '{}')
+            if (not isinstance(receipt,dict) or receipt.get('model')!=name
+                    or (receipt.get('input_tokens'),receipt.get('output_tokens'))!=(i,o)):
+                cost['unknown']+=1
+                continue
+            cost.update(codex(name[6:],dict(inputTokens=i,outputTokens=o,
+                                           cachedInputTokens=receipt.get('cachedInputTokens'))))
+        elif name in review_model.OPTIONS:
+            rate=review_model.OPTIONS[name]
+            cost['usd']+=i*round(rate['input']*1000)+o*round(rate['output']*1000)
+        else:
+            cost['unknown']+=1
+    # The comparison worker runs serially, one request per section. Only
+    # settled sections supply timing samples. An open request is not complete.
+    estimate=None
+    last=max((j['updated'] for j in finished),default=None)
+    if calls and (active or queued):
+        start=calls[0]['at']
+        current=sum(c['status']=='working' for c in calls)
+        completed=len(calls)-int(bool(current))
+        boundary=calls[-1]['at'] if current else last
+        remaining=sum(j['units'] or 1 for j in jobs if j['status'] in ('queued','working'))-max(0,current-1)
+        if completed and boundary and boundary>start:
+            estimate=boundary+(boundary-start)*remaining/completed
+    return dict(batch=batch,total=len(jobs),returned=returned,queued=queued,failed=len(finished)-returned,
+                item=active['item'] if active else None,step=active['message'] if active else '',
+                stepStarted=active['updated'] if active else None,
+                sections=sum(j['units'] or 1 for j in jobs),
+                sectionsSaved=sum(c['receipt'] is not None for c in calls),
+                model=jobs[0]['model'],estimatedFinish=estimate,finishedAt=None if active or queued else last,
+                creditUnits=cost.get('creditUnits'),usd=cost.get('usd'),unknown=cost['unknown'],awaiting=awaiting)
+
+
 @lru_cache(maxsize=512)
 def _receipts(path, timestamp, size):
     """Cache only sums. An active worker may change between two polls."""

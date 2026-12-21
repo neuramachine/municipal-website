@@ -4,6 +4,7 @@ import json
 
 import ledger as L
 import merge_queue
+import meetings
 import reader
 import runs
 import web_discovery
@@ -75,8 +76,11 @@ def row_view(db,control,arc,run,item,group,proposal):
         if record and valid and (meta.get('collection_approval') or {}).get('signature')==proposal['signature']:
             resolution=payload.get('field_review',{}).get('resolution',{})
             notes=[n['reason'] for n in resolution.get('date_notes',[]) if n.get('reason')]
-        if valid and step in ('merge','rejected','approved_storage'):
+        if valid and step in ('merge','meeting_skip','rejected','approved_storage'):
             proposed=payload
+            if step=='merge':
+                base.update(changes=payload.get('changes'),
+                            archiveClass=payload.get('field_review',{}).get('resolution',{}).get('classification'))
         elif not valid:
             reason='Proposal identity changed. Inspect the saved review.'
     if not record and not proposed:
@@ -89,6 +93,8 @@ def row_view(db,control,arc,run,item,group,proposal):
             elif last['lane']=='classify':
                 reason=detail.get('message') or detail.get('detail') or reason
     eligibility,why=decision(item,record,meta,reason)
+    if step=='meeting_skip':
+        eligibility,why='Skipped',item['detail']
     doc=record['id'] if record else None
     role=meta.get('verified_document_type')
     role=(role.get('role') if isinstance(role,dict) else None) or meta.get('original_document_role') or meta.get('document_type')
@@ -111,7 +117,7 @@ def row_view(db,control,arc,run,item,group,proposal):
                 role=role if record else proposed.get('role'),subtype=meta.get('document_subtype'),
                 dates=dates if record else proposed.get('dates',{}),dateNotes=list(dict.fromkeys(notes)),
                 subjects=meta.get('source_topics') if record else proposed.get('topics'),
-                eligibility=eligibility,reason=why)
+                meeting=meetings.related(db,item),eligibility=eligibility,reason=why)
 
 
 def results(db,control,q):
@@ -122,6 +128,7 @@ def results(db,control,q):
     selected=q.get('group','all')
     L.require(selected=='all' or selected in groups,'Unknown result group')
     members=runs.history_files(control,run)
+    pending=0
     matches=set()
     downloads=dict(new=0,unchanged=0,updated=0)
     for row in control.execute("SELECT detail FROM steps WHERE run=? AND status='ok' AND lane='file'",(run,)):
@@ -169,6 +176,8 @@ def results(db,control,q):
             else:
                 group='local'
             groups[group].append(ident)
+            if group!='protected' and item['step']=='merge':
+                pending+=1
         rows=[(group,i) for group,items in groups.items() if selected in ('all',group) for i in items]
         offset=min(max(0,int(q.get('offset',0))),max(0,(len(rows)-1)//20*20))
         files=[]
@@ -176,5 +185,5 @@ def results(db,control,q):
             proposal=proposals and db.execute('SELECT signature,payload FROM merge_proposals WHERE item=?',(ident,)).fetchone()
             files.append(row_view(db,control,arc,run,L.get(db,'items',ident),group,proposal))
     return dict(counts={k:len(v) for k,v in groups.items()},files=files,total=len(rows),offset=offset,
-                status=job['status'],web=web_discovery.report(control,run),
+                status=job['status'],pending=pending,web=web_discovery.report(control,run),
                 downloads=downloads if 'file' in spec['lanes'] else None,provider=spec.get('webProvider',''))

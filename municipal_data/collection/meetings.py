@@ -1,0 +1,261 @@
+"""Local attachment lookup. The relationship never supplies the child's own date."""
+from contextlib import closing
+from datetime import date
+import json
+import re
+import sqlite3
+from itertools import chain
+from pathlib import Path
+from urllib.parse import urldefrag
+
+import attribution
+import ledger as L
+import process
+import reader
+from batch_candidate.document import dated_line
+
+
+def init(db):
+    # One URL can be listed in many registers. Preserve each edition independently
+    # of the unique download queue and the signed capture on the file itself.
+    db.execute("""CREATE TABLE IF NOT EXISTS publication_members(
+        city TEXT, url TEXT, register INTEGER, capture TEXT, base TEXT, title TEXT,
+        PRIMARY KEY(city,url,register,capture,title))""")
+    db.execute("""CREATE TABLE IF NOT EXISTS meeting_links(
+        item INTEGER PRIMARY KEY, city TEXT, number TEXT, original TEXT,
+        parent TEXT, evidence TEXT)""")
+    db.execute('CREATE INDEX IF NOT EXISTS meeting_candidates ON meeting_links(city,number)')
+
+
+def number(title):
+    # A number is a lookup hint only. Do not split dates, composite IDs or editions.
+    if not isinstance(title,str):
+        return
+    ids=re.findall(r'\d+',title)
+    if len(ids)==1 and len(ids[0])<=6 and not 1900<=int(ids[0])<=2100:
+        return ids[0]
+
+
+def groups(db,item,link,hosts):
+    """Find exact listings including pre-index captures. Authenticate bytes before using labels."""
+    from document_links_2020 import extract
+    city,url=item['city'],item['url']
+    captures={}
+    if link.get('literal_parent_receipt'):
+        path=Path(link['literal_parent_receipt']).resolve()
+        if path.is_relative_to(L.DATA):
+            c=L.read(path)['capture']
+            captures[c['sha256']]=c
+    for row in db.execute("SELECT proof FROM sources WHERE city=? AND url=? AND kind='file' AND origin='register'",(city,url)):
+        c=json.loads(row[0]).get('receipt',{})
+        if c.get('sha256'):
+            captures[c['sha256']]=c
+    for sha,base in db.execute("""SELECT DISTINCT m.capture,m.base FROM publication_members m
+            JOIN sources s ON s.id=m.register AND s.city=m.city WHERE m.city=? AND m.url=?""",(city,url)):
+        if re.fullmatch('[0-9a-f]{64}',sha):
+            captures.setdefault(sha,dict(path=L.STATE/'objects'/sha[:2]/(sha+'.response'),final_url=base))
+    for sha,c in captures.items():
+        base=c['final_url']
+        path=Path(c['path']).resolve()
+        if not L.allowed(base,hosts) or not path.is_relative_to(L.DATA) or not path.is_file():
+            continue
+        raw=path.read_bytes()
+        if L.sha(raw)!=sha or c.get('http_status',200)!=200 or c.get('authentication','none')!='none':
+            continue
+        files=[(urldefrag(x['resolved_url']).url,x['publisher_link_text'])
+               for x in extract(raw,base,hosts)['items'] if x['route_kind'] in ('file','attachment_external')]
+        if any(u==url and number(label)==number(link['title_hint']) for u,label in files):
+            yield sha,files
+
+
+def phrases(text):
+    # Numeric references, punctuation and contact details alone are never a match.
+    words=re.findall(r'\w+',text.casefold())
+    for i in range(len(words)-9):
+        phrase=tuple(words[i:i+10])
+        if len(set(phrase))>=8 and all(w.isalpha() for w in phrase):
+            yield phrase
+
+
+def find(db,item,ref,link):
+    city=item['city']
+    hosts=json.loads(db.execute('SELECT hosts FROM authorities WHERE city=?',(city,)).fetchone()[0])
+    if not L.allowed(item['url'],hosts):
+        return
+    if not attribution.publisher(db,item,resolve_base=True):
+        return
+    candidate=process.candidate(item)
+    if candidate['extension']!='.pdf':
+        return
+    text='\n'.join(v for k,v in candidate['sections'].items() if int(k) not in candidate['ocr'])
+    years=set(re.findall(r'(?<!\d)20\d{2}(?!\d)',text))
+    registered=attribution.register_date(db,item)
+    if registered:
+        years.add(registered['printed'][-4:])
+    shared=set(phrases(text))
+    if not shared:
+        return
+    siblings={}
+    for sha,files in groups(db,item,link,hosts):
+        for url,label in files:
+            if url!=item['url'] and number(label)==ref:
+                siblings[url]=sha
+    matches=[]
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        if not reader.visible(arc,item):
+            return
+        # Parent may predate the attachment, have a different URL or arrive later.
+        for row in arc.execute("""SELECT id,sha256,source_path,metadata_json FROM documents
+                WHERE municipality=? AND sha256<>? AND retrieval_status!='sealed_not_opened'
+                AND instr(metadata_json,?)>0""",(city,item['sha'],ref)):
+            meta=json.loads(row['metadata_json'])
+            dates=meta.get('verified_source_dates') or meta.get('reviewed_source_dates') or {}
+            if not isinstance(dates,dict):
+                continue
+            meeting=dates.get('meeting') or dates.get('meeting_date')
+            stamp=meeting or meta.get('catalog_date')
+            title=meta.get('publisher_title') or meta.get('catalog_title')
+            if not stamp or number(title)!=ref:
+                continue
+            try:
+                date.fromisoformat(stamp)
+            except (TypeError,ValueError):
+                continue
+            group=next((siblings[url] for url, in arc.execute(
+                'SELECT url FROM source_urls WHERE document_id=?',(row['id'],)) if url in siblings),None)
+            # Unreviewed catalogue dates require a shared, authenticated publisher
+            # listing as well as the full printed date and numbered heading.
+            if not meeting:
+                from bootstrap import survey_tools
+                if not group or 'protocols' not in survey_tools().register_types(title,''):
+                    continue
+            pages=arc.execute('SELECT page,raw_text FROM pages WHERE document_id=? ORDER BY page',(row['id'],))
+            first=pages.fetchone()
+            if not first or first[0]!=1:
+                continue
+            header=(first[1] or '')[:600]
+            if not dated_line(stamp,header,full_year=True) or not any(
+                    number(line)==ref and len(re.findall(r'[^\W\d_]{2,}',line))>=2 for line in header.splitlines()):
+                continue
+            for page,body in chain([first],pages):
+                match=next((p for p in phrases(body or '') if p in shared),None)
+                if match:
+                    if len(matches):
+                        return  # Competing meetings or editions. Let ordinary review proceed.
+                    path=Path(row['source_path']).resolve()
+                    if not path.is_relative_to(L.DATA) or L.digest(path)!=row['sha256']:
+                        return
+                    matches.append(dict(parent=row['id'],sha256=row['sha256'],number=ref,date=stamp,
+                                        capture=group,page=page,match=L.sha(L.encode(match).encode()),
+                                        possibleYears=sorted(years)))
+                    break
+    if matches:
+        return matches[0]
+
+
+def refresh(db,item):
+    try:
+        return _refresh(db,item)
+    except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,sqlite3.Error) as exc:
+        # Missing context cannot veto a source review or change an approval.
+        L.event(db,'item',item['id'],'meeting_lookup_unavailable',dict(reason=str(exc)[:180]))
+
+
+def outside(evidence,years):
+    return evidence and not years.intersection(
+        [int(evidence['date'][:4]),*map(int,evidence['possibleYears'])])
+
+
+def reconcile(db,item,evidence):
+    """Only move an undated, unapproved context proposal. Keep its signed revision intact."""
+    import merge_queue
+    row=db.execute('SELECT * FROM merge_proposals WHERE item=?',(item['id'],)).fetchone()
+    if not row or not row['run'] or item['doc'] or item['owner']:
+        return
+    data=json.loads(row['payload'])
+    if (data.get('dates') or data.get('field_review',{}).get('resolution',{}).get('classification')!='context_only'
+            or data['item']['sha']!=item['sha'] or merge_queue.digest(data)!=row['signature']):
+        return
+    with closing(L.connect(L.STATE/'runs.sqlite3','ro')) as control:
+        job=control.execute('SELECT spec FROM runs WHERE id=? AND city=?',(row['run'],item['city'])).fetchone()
+        if not job or control.execute("""SELECT 1 FROM verification_jobs WHERE item=?
+                AND status IN ('queued','working')""",(item['id'],)).fetchone():
+            return
+        spec=json.loads(job[0])
+    if spec.get('reviewFile') or not (spec.get('start') and spec.get('end')):
+        return
+    # A changing coverage gap must not narrow the historical selection.
+    years=set(range(spec['start'],spec['end']+1))
+    skip=outside(evidence,years) and not db.execute("""SELECT 1 FROM events
+        WHERE entity='item' AND ref=? AND action='meeting_return'
+        AND json_extract(info,'$.signature')=?""",(item['id'],row['signature'])).fetchone()
+    reason=(f"Related meeting {evidence['number']} on {evidence['date']} outside selected years "
+            f"({spec['start']}–{spec['end']})." if skip else merge_queue.WAIT)
+    step='meeting_skip' if skip else 'merge'
+    if item['step']==step and (not skip or item['detail']==reason):
+        return
+    changed=db.execute('UPDATE items SET step=?,detail=? WHERE id=? AND step=? AND revision=?',
+                       (step,reason,item['id'],item['step'],item['revision']))
+    if changed.rowcount:
+        L.event(db,'item',item['id'],'meeting_scope',dict(signature=row['signature'],run=row['run'],
+                step=step,reason=reason,meeting=evidence))
+
+
+def restore(db,body):
+    import merge_queue
+    with L.worker_write(db):
+        db.execute('BEGIN IMMEDIATE')
+        item=L.get(db,'items',body.get('item'))
+        row=db.execute('SELECT signature,payload FROM merge_proposals WHERE item=?',(item['id'],)).fetchone()
+        L.require(item['step']=='meeting_skip' and row and row['signature']==body.get('signature')
+                  and merge_queue.digest(json.loads(row['payload']))==row['signature'],'Refresh the skipped list.')
+        db.execute("UPDATE items SET step='merge',detail=? WHERE id=?",(merge_queue.WAIT,item['id']))
+        L.event(db,'item',item['id'],'meeting_return',dict(signature=row['signature']))
+    return dict(ok=True)
+
+
+def _refresh(db,item):
+    """Run in a ledger write transaction. Never change a proposal, receipt or item revision."""
+    if not item['extraction'] or item['step'] in ('inspect','prior_review') or item['years']!='[]':
+        return
+    link=db.execute('SELECT proof FROM links WHERE item=? AND city=? AND url=?',
+                    (item['id'],item['city'],item['url'])).fetchone()
+    if not link:
+        return
+    link=json.loads(link[0])
+    ref=number(link.get('title_hint'))
+    if not ref:
+        return
+    init(db)
+    evidence=find(db,item,ref,link)
+    db.execute('INSERT OR REPLACE INTO meeting_links VALUES(?,?,?,?,?,?)',
+               (item['id'],item['city'],ref,item['sha'],evidence and evidence['parent'],
+                L.encode(evidence) if evidence else None))
+    if item['step'] in ('merge','meeting_skip'):
+        reconcile(db,item,evidence)
+    return evidence
+
+
+def related(db,item):
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='meeting_links'").fetchone():
+        return
+    row=db.execute('SELECT evidence FROM meeting_links WHERE item=? AND city=? AND original=?',
+                   (item['id'],item['city'],item['sha'])).fetchone()
+    if row and row[0]:
+        e=json.loads(row[0])
+        with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            if arc.execute("""SELECT 1 FROM documents WHERE id=? AND sha256=? AND municipality=?
+                    AND retrieval_status!='sealed_not_opened'""",(e['parent'],e['sha256'],item['city'])).fetchone():
+                return e
+
+
+def parent_arrived(db,city,doc):
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='meeting_links'").fetchone():
+        return
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        row=arc.execute('SELECT metadata_json FROM documents WHERE municipality=? AND id=?',(city,doc)).fetchone()
+    if row:
+        meta=json.loads(row[0])
+        ref=number(meta.get('publisher_title') or meta.get('catalog_title'))
+        for i, in db.execute('SELECT item FROM meeting_links WHERE city=? AND number=?',(city,ref)).fetchall():
+            refresh(db,L.get(db,'items',i))

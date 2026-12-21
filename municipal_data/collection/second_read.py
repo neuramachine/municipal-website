@@ -62,8 +62,8 @@ def compare(source,answers):
         if field=='topics':
             after=sorted({t for topics in observed for t in topics})
         elif field=='coverage':
-            before={k:v['date_field'] for k,v in before.items()}
-            observed=[{k:v['date_field'] for k,v in obj.items()} for obj in observed]
+            before=review.coverage_fields(before)
+            observed=[review.coverage_fields(obj) for obj in observed]
             after=observed[0] if all(v==observed[0] for v in observed) else observed
         elif field=='dates' and isinstance(before,str):
             values=sorted({v for dates in observed for v in dates.values()})
@@ -142,21 +142,41 @@ identity. Give document-level role, title, dates and publisher. Report topics sp
                 uncertainty=a['uncertainty'],decision=a['decision']) for a in answers])
     if issues:
         result['issues']=issues
-    with control:
-        control.execute('UPDATE verification_jobs SET comparison_result=? WHERE id=?',(L.encode(result),job['id']))
-    return state,(f'Incomplete opinion. {len(answers)} of {count} sections passed validation.' if issues else
+    message=(f'Incomplete opinion. {len(answers)} of {count} sections passed validation.' if issues else
                   'Reviewer could not confirm the source.' if uncertain else
                   f'{len({c["field"] for c in changes+initial_changes})} differing field(s).' if changes or initial_changes else 'Compared fields agree.')
 
+    with control:
+        if job.get('repairComparison'):
+            L.require(not issues,'Saved response still incomplete')
+            result['priorIssues']=json.loads(job['comparison_result'])['issues']
+            changed=control.execute("""UPDATE verification_jobs SET status=?,message=?,comparison_result=?
+                WHERE id=? AND status='uncertain' AND comparison_result=?""",
+                (state,message,L.encode(result),job['id'],job['comparison_result']))
+            L.require(changed.rowcount==1,'Opinion changed during recovery')
+        else:
+            control.execute('UPDATE verification_jobs SET comparison_result=? WHERE id=?',(L.encode(result),job['id']))
+    return state,message
+
 def attach(control,rows,detail=False):
     for row in rows:
-        job=control.execute("""SELECT id,status,message,model,effort,comparison_result,units,
+        job=control.execute("""SELECT id,status,message,model,effort,comparison_result,units,revision,
             (SELECT count(*) FROM verification_calls WHERE job=verification_jobs.id) calls FROM verification_jobs
             WHERE item=? AND comparison=? ORDER BY id DESC LIMIT 1""",(row['item'],row['signature'])).fetchone()
         if job:
             row['comparison']={k:job[k] for k in ('id','status','message','model','effort','calls')}
+            if job['comparison_result']:
+                result=json.loads(job['comparison_result'])
+                if job['revision']!=row['revision']:
+                    row['comparison']['previousRevision']=True
+                if any(e.get('decision')=='exclude' for e in result.get('evidence',[])):
+                    row['comparison']['excludes']=True
             if detail and job['comparison_result']:
-                row['comparison'].update(json.loads(job['comparison_result']))
+                row['comparison'].update(result)
+                scope=opinion_scope(row['proposal'],row['comparison']) if row.get('step')=='merge' else None
+                if scope and job['revision']==row['revision']:
+                    row['comparison']['scope']=scope
+                    row['comparison']['digest']=L.sha(job['comparison_result'].encode())
                 # Show the original agent's explanation without accepting unverified fields.
                 for issue in row['comparison'].get('issues',[]):
                     saved=control.execute("""SELECT json_extract(answer,'$.reason') FROM section_reviews
@@ -165,6 +185,66 @@ def attach(control,rows,detail=False):
                     if saved and isinstance(saved[0],str):
                         issue['reason']=saved[0]
 
+def opinion_scope(proposal,c):
+    if (c['status'] not in ('agreement','differences') or c.get('issues') or not c.get('evidence')
+            or any(e['decision']!='retain' for e in c['evidence'])):
+        return None
+    if proposal.get('changes'):
+        return 'topics' if 'topics' in proposal['changes'] else None
+    if any(d['field'] in ('role','title') and not isinstance(d['reviewer'],str) for d in c['changes']):
+        return None
+    return 'classification'
+
+def selection(db,control,body):
+    choice=body.get('choice','original')
+    L.require(choice in ('original','additional') and 'opinionFields' not in body,'Choose one reading.')
+    if choice=='original':
+        L.require('opinionDigest' not in body,'Conflicting opinion choice.')
+        return None
+    L.require(body.get('decision')=='merge' and body.get('checkedOriginal') is True,
+              'Confirm the additional opinion against the original.')
+    item,row,proposal=merge_queue.load(db,body['item'])
+    job=control.execute('SELECT * FROM verification_jobs WHERE id=?',(body.get('comparison'),)).fetchone()
+    L.require(job and job['item']==item['id'] and job['comparison']==row['signature']
+              and job['revision']==item['revision'] and job['status'] in ('agreement','differences')
+              and job['comparison_result'] and L.sha(job['comparison_result'].encode())==body.get('opinionDigest'),
+              'Opinion or proposal changed. Reopen the comparison.')
+    c=json.loads(job['comparison_result'])
+    scope=opinion_scope(proposal,dict(c,status=job['status']))
+    L.require(scope,'This opinion cannot replace the proposal.')
+    # Rebuild the comparison from the saved source readings, never from browser values.
+    answers=[]
+    for n in range(1,job['units']+1):
+        saved=control.execute('SELECT * FROM section_reviews WHERE job=? AND step=?',
+                              (job['id'],f"comparison {n}/{job['units']}")).fetchone()
+        L.require(saved and saved['digest']==item['sha'],'Missing or changed source reading.')
+        receipt=json.loads(saved['receipt'])
+        a=model.submission(dict(id=item['id'],step='independent',sha256=item['sha']),
+                           json.loads(saved['answer']),{},receipt)
+        review.valid_label(a,item)
+        name=job['model']
+        L.require(a['decision']=='retain' and a['source_only'] is True and
+                  (receipt['model']==name or name in model.SNAPSHOTS and receipt['model']==name+'-'+model.SNAPSHOTS[name]),
+                  'Opinion did not confirm the source.')
+        answers.append(a)
+    L.require(compare(proposal,answers)==c['changes'] and c['evidence']==[
+        dict(section=i,reason=a['reason'],evidence=a['evidence'],uncertainty=a['uncertainty'],decision=a['decision'])
+        for i,a in enumerate(answers,1)],'Opinion evidence changed.')
+    topics=sorted({t for a in answers for t in a['topics']})
+    selected=dict(topics=topics)
+    if scope=='classification':
+        L.require(all((a['title'],a['role'])==(answers[0]['title'],answers[0]['role']) for a in answers),
+                  'No single reviewer classification.')
+        selected.update(title=answers[0]['title'],role=answers[0]['role'])
+    else:
+        L.require(topics,'No reviewer topics to store.')
+    # Preserve the complete alternative reading separately from verified dates and provenance.
+    readings=[{k:a[k] for k in ('title','role','topics','dates','year_field','publisher','relationship','decision')}
+              for a in answers]
+    return dict(job=job['id'],model=job['model'],digest=body['opinionDigest'],proposal=row['signature'],
+                sha256=item['sha'],scope=scope,readings=readings,
+                original={f:proposal[f] for f in selected},selected=selected)
+
 def guard(control,body):
     job=control.execute("""SELECT id,status FROM verification_jobs
         WHERE item=? AND comparison=? ORDER BY id DESC LIMIT 1""",(body.get('item'),body.get('signature'))).fetchone()
@@ -172,4 +252,4 @@ def guard(control,body):
         L.require(job['status'] not in ('queued','working'),'Wait for the independent review to finish.')
         L.require(body.get('comparison')==job['id'],'New reviewer result available. Reopen this proposal.')
         if body.get('decision')=='merge' and job['status']!='agreement':
-            L.require(body.get('acknowledge') is True,'Acknowledge the review warning before merging the original.')
+            L.require(body.get('acknowledge') is True,'Acknowledge the review warning before merging.')

@@ -281,6 +281,24 @@ def archive_preview(db,control,items,blocker,*,starting=False):
                 reviewUnits=[p['units'] for p in plans],archiveSignature=merge_queue.digest(plans),skipped=skipped)
 
 
+def repair_comparisons(db,control):
+    """Recheck rejected reference lists using only receipt-bound saved calls."""
+    failures={}
+    for job in control.execute("""SELECT * FROM verification_jobs j WHERE comparison IS NOT NULL
+            AND status='uncertain' AND run IS NULL AND hold=1 AND comparison_result LIKE '%Invalid or duplicate evidence reference.%'
+            AND NOT EXISTS (SELECT 1 FROM verification_jobs WHERE item=j.item AND id>j.id)""").fetchall():
+        try:
+            if not json.loads(job['comparison_result']).get('issues'):
+                continue
+            item=L.get(db,'items',job['item'])
+            if item['step']!='merge' or item['revision']!=job['revision']:
+                continue
+            steps=[f'comparison {n+1}/{job["units"]}' for n in range(job['units'])]
+            run_file(db,control,dict(job,pendingSteps=steps,repairComparison=True),None,None)
+        except Exception as exc:
+            failures[job['item']]=str(exc)[:240]
+    return failures
+
 def recover_comparison(db,control,ident):
     """Finish an interrupted opinion locally, with no authorization for new calls."""
     job=control.execute('SELECT * FROM verification_jobs WHERE id=?',(ident,)).fetchone()

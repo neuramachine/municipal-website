@@ -531,7 +531,8 @@ function runForm(d){
    </details>
   </div>
   <div class="runBlock taskOptions">
-   <label>What should the desk do?<select id="preset">${options({...agendas,custom:'Custom stages'},'all')}</select></label>
+   <h2><span class="stepNum">3</span>Workflow &amp; approval</h2>
+   <label>Collection task<select id="preset">${options({...agendas,custom:'Custom stages'},'all')}</select></label>
    <details id="moreSettings"><summary>Schedule, models &amp; budget</summary>
    <div id="stageSettings">
     <div>
@@ -789,7 +790,7 @@ function formState(save=true){
  $('#reviewBeforeMerge').disabled=verified
  if(verified)$('#reviewBeforeMerge').checked=true
  $('#mergeMode').hidden=classify&&$('#classificationWorkflow').value==='agent'||!classify&&!f.querySelector('[name=lanes][value=store]').checked
- $('#mergeExplanation').textContent=$('#reviewBeforeMerge').checked?'Only your approval sends passing results to the database.':'Passing files go directly to the database.'
+ $('#mergeExplanation').textContent=$('#reviewBeforeMerge').checked?'Review each proposal before approval adds or updates an archive record.':'Passing results can create or update archive records automatically.'
  const signed=signedWorkflow($('#classificationWorkflow'))||!verified&&codexClass($('#classModel').value)
  classReasoning($('#classModel'),$('#classEffort'))
  $('#classAgent').textContent=supervised?agentAccountNote:codexNote
@@ -1104,7 +1105,9 @@ function renderWork(d){
   if(id!==root)groups.get(root).push(id)
  }
  const html=[...groups.values()].map(ids=>'<section class="panel workGroup">'+ids.map(i=>cards.get(i)).join('')+'</section>').join('')||
-  '<div class="panel empty">No work in progress. <button class="link" id="emptyResults">View previous results</button></div>'
+  '<div class="panel empty workNext"><strong>No collection running</strong>'+
+   (d.mergeCount?'<button class="primary" data-control="mergeQueue">Review '+fmt(d.mergeCount)+' pending</button>':'')+
+   '<button class="link" id="emptyResults">View previous results</button></div>'
  if(panel.rendered!==html){
   panel.innerHTML=html
   panel.rendered=html
@@ -1117,9 +1120,12 @@ function updateRunStatus(d){
   connection.hidden=true
   lastContact=Date.now()
  }
- $('#mergeQueue').textContent='Review'+(d.mergeCount?' ('+fmt(d.mergeCount)+')':'')+
+ const batch=d.opinionBatch
+ const reviewing=batch&&!batch.finishedAt
+ $('#mergeQueue').textContent='Review'+(reviewing?' · '+batch.returned+'/'+batch.total:d.mergeCount?' ('+fmt(d.mergeCount)+')':'')+
   (d.storageCount?' · '+fmt(d.storageCount)+' awaiting storage':'')+
   (Object.keys(d.workerErrors||{}).length?' · Worker issues':'')
+ renderOpinions(batch)
  const u=d.usage
  $('#usageTotals').textContent=tokenText(u.inputs,u.outputs)+' · '+fmt(u.calls)+' reported calls'+(d.usageCosts?' · '+costParts(d.usageCosts):'')
  runsData=d
@@ -1278,7 +1284,7 @@ function resultDocument(x,run){
  const subjects=subjectNames(x.subjects)
  const dates=Object.entries(x.dates||{}).map(([k,v])=>human(k)+' · '+v).join(', ')
  const original=x.original?'<a class="readingLink" href="/api/reading-original?'+new URLSearchParams(x.original)+'" target="_blank" rel="noopener">Original'+(x.pdf?' PDF':'')+' ↗</a>':''
- const record=x.doc?'<a class="readingLink" target="_blank" rel="noopener" href="/?archive='+encodeURIComponent(x.doc)+'">Archive record ↗</a>':''
+ const record=archiveLink(x.doc,'Archive record')
  const accessible=x.group!=='protected'
  const status=archiveName(x.classification)||labels[x.classification]||human(x.classification)||'Unclassified'
  const summary=[human(x.role),dates||(x.doc?'No verified date':''),subjects].filter(Boolean).join(' · ')
@@ -1286,7 +1292,8 @@ function resultDocument(x,run){
   '<div class="resultCaption"><small>#'+x.id+' · '+outcomeNames[x.group]+'</small>'+
   (accessible?pill(status,x.classification==='verified'?'':'neutral'):'')+'</div>'+
   '<bdi>'+esc(x.title||'Untitled document')+'</bdi>'+
-  (accessible?'<div class="resultFacts">'+esc(summary)+'</div>':'')+
+  (accessible&&x.step==='merge'?'<div class="recordHeader">'+reviewBadges(x)+proposalLink(x)+'</div>':'')+
+  (accessible?'<div class="resultFacts">'+esc(summary)+'</div>'+meetingContext(x.meeting):'')+
   (x.doc?'<div class="documentLinks"><button class="viewStored" data-stored="'+esc(x.doc)+'">View stored fields</button>'+original+'</div>':'')+
   '<details class="resultEvidence"'+(x.doc?'':' open')+'><summary>Decision extraction · '+esc(x.eligibility)+' <span>· Details &amp; files</span></summary>'+
   '<p class="decisionReason">'+esc(x.reason)+'</p>'+
@@ -1317,6 +1324,8 @@ async function finalResults(j,group='all',offset=0){
  const show=(key,start=0)=>finalResults(j,key,start).catch(report)
  openDialog(heading,'<div class="row"><h2>Final results</h2><button class="link" id="refreshResults">Refresh</button></div>'+
   '<small>'+esc(human(d.status))+' · '+fmt(total)+(total===1?' local file':' local files')+'</small>'+
+  '<div class="recordHeader"><small>Local files include downloads that have yet to reach the archive.</small>'+
+  (d.pending?'<button class="link" data-control="mergeQueue" data-job="'+j.id+'">Review pending ('+fmt(d.pending)+') →</button>':'')+'</div>'+
   (d.downloads?'<p class="downloadCounts">Known URLs skipped ('+fmt(d.downloads.skipped)+') · Unchanged files downloaded ('+fmt(d.downloads.unchanged)+') · New documents downloaded ('+fmt(d.downloads.new)+')'+
    (d.downloads.updated?' · Updated downloads ('+fmt(d.downloads.updated)+')':'')+'</p>':'')+
   webResults(d.web,d.provider)+'<div class="flex resultGroups">'+tabs.map(([key,n])=>
@@ -1356,7 +1365,7 @@ async function runFiles(j,kind='files',offset=0,anchor=null,previous=''){
   const local=x.path?'<a class="filePath" target="_blank" rel="noopener noreferrer" href="/api/original?run='+j.id+'&amp;item='+x.id+'">'+esc(x.path)+'</a>':''
   return '<section class="docRow" data-run="'+j.id+'" data-file-id="'+esc(x.id)+'"><bdi>'+esc(documentName(x))+'</bdi><small>#'+esc(x.id)+' · '+
    esc(x.stages?x.stages.map(t=>({file:'Downloaded',duplicate:'Duplicate',process:'Processed',classify:'Classification',store:'Stored'})[t]).join(' · ')||'Saved file':'Publisher link · '+(linkReasons[x.reason]||x.status))+
-   (x.archiveClass?' · '+archiveName(x.archiveClass):'')+(x.doc?' · Archived':'')+(progress?' · '+esc(progress):x.reviewFields?.length?' · Missing '+esc(fieldNames(x.reviewFields)):
+   (x.archiveClass?' · '+archiveName(x.archiveClass):'')+(x.doc?' · Already archived':x.stages&&x.path?' · Local only':'')+(progress?' · '+esc(progress):x.reviewFields?.length?' · Missing '+esc(fieldNames(x.reviewFields)):
     x.step==='merge'||x.step==='rejected'?' · '+esc(labels[x.step]):'')+
    (x.classificationJob?.automatic?' · Automatic reviewer used':x.classificationJob?.checks?' · Reviewer history available':'')+'</small>'+(x.stages?documentLinks(x,j.id):'')+
    (local&&!x.reading?'<a class="readingLink" href="/api/original?run='+j.id+'&amp;item='+x.id+'" target="_blank" rel="noopener">Original ↗</a>':'')+
@@ -1456,7 +1465,7 @@ function renderHistory(){
   const ctl=(key,title)=>'<button class="link" data-control="'+key+'" data-job="'+j.id+'">'+title+'</button>'
   if(deleted)return '<article class="runCard"><div class="runIdentity">'+resultPicker(j)+'<b>'+esc(j.city)+'</b><small>#'+j.id+
    (j.batch?' · Batch #'+j.batch:'')+'</small></div><div>'+esc(human(j.status))+' · '+date(j.updated)+
-   '</div><div class="flex resultActions">'+ctl('costs','Cost breakdown')+ctl('restoreResults','Restore')+'</div></article>'
+   '</div><div class="flex resultActions">'+ctl('finalResults','Final results')+ctl('costs','Cost breakdown')+ctl('restoreResults','Restore')+'</div></article>'
   const ignored=(j.plan?.ignored_routes?.length||0)+(j.plan?.followup?.ignored_routes?.length||0)
   const origin=j.spec.history,linked=currentFollowup(j)
   const source=parentWork(j)
@@ -1511,10 +1520,14 @@ function renderHistory(){
    ${openJob(j)?'':ctl('deleteResults','Delete')}
 
   </div></article>`
- }).join('')||'<p class="empty">'+(filtered?'No matching runs.':'No runs yet. Your first run will appear here.')+'</p>'
+ }).join('')||'<p class="empty">'+(filtered?'No matching runs.':runsData.deletedResults?.length?'All previous runs are in Deleted results. Saved files and archive records are unchanged. <button id="showDeletedResults" class="link">View deleted results ('+fmt(runsData.deletedResults.length)+')</button>':'No runs yet. Your first run will appear here.')+'</p>'
  // Do not replace controls under a reader's cursor on every unchanged poll.
  const list=$('#runList')
- if(list.rendered!==html){list.innerHTML=html;list.rendered=html}
+ if(list.rendered!==html){
+  list.innerHTML=html;list.rendered=html
+  const deletedLink=$('#showDeletedResults')
+  if(deletedLink)deletedLink.onclick=()=>{$('#historyStatus').value='deleted';filterHistory()}
+ }
 }
 let lastRefresh=0,lastContact=0,pollPending=false
 async function refreshRuns(){
@@ -1908,6 +1921,7 @@ async function renderRuns(n){
  <div class="deskCommands"><button id="toggleCollection" class="secondary"></button>
  <button id="showSetup" aria-controls="setupDesk">+ New collection</button></div>
  </div>
+ <section class="opinionBatch" id="liveOpinions" role="status" hidden></section>
  ${d.credit?`<section id="apiCreditPanel" class="panel" aria-label="OpenAI API spending">
  <details><summary>OpenAI API <b id="apiCreditSummary"></b></summary><small id="apiCreditUsage"></small>
  <small>One organization · Excludes Codex, web search providers and spending elsewhere. ${billingLinks}</small></details>
@@ -2324,7 +2338,7 @@ async function commandRun(action,id,batch){
    return
   }
   if(action==='files')return await runFiles(job)
-  if(action==='finalResults')return await finalResults(job)
+  if(action==='finalResults')return await finalResults(job||(await api('runs',{id})).runs[0])
   if(action==='console')return showConsole(id||0,batch||0)
   if(action==='resume')return confirmContinue(batch?{action,batch}:body)
   if(batch){

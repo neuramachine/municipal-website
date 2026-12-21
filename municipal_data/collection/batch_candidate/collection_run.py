@@ -423,10 +423,14 @@ def allow_undated(spec):
 
 def skipped_ids(db,run=None):
     # Historical runs stored the same scope disposition as a hold.
-    return {r[0] for r in db.execute("""SELECT item FROM field_work WHERE
+    skipped={r[0] for r in db.execute("""SELECT item FROM field_work WHERE
           (status='outside' OR (status='held' AND message IN
             ('Verified year outside selected scope','Undated documents excluded by run settings')))
           AND (? IS NULL OR run=?)""",(run,run))}
+    if run is not None:
+        skipped.update(r[0] for r in db.execute("""SELECT ref FROM steps WHERE run=? AND lane='classify'
+            AND status='skipped' AND json_extract(detail,'$.stage')='outside'""",(run,)))
+    return skipped
 
 
 def progress(db,job):
@@ -443,6 +447,9 @@ def progress(db,job):
                 from items where city=? and id in (select value from json_each(?))""",
                 (job['city'],L.encode(list(ids)))):
             counts['processed']+=bool(extraction)
+            if step=='meeting_skip':
+                counts['skipped']+=1
+                continue
             if i in skipped:
                 counts['skipped']+=1
             elif work.get(i)=='active' and (step=='initial' or i in retrying):

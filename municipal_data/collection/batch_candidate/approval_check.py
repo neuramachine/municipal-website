@@ -63,12 +63,12 @@ def inputs():
     return read,documents,costs
 
 
-def clone(live,archive,db,arc,ids):
+def clone(live,archive,db,arc,ids,*,include_update=True):
     db.executescript(L.SCHEMA)
     schema(live,db,'merge_proposals')
     db.executemany('insert into authorities values(?,?,?,?,?,?,?,?)',live.execute('select * from authorities'))
     sources=set()
-    for i in [*ids,UPDATE]:
+    for i in [*ids,UPDATE] if include_update else ids:
         for name,key in [('items','id'),('reviews','item'),('links','item'),('events','ref'),
                          ('issues','ref'),('merge_proposals','item')]:
             copy_rows(live,db,name,key,i)
@@ -82,13 +82,17 @@ def clone(live,archive,db,arc,ids):
     for sid in sources:
         copy_rows(live,db,'sources','id',sid)
     db.commit()
-    assert not Q.version(live,Q.load(live,UPDATE)[1])
+    if include_update:
+        assert not Q.version(live,Q.load(live,UPDATE)[1])
     for table in ('municipal_authority_catalog',*TABLES):
         schema(archive,arc,table)
         if table.startswith('municipal_'):
             rows=archive.execute('select * from '+table)
             arc.executemany('insert into '+table+' values('+','.join('?'*len(rows.description))+')',rows)
-    for did in (CONTROLS[0],L.get(db,'items',UPDATE)['doc']):
+    docs=[CONTROLS[0]]
+    if include_update:
+        docs.append(L.get(db,'items',UPDATE)['doc'])
+    for did in docs:
         copy_rows(archive,arc,'documents','id',did)
         for table in ('pages','document_formats','source_urls','provenance','collection_2020_sources','expansion_scope'):
             copy_rows(archive,arc,table,'document_id',did)
@@ -105,7 +109,7 @@ def clone(live,archive,db,arc,ids):
 
 
 @contextmanager
-def private(ids):
+def private(ids,*,include_update=True):
     with (TemporaryDirectory(dir=S.ROOT,prefix='approval-') as tmp,
           closing(L.ledger('ro')) as live,closing(L.connect(L.ARCHIVE,'ro')) as archive):
         root=Path(tmp)
@@ -116,7 +120,7 @@ def private(ids):
               patch.object(L.corpus,'ROOT',root),patch.object(L.corpus,'DB',L.ARCHIVE),
               patch.object(collect_2020,'OUT',root/'expansion')):
             A.isolated(db)
-            clone(live,archive,db,arc,ids)
+            clone(live,archive,db,arc,ids,include_update=include_update)
             yield db,arc,root
             for connection in (db,arc):
                 assert not connection.execute('pragma foreign_key_check').fetchone()

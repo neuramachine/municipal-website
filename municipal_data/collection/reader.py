@@ -77,7 +77,7 @@ def review_page(db,q):
             if item['step']=='review_failed':
                 approval.inspect_original(db,item)
         else:
-            L.require(item['step'] in ('merge','rejected','approved_storage','done','recover')
+            L.require(item['step'] in ('merge','meeting_skip','rejected','approved_storage','done','recover')
                       and visible(arc,item),'Original unavailable for inspection.')
     path=L.original(item)
     with path.open('rb') as stream:

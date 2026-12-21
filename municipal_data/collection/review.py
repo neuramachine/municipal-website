@@ -74,16 +74,29 @@ def valid_label(b,item,*,undated_context=False):
     year = int(b['dates'][b['year_field']][:4])
     L.require(2020<=year<=date.today().year+1,'Outside collection period')
     L.require(isinstance(b['coverage'],dict) and b['coverage'].keys()<=COVERAGE.keys(),'Unknown coverage claim')
-    for fact,claim in b['coverage'].items():
+    for fact,claim in occurrences(b['coverage']):
         L.require(isinstance(claim,dict) and set(claim)=={'date_field','evidence'}
                   and claim['date_field'] in b['dates'] and nonempty(claim['evidence']),
                   'Name the exact date field and page or cell evidence separately for every coverage claim')
+
+def occurrences(coverage):
+    for kind,entry in coverage.items():
+        values=entry if isinstance(entry,list) else [entry]
+        L.require(values,'Empty coverage claim')
+        for claim in values:
+            yield kind,claim
+
+def coverage_fields(coverage):
+    grouped={}
+    for kind,claim in occurrences(coverage):
+        grouped.setdefault(kind,set()).add(claim['date_field'])
+    return {k:sorted(v) if len(v)>1 else next(iter(v)) for k,v in grouped.items()}
 
 def label_key(body):
     fields = FIELDS if body['decision']=='retain' else ('decision',)
     result = {k:body[k] for k in fields}
     if 'coverage' in result:
-        result['coverage'] = {k:v['date_field'] for k,v in result['coverage'].items()}
+        result['coverage'] = coverage_fields(result['coverage'])
     return result
 
 def packet(db,item):
@@ -249,7 +262,20 @@ def verify(arc,item,did,pages,proof):
               and json.loads(arc.execute('SELECT catalog_years_json FROM expansion_scope WHERE document_id=?',(did,)).fetchone()[0])
                   ==meta['catalog_year_strings'],'Provenance or year check failed')
 
-def store(db,item,approved=False):
+def apply_opinion(meta,opinion):
+    if not opinion:
+        return
+    chosen=opinion['selected']
+    meta['operator_opinion']=opinion
+    if 'topics' in chosen:
+        meta['source_topics']=chosen['topics']
+    if 'title' in chosen:
+        meta['publisher_title']=chosen['title']
+    if 'role' in chosen:
+        meta.update(original_document_role=chosen['role'],document_type=chosen['role'],
+                    document_type_validation='operator_reviewed')
+
+def store(db,item,approved=False,*,opinion=None):
     from contextlib import closing
     import attribution
     import collect_2020
@@ -259,7 +285,7 @@ def store(db,item,approved=False):
         L.require(current==item and item['step']=='merge','Merge selection changed.')
         item=dict(item,step='store')
     else:
-        L.require(current['step'] not in ('merge','rejected'),'Operator review required before merge.')
+        L.require(current['step'] not in ('merge','meeting_skip','rejected'),'Operator review required before merge.')
     path,b,pages,years,proof,ext = material(db,item)
     publication=b.get('receipt',{}).get('attribution')
     if publication:
@@ -283,7 +309,8 @@ def store(db,item,approved=False):
                 document_type_validation='source_reviewed',collection_review=proof,source_topics=b['topics'],
                 municipal_context_source=b['relationship']!='municipal',issuer_relationship=b['relationship'],
                 verified_coverage=b['coverage'],retrieval_text_extent='Checked excerpts only. Other sections remain empty.')
-            stored = L.corpus.store_file(path,city,meta,h,ext,name_hint=b['title']+ext)
+            apply_opinion(meta,opinion)
+            stored = L.corpus.store_file(path,city,meta,h,ext,name_hint=meta['publisher_title']+ext)
             # FTS has no document index. Bound the check to the rows from this single writer transaction.
             before = arc.execute('SELECT coalesce(max(rowid),0) FROM page_search').fetchone()[0]
             out = L.corpus.index_document(arc,did,stored,city,h,meta,item['media'],
@@ -305,14 +332,16 @@ def store(db,item,approved=False):
                         (did,L.encode(years),'catalog_year_in_range' if years[0]>='2023' else 'catalog_year_in_range_2020',payload))
         # After a crash between commits, only our own matching, complete import is resumable.
         verify(arc,item,did,pages,proof)
+        saved=json.loads(arc.execute('SELECT metadata_json FROM documents WHERE id=?',(did,)).fetchone()[0])
+        L.require(saved.get('operator_opinion')==opinion,'Stored opinion differs from this approval.')
         L.running()
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
         verify(arc,item,did,pages,proof)
     with db:
         L.change(db,item['id'],'stored','done','Verified archive, source, pages and search readback',
-                 doc=did,receipt=L.encode({'document_id':did,'verification':'collection_review','role':b['role']}),
-                 title=b['title'],years=L.encode(years))
-        for kind,claim in b['coverage'].items():
+                 doc=did,receipt=L.encode({'document_id':did,'verification':'collection_review','role':saved['document_type']}),
+                 title=saved['publisher_title'],years=L.encode(years))
+        for kind,claim in occurrences(b['coverage']):
             year = int(b['dates'][claim['date_field']][:4])
             if kind in ('planning','programme'):
                 if year<2023:

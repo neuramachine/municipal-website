@@ -142,6 +142,12 @@ def change(db, ident, stage, step, detail, **fields):
     updates = ','.join(key+'=?' for key in fields)
     db.execute(f'UPDATE items SET {updates},revision=revision+1 WHERE id=?', (*fields.values(),ident))
     event(db,'item',ident,stage,dict(step=step,detail=detail))
+    if step=='done' and fields.get('doc'):
+        import meetings
+        try:
+            meetings.parent_arrived(db,get(db,'items',ident)['city'],fields['doc'])
+        except (OSError,ValueError,TypeError,KeyError,AttributeError,sqlite3.Error) as exc:
+            event(db,'item',ident,'meeting_lookup_unavailable',dict(reason=str(exc)[:180]))
 
 def score(hints, years):
     # Discovery clues order work only. They never decide the document's role or period.

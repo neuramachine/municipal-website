@@ -142,6 +142,8 @@ def entries(raw, row, final_url, hosts):
             yield 'register',target,tag.get_text(' ',strip=True),{'tag':tag.name,'literal_value':value}
 
 def register(db, row, raw, receipt, hosts):
+    import meetings
+    meetings.init(db)
     tools = survey_tools()
     new = seen = 0
     with closing(L.connect(L.ARCHIVE,'ro')) as archive:
@@ -156,6 +158,9 @@ def register(db, row, raw, receipt, hosts):
                 raise ValueError('Large register. Split the publisher year filters before retrying.')
             hints = tools.register_types(label,url) or json.loads(row['hints'])
             years = tools.YEARS.findall(label) or tools.url_year_cues(url)
+            if kind=='file' and receipt.get('sha256'):
+                db.execute('INSERT OR IGNORE INTO publication_members VALUES(?,?,?,?,?,?)',
+                           (row['city'],url,row['id'],receipt['sha256'],receipt['final_url'],label[:480]))
             # Recheck known attachments later. A changed response at one URL is a new edition.
             prior = archive.execute('SELECT document_id FROM source_urls WHERE url=?',(url,)).fetchone()
             local = db.execute('SELECT 1 FROM links WHERE city=? AND url=?',(row['city'],url)).fetchone()

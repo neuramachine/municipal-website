@@ -420,6 +420,7 @@ def _store(arc,item,proof,approval,*,done):
                    approved_signature=approval['signature'])
         meta.update(collection_review=proof,document_subtype=b['subtype'],document_purpose=b['purpose'])
         meta.pop('collection_withheld_topics',None)
+    review.apply_opinion(meta,approval.get('opinion'))
     status='image_only_needs_text' if not proof['passages'] else (
         'reviewed_ocr_excerpt_indexed' if any(t and n in proof['ocr_pages'] for n,t in pages)
         else 'partial_native_text')
@@ -442,7 +443,7 @@ def _store(arc,item,proof,approval,*,done):
     else:
         L.require(not done and not pointer,'Missing document or conflicting URL')
         ext=process.candidate(item)['extension']
-        stored=L.corpus.store_file(L.original(item),city,meta,h,ext,name_hint=b['title']+ext)
+        stored=L.corpus.store_file(L.original(item),city,meta,h,ext,name_hint=meta['publisher_title']+ext)
         high=lambda:arc.execute('select coalesce(max(rowid),0) from page_search').fetchone()[0]
         start=high()+1
         out=L.corpus.index_document(arc,did,stored,city,h,meta,item['media'],
@@ -477,7 +478,7 @@ def _store(arc,item,proof,approval,*,done):
         L.require([v for v, in arc.execute(f'select {col} from {table} where document_id=?',(did,))]==[payload],
                   'Archive provenance changed')
     return dict(doc=did,receipt=L.encode(dict(document_id=did,verification=FORMAT,approval=approval)),
-                title=b['title'],years=L.encode(years))
+                title=meta['publisher_title'],years=L.encode(years))
 
 
 def _original(arc,item,did):
@@ -566,6 +567,11 @@ def _finish(db,i,worker,body=None):
         item,row,data,approval,done=_operation(db,i)
         if body is not None:
             L.require(all(body.get(k)==approval[k] for k in ('signature','revision')),'Conflicting retry')
+            choice=approval.get('opinion',{})
+            L.require(body.get('opinionDigest')==choice.get('digest') and
+                      body.get('choice','original')==('additional' if choice else 'original'),'Conflicting opinion retry')
+        if 'update' in data and 'opinion' in approval:
+            data=dict(data,update=queue.chosen_update(data['update'],approval['opinion']))
         L.require(shutil.disk_usage(L.STATE).free>=intake.DOWNLOAD_DISK_RESERVE,'Archive disk reserve reached')
         updated=_validate(db,item,row,data,worker,approved=True)
         if 'field_review' in data:
@@ -592,7 +598,7 @@ def _finish(db,i,worker,body=None):
         return dict(ok=True,document=fields['doc'],already_complete=done)
 
 
-def decide(db,body,worker):
+def decide(db,body,worker,*,opinion=None):
     i=body.get('item')
     authorize_desk(db,worker,i)
     L.require(type(i) is int,'Choose one proposal')
@@ -615,13 +621,15 @@ def decide(db,body,worker):
                 approval=dict(signature=row['signature'],revision=item['revision'],run=row['run'],
                               simulated=L.STATE!=LIVE_STATE,method='operator',approved_at=time.time(),
                               source_revision=data['item']['revision'])
+                if opinion:
+                    approval['opinion']=opinion
                 L.event(db,'item',i,'storage_approved',approval)
                 L.change(db,i,item['stage'],STORING,'Approved, awaiting verified archive storage')
                 L.running()
         else:
             legacy=False
     if legacy:
-        return queue.decide(db,body)
+        return queue.decide(db,body,opinion=opinion)
     return _finish(db,i,worker,body)
 
 

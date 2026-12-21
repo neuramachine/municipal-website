@@ -98,12 +98,15 @@ class Results(unittest.TestCase):
         result=self.results(run)
         self.assertEqual(result['web']['counts']['new'],1)
         pending,=result['files']
+        self.assertEqual(result['pending'],1)
         self.assertEqual((pending['group'],pending['step'],pending['doc']),('local','merge',None))
         self.assertEqual(pending['eligibility'],'Not ready')
         item,row,_=merge_queue.load(self.db,pending['id'])
         approved=merge_queue.decide(self.db,dict(item=item['id'],decision='merge',revision=item['revision'],
                                                 signature=row['signature'],allowStore=True))
-        archived,=self.results(run)['files']
+        result=self.results(run)
+        self.assertEqual(result['pending'],0)
+        archived,=result['files']
         self.assertEqual((archived['group'],archived['doc']),('archived',approved['document']))
         self.assertEqual(archived['dates'],{'meeting':'2025-06-12'})
         self.assertEqual(archived['subjects'],['library'])

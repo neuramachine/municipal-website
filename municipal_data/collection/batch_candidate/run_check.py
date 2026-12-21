@@ -84,7 +84,8 @@ class Offline:
 
 @contextmanager
 def fixture():
-    with T.H.private([T.NEW]) as (db,arc,root),patch.object(L,'STOPS',()):
+    # New imports do not depend on a particular legacy update remaining pending.
+    with T.H.private([T.NEW],include_update=False) as (db,arc,root),patch.object(L,'STOPS',()):
         assert db.execute('pragma journal_mode').fetchone()[0]=='delete'
         assert arc.execute('pragma journal_mode=wal').fetchone()[0]=='wal'
         with closing(L.connect(T.A.LIVE_STATE/'collection.sqlite3','ro')) as live,db:

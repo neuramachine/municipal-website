@@ -770,6 +770,7 @@ class AdvancedReview(unittest.TestCase):
 
     def test_merge_checkpoint(self):
         job=self.sectional_run(reviewBeforeMerge=True,lanes=['classify','store'])
+        self.assertIsNone(runs.merge_queue.detail(self.db,self.ident)['archiveComparison'])
         self.assertEqual(job.get('completion'),'Awaiting review',job)
         self.assertEqual(len(runs.merge_queue.queue(self.db,job['id'])),1)
         self.assertFalse(self.f.arc.execute('SELECT * FROM documents').fetchone())
@@ -862,15 +863,62 @@ class AdvancedReview(unittest.TestCase):
         self.manager.command(self.db,dict(proposal,comparison=result['id'],acknowledge=True))
         self.assertEqual(self.metadata()['source_topics'],['library'])
 
+    def test_operator_selects_saved_opinion(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        self.overrides['independent']=dict(topics=['education'],title='Reviewed title',role='budget')
+        c=self.compare_pending()
+        args=dict(self.pending(),comparison=c['id'],acknowledge=True,checkedOriginal=True,
+                  choice='additional',opinionDigest=c['digest'])
+        for change in [dict(opinionFields=['dates']),dict(checkedOriginal=False),
+                       dict(opinionDigest='stale'),dict(comparison=c['id']-1)]:
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,dict(args,**change))
+        self.manager.command(self.db,args)
+        meta=self.metadata()
+        self.assertEqual(meta['source_topics'],['education'])
+        self.assertEqual(meta['publisher_title'],'Reviewed title')
+        self.assertEqual(meta['document_type'],'budget')
+        self.assertEqual(meta['operator_opinion']['original']['topics'],['library'])
+
+    def test_operator_selects_archive_topics_only(self):
+        old=self.legacy()
+        with patch.object(sections,'WIDTH',1),patch.object(review_model,'call',side_effect=self.topic_response):
+            self.sectional_run(reviewBeforeMerge=True)
+        self.assertEqual(runs.merge_queue.queue(self.db)[0]['changes'],['topics'])
+        listing=dashboard.listing(self.db,dict(view='documents',filter='pending'))
+        pending=listing['items'][0]['pending']
+        self.assertEqual(pending['changes'],['topics'])
+        self.assertEqual(dashboard.detail(self.db,'archive',pending['doc'],stored=True)['pending'],pending)
+        diff=runs.merge_queue.detail(self.db,self.ident)['archiveComparison']
+        self.assertEqual(diff,dict(current=dict(topics=None),proposed=dict(topics=['library'])))
+        self.overrides['independent']=dict(topics=['education'],role='budget')
+        c=self.compare_pending()
+        self.assertEqual(c['scope'],'topics')
+        args=dict(self.pending(),comparison=c['id'],acknowledge=True,checkedOriginal=True,
+                  choice='additional',opinionDigest=c['digest'])
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,dict(args,opinionFields=['role']))
+        self.manager.command(self.db,args)
+        self.assertEqual(self.metadata()['source_topics'],['education'])
+        self.assertEqual(self.metadata()['document_type'],old['document_type'])
+
     def test_comparison_archive_scan(self):
         old=self.archived_scan()
         with patch.object(review_model,'call',side_effect=self.archive_answer):
             self.sectional_run(completeArchive=True,reviewBeforeMerge=True)
+        detail=runs.merge_queue.detail(self.db,self.ident)
+        diff=detail['archiveComparison']
+        self.assertEqual(set(diff['proposed']),set(detail['proposal']['changes']))
+        self.assertEqual(diff['current']['text'],0)
+        self.assertEqual(diff['proposed']['text'],2)
         result=self.compare_pending()
         self.assertEqual(result['status'],'differences',result)
         self.assertIn('role',{c['field'] for c in result['changes']})
         self.assertEqual(self.metadata(),old)
         self.assertFalse(self.f.arc.execute('SELECT * FROM page_search').fetchone())
+        with self.f.arc:
+            self.f.arc.execute("UPDATE documents SET metadata_json=?",(L.encode(dict(old,source_topics=['newer'])),))
+        self.assertEqual(runs.merge_queue.detail(self.db,self.ident)['archiveComparison'],dict(stale=True))
 
     def test_comparison_structured_sections(self):
         original=dict(dates={'meeting':'2025-06-12'},coverage={})
@@ -928,6 +976,29 @@ class AdvancedReview(unittest.TestCase):
             with patch.object(review_model,'call',side_effect=AssertionError('Duplicate call')):
                 with self.assertRaisesRegex(ValueError,'Missing saved opinion'):
                     verification.recover_comparison(self.db,control,jobs[0]['id'])
+
+    def test_multiple_adoptions_recovered_from_receipts(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        claims=[dict(kind='adoption',date_field=k,evidence='Vote '+k) for k in ('annual','revision')]
+        self.overrides['independent']=dict(coverage=claims,year_field='annual',
+            dates=[dict(field='annual',value='2026'),dict(field='revision',value='2025')])
+        submission=review_model.submission
+        def old_rule(*args):
+            submission(*args)
+            raise ValueError('Invalid or duplicate evidence reference.')
+        with patch.object(review_model,'submission',side_effect=old_rule):
+            result=self.compare_pending()
+        self.assertEqual(result['status'],'uncertain')
+        with closing(runs.database()) as control,patch.object(review_model,'call',side_effect=AssertionError('Paid retry')):
+            self.assertEqual(verification.repair_comparisons(self.db,control),{})
+            row=runs.merge_queue.detail(self.db,self.ident)
+            verification.second_read.attach(control,[row],True)
+            c=row['comparison']
+            self.assertEqual(c['status'],'differences')
+            self.assertEqual(c['priorIssues'][0]['section'],1)
+            self.assertTrue(c['scope'])
+            self.assertEqual(verification.repair_comparisons(self.db,control),{})
+        self.assertEqual(review.coverage_fields({'adoption':claims}),{'adoption':['annual','revision']})
 
     def test_opinion_incomplete_section_cannot_agree(self):
         self.sectional_run(reviewBeforeMerge=True)
@@ -1019,6 +1090,24 @@ class AdvancedReview(unittest.TestCase):
         self.assertEqual(result['status'],'uncertain',result)
         self.assertEqual(result['changes'][0]['field'],'decision')
         self.assertFalse(self.f.arc.execute('SELECT 1 FROM documents').fetchone())
+
+    def test_exclusion_visible_in_queue_and_stale_after_reopening(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        self.overrides['independent']=dict(decision='exclude')
+        result=self.compare_pending()
+        self.assertTrue(result['excludes'])
+        self.assertNotIn('scope',result)
+        with closing(runs.database()) as control:
+            rows=runs.merge_queue.queue(self.db)
+            verification.second_read.attach(control,rows)
+            self.assertTrue(rows[0]['comparison']['excludes'])
+            self.assertNotIn('evidence',rows[0]['comparison'])
+            for decision in ('reject','reopen'):
+                self.manager.command(self.db,dict(self.pending(),decision=decision,comparison=result['id'],reason='Review'))
+            detail=runs.merge_queue.detail(self.db,self.ident)
+            verification.second_read.attach(control,[detail],True)
+            self.assertTrue(detail['comparison']['previousRevision'])
+            self.assertNotIn('scope',detail['comparison'])
 
     def test_archive_route(self):
         self.legacy()

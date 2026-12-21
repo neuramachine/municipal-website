@@ -216,6 +216,9 @@ def process(db,item,ocr=()):
         L.change(db,item['id'],'processed','initial' if ready else 'text_check',detail,
                  extraction=str(saved),media=doc['media'])
         L.event(db,'item',item['id'],'extracted',dict(receipt=receipt,packet=str(saved),ocr=pages))
+        if ready and item['years']=='[]':
+            import meetings
+            meetings.refresh(db,L.get(db,'items',item['id']))
         if not ready:
             L.problem(db,item['city'],'item',item['id'],'Text check',
                       'Inspect the original. OCR only genuine scanned text or table pages. Hold visual-only material.')

@@ -89,6 +89,60 @@ class Controls(unittest.TestCase):
                 self.command('searchKey',provider='serper',value='different-token')
             self.assertEqual(path.read_text(),'test-only-token')
 
+    def test_opinion_progress_separates_rounds_and_prices_cached_tokens(self):
+        progress=runs.run_costs.opinion_progress
+        db=self.control
+        self.assertIsNone(progress(db))
+        model='codex:gpt-6.2-sol'
+        with db:
+            db.executemany("""INSERT INTO verification_jobs(id,batch,item,comparison,status,updated,units,model)
+                            VALUES(?,?,?,?,?,?,?,?)""",[
+                (1,1,80,'previous','agreement',90,1,model),
+                (2,2,80,'selected','differences',120,1,model),
+                (3,2,81,'next','working',140,3,model),
+                (4,2,82,'last','queued',100,1,model),
+                (5,5,83,None,'working',150,1,model)])
+            db.executemany("INSERT INTO verification_calls VALUES(?,?,?,?,?)",[
+                (1,'a',80,500,50),(2,'a',100,1000,200),(3,'b',120,200,100),(3,'c',140,None,None)])
+            for j,step,i,o,c in [(1,'a',500,50,0),(2,'a',1000,200,400),(3,'b',200,100,100)]:
+                receipt=dict(model=model,input_tokens=i,output_tokens=o,cachedInputTokens=c)
+                db.execute('INSERT INTO section_reviews VALUES(?,?,?,?,?)',(j,step,'hash','{}',L.encode(receipt)))
+        r=progress(db)
+        self.assertEqual((r['batch'],r['total'],r['returned'],r['item'],r['queued']),(2,3,1,81,1))
+        self.assertEqual(r['estimatedFinish'],200) # Two sections at 20 seconds each, three remaining.
+        self.assertEqual((r['sectionsSaved'],r['sections'],r['stepStarted']),(2,5,140))
+        self.assertEqual(r['creditUnits'],700*5000+500*250+300*25000)
+        self.assertIsNone(r['usd'])
+        self.assertEqual(r['unknown'],1)
+        self.assertTrue(r['awaiting'])
+        with db:
+            db.execute("UPDATE verification_jobs SET status='interrupted',updated=147 WHERE id IN (3,4)")
+            db.execute("UPDATE section_reviews SET receipt='invalid' WHERE job=3")
+        r=progress(db)
+        self.assertEqual((r['failed'],r['returned'],r['finishedAt'],r['unknown']),(2,1,147,2))
+        self.assertFalse(r['awaiting'])
+        self.assertIsNone(r['estimatedFinish'])
+        self.assertEqual(r['creditUnits'],600*5000+400*250+200*25000)
+        self.assertIsNone(r['stepStarted'])
+
+    def test_opinion_progress_first_call_and_api_finish(self):
+        db=self.control
+        with db:
+            db.execute("""INSERT INTO verification_jobs(id,batch,item,comparison,status,updated,units,model)
+                        VALUES(1,1,80,'one','working',100,1,'gpt-5.4-mini')""")
+            db.execute("INSERT INTO verification_calls VALUES(1,'a',100,NULL,NULL)")
+        r=runs.run_costs.opinion_progress(db)
+        self.assertIsNone(r['estimatedFinish'])
+        self.assertIsNone(r['usd'])
+        with db:
+            db.execute("UPDATE verification_calls SET inputs=1000,outputs=200")
+            db.execute("UPDATE verification_jobs SET status='uncertain',updated=123")
+        r=runs.run_costs.opinion_progress(db)
+        self.assertEqual((r['returned'],r['failed'],r['finishedAt']),(1,0,123))
+        self.assertIsNone(r['creditUnits'])
+        a,b,_=api_plan.RATES['gpt-5.4-mini']
+        self.assertEqual(r['usd'],round(a*1e6+b*2e5))
+
     def test_mixed_run_costs_and_missing_usage(self):
         record=runs.run_costs.breakdown
         model='gpt-6.2-sol'

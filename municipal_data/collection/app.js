@@ -23,10 +23,10 @@ const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const tone=(k,n=0)=>'<span class="icon" style="--tint:'+['#e6f4ee','#e9f2fe','#f1ecfd','#fff3dc','#ffede7'][n]+';--tone:'+['#116750','#3169a7','#7554b1','#ac690e','#ab4832'][n]+'">'+icon(k)+'</span>'
 const name={runs:'Collection runs',archive:'Archive records',overview:'Collection overview',documents:'Documents',registry:'Source registry',sources:'Publisher sources',gaps:'Municipal coverage',missing:'Missing register routes',issues:'Issue log'}
 const kinds={council:'Council minutes',signed_audit:'Signed FY2025 statements',planning:'Planning instructions',programme:'Annual work programmes',budget_book:'Budget proposal or schedule',adoption:'Council budget adoption',ministry:'Ministry budget approval'}
-const labels={merge:'Awaiting review',approved_storage:'Approved · Awaiting storage',rejected:'Rejected before merge',process:'Process text',initial:'Initial judgment',independent:'Independent review',adjudicate:'Adjudication',proof:'Check text',store:'Store in DB',done:'Stored',recover:'Text missing',inspect:'Inspect source',text_check:'Check for scans',repair:'Processing issue',prior_review:'Prior review packet',review_failed:'Held · incomplete evidence',closed:'Held'}
+const labels={meeting_skip:'Skipped · Outside years',merge:'Awaiting review',approved_storage:'Approved · Awaiting storage',rejected:'Rejected before merge',process:'Process text',initial:'Initial judgment',independent:'Independent review',adjudicate:'Adjudication',proof:'Check text',store:'Store in DB',done:'Stored',recover:'Text missing',inspect:'Inspect source',text_check:'Check for scans',repair:'Processing issue',prior_review:'Prior review packet',review_failed:'Held · incomplete evidence',closed:'Held'}
 const filters={
  archive:{'':'All records',searchable:'With searchable text',empty:'Openable without text'},
- documents:{'':'All originals',downloaded:'Downloaded',candidate:'Extracted text & tables',advanced:'Ready for classification',classified:'Classified & imported',processed:'Processed',verified:'Verified',stored:'Stored in DB',process:'Ready to process',review:'Needs review',ready:'Ready to store',inspect:'Needs inspection',recover:'Missing searchable text',held:'Held'},
+ documents:{'':'All originals',downloaded:'Downloaded',candidate:'Extracted text & tables',advanced:'Ready for classification',classified:'Classified & imported',processed:'Processed',verified:'Verified',stored:'Stored in DB',process:'Ready to process',review:'Awaiting classification',pending:'Awaiting archive approval',ready:'Ready to store',inspect:'Needs inspection',recover:'Missing searchable text',held:'Held'},
  sources:{'':'All sources',register:'Active registers',untried:'Untried links',failed:'Failed requests',check:'Check route',seen:'Checked by monitor'},
  gaps:{'':'All municipalities',...kinds},issues:{'':'Open issues',resolved:'Resolved',all:'All issues'}
 }
@@ -52,13 +52,13 @@ function overview(){
     return '<button class="cover" data-view="gaps" data-filter="'+(excluded?'':k)+'"><span class="row"><strong>'+kinds[k]+' <span class="muted"> · '+period+'</span></strong><span class="num">'+(excluded?'Outside grid':fmt(missing)+' open')+'</span></span><span class="track"><span style="width:'+(excluded?0:100*(1-missing/total))+'%"></span></span></button>'
   }
   const task=(i,n,v,k,text,value)=>'<button data-view="'+v+'" data-filter="'+k+'">'+tone(i,n)+text+'<strong>'+fmt(value)+'</strong><span class="arrow">'+icon('right')+'</span></button>'
-  return '<div class="row scope"><h3>Register queue</h3>'+action('archive','Browse '+fmt(s.archive)+' archive records')+'</div><div class="metrics">'+metric('download','downloaded','Downloaded','Distinct files received',1)+metric('file','processed','Processed','Text extracted or indexed',2)+metric('verified','verified','Verified','Recorded verification',0)+metric('db','stored','Stored in DB','Matched archive originals',3)+'</div>'+
-    '<button class="legend" id="explain">'+icon('info')+'Milestones overlap. Some older archive files have no text or review receipt.</button>'+
+  return '<div class="row scope"><h3>Collection progress</h3>'+action('archive','Browse '+fmt(s.archive)+' archive records')+'</div><div class="metrics">'+metric('download','downloaded','Downloaded','Distinct files received',1)+metric('file','processed','Processed','Text extracted or indexed',2)+metric('verified','verified','Verified','Recorded verification',0)+metric('db','stored','Stored in DB','Matched archive originals',3)+'</div>'+
+    '<button class="legend" id="explain">'+icon('info')+'Downloaded files are local. Stored files have an archive record. A file can count toward both totals.</button>'+
     '<div class="columns"><article class="panel"><div class="panelHead"><h2>Coverage gaps</h2>'+action('gaps','View coverage')+'</div><div class="coverage">'+
     gap('council',1358,'2020–26')+gap('signed_audit',194,'2025')+gap('planning',224,'2023 onward')+gap('programme',224,'2023 onward')+'</div>'+
     '<div class="footnote">'+fmt(s.recent)+' open council years since 2023. The bars show covered years or municipalities. '+(early?'Council and audit checks use a separate grid.':'One held meeting counts for a council year.')+'</div></article>'+
     '<article class="panel"><div class="panelHead"><h2>Work queue</h2>'+action('issues','View issues')+'</div><div class="queue">'+
-    task('link',1,'sources','untried','Untried document links',s.untried)+task('file',2,'documents','process','Ready to process',s.process)+task('clock',3,'documents','review','Awaiting review',s.review)+
+    task('link',1,'sources','untried','Untried document links',s.untried)+task('file',2,'documents','process','Ready to process',s.process)+task('clock',3,'documents','review','Awaiting classification',s.review)+task('db',0,'documents','pending','Awaiting archive approval',s.pending)+
     task('stack',3,'documents','recover','Stored without text',s.recover)+task('verified',0,'documents','ready','Ready to store',s.ready)+task('alert',4,'issues','','Open issues',s.errors)+'</div></article></div>'+
     '<article class="panel band">'+tone('pin')+'<div><h3>'+fmt(s.routes)+' active register routes</h3><p>'+fmt(s.check)+' source addresses need a route check. '+(single?(s.missing?'No active register for this municipality.':''):'<button class="link" data-view="missing">'+fmt(s.missing)+' municipalities</button> have no active register.')+'</p></div>'+action('sources','Browse sources','register')+'</article>'
 }
@@ -269,6 +269,9 @@ function readingLink(id,kind,archive=false){
  return '<a class="readingLink" href="'+href+'" target="_blank" rel="noopener">'+
   (kind==='archive'?'Archive text':'Text &amp; tables')+' ↗</a>'
 }
+function archiveLink(id,label='View archive record'){
+ return id?'<a class="readingLink" target="_blank" rel="noopener" href="/?archive='+encodeURIComponent(id)+'">'+esc(label)+' ↗</a>':''
+}
 function textLinks(x){
  return readingLink(x.id,x.reading)+(x.reading==='candidate'&&x.doc?readingLink(x.doc,'archive',true):'')
 }
@@ -278,7 +281,7 @@ function tableRow(x){
  const link=(v)=>'<button>'+esc(v)+'</button>'
  if(v==='archive'){
     entity='archive'
-    cols=[link(x.city||'Shared / unassigned')+'<small>'+esc(id)+'</small>','<div dir="auto">'+esc(x.title)+'</div>'+(x.archiveClass?'<small>'+archiveName(x.archiveClass)+'</small>':'')+readingLink(id,x.text_pages&&x.retrieval_status!=='sealed_not_opened'?'archive':'',true)+(x.retrieval_status==='sealed_not_opened'?'':classLink(id,true)),pill(x.retrieval_status==='sealed_not_opened'?'Sealed':x.text_pages?'Has text':'No text',x.text_pages?'':'warn'),fmt(x.text_pages)+' / '+fmt(x.pages)]
+    cols=[link(x.city||'Shared / unassigned')+'<small>'+esc(id)+'</small>','<div dir="auto">'+esc(x.title)+'</div>'+(x.archiveClass==='context_only'?pill('Context only · No decision extraction','warn'):x.archiveClass?'<small>'+archiveName(x.archiveClass)+'</small>':'')+readingLink(id,x.text_pages&&x.retrieval_status!=='sealed_not_opened'?'archive':'',true)+(x.retrieval_status==='sealed_not_opened'?'':classLink(id,true)),pill(x.retrieval_status==='sealed_not_opened'?'Sealed':x.text_pages?'Has text':'No text',x.text_pages?'':'warn'),fmt(x.text_pages)+' / '+fmt(x.pages)]
     if(x.scanHits){
      cols[2]=pill('OCR match','warn')
      cols[3]=fmt(x.scanHits)+(x.scanHits===1?' page':' pages')
@@ -291,7 +294,8 @@ function tableRow(x){
     cols=[link(x.city)+'<small>#'+id+' · '+(file?esc(x.stage):esc(x.kind))+'</small>',
       '<div dir="auto">'+esc(x.title||url.slice(0,100))+'</div><small>'+esc([join(x.hints),join(x.years)].filter(Boolean).join(' · ')||'No register clues')+'</small>'+(file?(x.documentType?'<small class="recordedType">'+esc(human(x.documentType))+'</small>':'')+documentLinks(x):''),
       file?pill(labels[x.step],['recover','repair','inspect','prior_review'].includes(x.step)?'warn':x.step==='done'?'':'blue')+verifyButton(x):pill(human(x.status),x.status==='ready'?'':'warn'),
-      file?(x.receipt?'Verified receipt':x.doc?'Archive match':x.owner&&x.expires>Date.now()/1000?'Claimed':human(x.origin)):(x.last?date(x.last):x.status==='failed'?'Prior failure':'Awaiting check')]
+      file?((x.doc?archiveLink(x.doc,'Already archived'):pill('Local only','neutral'))+
+       '<small>'+esc(x.pending?archiveAction(x.pending):x.receipt?'Verified receipt':x.owner&&x.expires>Date.now()/1000?'Claimed':human(x.origin))+'</small>'):(x.last?date(x.last):x.status==='failed'?'Prior failure':'Awaiting check')]
  }else if(v==='issues'){
     entity='issue'
     cols=[link(x.city||'Unassigned')+'<small>'+esc(x.category)+' · #'+id+'</small>',esc(x.message)+(x.resolved?'<small>'+esc(x.resolution)+'</small>':''),pill(x.resolved?'Resolved':'Open',x.resolved?'':'fail'),x.ref?esc(human(x.entity))+' #'+x.ref:'Local note']
@@ -303,11 +307,11 @@ function tableRow(x){
     if(state.filter)summary=kinds[state.filter]+' · '+(x.open[state.filter]?.[0]===0?'2023 onward':x.open[state.filter]?.join(', '))
     cols=[link(x.city)+'<small>'+esc(x.he)+' · '+x.id+'</small>',v==='missing'?'Check public register or alternate publisher':esc(summary||'No gaps in the four headline checks'),pill(early?'Earlier 30':'Later 194','neutral'),fmt(x.archive_count)+' records']
  }
- return '<tr data-detail="'+entity+'" data-id="'+esc(id)+'">'+cols.map((c,i)=>'<td'+(i===3?' data-label="'+(v==='archive'?'Text sections':v==='issues'?'Reference':v==='gaps'||v==='missing'?'Checkpoint':v==='sources'?'Last check':'Evidence')+'"':'')+'>'+c+'</td>').join('')+'<td>'+icon('right')+'</td></tr>'
+ return '<tr data-detail="'+entity+'" data-id="'+esc(id)+'">'+cols.map((c,i)=>'<td'+(i===3?' data-label="'+(v==='archive'?'Text sections':v==='issues'?'Reference':v==='gaps'||v==='missing'?'Checkpoint':v==='sources'?'Last check':'Archive status')+'"':'')+'>'+c+'</td>').join('')+'<td>'+icon('right')+'</td></tr>'
 }
 function table(d){
  const v=state.view
- const head={archive:['Municipality','Archive file','Text status',state.filter==='ocr'?'OCR hits':'Text / total'],documents:['Municipality','Document / clues','Next step','Evidence'],sources:['Municipality','Source / clues','Status','Last check'],issues:['Municipality','Problem','Status','Reference']}[v]||['Municipality','Open evidence checks','Audit scope','Checkpoint']
+ const head={archive:['Municipality','Archive file','Text status',state.filter==='ocr'?'OCR hits':'Text / total'],documents:['Municipality','Document / clues','Next step','Archive status'],sources:['Municipality','Source / clues','Status','Last check'],issues:['Municipality','Problem','Status','Reference']}[v]||['Municipality','Open evidence checks','Audit scope','Checkpoint']
  return '<div class="panelHead listHead"><b>'+fmt(d.total)+' '+(v==='missing'||v==='gaps'?'municipalities':v==='archive'?'archive records':v)+'</b><button class="link" id="clear">Clear filters</button></div>'+
  (d.total?'<div class="scroller"><table><colgroup><col style="width:21%"><col style="width:42%"><col style="width:18%"><col style="width:15%"><col style="width:4%"></colgroup><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'<th></th></tr></thead><tbody>'+d.items.map(tableRow).join('')+'</tbody></table></div>':
   v==='archive'&&state.filter==='ocr'?'<div class="empty">No matches in locally read scans. To add a PDF, clear the filters, open the record and choose Search scanned pages → Run local OCR.</div>':
@@ -437,7 +441,7 @@ async function show(){
   $('#subtitle').textContent={runs:'Select municipalities, preview shared settings and control the batch or individual runs.',
     archive:'Open a record to view stored fields, text and evidence.',
     overview:fmt(s.archive)+' archive records  ·  '+(state.city||d.cities.length+' eligible municipalities'),
-    documents:'Select local files to classify. Initial judgment means the first reading is pending.',
+    documents:'Select files for classification or open a pending proposal. Archive status shows which originals are already stored.',
     registry:state.city?'Archive links are suggestions. Verify a public address before adding it to collection.':'Choose a municipality to see its publishers and add a source. Municipalities without an active index appear first.',
     sources:'Inspect publisher links or add a verified index in the source registry.',
     gaps:'Find missing years and document types to target in your next collection.',
@@ -494,8 +498,9 @@ function storedRecord(x){
  const review=approval?storedFields({Method:human(approval.method),Run:approval.run?'#'+approval.run:null,
   Approved:approval.approved_at?date(approval.approved_at):null,Policy:approval.policy}):''
  return '<article class="storedRecord">'+
-  '<div class="storedHeader"><strong>'+esc(x.city||'Shared archive')+'</strong>'+pill(status||'Archived',evidence.archive_class==='verified'?'':'neutral')+'</div>'+
+  '<div class="storedHeader"><strong>'+esc(x.city||'Shared archive')+'</strong>'+pill(status||'Archived',evidence.archive_class==='verified'?'':evidence.archive_class==='context_only'?'warn':'neutral')+'</div>'+
   '<h2 dir="auto">'+esc(x.title||x.id)+'</h2>'+
+  (x.pending?'<div class="recordHeader pendingUpdate">'+reviewBadges(x.pending)+proposalLink(x.pending)+'</div>':'')+
   storedFields(brief)+
   '<div class="recordDecision"><b>Decision extraction · '+esc(x.eligibility)+'</b><p>'+esc(x.reason)+'</p></div>'+
   '<div class="documentLinks"><a class="readingLink" target="_blank" rel="noopener" href="/api/reading-original?doc='+encodeURIComponent(x.id)+'">Original'+(pdf?' PDF':'')+' ↗</a>'+
@@ -694,6 +699,8 @@ $('#pin').innerHTML=icon('pin');$('#refresh').innerHTML=icon('refresh')
 show().then(()=>{
  const doc=new URLSearchParams(location.search).get('archive')
  if(doc)return details('archive',doc)
+ const proposal=new URLSearchParams(location.search).get('proposal')
+ if(proposal&&/^\d+$/.test(proposal))return openProposal(Number(proposal))
 }).catch(report)
 setInterval(()=>{if(!document.hidden&&!drawer.open&&state.view==='overview')show()},60000)
 

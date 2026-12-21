@@ -21,6 +21,7 @@ import console_log
 import intake
 import ledger as L
 import local_ocr
+import meetings
 import ocr_review
 import scope
 import verification
@@ -651,6 +652,9 @@ def completion(db,job):
                     continue
                 item=ledger.execute("SELECT doc,sha,step,stage,receipt FROM items WHERE id=? AND city=?",
                                     (ident,job['city'])).fetchone()
+                if item and item['step']=='meeting_skip':
+                    job['outside']+=1
+                    continue
                 if item and item['step']==approval.STORING:
                     storing+=1
                     continue
@@ -1076,6 +1080,13 @@ class Manager:
     def start(self):
         if self.field_worker or self.field_runs or self.supervised_agent:
             self.check_worker(startup=True)
+        with closing(L.ledger()) as ledger,closing(database()) as control:
+            if not L.paused():
+                self.worker_errors.update(verification.repair_comparisons(ledger,control))
+                with L.worker_write(ledger):
+                    meetings.init(ledger)
+                    for item in ledger.execute("SELECT * FROM items WHERE step IN ('merge','meeting_skip') AND years='[]'").fetchall():
+                        meetings.refresh(ledger,item)
         self.scans.start()
         # Idle threads wait on the condition. Lowering the cap lets active steps finish.
         for n in range(MAX_WORKERS):
@@ -1471,6 +1482,8 @@ class Manager:
 
     def command(self,ledger,body):
         action = body.get('action')
+        if action=='returnMeeting':
+            return meetings.restore(ledger,body)
         if action=='searchKey':
             return web_discovery.configure(body)
         if action=='searchBalance':
@@ -1490,12 +1503,13 @@ class Manager:
             with self.lock,closing(database()) as control:
                 ensure_no_reclassification(control,body.get('item'))
                 verification.second_read.guard(control,body)
+                opinion=verification.second_read.selection(ledger,control,body)
                 i=body.get('item')
                 path=self.worker_for(control,i)
                 if path:
                     try:
                         with closing(L.connect(path,'ro')) as worker:
-                            result=approval.decide(ledger,body,worker)
+                            result=approval.decide(ledger,body,worker,opinion=opinion)
                         self.storage_outcomes.pop(i,None)
                         return result
                     except (Exception,SystemExit) as exc:
@@ -1503,7 +1517,7 @@ class Manager:
                             self.storage_outcomes[i]=dict(ok=False,problem=str(exc)[:300])
                             return dict(ok=False,awaitingStorage=True,problem=str(exc)[:300])
                         raise ValueError(str(exc)) from exc
-                return merge_queue.decide(ledger,body)
+                return merge_queue.decide(ledger,body,opinion=opinion)
         if action=='retryStorage':
             with self.lock,closing(database()) as control:
                 i=body.get('item')
@@ -2080,6 +2094,17 @@ class Manager:
                 L.require(lane=='classify' and ref==pinned['id'] and s['reviewBeforeMerge']
                           and file_preview(ledger,db,pinned,restoring=bool(recover))==pinned,'Selected file changed. Preview it again.')
             label = row['title'] or row['url'][:240]
+            # Run-specific scope decision, before any claim, token count or model call.
+            # Leave the original available to other years. Never interrupt paid recovery.
+            if (lane=='classify' and row['step']=='initial' and not recover and not s.get('reviewFile')
+                    and not db.execute("SELECT 1 FROM field_work WHERE item=?",(ref,)).fetchone()):
+                with L.worker_write(ledger):
+                    related=meetings.refresh(ledger,row)
+                if meetings.outside(related,scope.years(ledger,s)):
+                    reason=f"Related meeting {related['number']} on {related['date']} outside selected years. Classification skipped."
+                    with db:
+                        log(db,job,lane,ref,label,'skipped',dict(stage='outside',detail=reason,meeting=related))
+                    return 'queued',reason,0
             with self.lock,db:
                 L.running()
                 slot='host:'+L.domain(row['url']) if lane in ('file','register') else lane

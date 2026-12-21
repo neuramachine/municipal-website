@@ -35,6 +35,7 @@ STAGES = {
     'verified':"(receipt IS NOT NULL OR stage='verified')",
     'stored':"stage='stored'",
     'ready':"step='store'",
+    'pending':"step='merge'",
     'review':"step IN ('initial','independent','adjudicate','proof','prior_review')",
     'recover':"step='recover'",
     'inspect':"step IN ('inspect','repair','text_check')",
@@ -210,6 +211,17 @@ def document_groups(db,suffix,args,sort,role_filter):
                 eligible=eligible,archived=archived),roles
 
 
+def pending_info(db,item):
+    """Show the scope of a pending proposal without sending its evidence to list views."""
+    if item['step']!='merge':
+        return None
+    row=db.execute("""SELECT json_extract(payload,'$.changes'),
+                      json_extract(payload,'$.field_review.resolution.classification')
+                      FROM merge_proposals WHERE item=?""",(item['id'],)).fetchone()
+    if row:
+        return dict(id=item['id'],step='merge',doc=item['doc'],
+                    changes=json.loads(row[0]) if row[0] else None,archiveClass=row[1])
+
 def listing(db,q):
     view = q['view']
     if view=='archive':
@@ -292,6 +304,8 @@ def listing(db,q):
         for x in items:
             if extra:
                 x['documentType']=roles[x['id']]
+            if x['step']=='merge':
+                x['pending']=pending_info(db,x)
             x['reading']=reader.availability(x)
             x['verifiable']=x['id'] in ready if extra else verifiable(x)
             x.pop('extraction')
@@ -321,6 +335,8 @@ def detail(db,entity,ident,outcomes=None,*,stored=False):
                     source,record,json.loads(record['stored']['metadata_json'] or '{}'),
                     final_results.item_reason(link) if link else '')
             if link:
+                if stored and link['step']=='merge':
+                    record['pending']=pending_info(db,link)
                 if (link['step']=='done' and json.loads(link['receipt'] or '{}').get('verification')==runs.approval.FORMAT
                         and not (record.get('archiveReview') or {}).get('reclassified')):
                     record['fields']=runs.approval.status(db,link['id'],outcomes=outcomes)
@@ -624,6 +640,10 @@ class Handler(BaseHTTPRequestHandler):
                 data=local_ocr.status(db,q)
             elif url.path=='/api/merge':
                 with closing(runs.database()) as control:
+                    progress='item' not in q and q.get('status')=='pending' and q.get('progress')=='1'
+                    if progress:
+                        # A completed count must never precede the last selectable opinion.
+                        control.execute('BEGIN')
                     if 'item' in q:
                         data=runs.merge_queue.detail(db,int(q['item']))
                         data['scanPdf']=L.get(db,'items',data['item'])['media']=='application/pdf'
@@ -637,9 +657,13 @@ class Handler(BaseHTTPRequestHandler):
                         data=runs.merge_queue.queue(db,run,q.get('rejected')=='1',control=control,status=q.get('status',''))
                     if 'item' in q or q.get('status') not in ('held','skipped','approved','storage'):
                         runs.verification.second_read.attach(control,[data] if 'item' in q else data,'item' in q)
+                    if progress:
+                        data=dict(rows=data,opinionBatch=runs.run_costs.opinion_progress(control))
             elif url.path=='/api/verification':
                 with closing(runs.database()) as control:
+                    control.execute('BEGIN')
                     data=runs.verification.status(control)
+                    data['opinionBatch']=runs.run_costs.opinion_progress(control)
                     if 'selection' in q:
                         data['reviewUnits']=runs.verification.selection_units(db,json.loads(q['selection']))
                     for job in data['jobs']:
@@ -714,6 +738,7 @@ class Handler(BaseHTTPRequestHandler):
                     # Use one snapshot so running counts, batch totals and the live steps agree.
                     control.execute('BEGIN')
                     data = runs.activity(control,q.get('city',''),int(q.get('id',0)))
+                    data['opinionBatch']=runs.run_costs.opinion_progress(control)
                 # Open tabs outlive the server. Refresh the same local token as
                 # /overview on a live poll, without replaying a control request.
                 data['token']=TOKEN

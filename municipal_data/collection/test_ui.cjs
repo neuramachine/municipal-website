@@ -63,6 +63,58 @@ with dashboard.ThreadingHTTPServer(('127.0.0.1',0),dashboard.Handler) as s:
     print(s.server_port,flush=True)
     s.serve_forever()
 `,scratch],{cwd:__dirname,stdio:['ignore','pipe','inherit']})
+async function testOpinionProgress(context,url,errors,width){
+ const page=await context.newPage()
+ page.setDefaultTimeout(8000)
+ page.on('pageerror',e=>errors.push(String(e)))
+ let batch={batch:101,total:20,returned:0,queued:19,failed:0,item:107,step:'comparison 1/4',
+  model:'codex:gpt-6.2-sol',stepStarted:Date.now()/1000-65,sections:40,sectionsSaved:0,unknown:1,awaiting:true}
+ await page.route('**/api/runs*',async route=>{
+  if(route.request().method()!=='GET')return route.continue()
+  const response=await route.fetch()
+  await route.fulfill({response,json:{...await response.json(),opinionBatch:batch}})
+ })
+ let holdQueue
+ await page.route('**/api/merge*',route=>{
+  const current=holdQueue||batch
+  const rows=Array.from({length:current.total},(_,i)=>({item:i+1,city:'Town',title:'Proposal',
+   comparison:{id:i+1,status:i<current.returned?'differences':current.finishedAt?'interrupted':'working'}}))
+  return route.fulfill({json:{rows,opinionBatch:current}})
+ })
+ await page.goto(url+'/#collect')
+ await page.waitForSelector('#liveOpinions progress')
+ assert.match(await page.innerText('#mergeQueue'),/0\/20/)
+ await page.click('#mergeQueue')
+ await page.waitForSelector('#reviewBatch progress')
+ const panel=page.locator('#reviewBatch')
+ assert.match(await panel.innerText(),/Review request sent.*1m .*on this step.*Cost appears after the first reply/s)
+ const first=await panel.innerText()
+ await page.waitForFunction(text=>document.querySelector('#reviewBatch').innerText!==text,first)
+ batch={...batch,step:'comparison 2/4',sectionsSaved:1,estimatedFinish:Date.now()/1000+600,creditUnits:4441535000}
+ await page.waitForSelector('#reviewBatch:has-text("Section 2/4")')
+ assert.match(await panel.innerText(),/0 of 20 returned.*Est. finish.*1 of 40 section replies saved.*Document #107.*Section 2\/4.*19 queued.*44\.42 Codex credits used/s)
+ assert.deepEqual(await panel.locator('progress').evaluate(p=>[p.value,p.max]),[1,40])
+ assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth&&document.body.scrollWidth<=window.innerWidth))
+ // The outside poll can finish before the queue. Only show completion with the corresponding rows.
+ holdQueue=batch
+ batch={...batch,returned:19,queued:0,failed:1,item:null,finishedAt:Date.now()/1000,creditUnits:7210000000,awaiting:false}
+ await page.locator('#liveOpinions').waitFor({state:'hidden'})
+ assert.match(await panel.innerText(),/0 of 20 returned/)
+ holdQueue=null
+ await page.waitForSelector('#reviewBatch:has-text("Ended with gaps")')
+ assert.match(await panel.innerText(),/19 of 20 returned.*1 without a result.*72\.10 Codex credits used.*Usage incomplete/s)
+ await page.click('#pickAll')
+ assert.equal(await page.locator('[data-pick]:checked').count(),20)
+ assert.equal(await page.innerText('#viewPicked'),'Compare selected (19)')
+ await page.click('#pickAll')
+ assert.equal(await panel.locator('progress').count(),0)
+ batch={...batch,batch:102,total:1,returned:1,failed:0,model:'gpt-5.4-mini',creditUnits:null,usd:5400000,unknown:0}
+ await page.waitForSelector('#reviewBatch:has-text("$0.0054 API cost")')
+ assert.doesNotMatch(await panel.innerText(),/Codex credits/)
+ await page.close()
+ console.log(width,'px passed. Review progress, estimated finish, credits, gaps and API cost.')
+}
+
 // Exercise the follow-up path without sending paid requests or touching the archive.
 async function testFollowup(context,url,errors,width){
  const page=await context.newPage()
@@ -856,6 +908,7 @@ async function run(){
    console.log(width,'px passed. Two collections reuse credentials, adjust balance and forget key.')
    console.log(width,'px passed. Multi-select, saved settings, API preview, batch pause, resume and stop.')
    await testFollowup(context,url,errors,width)
+   await testOpinionProgress(context,url,errors,width)
    await click('#showWork')
    if(!await page.locator('#workSettings').evaluate(e=>e.open))await click('#workSettings > summary')
    await click('#disableCollection')
@@ -957,7 +1010,7 @@ async function run(){
     const body=route.request().postDataJSON()
     if(body.action==='models')return route.fulfill({json:{models:[{name:'gpt-6.2-sol',efforts:['low','medium']}]}})
     actions.push(body)
-    if(body.action==='verify')proposed.comparison={id:78,status:'differences',model:body.model,effort:body.effort,
+    if(body.action==='verify')proposed.comparison={id:78,status:'differences',model:body.model,effort:body.effort,scope:'classification',digest:'saved-result',
       changes:[{field:'topics',original:['library'],reviewer:['parks']}],message:'Different topic'}
     await route.fulfill({json:{calls:1}})
    })
@@ -1023,6 +1076,22 @@ async function run(){
    await audit.waitForSelector('#compareFilter')
    assert.equal(await audit.inputValue('#proposalQuery'),'Town')
    assert.match(await audit.innerText('#reviewNotice'),/1 of 3 returned.*1 with differences/)
+   await audit.click('[data-opinion="2"]')
+   await audit.waitForSelector('#opinionViewer .diffGrid')
+   assert.match(await audit.innerText('#opinionViewer'),/Original proposal.*Additional opinion.*library.*parks/s)
+   assert.ok(await audit.isChecked('[name=saveReading][value=original]'))
+   await audit.check('[name=saveReading][value=additional]')
+   await audit.click('#closeOpinion')
+   await audit.check('[data-pick="2"]')
+   await audit.click('#viewPicked')
+   await audit.waitForSelector('#opinionViewer .diffGrid')
+   assert.equal(await audit.locator('#opinionViewer .uniqueTopic').count(),2)
+   assert.ok(await audit.isChecked('[name=saveReading][value=additional]'))
+   await audit.check('[name=saveReading][value=original]')
+   await audit.click('#closeOpinion')
+   assert.ok(await audit.isChecked('[data-pick="2"]'))
+   assert.equal(actions.length,2)
+   await audit.uncheck('[data-pick="2"]')
    assert.ok(await audit.isDisabled('#pickUnreviewed'))
    await audit.selectOption('#compareFilter','flags')
    await audit.click('[data-proposal="2"]')
@@ -1059,8 +1128,23 @@ async function run(){
    assert.equal(actions[3].comparison,78)
    assert.equal(actions[3].allowStore,false)
    await audit.fill('#proposalQuery','')
-   await audit.check('[data-pick="2"]')
+   await audit.click('#pickAll')
+   await audit.selectOption('#pickedReading','additional')
+   await audit.waitForSelector('text=27 without a usable opinion')
+   assert.equal(await audit.innerText('#approvePicked'),'Approve selected (1)')
+   assert.ok(await audit.isChecked('[data-pick="2"]'))
+   assert.equal(actions.length,4)
+   await audit.selectOption('#pickedReading','original')
+   await audit.click('#viewPicked')
+   assert.ok(await audit.isChecked('[name=saveReading][value=original]'))
+   await audit.click('#closeOpinion')
+   await audit.selectOption('#pickedReading','additional')
+   await audit.waitForSelector('text=1 saved opinions selected')
    await audit.check('[data-pick="5"]')
+   assert.equal(await audit.inputValue('#pickedReading'),'mixed')
+   await audit.click('#viewPicked')
+   assert.ok(await audit.isChecked('[name=saveReading][value=additional]'))
+   await audit.click('#closeOpinion')
    assert.match(await audit.innerText('#approvalWarning'),/1 of 2/)
    await audit.click('#approvePicked') // dismiss the warning
    assert.equal(actions.length,4)
@@ -1073,9 +1157,31 @@ async function run(){
    await audit.waitForSelector('text=#2 stored. #5 stored.')
    assert.match(confirmations[0],/#2 · Differences/i)
    assert.match(confirmations[1],/Approve 2 selected/)
+   assert.equal(actions[4].choice,'additional')
+   assert.equal(actions[4].opinionDigest,'saved-result')
+   assert.equal(actions[5].choice,undefined)
    assert.deepEqual(actions.slice(4).map(a=>[a.item,a.comparison,a.acknowledge,a.decision]),
                     [[2,78,true,'merge'],[5,undefined,false,'merge']])
    console.log(width,'px passed. Model review, side-by-side differences, cancelled merge and rejection.')
+   Object.assign(proposed,{doc:'archive-2',changes:['topics'],
+    archiveComparison:{current:{topics:['schools']},proposed:{topics:['library']}}})
+   proposed.proposal.changes=proposed.changes
+   proposed.comparison.scope='topics'
+   proposed.comparison.changes.push({field:'title',original:'Meeting',reviewer:'Reworded title'})
+   await audit.click('#close')
+   await audit.click('#mergeQueue')
+   await audit.click('[data-open-proposal="2"]')
+   await audit.waitForSelector('#archivePreview .archiveGrid')
+   assert.match(await audit.innerText('#archivePreview'),/Already archived.*Update topics only.*Rejecting leaves it unchanged.*Schools.*Library/s)
+   assert.equal(await audit.getAttribute('#archivePreview a','href'),'/?archive=archive-2')
+   assert.equal(await audit.innerText('#approveProposal'),'Approve topic update')
+   assert.match(await audit.innerText('#proposalComparison'),/Only differences shown.*Library.*Parks/s)
+   assert.doesNotMatch(await audit.innerText('#proposalComparison'),/Reworded title/)
+   await audit.check('#proposalComparison [value=additional]')
+   assert.match(await audit.innerText('#archivePreview'),/Additional opinion.*Schools.*Parks/s)
+   assert.doesNotMatch(await audit.innerText('#archivePreview'),/Library|Reworded title/)
+   assert.equal(actions.length,6)
+   console.log(width,'px passed. Archive link, topic-only preview, reading choice and unchanged fields.')
    await context.close()
   }
   assert.deepEqual(errors,[])

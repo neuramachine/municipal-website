@@ -229,7 +229,18 @@ def submission(packet,answer,doc,receipt):
             L.require(re.fullmatch(r'[a-z][a-z0-9]*(?:_[a-z0-9]+)*',answer['role']),
                       'Review needs a structured document role.')
         result['dates']=indexed(answer['dates'],'field',lambda x:x['value'])
-        result['coverage']=indexed(answer['coverage'],'kind',lambda x:dict(date_field=x['date_field'],evidence=x['evidence']))
+        # A single sitting can adopt multiple budgets. Keep the legacy shape for a single claim.
+        coverage=result['coverage']={}
+        for x in answer['coverage']:
+            kind=x['kind']
+            claim=dict(date_field=x['date_field'],evidence=x['evidence'])
+            if kind not in coverage:
+                coverage[kind]=claim
+            else:
+                prior=coverage[kind]
+                claims=prior if isinstance(prior,list) else [prior]
+                if claim not in claims:
+                    coverage[kind]=[*claims,claim]
         if step=='initial':
             def lines(x):
                 originals=doc['sections'][x['section']].splitlines(keepends=True)
