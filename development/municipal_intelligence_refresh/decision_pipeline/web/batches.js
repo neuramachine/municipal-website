@@ -251,7 +251,8 @@ window.processDesk = (() => {
     $('#workDesk').hidden = view !== 'work'
     $('#resultsDesk').hidden = !results
     $('#historyPanel').hidden = view !== 'results' || !state.batches.length
-    $('#resultsPanel').hidden = view === 'candidate' || !$('#historyPanel').hidden
+    const emptyRegister = !info.decisions && research().some(r => r.id !== 'pilot')
+    $('#resultsPanel').hidden = view === 'candidate' || !$('#historyPanel').hidden || (view === 'results' && emptyRegister)
     $('#candidateDetail').hidden = view !== 'candidate'
     $('#candidateHistory').hidden = view !== 'results' || !research().length
     if (view === 'results') paint($('#candidateHistory'), hebrewDesk.history(research(), optionsData.modes))
@@ -268,7 +269,7 @@ window.processDesk = (() => {
     if (view === 'work') paintWork()
     if (view === 'results') {
       if (state.batches.length) historyRows()
-      else registerPreview().catch(error)
+      else if (!emptyRegister) registerPreview().catch(error)
     }
   }
   function cities() {
@@ -572,7 +573,7 @@ window.processDesk = (() => {
             (
               c,
             ) => `<div><b>${esc(name(c.city))}</b> · ${c.busy ? 'Busy, skipped' : c.selected ? num(c.selected) + ' of ' + num(c.available) : 'No matches'}
-          ${c.sample.map((x) => button('source', esc(x.title) + (candidate(s.mode) ? ' · ' + x.physical + ' pp · ' + esc(x.doc) : ''), 'data-key="' + esc(x.key) + '" dir="auto"')).join('')}</div>`,
+          ${c.sample.map((x) => button('source', '<bdi>' + esc(x.title) + '</bdi>' + (candidate(s.mode) ? ' · <bdi dir="ltr">' + x.physical + ' pp · ' + esc(x.doc) + '</bdi>' : ''), 'data-key="' + esc(x.key) + '"')).join('')}</div>`,
           )
           .join('')}
       </details>
@@ -1031,7 +1032,8 @@ window.processDesk = (() => {
     registerOffset = offset
     registerTotal = info.decisions
     $('#registerCount').textContent =
-      `${total ? num(offset + 1) + '–' + num(offset + rows.length) + ' of ' : ''}${quantity(total, 'decision')} from the register · No batches yet`
+      `${total ? num(offset + 1) + '–' + num(offset + rows.length) + ' of ' : ''}${quantity(total, 'decision')} from the register` +
+      (research().some(r => r.id !== 'pilot') ? '' : ' · No batches yet')
     $('#resultFeed').scrollTop = 0
     $('#resultFeed').innerHTML =
       rows.map((r) => decisionRow(r)).join('') || '<p class="nothing">No matching decisions.</p>'
@@ -1293,6 +1295,15 @@ window.processDesk = (() => {
     paintStatus()
     if (first) {
       const prior = sessionStorage.getItem(paneKey)
+      const saved = research().filter(r => r.id !== 'pilot')
+      const requested = new URLSearchParams(location.search).get('result')
+      const single = !prior && !s.batches.length && !info.decisions && saved.length === 1 &&
+        ['finished', 'review'].includes(saved[0].state) && saved[0].mode !== 'hebrew_pair'
+      const result = requested ? saved.find(r => r.id === requested) : single && saved[0]
+      if (result) {
+        switchPane('candidate', false)
+        return hebrewDesk.open(result.id, 'documents', optionsData.modes, dialog)
+      }
       switchPane(
         ['results', 'work', 'setup'].includes(prior) ? prior : (s.batches.some(ongoing) || research().some(r => open.includes(r.state))) ? 'work' : 'setup',
         false,
@@ -1301,7 +1312,7 @@ window.processDesk = (() => {
     else if (pane === 'results') {
       if (Boolean(s.batches.length) !== hadBatches) switchPane('results', false)
       else if (s.batches.length) historyRows()
-      else if (registerTotal !== info.decisions) await registerPreview()
+      else if (!$('#resultsPanel').hidden && registerTotal !== info.decisions) await registerPreview()
     }
     if (busyChanged && $('#cityFilter').value === 'active') paintCities()
     if (busyChanged && !(tab().open && tab().dataset.kind === 'review')) refreshPreview()

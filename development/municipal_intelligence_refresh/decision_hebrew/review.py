@@ -536,9 +536,15 @@ def relationships(log):
     return links
 
 
+def compatible_without_resolution(kind, vote):
+    """The source reader distinguishes a nonbinding request from a missing vote."""
+    return kind in {"reported", "discussed", "proposed"} or (
+        kind == "recommended" and vote == "inapplicable")
+
+
 def materialize(source, log, origins, links, blocked, issues):
     meeting = log["meeting"]["final"]
-    agenda = {k: e["final"] for k, e in log.items() if k.startswith("agenda:")}
+    agenda = {k: e["final"] for k, e in log.items() if k.startswith("agenda:") and not e.get("redundant")}
     dependencies, duplicates, covered = {}, defaultdict(list), set()
     for slot, group in origins.items():
         if not slot.startswith("items:"):
@@ -553,7 +559,12 @@ def materialize(source, log, origins, links, blocked, issues):
                 row[field] = list(dict.fromkeys(targets[0]))
         if slot in blocked:
             continue
-        if any((agenda.get(key("agenda", n)) or {}).get("outcome") == "no_decision" for n in row["positions"]):
+        # The source reviewer independently verifies the type and vote against
+        # the selected reading. A missing vote alone cannot establish intent.
+        material = group.get("material") or {}
+        if not compatible_without_resolution(row["type"], material.get("vote")) and any(
+                (agenda.get(key("agenda", n)) or {}).get("outcome") == "no_decision"
+                for n in row["positions"]):
             blocked[slot] = "Conflicting agenda coverage"
             continue
         covered.update(key("agenda", n) for n in row["positions"])

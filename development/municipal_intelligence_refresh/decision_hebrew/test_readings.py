@@ -302,6 +302,168 @@ def test_source_reviewer_can_retain_a_decision_found_by_only_one_reader(src, tmp
         assert saved["records"] == result["records"] and not saved["blocked"]
 
 
+@pytest.mark.parametrize("kind", ["reported", "discussed", "proposed", "approved", "referred", "recommended"])
+def test_reviewed_non_dispositions_are_compatible_with_an_unresolved_agenda_item(src, tmp_path, kind):
+    # Assembly mechanics only. The fixture's provider supplies the same source
+    # links and an explicit ruling for each type, without any keyword rules.
+    reading = inventory()
+    reading["findings"][2]["outcome"] = "no_decision"
+    reading["findings"][-1]["type"] = kind
+    # A reader may decline to revise an ambiguity. The final check must still hold it.
+    stable = kind in {"reported", "discussed", "proposed"}
+    attempts = [reading] if stable else [reading, reply([])]
+    api = API([*attempts, *attempts, judgment(reading)])
+    result = run(src, tmp_path, api)
+    assert result["records"][0]["type"] == "approved"
+    if stable:
+        assert result["status"] == "complete" and result["records"][1]["type"] == kind
+        assert not result["blocked"] and not result["no_decision"]
+    else:
+        assert set(packet(api.creates[1])["focus"]["problems"]) == {"d2","g2"}
+        assert len(result["records"]) == 1 and result["status"] == "partial"
+        assert result["blocked"]["items:2"] == "Conflicting agenda coverage"
+
+
+@pytest.mark.parametrize("repair", [False, True])
+def test_source_reviewed_request_without_a_resolution(src, tmp_path, repair):
+    reading = inventory()
+    reading["findings"][2]["outcome"] = "no_decision"
+    request = reading["findings"][-1]
+    request.update(type="recommended", vote="inapplicable", authority="רכזת התכנית",
+                   summary="רכזת התכנית ביקשה להפיץ את התכנית לעיון. לא התקבלה החלטה.")
+    first = deepcopy(reading)
+    if repair:
+        first["findings"][-1]["vote"] = "absent"
+    replies = [first] + ([reply([request])] if repair else []) + [reading, judgment(reading)]
+    api = API(replies)
+    result = run(src, tmp_path/"api", api)
+    assert result["status"] == "complete" and not result["blocked"]
+    assert [r["type"] for r in result["records"]] == ["approved", "recommended"]
+    assert result["records"][1]["summary"] == request["summary"]
+    assert result["agenda"]["agenda:2"]["outcome"] == "no_decision"
+    assert result["review"]["items:2"]["adjudication"]["material"]["vote"] == "inapplicable"
+    assert len(api.creates) == (4 if repair else 3)
+    if repair:
+        focus = packet(api.creates[1])["focus"]
+        assert {r["id"] for r in focus["findings"]} == {"g2", "d2"}
+        assert "no_decision" in focus["problems"]["d2"]
+        assert "focus" not in packet(api.creates[2])
+    with responses.workspace(tmp_path/"direct") as db:
+        _, other = direct.baseline(src, direct.Sessions(db, 5, actor(replies)), tmp_path)
+        assert other["records"] == result["records"] and not other["blocked"]
+
+
+def test_voted_recommendation_requires_compatible_agenda_and_can_fix_the_agenda(src, tmp_path):
+    reading = inventory()
+    reading["findings"][1]["outcome"] = "no_decision"
+    reading["findings"][3]["type"] = "recommended"
+    held = run(src, tmp_path/"held", API([reading, reply([]), reading, reply([]), judgment(reading)]))
+    assert held["blocked"] == {"items:1":"Conflicting agenda coverage"}
+    assert [r["type"] for r in held["records"]] == ["referred"]
+    corrected = deepcopy(reading)
+    topic = corrected["findings"][1]
+    topic["outcome"] = "action"
+    ok = run(src, tmp_path/"corrected", API([reading, reply([topic]), corrected, judgment(corrected)]))
+    assert ok["status"] == "complete" and ok["records"][0]["type"] == "recommended"
+    assert ok["review"]["items:1"]["adjudication"]["material"]["vote"]["yes"] == 4
+
+
+def test_reviewer_cannot_substitute_a_different_vote_status(src, tmp_path):
+    reading = inventory()
+    reading["findings"][2]["outcome"] = "no_decision"
+    reading["findings"][-1].update(type="recommended", vote="inapplicable")
+    judge = judgment(reading)
+    judge["rulings"][-1]["material"]["vote"] = "absent"
+    result = run(src, tmp_path, API([reading, reading, judge, reply(rulings=[judge["rulings"][-1]])]))
+    assert "items:2" in result["blocked"] and [r["type"] for r in result["records"]] == ["approved"]
+    assert any("vote" in issue for issue in result["issues"])
+
+
+@pytest.mark.parametrize("kind", ["approved", "referred", "rejected", "accepted"])
+def test_vote_inapplicable_does_not_override_an_unresolved_formal_action(src, tmp_path, kind):
+    reading = inventory()
+    reading["findings"][2]["outcome"] = "no_decision"
+    reading["findings"][-1].update(type=kind, vote="inapplicable")
+    result = run(src, tmp_path, API([reading, reply([]), reading, reply([]), judgment(reading)]))
+    assert result["blocked"] == {"items:2":"Conflicting agenda coverage"}
+    assert [r["type"] for r in result["records"]] == ["approved"]
+
+
+def test_request_needs_source_adjudication_even_when_both_readers_agree(src, tmp_path):
+    reading = inventory()
+    reading["findings"][2]["outcome"] = "no_decision"
+    reading["findings"][-1].update(type="recommended", vote="inapplicable")
+    judge = judgment(reading)
+    judge["rulings"][-1].update(keep="unsupported", material=None,
+                                reason="המקור כולל רק כותרת ללא בקשה מתועדת")
+    result = run(src, tmp_path, API([reading, reading, judge]))
+    assert [r["type"] for r in result["records"]] == ["approved"]
+    assert result["review"]["items:2"]["unsupported"]
+
+
+def extra_topic():
+    a, b = inventory(), inventory()
+    for reading in (a, b):
+        reading["findings"][-1].update(type="recommended", vote="inapplicable", agenda=["g1"])
+    a["findings"].pop(2)
+    a["findings"][-1]["depends_on"] = ["d1"]
+    b["findings"][2]["outcome"] = "no_decision"
+    b["findings"][-1]["agenda"] = ["g2","g1"]
+    j = judgment(b, "B")
+    j["rulings"][2].update(members=["B.g2"], keep="unsupported",
+                           reason="הבקשה תועדה במסגרת הנושא הקיים ולא כנושא נפרד.")
+    return a,b,j
+
+
+@pytest.mark.parametrize("side", ["A", "B"])
+def test_reviewer_can_discard_extra_heading_without_discarding_the_action(src, tmp_path, side):
+    replies = extra_topic()
+    if side == "A":
+        a,b,j = replies
+        a["findings"][-1]["depends_on"] = []
+        b["findings"][-1]["depends_on"] = ["d1"]
+        j["rulings"][-1].update(keep="A.d2", material=F.material(a["findings"][-1]))
+    api = API(replies)
+    out = run(src, tmp_path/"api", api)
+    assert out["status"] == "complete" and len(api.creates) == 3
+    assert not out["no_decision"] and not out["blocked"] and list(out["agenda"]) == ["agenda:1"]
+    assert out["records"][1]["positions"] == [1] and out["records"][1]["depends_on"] == []
+    assert out["review"]["agenda:2"]["unsupported"]
+    saved = out["review"]["items:2"]
+    assert saved["removed_agenda"] == ["agenda:2"]
+    assert saved["result"] == ("corrected" if side == "B" else "confirmed")
+    assert saved["independent"]["value"]["positions"] == [2,1]
+    assert saved["initial" if side == "B" else "independent"]["value"]["depends_on"] == [1]
+    with responses.workspace(tmp_path/"direct") as db:
+        _, other = direct.baseline(src, direct.Sessions(db, 5, actor(replies)), tmp_path)
+        assert other["records"] == out["records"] and not other["blocked"]
+
+
+@pytest.mark.parametrize("problem", ["only_link", "unresolved", "wrong_page", "dependency"])
+def test_discarding_a_heading_cannot_repair_missing_evidence_or_action_links(src, tmp_path, problem):
+    a,b,j = extra_topic()
+    ruling = j["rulings"][2]
+    followup = []
+    if problem == "only_link":
+        b["findings"][-1]["agenda"] = ["g2"]
+    elif problem == "unresolved":
+        ruling["keep"] = "unresolved"
+    elif problem == "wrong_page":
+        ruling["refs"] = ["t3:1"]
+        followup = [reply(rulings=[ruling])]
+    else:
+        b["findings"][-1]["depends_on"] = ["d1"]
+        j["rulings"][-1]["material"]["depends_on"] = ["d1"]
+        j["rulings"][3].update(keep="unsupported", material=None)
+    out = run(src, tmp_path, API([a,b,j,*followup]))
+    assert "items:2" in out["blocked"]
+    if problem == "dependency":
+        assert not out["records"] and "items:1" in out["blocked"]
+    else:
+        assert [r["type"] for r in out["records"]] == ["approved"]
+        assert "agenda:2" in out["blocked"]
+
+
 def test_targeted_correction_and_late_warning(src,tmp_path):
     a,b,j = scenario()
     a["findings"][3]["refs"] = ["t2:99"]

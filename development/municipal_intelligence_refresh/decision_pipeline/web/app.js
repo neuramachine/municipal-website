@@ -164,6 +164,7 @@ function redraw() {
   $('#warning').textContent = info.watch.error
   for (const b of $$('nav button')) b.setAttribute('aria-current', String(b.dataset.view === view))
   const isProcess=view==='process'
+  $('#includeCollection').hidden = view !== 'queue' || info.collectionScope
   document.body.classList.toggle('processing',isProcess)
   $('#batchDesk').hidden=!isProcess
   $('.sheet').hidden=isProcess
@@ -203,11 +204,13 @@ function redraw() {
       redraw()
       load(true)
     }
-  const signature = view + info.categories.join()
+  const signature = view + info.categories.join() + JSON.stringify(info.cities)
   if (signature !== filtersVersion) {
     const prev = Object.fromEntries($$('#filters select').map((s) => [s.id, s.value]))
     const filter = $('#filters')
-    if (!$('#city').options.length) $('#city').innerHTML = options('All municipalities', info.cities)
+    const city = $('#city').value
+    $('#city').innerHTML = options('All municipalities', info.cities)
+    if (Object.hasOwn(info.cities, city)) $('#city').value = city
     if (view === 'queue')
       filter.innerHTML =
         '<select aria-label="Coverage target" id="gap">' + options('All eligible years', info.targets) + '</select>' +
@@ -400,12 +403,18 @@ for (const k of ['next', 'prev'])
     load()
     $('.sheet').scrollIntoView()
   }
-$('#sync').onclick = () =>
-  busy($('#sync'), async () => {
-    const v = await api('sync', {}, true)
+function syncQueue(button, collectionAuthorities) {
+  return busy(button, async () => {
+    const v = await api('sync', {collectionAuthorities}, true)
     await update()
     tell('Sync complete. ' + v.added + ' added, ' + v.changed + ' changed, ' + v.retired + ' retired.')
   })
+}
+$('#sync').onclick = () => syncQueue($('#sync'), false)
+$('#includeCollection').onclick = () => {
+  if (confirm('Include all approved Collection Desk municipalities in this work queue and future syncs? This starts no extraction and incurs no API charges.'))
+    syncQueue($('#includeCollection'), true)
+}
 $('#rows').onclick = (e) => {
   const b = e.target.closest('[data-row]')
   if (!b) return

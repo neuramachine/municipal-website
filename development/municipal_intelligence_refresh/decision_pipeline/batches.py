@@ -65,6 +65,10 @@ def city_info(db):
         k: {"name": v, "code": "", "he": "", "pending": 0, "priority": 0}
         for k, v in known_cities(db).items()
     }
+    additions = db.execute("select value from meta where name='collection_authorities'").fetchone()
+    if additions:
+        for key, info in json.loads(additions[0]).items():
+            result[key].update(info)
     history = Path(db.execute("select value from meta where name='history'").fetchone()[0])
     with closing(read_db(history)) as h:
         if "name_he" in {r[1] for r in h.execute("pragma table_info(cities)")}:
@@ -194,9 +198,19 @@ def selection(db, s, *, candidates=False):
         join batch_steps s on s.file=f.id where s.state='supervised'""")
     }
     # Explain otherwise matching exclusions without opening restricted originals.
-    # Direct Hebrew candidates bypass the verified-English gate.
-    direct = """when d.key in (select key from aliases where json_extract(details,'$.archive_access') is not null)
-                 then 'Requires independent English review'""" if candidates else ""
+    # Only the selected, approved alias may enter the Hebrew source check.
+    # Paired runs start with a reference reader before either candidate.
+    direct = ""
+    if candidates:
+        direct = """when d.key in (select key from aliases
+                        where json_extract(details,'$.archive_access')='context') then 'Archive only'
+                    when d.key in (select key from aliases
+                        where json_extract(details,'$.archive_access') is not null)"""
+        if s["mode"] in ("hebrew_api", "hebrew_direct"):
+            direct += """ and json_extract(a.details,'$.archive_access') is not 'review'
+                          then 'Select the approved Collection original'"""
+        else:
+            direct += """ then 'Collection originals require source review before comparison'"""
     gate = f"""case
         when d.kind='archive_context' then 'Archive only'
         {direct}
@@ -211,7 +225,9 @@ def selection(db, s, *, candidates=False):
         json_extract(a.details,'$.archive_role') kind, json_extract(a.details,'$.collection_hints') hints,
         json_extract(a.details,'$.source_topics') topics, json_extract(a.details,'$.document_type') raw_type,
         json_extract(a.details,'$.coverage') coverage"""
-        + (",d.sha," + gate + " excluded" if candidates else "")
+        + (""",d.sha,d.path,json_extract(a.details,'$.archive_access') archive_access,
+               json_extract(a.details,'$.collection_evidence') collection_evidence,"""
+           + gate + " excluded" if candidates else "")
         + """ from docs d join aliases a on a.doc=d.doc and a.key=d.key
         where d.active and d.city in ("""
         + ",".join("?" * len(cities))

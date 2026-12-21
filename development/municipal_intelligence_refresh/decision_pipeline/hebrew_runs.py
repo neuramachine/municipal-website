@@ -10,7 +10,7 @@ import time
 
 import batches
 import decision_models as models
-from store import ROOT, WORK, read_db, require
+from store import ROOT, WORK, archive_access, live_access, read_db, require
 
 # server.py also runs as a standalone script.
 if str(ROOT) not in sys.path:
@@ -29,11 +29,39 @@ MINIMUM = plan.PER_REQUEST * 1_000_000
 source_lock = threading.RLock()
 
 
+def collection_review(db, row):
+    """Use the same live Collection permission as the register, for source review only."""
+    meta = json.loads(row["metadata_json"] or "{}")
+    sha, city = row["sha256"], row["municipality"]
+    require(isinstance(meta, dict) and
+            archive_access(meta, row["marker"], sha, row["retrieval_status"]) == "review",
+            "Collection Desk has not authorized review of this original.")
+    record = meta["collection_evidence"]
+    basis, stamp = record["date_basis"], record["date_value"]
+    require(live_access(db, sha, city) == {(basis, stamp)} and not db.execute(
+        "select 1 from documents where sha256=? and municipality=? and retrieval_status='sealed_not_opened'",
+        (sha, city)).fetchone(), "Conflicting or restricted Collection originals. Sync before continuing.")
+    # Collection locators select pages only. Neither the claim nor its role goes to a reader.
+    refs = (meta["collection_review"].get("sources") or {}).get("date", [])
+    pages = {1}
+    for ref in refs or []:
+        if isinstance(ref, str) and evidence.ADDRESS.fullmatch(ref):
+            pages.add(evidence.address(ref)[0])
+    return dict(role="meeting" if basis == "meeting" else "document", value=stamp, pages=sorted(pages),
+                evidence=record, binding=fingerprint(list(row)))
+
+
+def source_options(case):
+    return {"archive_check": collection_review} if case["source"].get("archive_review") else {}
+
+
 class WorkerSource(Source):
     # Serialize only native PDF operations. Network waits must not block browsing.
-    def __init__(self, doc):
+    pdf_lock = source_lock
+
+    def __init__(self, doc, **options):
         with source_lock:
-            super().__init__(doc)
+            super().__init__(doc, **options)
 
     def render(self, page, box):
         with source_lock:
@@ -68,8 +96,16 @@ def scope(db, raw):
                 excluded.append(dict(basic, reason="Original format has no supported physical pages"))
                 continue
             try:
-                with source_lock, closing(Source(row["doc"])) as src:
+                managed = row["archive_access"] == "review"
+                options = {"archive_check": collection_review} if managed else {}
+                with source_lock, closing(Source(row["doc"], **options)) as src:
                     require(src.info["sha256"] == row["sha"], "Catalogue changed. Sync before starting.")
+                    if managed:
+                        cities_by_id = json.loads(db.execute("select value from meta where name='cities'").fetchone()[0])
+                        require(src.info["municipality"] == cities_by_id[city]
+                                and Path(src.info["source"]) == Path(row["path"]).resolve()
+                                and src.archive_review["evidence"] == json.loads(row["collection_evidence"]),
+                                "Collection approval changed. Sync before starting.")
                     require(not s["maxPages"] or src.pages <= s["maxPages"], "Over page limit")
                     windows += len(evidence.batches(src))
                     docs.append(dict(basic, source=src.info))
@@ -83,9 +119,11 @@ def scope(db, raw):
     manifest = dict(spec=s, documents=docs, version=plan.version(), model=MODEL, effort=EFFORT,
                     tier="Standard", creditStops=dict(plan.CREDIT_STOPS), perRequest=plan.PER_REQUEST)
     total = len(docs)
-    estimate = windows * 3 * responses.reserve(20000, 8000) if s["budget"] else 0
+    reviews = sum("archive_review" in doc["source"] for doc in docs)
+    estimate = (windows * 3 + reviews) * responses.reserve(20000, 8000) if s["budget"] else 0
     preview = dict(fingerprint=fingerprint(manifest), total=total, eligible=sum(c["available"] for c in cities),
                    pages=sum(d["source"]["pages"] for d in docs), cities=cities, excluded=excluded,
+                   sourceReviews=reviews,
                    creditStops=manifest["creditStops"],
                    estimateNano=estimate, minimum=MINIMUM if s["budget"] else 0)
     if s["mode"] == "hebrew_pair":
@@ -170,8 +208,7 @@ def process(src, dbs, api, job, folder, checkpoint):
             ledger = Ledger(dbs["api"], api, plan.PER_REQUEST * responses.USD, spec["budget"] * 1000)
             path = folder.parent / "api" / doc
             final = pipeline.run_document(src, ledger, path)
-            stage = json.loads((path / "initial.json").read_text())
-            initial = stage["answer"]
+            initial = load(path / "initial.json")["answer"] if paired else {}
             require(not responses.spending(dbs["api"])["unknown"], "Open API reservation")
         else:
             initial, final = direct.baseline(src, sessions["direct"], folder)
@@ -287,7 +324,7 @@ class Manager:
         doc = job.get("current")
 
         def checkpoint(role, turn=0):
-            stage = {"initial": "Reading document",
+            stage = {"source_review": "Hebrew source review", "initial": "Reading document",
                      "independent": "Independent review", "adjudication": "Resolving findings"}.get(
                          role.split(".")[-1], role)
             if "." in role:
@@ -309,8 +346,15 @@ class Manager:
                     require(plan.version() == manifest["version"], "Engine or assessment version changed.")
                     folder = root / doc
                     folder.mkdir(exist_ok=True)
-                    with closing(WorkerSource(doc)) as src:
+                    with closing(WorkerSource(doc, **source_options(case))) as src:
                         require(src.info == case["source"], "Evidence changed since preview.")
+                        src.scan_work = self.home.parent
+                        def check_scan():
+                            if job["state"] in ("pausing", "stopping"):
+                                raise Boundary()
+                            if job["stage"] != "Finding scan evidence":
+                                checkpoint("Finding scan evidence")
+                        src.scan_check = check_scan
                         summary = process(src, dbs, api, job, folder, checkpoint)
                     with self.lock:
                         job["finished"].append(dict(doc=doc, arms=summary))

@@ -67,10 +67,13 @@ manager = batches.Manager()
 candidates = hebrew_runs.Manager()
 
 
-def refresh(force=False):
+def refresh(force=False, *, collection_authorities=False):
     with sync_lock, connect() as db:
         last = db.execute("select fingerprint from syncs order by seq desc limit 1").fetchone()
-        diff = sync(db) if force or not last or last[0] != fingerprint(CORPUS) else None
+        if collection_authorities:
+            diff = sync(db, collection_authorities=True)
+        else:
+            diff = sync(db) if force or not last or last[0] != fingerprint(CORPUS) else None
         watch.update(error="", checked=int(time.time()))
         return diff
 
@@ -97,6 +100,7 @@ def info(db):
         watch=watch.copy(),
         note_choices=NOTES,
         cities=json.loads(db.execute("select value from meta where name='cities'").fetchone()[0]),
+        collectionScope=bool(db.execute("select 1 from meta where name='collection_authorities'").fetchone()),
         codes=list(TYPES["types"]),
         bands=dict(db.execute("select band,count(*) from docs where active group by band")),
         categories=[r[0] for r in db.execute("select distinct category from issues order by category")],
@@ -289,7 +293,7 @@ def change(db, action, q):
     if action.startswith("batch-"):
         return manager.post(db, action, q)
     if action == "sync":
-        return refresh(True)
+        return refresh(True, collection_authorities=q.get("collectionAuthorities") is True)
     if action == "prepare":
         return prepare(db, q["key"])
     if action == "close":

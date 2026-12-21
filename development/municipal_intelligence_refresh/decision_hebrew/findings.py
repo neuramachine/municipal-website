@@ -57,9 +57,24 @@ RULING = obj(members=REFS, keep=STR, refs=SITES, reason=STR,
 COVERAGE = obj(status=enum("complete", "complete_with_limits", "incomplete"),
                reason=dict(STR, description="נמק את הכיסוי והשב לכל שאלות הקוראים מול המקור. פרט מה חסר והאם זה משנה החלטה."),
                refs=SITES)
-FOLLOWUP = dict(inspect=SITES, withdraw=REFS)
+# A search request can never be used as an evidence address.
+FOLLOWUP = dict(inspect=array(dict(STR, pattern="^(?:" + ADDRESS.pattern + "|find:.{1,80})$")), withdraw=REFS)
 READING = obj(**{k:array(v) for k,v in GROUPS.items()}, questions=array(STR), **FOLLOWUP)
 JUDGMENT = obj(rulings=array(RULING), coverage=COVERAGE, **FOLLOWUP)
+IMAGE_SITE = dict(STR, pattern=r"^p[1-9]\d*\.(?:image|region[1-9])$")
+SOURCE_DAY = obj(role=enum("meeting", "document"), value=STR, at=IMAGE_SITE)
+SOURCE_REVIEW = obj(matches_target=BOOL, issuer=OPT, date=dict(anyOf=[SOURCE_DAY, dict(type="null")]),
+                    reason=STR, inspect=array(IMAGE_SITE))
+READING_SCHEMAS = (READING, JUDGMENT, SOURCE_REVIEW)
+CHECK_SOURCE = """
+בשלב זה בדוק רק את זהות הרשות ואת התאריך הקובע ישירות בתמונות המקור. אל תחלץ עדיין החלטות.
+זהה את הגוף המנפיק ואת הקשר לרשות היעד. אם המסמך מתעד ישיבה שהתקיימה, קבע את יום הישיבה בפועל
+בתפקיד meeting, גם אם המסמך נכתב או נחתם ביום אחר. במסמך שאינו מתעד ישיבה קבע את יום הוצאתו
+בתפקיד document. אין להסיק את היום משם הקובץ, מתאריך עתידי או מתאריך חתימה בלבד.
+החזר תאריך מלא YYYY-MM-DD עם at של התמונה המאמתת, למשל p1.image. נמק בעברית בקצרה מה ראית.
+אם צריך עמוד נוסף או הגדלה, בקש ב־inspect כתובות כגון p2.image או p1.region3 (רשת 3×3 משמאל לימין).
+אחרת החזר inspect ריק. אם אין ודאות מספקת החזר null ותאר מה חסר. אל תנחש.
+"""
 SECTIONS = dict(meeting="meeting", participant="participants", agenda="agenda", decision="items")
 OUTPUT = 32768
 
@@ -70,6 +85,19 @@ RULES = C.INTERPRETATION + C.ACTIONS + """
 למשל תכנון מפגש עתידי שאין בו תיעוד של ישיבה או הכרעה. בדוק גם את ההמשך והנספחים לפני קביעה זו.
 במסמך רקע שמור את תאריך המסמך בתפקיד document. אין להפוך מועד מתוכנן למועד ישיבה, מוזמנים לנוכחים
 או נושאים מתוכננים להחלטות. לנושא בלי הכרעה ציין no_decision. אל תבקש השלמה של אירוע שלא תועד.
+גם בפרוטוקול, תאריך נפרד בראש הדף ללא זיקה מפורשת ליום הישיבה הוא document בלבד. שמור אותו
+ואל תייחס אותו לישיבה או לפעולות. יום ישיבה חסר אינו מבטל פעולות מתועדות.
+בדוק בנפרד מה התרחש בפועל גם בסעיף ללא הכרעה. אם נושא מהותי נידון ונסגר בדיון בלבד, תעד אותו פעם אחת
+ב־decisions כ־discussed. עדכון עובדתי עצמאי ללא הכרעה נוספת באותו עניין הוא reported. הצעה מסוימת
+שהוגשה או נרשמה רשמית ללא הכרעה היא proposed. אלה מתיישבים עם no_decision ואינם אישור או הוראת ביצוע.
+סווג לפי מה שנעשה בישיבה עצמה. הצגת דוח בלבד היא reported גם כשהכותרת מתכננת דיון
+או כשצוין שגוף אחר כבר דן בו. ל־discussed נדרשת ראיה לדיון בגוף הנוכחי.
+אל תיצור רשומה מסדר יום בלבד, מדברי פתיחה, מכל אמירה בדיון או משלב בדרך להכרעה באותו עניין.
+קרא את נוסח הבקשה ואת ההחלטה בנפרד. מה בדיוק הציע הפונה ומה קבע הגוף? accepted מחייב אימוץ
+של הצעה, התנגדות או המלצה מסוימת שהוצגה לו. כאשר בעקבות פנייה הגוף קובע ומאשר בעצמו את הפתרון,
+זהו approved. נמק לפי תוכן המסמך. אל תייחס לפונה פתרון שמופיע רק בהחלטה.
+שמור בתמצית ובסייגים את כיוון הגבול, ההיקף ומידת הדיוק של סכומים, תקופות ומועדים, גם כשמצוין מועד סופי.
+כאשר גבול הוא משוער, שמור גם את הגבול וגם את הקירוב. אין להסיק משך בפועל בלי נקודת מוצא מוכחת.
 לפני חלוקה לפעולות קרא את מלוא ההכרעה ואת הוראות ההמשך יחד. מה התוצר העצמאי של כל הוראה?
 אם היא רק קובעת מתי, כיצד או באילו תנאים תבוצע הפעולה שכבר הוכרעה, צרף לה את המועד, נקודת המוצא
 והסייגים גם אם נאמרו בפסקה אחרת. אל תספור שוב את ביצוע אותה פעולה. תוצר נוסף הוא פעולה נפרדת.
@@ -77,8 +105,14 @@ RULES = C.INTERPRETATION + C.ACTIONS + """
 הכרעה חיובית לגופו של העניין היא approved גם כשהביצוע בעתיד או נדרש אישור נוסף. תעד את המגבלה.
 אם העניין נותר פתוח והגוף קבע שגורם אחר יבחן אותו או ישקול מה לעשות, זו הפניה referred, גם כשהבחינה מותנית.
 הבחן בין השארת ההכרעה בידי אחר לבין הטלת ביצוע של החלטה שכבר התקבלה.
-הבעת עמדה או בקשה לא מחייבת לפעולה מסוימת מצד אחר היא recommended. העדף סיווג ייחודי הנתמך בהכרעה עצמה.
+המלצה מתועדת, גם בטבלה, היא recommended. הבחן בין המלצה שניתנה לבין הצעה שהוגשה להכרעה.
+גם בקשה עצמאית ולא מחייבת של דובר לפעולה מצד אחר היא recommended. ייחס אותה לדובר ונמק.
+כשאין זו הכרעת הגוף והצבעה אינה שייכת לבקשה, vote=inapplicable מתאים גם ל־no_decision.
+אם הגוף החליט להמליץ, זהו action גם אם לא נמסרו פרטי הצבעה. אל תסיק מכך אישור לביצוע.
 קבע scope לפי מה שהוכרע יחד, בלי להסיק ממספר השורות, הסכומים או מקורות המימון.
+כשהתוצר הוא רשימת בחירה אחת או המלצה לחלוקה אחת, שמור ב־group אחד מי נכלל, מי הוחרג ומדוע.
+קרא יחד את תיאור התהליך ואת רשימת התוצאות גם אם הם במקומות שונים. היעדר מרשימה בלבד אינו דחייה.
+פצל כשיש ראיה להכרעה עצמאית או לפעולת המשך שאפשר לבדוק בנפרד.
 בדוק עד סוף כל עמוד, כולל נספחים, טבלאות, המשכים ומגבלות. הבחֵן בין הצעה להכרעה, דיווח, ביצוע ותשלום.
 אשרור ratified דורש החלטה קודמת מזוהה (reference). קודים: """ + encode({k:v["he"] for k,v in TAXONOMY.items()}) + """
 כל at, basis ו־refs הם כתובות בשורות המסומנות כגון t2:7-9 או t2:8. לתמונה p2.image. תאר ב־reason מה נראה ומדוע.
@@ -100,6 +134,9 @@ questions רק להשמטה או בעיה מהותית שנותרה ללא הכ�
 תן לכל ממצא id קצר וייחודי למסמך. זהה ישיבה אחת בתחילת המסמך, גוף, מספר ותאריכים YYYY-MM-DD
 לפי תפקידם, משתתפים ותפקידים, כל נושא בסדר היום (גם בלי הכרעה), וכותרת ותמצית לכל החלטה.
 קשר ל־id של נושאים והחלטות תלויות. date=null בהחלטה במועד הישיבה. ציין כל תנאי, חריג ותלות ב־limits.
+במסמך אחד ייתכנו כמה ישיבות או שלבים מתוארכים. רשום אותם בממצא מסמך אחד. כשיש כמה מועדי ישיבה,
+תן לכל פעולה את המועד והראיה שלה בתפקיד separate_action, ולקבלה בחתימה את תאריך החתימה בתפקיד signature.
+אם נמסר רק תאריך ליד החתימות, שמור אותו ככזה. אל תנחש יום ישיבה. כשהשנה עולה מההקשר הסבר זאת.
 אין להסתפק בסיכום. פרט כל סכום מהותי, גם במילים, תשלומים, שורות, שלבים, מקורות, סכומים זהים וסימנים.
 השווה את הדיון להכרעה. לאותה עובדה כספית שחוזרת ללא שינוי רשום סכום אחד עם at מדויק והפנה ב־refs
 לשאר המופעים. אל תאחד סכומים זהים השייכים לבעלים, רכיבים או שלבים שונים. שמור במלואם תקציב קודם,
@@ -109,12 +146,20 @@ questions רק להשמטה או בעיה מהותית שנותרה ללא הכ�
 number עשרוני חתום ללא פסיקים לפני scale (ביחידות 1). at שורת הסכום, basis כתובת השורה המשייכת אותו. תיאור שייך ל־stage.
 digits למספר המודפס בשורה גם כשהסימן מימין. visual למספר שאפשר לקרוא רק בתמונה, עם at של תמונה. בדוק מכפיל ומטבע.
 ב־calculations כל האיברים, כולל equals, הם מספרי מיקום ברשימת amounts של אותה החלטה. למשל אם הרשימה היא
-[90,30,60] והראשון פחות השני שווה לשלישי, add=[1], subtract=[2], equals=3. כלול רק חישובים שתוצאתם במקור וברשימה.
+[90,30,60] והראשון פחות השני שווה לשלישי, add=[1], subtract=[2], equals=3. כלול רק חישובים מדויקים שתוצאתם במקור וברשימה.
 בטבלה ארוכה הקפד על הסכומים, הסימנים והסיכומים ב־money ועל פירוט השורות ב־details, כולל מקור, שינוי ומתוקן לפי הכותרות.
+שמור כל סיכום מודפס גם כשיש פער עיגול. אין צורך ליצור משוואה לכל שורה ועמודה. אל תשנה ספרות כדי לאזן
+טבלה ואל תוסיף מטבע או הסבר לפער שלא נמסרו. אם אין משוואה מדויקת השאר calculations ריק.
 לכל הצבעה רשומה מלא vote לפי המקור. absent אם חסר במקור, inapplicable אם לא רלוונטי, unresolved בספק.
 רק אם יש ספק מהותי לגבי טענה רשומה מלא uncertainty. אל תייחס להחלטה תוקף, תשלום או ביצוע שלא נמסרו. במסמך רקע אין החלטות ישיבה.
 """
 JUDGE = """
+השווה ישירות למקור את תוכן הפנייה, פעולת הגוף, גבולות והסתייגויות, גם כשהקוראים מסכימים ביניהם.
+בדוק התאמה לנושא. כשאין הכרעה, אמת מי ביקש פעולה ומה הופך את הבקשה ללא מחייבת לפני אישור vote=inapplicable.
+הבחן בין פעולה עצמאית לנושא עצמאי. אפשר לתעד כמה פעולות תחת אותו נושא. קבץ ב־members כותרות
+חלופיות לאותו עניין. אם דחית כותרת נוספת כ־unsupported, נמק מול המקור ובדוק לאיזה נושא תקף מקושרת
+הפעולה שבחרת. קישור לכותרת שנדחתה יוסר רק כשנותר קישור מאומת. לעולם אין להסיר כך תלות בין פעולות.
+ודא שתמצית וסייגים משמרים כל מגבלה מהותית. אם חלופה אחת מדויקת יותר בחר בה ונמק.
 בדוק מחדש במקור כל טענה ב־proposals, גם בהסכמה מלאה. חפש גם השמטות, כפילויות ומגבלות. קבץ לפי זהות
 ומשמעות, גם בניסוחים שונים או כשהגוף מזוהה מכמה כותרות. אל תסיק תמיכה ממיקום, שם או מספר בלבד.
 כל מזהה פעם אחת ב־members. keep הוא מזהה ממצא שלם מאומת מתוך הקבוצה ללא שגיאת אימות, unsupported לטענה מופרכת
@@ -133,6 +178,8 @@ JUDGE = """
 אם יש קריאה המתעדת במדויק את כל המוכח בלי לטעון את ההרחבה או לבחור צד בסתירה, בחר בה ב־keep.
 אמת אותה בתמונות, שמור את הספק, נמק ב־scope_note מה הוכח ומה לא, צרף ראיות ב־refs ובדוק אם הכיסוי complete_with_limits.
 אם הספק משנה את עצם הטענה, זהות, תוצאה, כסף, מועד מחייב, הצבעה או סייג מהותי, או שאין קריאה מדויקת, השאר unresolved.
+הבחן בין שלבים בתאריכים שונים לבין סתירה על אותו שלב. אמת בנפרד כל מועד והפעולה המתאימה.
+בלי יום ישיבה מוכח השאר אותו חסר. ספק בפרט משני אינו שולל הכרעה מוכחת. אל תאשר כתיב מסופק כוודאי.
 אין להשלים מידע חסר או לוותר על אימות.
 בדוק את כל עמודי המקור, כולל מה שנשמט משתי הקריאות. הכרעת הכיסוי ב־coverage היא שלך.
 בדוק מול המקור כל שאלה ב־reader_questions והסבר ב־reason מה התברר. ציין ראיות ב־refs.
@@ -142,6 +189,30 @@ complete_with_limits אם הכיסוי מלא אך יש גבול למה שהמק
 incomplete אם חסרה פעולה, יש ספק מהותי בטענה או לא ניתן לקבוע מה הוכרע. ציין במדויק את החסר.
 אין להמציא תוכן של נספח חסר, ביצוע או תשלום. מגבלה אינה מתירה לאשר טענה בלתי מבוססת.
 בפנייה ממוקדת בדוק את הבעיה מול המקור. קח בחשבון את קביעת הכיסוי הקודמת ואל תעלים פער שלא נפתר.
+"""
+
+
+SCAN = """
+קיים חיפוש מקומי בדפי הסריקה שב־scan_search.pages. הוא מאתר אזור לבדיקה בלבד. הראיה היא תמונת המקור.
+לפני קביעה בספק חפש מופעים נוספים, גם בעמוד אחר. להשוואת שם בדוק רשימה, דיון, טבלה וחתימות.
+לכתב יד חפש גם כותרת מודפסת לידו. ב־inspect אפשר לבקש יחד עד ארבעה חיפושים כמו "find:מילה", שם,
+תאריך או מספר אחרי find: . עדיף עוגן קצר. אם אין עוגן בקש אזור. השאר uncertainty בממצא שדורש בדיקה.
+בתוצאות ייתכנו שגיאות, איות קרוב או חוסר התאמה. לעולם אל תסיק עובדה מהחיפוש או מהעדר תוצאה.
+ההגדלות שסופקו כגון p1.zoom3 הן חיתוכי מקור. אמת מול הדף המלא והכותרות, וצטט ב־refs רק תמונות שקיבלת.
+כשהשם הפרטי או האיות לא מוכחים, השתמש בזיהוי חד־משמעי אחר שהמקור נותן, למשל מזהה שורה או תפקיד.
+ציין את גבול הזיהוי במפורש. אל תהפוך קריאה משוערת לשם ודאי ואל תפסול בגינה החלטה אחרת.
+"""
+LAST = """
+זו הבדיקה הממוקדת האחרונה. inspect=[] עכשיו. השווה את התמונות וההקשר, תקן את הדרוש ושמור ספק שאינו פתיר.
+חיתוך across מציג שורה מהמקור החוצה כמה אזורים שביקשת. קרא אותה ברצף לשני צדדיה.
+בדוק מה הנוסח המדויק של הנימוקים ומה ההכרעה עצמה. אל תוסיף הסבר סביר שאינו קריא.
+בכתב יד שמור שם מלא רק אם אפשר לזהותו בבירור. כשיש כמה זיהויים בדוק כל אחד בנפרד.
+אם האיות נשאר בספק ציין זאת והשתמש רק בזיהוי היציב גם בכותרת ובתמצית.
+"""
+COMPARE = """
+לפני בחירה בין קריאות שונות בדוק גם את ההבדלים בפרטים הנלווים, בזיהוי, בסיווג ובנימוקים.
+השווה את ההגדלות זו לזו ולמקור המלא. אם פרט מופיע בכתב יד ואינו ודאי העדף ממצא שמזהה את הצד
+באופן חד־משמעי במקור בלי לנחש איות. הבחֵן בין ההחלטה שהגוף מוסמך לקבל לבין המלצתו לגוף אחר.
 """
 
 
@@ -165,16 +236,22 @@ def request(role, packet, evidence):
         pages.append(part)
     items = [dict(role="developer", content=[header]), dict(role="user", content=pages)]
     fmt = dict(type="json_schema", name="municipal_reading", strict=True, schema=READING)
-    if judge:
+    if judge or role == "source_review":
         # Changing the top-level schema would invalidate the entire prefix.
         # This selects the original strict adjudication schema for this response.
-        output = dict(fmt, name="municipal_judgment", schema=JUDGMENT)
+        output = (dict(fmt, name="municipal_judgment", schema=JUDGMENT) if judge else
+                  dict(fmt, name="municipal_source_review", schema=SOURCE_REVIEW))
         items.append(dict(type="configuration_update", text=dict(format=output)))
     task = {k:v for k,v in packet.items() if k != "source"}
     items.append(dict(role="user", content=[dict(type="input_text", text=encode(task))]))
+    instructions = CHECK_SOURCE if role == "source_review" else JUDGE if judge else READ
+    if "scan_search" in packet:
+        instructions += SCAN + (LAST if "focus" in packet else "")
+        if judge and any(".region" in key for key in evidence.views):
+            instructions += COMPARE
     return dict(model="gpt-6.2-sol", reasoning=dict(effort="low"), service_tier="default",
                 store=False, background=False, truncation="disabled", max_output_tokens=OUTPUT,
-                instructions=JUDGE if judge else READ, text=dict(format=fmt),
+                instructions=instructions, text=dict(format=fmt),
                 prompt_cache_options=dict(mode="explicit", ttl="30m"), input=items)
 
 
@@ -328,9 +405,10 @@ def project(row, evidence):
                 out.setdefault("gaps", []).append(f'{d["role"]} · {d["at"]} · {exc}')
         meeting_days = {d["value"] for d in out["dates"] if d["role"] == "meeting"}
         if out["kind"] == "original":
-            require(out["matches_target"] and out["authority"] and out["issuer"], "Unverified meeting authority")
-            require(len(meeting_days) == 1, "Missing or conflicting meeting date")
-            out["date"] = next(iter(meeting_days))
+            require(out["matches_target"] and out["authority"], "Unverified meeting authority")
+            # Only a single unambiguous meeting day can be inherited. An
+            # undated protocol or a file covering several sessions has none.
+            out["date"] = next(iter(meeting_days)) if len(meeting_days) == 1 else None
         else:
             out["date"] = None
     elif kind in ("participant", "agenda"):
@@ -395,6 +473,26 @@ def project(row, evidence):
     return out, locations
 
 
+def verify_sites(entry, evidence, proof_sites):
+    """Check the original evidence for a retained finding or a rejected agenda link."""
+    for ref, site in entry["sites"].items():
+        require(evidence.resolve(ref) == {k:v for k,v in site.items() if k != "index"},
+                "Changed source site")
+
+    def overlaps(a, b):
+        if a["page"] != b["page"]:
+            return False
+        if "visual" in (a["source"], b["source"]):
+            return True
+        return a["start"] < b["end"] and b["start"] < a["end"]
+
+    require(any(overlaps(loc, entry["sites"][ref]) for loc in proof_sites for ref in entry["raw"]["refs"]),
+            "Unrelated adjudication evidence")
+    visual = {loc["page"] for loc in entry["sites"].values() if loc["source"]=="visual"}
+    require(visual <= {loc["page"] for loc in proof_sites if loc["source"]=="visual"},
+            "Missing independent visual confirmation")
+
+
 def verify(ruling, proposed, evidence):
     """One supported reader and a substantive source ruling for every retained finding."""
     V.structure(ruling, RULING)
@@ -407,6 +505,10 @@ def verify(ruling, proposed, evidence):
     note = ruling["scope_note"]
     if note:
         V.hebrew(note)
+    if keep == "unsupported" and proposed[members[0]]["section"] == "agenda":
+        for key in members:
+            if not proposed[key]["error"]:
+                verify_sites(proposed[key], evidence, proof_sites)
     if keep not in ("unsupported", "unresolved"):
         require(keep in members, "keep must identify a member of this group")
         entry = proposed[keep]
@@ -416,21 +518,7 @@ def verify(ruling, proposed, evidence):
             require(note, "scope_note · נמק במקור מדוע הספק אינו משנה את הטענה שנבחרה או סמן unresolved")
         # Every selected location, including crops and financial context, must be
         # present in this independent input. An address never establishes meaning.
-        for ref, site in entry["sites"].items():
-            require(evidence.resolve(ref) == {k:v for k,v in site.items() if k != "index"},
-                    "Changed source site")
-        def overlaps(a, b):
-            if a["page"] != b["page"]:
-                return False
-            if "visual" in (a["source"], b["source"]):
-                return True
-            return a["start"] < b["end"] and b["start"] < a["end"]
-
-        require(any(overlaps(loc,entry["sites"][ref]) for loc in proof_sites for ref in row["refs"]),
-                "Unrelated adjudication evidence")
-        visual = {loc["page"] for loc in entry["sites"].values() if loc["source"]=="visual"}
-        require(visual <= {loc["page"] for loc in proof_sites if loc["source"]=="visual"},
-                "Missing independent visual confirmation")
+        verify_sites(entry, evidence, proof_sites)
         if row["kind"] == "decision":
             expected = material(row)
             actual = ruling["material"]
@@ -455,6 +543,27 @@ def verify(ruling, proposed, evidence):
                 mismatch.append("amounts (number, scale, at, basis)")
             require(not mismatch, f"Conflicting material check · {keep} · {', '.join(mismatch)} · אמת את הממצא במקור או סמן unresolved")
     return dict(ruling, proof=[proof(site) for site in proof_sites], locations=proof_sites)
+
+
+def agenda_feedback(entries, batch):
+    """Give a reader both sides of a conflicting link while it can still revise them."""
+    problems = {}
+    for key, entry in entries.items():
+        if entry["section"] != "items" or entry["batch"] != batch or entry["error"]:
+            continue
+        row = entry["raw"]
+        if review.compatible_without_resolution(row["type"], row["vote"]):
+            continue
+        for topic in row["agenda"]:
+            linked = entries.get(topic)
+            if not linked or linked["section"] != "agenda" or linked["raw"]["outcome"] != "no_decision":
+                continue
+            question = (f'{key} ({row["type"]}) ↔ {topic} (no_decision) · בדוק במקור מי פעל והאם התקבלה הכרעה. '
+                        'תקן רק את הצד השגוי או את הקישור. אם אין ודאות ציין ספק.')
+            for target in (key, topic):
+                if entries[target]["batch"] == batch:
+                    problems.setdefault(target, []).append(question)
+    return {key: " | ".join(messages) for key, messages in problems.items()}
 
 
 def positions(entries):
@@ -487,6 +596,7 @@ def reading(entries, pages):
 def finish(source, entries, rulings, issues):
     """Rebase reader-local links to immutable Desk slots, preserving unresolved siblings."""
     log, origins, links, blocked = {}, {}, {}, {}
+    rejected_topics = {}
     next_id = Counter()
     used = set()
     meetings = {k for k,e in entries.items() if e["section"] == "meeting"}
@@ -522,6 +632,9 @@ def finish(source, entries, rulings, issues):
                 row["result"] = "validation_incomplete"
             elif keep == "unsupported":
                 row["result"] = "corrected"
+                if section == "agenda" and all(not entries[k]["error"] for k in keys):
+                    for k in keys:
+                        rejected_topics[k[0].lower(), entries[k]["position"]] = slot
             blocked[slot] = (selected or {}).get("error") or ruling["reason"]
             row["unsupported"] = keep == "unsupported"
             continue
@@ -535,8 +648,42 @@ def finish(source, entries, rulings, issues):
         origins[slot] = group
         for k in keys:
             links[section, k[0].lower(), entries[k]["position"]] = n
+    # Apply only an explicit source rejection of a redundant heading. Preserve
+    # each reader's original positions. Never infer a replacement or drop a dependency.
+    for slot, group in origins.items():
+        if not slot.startswith("items:") or not rejected_topics:
+            continue
+        side = group["choose"]
+        value = log[slot]["final"]
+        kept = [p for p in value["positions"] if (side, p) not in rejected_topics]
+        if not kept or any(("agenda", side, p) not in links for p in kept):
+            continue
+        # A rejected heading may appear only in the alternative reading. It
+        # is still resolved for this same action, regardless of which won.
+        removed = set()
+        for member in group["members"]:
+            other = entries[member]
+            if not other["error"]:
+                for p in other["value"]["positions"]:
+                    if topic := rejected_topics.get((member[0].lower(), p)):
+                        removed.add(topic)
+        if kept != value["positions"]:
+            value["positions"] = kept
+            log[slot]["result"] = "corrected"
+        if removed:
+            log[slot]["removed_agenda"] = sorted(removed)
+            for topic in removed:
+                blocked.pop(topic, None)
+                log[topic]["redundant"] = True
     if "meeting" not in log:
         log["meeting"] = dict(final=None, reason=blocked["meeting"], result="validation_incomplete")
+    grant = getattr(source, "archive_review", None)
+    meeting = log["meeting"]["final"]
+    if grant and meeting:
+        expected = grant["value"] if grant["role"] == "meeting" else None
+        if meeting["date"] != expected:
+            blocked["meeting"] = "Meeting date conflicts with the independent source review."
+            log["meeting"].update(result="validation_incomplete", reason=blocked["meeting"])
     if "meeting" in blocked:
         log["meeting"]["final"] = None
     return review.materialize(source, log, origins, links, blocked, issues)

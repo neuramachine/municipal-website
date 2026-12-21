@@ -4,6 +4,11 @@
 #candidateHistory .runCard {
   padding: 14px var(--pad);
 }
+#candidateHistory > details > summary {
+  padding: 14px var(--pad);
+  border-top: 1px solid var(--line);
+  color: var(--teal);
+}
 #candidateDetail,
 #candidateHistory,
 .hArm,
@@ -169,6 +174,31 @@
   height: auto;
   margin-top: 8px;
 }
+.hEnlargement {
+  overflow: auto;
+  max-height: 48vh;
+  margin: 8px 0 16px;
+  border: 1px solid #d7dee6;
+  border-radius: 8px;
+}
+#hDetail {
+  display: block;
+  width: max(100%, min(1200px, 280%));
+  max-width: none;
+  height: auto;
+}
+#hDetail.fit {
+  width: 100%;
+}
+.hScanLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+}
+.hScanLinks button {
+  min-height: 36px;
+}
 @media (max-width: 900px) {
   .hTools {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -240,6 +270,9 @@
   min-width: 0;
   font-size: 16px;
 }
+.hArm summary time {
+  white-space: nowrap;
+}
 .hDiagnosis {
   margin: 16px 0;
   border-radius: 10px;
@@ -259,6 +292,80 @@
 .hLinks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 8px 0; }
 .hLinks button.textButton { min-width: 34px; min-height: 34px; background: white; border: 1px solid var(--line); }
 [data-h-held] { scroll-margin-top: 80px; }
+.hTools.hSimpleTools {
+  display: flex;
+  flex-wrap: wrap;
+  padding-block: 10px;
+}
+.hSimpleTools .runButtons {
+  margin-right: auto;
+  gap: 20px;
+}
+#candidateDetail .hSimpleTools #hSearch {
+  width: min(100%, 305px);
+}
+.hSimpleTools .hPicker { flex: 1 1 280px; }
+.hSimpleTools #hMatches:empty { display: none; }
+.hReader {
+  padding: 0;
+  border: 0;
+  max-width: 880px;
+  margin: 8px auto;
+}
+.hReader .hDocHead { margin-bottom: 18px; }
+#hContent .hReader h2 {
+  font-size: 23px;
+  line-height: 1.3;
+  margin: 0 0 5px;
+}
+.hReader [data-h-tally] { color: var(--teal); }
+#hContent .hReader .hPending { color: #90530c; }
+.hOutcome {
+  margin-block: 14px;
+  padding: 14px 20px;
+  background: var(--mist);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.hOutcomeTop {
+  display: flex;
+  gap: 6px 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#batchDesk .hOutcomeTop button {
+  min-height: 36px;
+  padding: 6px 12px;
+  background: white;
+  border: 1px solid var(--line);
+}
+#hContent .hOutcome > h3 {
+  margin: 12px 0 0;
+  font-size: 22px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+#hContent .hOutcome > p {
+  font-size: 18px;
+  color: var(--ink);
+  font-weight: 400;
+  text-wrap: pretty;
+}
+#hContent .hOutcome > details { margin-top: 18px; background: transparent; }
+#hContent .hOutcome > details > summary { color: var(--teal); }
+.hOutcome .hFact, #hContent .hOutcome blockquote { background: white; }
+.hReader .hFootnote { margin-top: 20px; }
+@media (max-width: 600px) {
+  .hTools.hSimpleTools { gap: 8px; }
+  .hSimpleTools .runButtons { width: 100%; justify-content: space-between; }
+  #candidateDetail .hSimpleTools #hSearch { width: 100%; font-size: 16px; }
+  .hReader .hDocHead { gap: 6px; margin-bottom: 10px; }
+  #hContent .hReader h2 { font-size: 20px; }
+  .hOutcome { padding: 10px 12px; }
+  #hContent .hOutcome > h3 { font-size: 19px; }
+  #hContent .hOutcome > p { font-size: 17px; }
+}
 @media(max-width: 900px) {
   .hPicker { grid-column: 1 / -1; }
   .hCounts { justify-content: space-between; gap: 8px; font-size: 13px; }

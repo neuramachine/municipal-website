@@ -34,6 +34,15 @@ Standard and `municipal-actions-v2`. The API sends `store=false`. Signed-in
 work uses a fresh ephemeral thread per request. Neither needs tools or a
 previous conversation. The credentials, limits and usage ledgers stay separate.
 
+For a managed Collection original, start the single-provider batch from
+[Decision Desk](../decision_pipeline/README.md#matching-collection-desk).
+The standalone CLI has no authority to open these records. The Desk first
+checks the live archive grant and all matching aliases. A separate Hebrew
+source reader verifies issuer, date and date role using the original images
+without seeing Collection's date. A requested enlargement can add one
+focused call. A disagreement stops that original before extraction and
+leaves the reason visible. All subsequent readers still inspect the pages.
+
 1. Reading document. The host checks the original, renders the pages in order
    and sends them alongside numbered source text and catalogue metadata.
    Reader A returns separate lists of meetings, participants, agenda items
@@ -43,6 +52,15 @@ previous conversation. The credentials, limits and usage ledgers stay separate.
    Readers identify whether a decision covers a group. They keep the timing
    and conditions of execution with the action, and distinguish a separate
    obligation from a request or a referral.
+   When a finding appears to contradict its agenda entry, the reader gets
+   both entries and the original evidence during the same correction turn.
+   A speaker's nonbinding request can coexist with `no_decision` when
+   the reader and source adjudicator verify `recommended` and mark a vote
+   `inapplicable`. An absent tally or an agenda heading alone cannot do this.
+   If the reviewer rejects an extra heading against the source, a retained
+   action keeps the other verified topics from its own reading. Both original
+   links and the correction remain in the review history. An unresolved topic,
+   loss of the only link or a missing action dependency still blocks the item.
 2. Independent review. Reader B gets the same source task without A's work.
    Each reader can request context or enlargements. A focused request carries
    only that reader's affected findings and questions. It includes the full
@@ -57,8 +75,11 @@ previous conversation. The credentials, limits and usage ledgers stay separate.
    This guidance changes neither the evidence nor the admission checks.
    An explicit reader uncertainty requires an independent explanation in
    `scope_note` before acceptance. The reviewer must explain what the source
-   establishes and which limits remain. An unknown meeting date, unresolved
-   outcome or unresolved material field still blocks the affected finding.
+   establishes and which limits remain. An unresolved outcome or material
+   field still blocks the affected finding. Only one unambiguous meeting
+   day can be inherited. For proceedings with several dated stages the
+   reader supplies individual action dates and evidence. If the protocol
+   only gives a signature or issue date, the meeting day stays empty.
    Each reader's open questions go to the adjudicator for that window.
    The adjudicator checks the source as a whole and cites the evidence for
    its coverage judgment. A missing detail outside the recorded decision
@@ -86,6 +107,36 @@ quotation. Reviewers judge Hebrew meaning, ownership, written amounts and
 conditions. The host checks signed tokens, arithmetic, counts, scales,
 evidence identities and the adjudicator's material checks. An address alone
 cannot verify a claim. Missing, inapplicable and unresolved facts are distinct.
+
+## Scan search
+
+The standard Desk and command-line runs use Collection's
+`municipal_data/collection/state/scan-search.sqlite3`. Either Desk can fill a
+missing scan with the local CPU worker while the other Desk is closed. The
+reader checks original SHA-256, physical page, worker version, payload, search
+text, geometry and original rendering. It respects hidden and corrected lines.
+The shared worker checks again after waiting for the lock and saves each page
+independently. Decision Desk has no paid OCR fallback. If search is unavailable,
+the readers can still inspect the originals.
+
+The default work folders are `runs/municipal_decisions` and `runs/decision-hebrew`.
+Only compatible local pages in those two former indexes can fill shared misses.
+An explicitly redirected workspace uses an isolated index unless both desks
+are already pointed at isolated Collection state. Each run ledger keeps its
+own immutable locator snapshot for replay.
+
+Both readers can ask for a word, name, date or amount using `find:` in
+`inspect`. Results are locations and enlargements from the original,
+including surrounding rows. Search can suggest a similar spelling. The
+reviewer also looks up reported values after the independent readings.
+An address such as `p2.zoom7` must identify a delivered image. Search terms,
+matches and OCR transcriptions cannot serve as quotations or decide a claim.
+The pictures, page context and independent source ruling establish support.
+
+In **Process → Results → View results**, open **Scan evidence** for search
+coverage and original details. **Enlarge** on a citation opens its checked
+region with the full page below. The Desk rechecks the original and the
+rendered region against their saved hashes. These are AI reviews.
 
 For financial facts, `at` identifies the printed amount and `basis` identifies
 the source of its attribution, such as a heading. Both are addresses. Record

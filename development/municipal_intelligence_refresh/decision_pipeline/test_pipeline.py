@@ -134,6 +134,83 @@ def f(tmp_path):
         yield Fixture(tmp_path, db)
 
 
+def test_direct_reader_rejects_matching_managed_alias(f):
+    import hebrew_runs
+    f.add("new")
+    with closing(sqlite3.connect(f.src)) as c, c:
+        c.execute("alter table documents add column retrieval_status")
+        c.execute("create table pages(document_id,page,raw_text)")
+        c.execute("update documents set retrieval_status='native_text_indexed'")
+        c.execute("update documents set retrieval_status='archive_original_only' where id='new'")
+    with pytest.raises(ValueError, match="independent English review"):
+        hebrew_runs.evidence.Source("a", f.src, f.pdf.parent)
+    with closing(hebrew_runs.evidence.Source("excluded", f.src, f.pdf.parent)) as other:
+        assert other.info["municipality"] == "Ramla"
+
+
+def test_restricted_alias_blocks_open_job_before_sync_and_after_restart(f):
+    f.translated()
+    job = f.claim("extract")
+    f.add("duplicate")
+    with closing(sqlite3.connect(f.src)) as c, c:
+        c.execute("alter table documents add column retrieval_status")
+        # Even losing the metadata must not convert a managed row to a legacy grant.
+        c.execute("update documents set retrieval_status='archive_verified_passages',metadata_json='{' where id='duplicate'")
+    with pytest.raises(ValueError, match="Archive restriction"):
+        f.submit(job, AGENDA)
+    f.sync()
+    assert get(f.db, "a")["kind"] == "archive_context"
+    assert not f.db.execute("select 1 from jobs where state='open'").fetchone()
+    assert not f.count("records")
+    with closing(sqlite3.connect(f.src)) as c, c:
+        c.execute("delete from documents where id='duplicate'")
+    f.sync()
+    with connect(f.work) as db:
+        assert p.audit(db, f.work)["errors"] == []
+        assert get(db, "a")["stage"] == "context"
+        with pytest.raises(ValueError, match="Archive only"):
+            p.current(db, get(db, "a"))
+        assert not p.claim(db, "retry", doc="a", stage="extract", work=f.work)["task"]
+
+
+def test_approved_collection_scope(f, tmp_path):
+    import batches
+    ledger = tmp_path / "collection.sqlite3"
+    with closing(sqlite3.connect(f.base)) as h:
+        h.executescript("alter table cities add column authority_code; update cities set authority_code=1")
+    with closing(sqlite3.connect(ledger)) as desk:
+        desk.executescript("""
+            create table items(city, doc, sha, hints, stage);
+            create table authorities(city, code);
+            insert into authorities values ('Example',1),('Ramla',2),('Other',3),('Mismatch',5),('Reuse',1);
+        """)
+    with closing(sqlite3.connect(f.src)) as src:
+        src.executescript("""
+            create table municipal_collection_scope(municipality,authority_code,collection_decision);
+            create table municipal_authority_catalog(municipality,authority_code,registry_name_he);
+            insert into municipal_collection_scope values ('Example',1,'collect'),('Ramla',2,'collect'),
+                ('Other',3,'pending_source_review'),('Mismatch',4,'collect'),('Reuse',1,'collect');
+            insert into municipal_authority_catalog select municipality,authority_code,'test'
+                from municipal_collection_scope;
+        """)
+    def rescan(expand=False):
+        return sync(f.db, f.src, f.base, collection=ledger, collection_authorities=expand)
+    assert rescan()['added']==0
+    assert rescan(True)['added']==1
+    assert batches.known_cities(f.db)=={CITY:'Example','authority-2':'Ramla'}
+    assert get(f.db,'a')['key']==f.key
+    with closing(sqlite3.connect(f.src)) as src, src:
+        src.execute("update municipal_collection_scope set collection_decision='collect' where authority_code=3")
+    assert rescan()['retired']==0 and 'authority-3' not in batches.known_cities(f.db)
+    rescan(True)
+    assert batches.city_info(f.db)['authority-3']['code']==3
+    with closing(sqlite3.connect(ledger)) as desk, desk:
+        desk.execute("delete from authorities where code=2")
+    with pytest.raises(ValueError,match="missing or changed"):
+        rescan()
+    assert get(f.db,'excluded')['active'] and batches.known_cities(f.db)['authority-2']=='Ramla'
+
+
 def test_scope_duplicate_replacement_and_release(f):
     assert f.sync()["added"] == 0
     assert f.count("docs") == 1

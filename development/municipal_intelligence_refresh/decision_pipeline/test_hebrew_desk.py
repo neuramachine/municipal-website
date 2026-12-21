@@ -13,6 +13,43 @@ from development.municipal_intelligence_refresh.decision_hebrew import test_pipe
 from development.municipal_intelligence_refresh.decision_hebrew.test_pipeline import catalogue
 
 
+def test_scan_detail_matches_the_checked_original_and_rejects_edits(monkeypatch):
+    class Scan:
+        pages = 1
+        info = dict(sha256="source")
+        def __init__(self, doc):
+            self.full = False
+        def render(self, n, box):
+            if not box:
+                self.full = True
+                return b"full"
+            return b"detail" if self.full and box == [0, 160, 1000, 304] else b"other"
+        def close(self):
+            pass
+
+    job = dict(manifest=dict(documents=[dict(doc="a",source=Scan.info)]))
+    monkeypatch.setattr(results, "locate", lambda *args: (None, job))
+    monkeypatch.setattr(results, "Source", Scan)
+    q = dict(id="job", doc="a", page="1", box="0,160,1000,304", view=runs.evidence.digest(b"detail"))
+    assert results.original(None, q) == (b"detail", "image/jpeg")
+    for change in (dict(doc="b"), dict(page="2"), dict(view="stale"),
+                   dict(box="0,160,999,304"), dict(box="0,15,1001,300"), dict(box="1,1,1,1")):
+        with pytest.raises(ValueError):
+            results.original(None, dict(q, **change))
+
+
+def test_scan_history_hides_queries_and_only_lists_enlargements():
+    view = dict(page=1, box=[0,150,1000,300], sha256="digest")
+    search = dict(term="private", matches=2, requested=True, originals={
+        "p1.zoom2":view, "p1.image":dict(page=1,box=[],sha256="full")})
+    pages = [dict(page=i, via=name, lines=0 if name=="unavailable" else 1) for i,name in
+             enumerate(("collection","desk","catalogue","local","unavailable"),1)]
+    visible = results.scan_details(dict(scan_search=dict(pages=pages,searches=[search,search])))
+    assert visible["usage"] == dict(reused=3,processed=1,unavailable=1,incremental_api_cost=0)
+    assert visible["views"] == {"p1.zoom2":view}
+    assert visible["requested"] == 2 and "private" not in json.dumps(visible)
+
+
 def test_grouped_history_binds_only_known_members_without_mutating_saved_rows():
     def rows(*positions):
         return [dict(position=i, value=dict(subject=str(i))) for i in positions]

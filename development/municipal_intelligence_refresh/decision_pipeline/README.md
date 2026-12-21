@@ -36,7 +36,19 @@ show completed requests, page coverage and interruptions. Unverified readings
 stay private. API spending and signed-in credits have separate controls.
 This workflow leaves the operational register and translation queue unchanged.
 
+In **Process → Results**, the OCR line above **Scan evidence** counts
+reused, newly read and unavailable pages for a document. Additional OCR
+API cost excludes prior Collection checks and the separate cost of decision
+extraction. Paired readers share the same page locations. Open a detail to
+inspect the original. A locator alone cannot support a finding.
+
 ### Matching Collection Desk
+
+In **Work queue**, select **Include Collection municipalities** to add approved Collection Desk authorities to this workspace. Future syncs retain the selection. Sync starts no model work. Then use **Process → New batch** and choose **Hebrew decisions · API** or **Hebrew decisions · Direct Codex**.
+
+Collection approval permits storage. A separate review grant allows the Desk to check the municipal issuer, date and date role against original pages in Hebrew. The reader does not see the proposed date. Only a confirmed match can proceed to independent extraction. **Process → Results** shows the check and its source page. Archive-only records remain restricted across aliases for the same municipality and original. The Desk checks live permissions again during processing.
+
+Hebrew candidates stay outside the operational register. The register retains its verified English workflow. Paired comparisons still exclude managed originals because their reference reader runs before the candidates. Historical approvals retain their original contracts.
 
 **Coverage target** in New batch and the work queue uses Collection Desk’s seven targets. Choose **All eligible years** to include sources without a recorded target. Totals under a target cover all municipalities and stages. The batch count applies your settings. Files with more than one target can match each one. For example, December minutes can cover the next budget year. Select council minutes to filter by meeting year or council budget adoption to filter by fiscal year.
 
@@ -115,7 +127,8 @@ A claim becomes overdue after an hour. Confirm the worker has stopped before usi
 
 ## Files and limits
 
-- The read-only [catalogue](../../../municipal_data/database/corpus.sqlite3) and [revision 29](../protocol_research/revision-29/research.sqlite3) supply the originals, municipal scope and prior research. The scope contains 29 municipalities, excluding Ramla. Exact byte matches within a municipality share a queue entry. Metadata and aliases remain separate. The desk discovers changes in the database. It does not crawl municipality websites.
+- The read-only [catalogue](../../../municipal_data/database/corpus.sqlite3) and [revision 29](../protocol_research/revision-29/research.sqlite3) supply the originals and prior research. The initial scope contains 29 municipalities, excluding Ramla. Exact byte matches within a municipality share a queue entry. Metadata and aliases remain separate.
+- For an authorized expansion, use `pipeline.py sync --collection-authorities` with the Decision Desk interpreter and the intended queue. This imports the current set of approved collection authorities into that queue’s scope. The ledger, catalogue and collection scope must agree on name and code, and the scope must say `collect`. Existing city IDs stay unchanged. Later syncs keep this selection and stop if a selected authority loses its binding. Adding future authorities requires the explicit option again. Expansion can bring existing archive records into the queue. It starts no model jobs and grants no translation, coverage or extraction approval.
 - The live [queue database](../../../runs/municipal_decisions/desk.sqlite3), page bundles and assignment packets live under [runs/municipal_decisions](../../../runs/municipal_decisions/). Keep these together when backing up. Stop the desk and let any active CLI writers finish before copying. The delivery ZIP excludes the large queue database. It contains the example and code, and requires the original project data to operate.
 - The development environment uses Python with PyMuPDF, LibreOffice for Office files, Node and global Playwright Chromium for offline HTML and text. The renderer runs one conversion at a time. Unavailable converters, password protection or unsupported formats create holds. There is no separate OCR repair step.
 - [Field notes](../protocol_research/field-notes/municipal-protocols.md), [English workflow](../../../docs/semantic_extraction_workflow.md) and [outcome rules](taxonomy.json) explain the evidence requirements. The local taxonomy is pinned. Change the rule version when the interpretation contract changes.

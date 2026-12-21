@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 from hebrew_runs import (OPEN, Source, direct, evidence, fingerprint, load, read_db, runner,
-                         require, responses, source_lock)
+                         require, responses, source_lock, source_options)
 from development.municipal_intelligence_refresh.decision_comparison import RUN, PILOT, scoring, history as archive
 from development.municipal_intelligence_refresh.decision_hebrew import money, validation
 from development.municipal_intelligence_refresh.decision_hebrew.review import bound_readings, relationships
@@ -95,11 +95,23 @@ def original(manager, q):
     _, job = locate(manager, q["id"])
     doc = next((d for d in job["manifest"]["documents"] if d["doc"] == q["doc"]), None)
     require(doc, "Document outside this batch.")
-    with source_lock, closing(Source(doc["doc"])) as src:
+    with source_lock, closing(Source(doc["doc"], **source_options(doc))) as src:
         require(src.info["sha256"] == doc["source"]["sha256"], "Original changed.")
+        if "archive_review" in doc["source"]:
+            require(src.info == doc["source"], "Collection approval or evidence changed.")
         if q.get("page"):
             n = int(q["page"])
             require(1 <= n <= src.pages, "Page outside source.")
+            if "box" in q or "view" in q:
+                box = [int(x) for x in q.get("box", "").split(",")]
+                require(len(box) == 4 and 0 <= box[0] < box[2] <= 1000
+                        and 0 <= box[1] < box[3] <= 1000, "Invalid source region.")
+                # Evidence always renders the full page before its crops.
+                # MuPDF can sample a clipped scan differently on a cold page.
+                src.render(n, [])
+                data = src.render(n, box)
+                require(evidence.digest(data) == q.get("view"), "Source view changed.")
+                return data, "image/jpeg"
             return src.render(n, []), "image/jpeg"
         path = Path(src.info["source"])
         data = path.read_bytes()
@@ -155,6 +167,25 @@ def display_review(review):
     for ref, slots in affected.items():
         result[ref]["affects"] = sorted(slots)
     return result
+
+
+def scan_details(final):
+    # Show only retrieved pixels. Searches can contain unverified personal
+    # names and reader drafts, neither of which belongs in the Desk.
+    scan = final["scan_search"]
+    views = {}
+    for query in scan["searches"]:
+        for key, original in query["originals"].items():
+            if original["box"]:
+                views[key] = original
+    pages = scan["pages"]
+    usage = dict(reused=sum(p["via"] in ("collection", "desk", "catalogue") for p in pages),
+                 processed=sum(p["via"] == "local" for p in pages),
+                 unavailable=sum(p["via"] == "unavailable" for p in pages),
+                 incremental_api_cost=0)  # Only Collection can authorize paid OCR.
+    return dict(pages=pages, usage=usage, searches=len(scan["searches"]),
+                requested=sum(q["requested"] for q in scan["searches"]),
+                misses=sum(not q["matches"] for q in scan["searches"]), views=views)
 
 
 def explain(final):
@@ -320,10 +351,12 @@ def document(root, job, d, rows):
         arm = data["arms"][name] = dict(initial={} if final.get("stages") else saved["initial"])
         arm["final"] = {k: final.get(k) for k in (
             "status", "records", "meeting", "review", "issues", "blocked", "failure", "stages",
-            "investigations", "no_decision", "verification_only")}
+            "investigations", "no_decision", "verification_only", "source_review")}
         arm["final"]["source_coverage"] = [
             {k: c[k] for k in ("status", "reason", "questions", "proof")} for c in final.get("source_coverage", [])]
         arm["final"]["review"] = display_review(arm["final"]["review"])
+        if final.get("scan_search"):
+            arm["final"]["scan_search"] = scan_details(final)
         explain(arm["final"])
         if not final.get("stages") and final.get("records"):
             arm["final"]["records"] = [dict(record) for record in final["records"]]

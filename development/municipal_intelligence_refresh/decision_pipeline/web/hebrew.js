@@ -43,10 +43,14 @@ window.hebrewDesk = (() => {
       : ''
   function preview(s, p) {
     return `<div class="modelSummary"><b>GPT-6.2 Sol · Low · Standard</b><p>${hint(s.mode)}</p>
+      <small>Scans use local OCR for search when available. Reviewers receive the original pages and selected enlargements.</small>
+      ${p.sourceReviews ? '<p>Hebrew source review · ' + num(p.sourceReviews) +
+        (p.sourceReviews === 1 ? ' Collection original requires' : ' Collection originals require') +
+        ' an independent issuer and date check before extraction.</p>' : ''}
       ${
         p.minimum
           ? `<strong>Estimated API spend ${usd(p.estimateNano)} · Limit ${usd(s.budget * 1000)}</strong>
-      <small>Planning scenario of three requests per page group, 20k input and 8k output tokens each. Additional checks may cost more. Maximum $1 per request.</small>
+      <small>Estimate includes three requests per page group and one per required source review, at 20k input and 8k output tokens each. Additional checks may cost more. Maximum $1 per request.</small>
       ${p.estimateNano > s.budget * 1000 ? '<p class="notice">The estimate exceeds the limit. The batch may stop early.</p>' : ''}`
           : ''
       }
@@ -78,19 +82,25 @@ window.hebrewDesk = (() => {
       ? `${usd(r.costs.api.receipts)} spent · ${usd(r.costs.api.reserved)} reserved · ${usd(r.budget * 1000)} limit`
       : ''
   const title = (r, modes) => (r.id === 'pilot' ? 'Saved Hebrew pilot' : modes[r.mode])
+  const readable = (r) => ['hebrew_api', 'hebrew_direct'].includes(r.mode) && ['finished', 'review'].includes(r.state)
   function history(runs, modes) {
-    return (
-      `<div class="panelHead"><h2>Hebrew candidates</h2><small>Separate from the decision register</small></div>` +
-      runs
-        .map(
-          (r) => `<article class="runCard">
-        <div><h3>${esc(title(r, modes))}</h3><small>${esc(r.cities.join(' · '))}</small></div>
-        <div>${badge(r.state)}<small>${progress(r)}${r.budget ? ' · ' + usd(r.costs.api.receipts) + ' API' : ''}</small>
+    const current = runs.filter(r => r.id !== 'pilot')
+    const card = (r) => {
+      const city = esc(r.cities.join(' · '))
+      const mode = esc(title(r, modes))
+      const count = r.counts?.[r.mode === 'hebrew_api' ? 'api' : 'direct']
+      const result = readable(r) && count != null
+        ? (count ? num(count) + (count === 1 ? ' saved item' : ' saved items') : 'No saved decisions')
+        : progress(r)
+      return `<article class="runCard">
+        <div><h3>${r.id === 'pilot' ? mode : city}</h3><small>${r.id === 'pilot' ? city : mode}</small></div>
+        <div>${badge(r.state)}<small>${result}${r.total === 1 && r.current ? ' · ' + he(r.current) : ''}</small>
         ${r.note ? '<small>' + esc(r.note) + '</small>' : ''}</div>
-        <div class="runButtons">${link(r, 'View results ' + icon('right'))}${link(r, 'Activity', 'activity')}</div></article>`,
-        )
-        .join('')
-    )
+        <div class="runButtons">${link(r, 'View results ' + icon('right'))}${link(r, 'Costs and activity', 'activity')}</div></article>`
+    }
+    const pilot = runs.filter(r => r.id === 'pilot').map(card).join('')
+    return `<div class="panelHead"><h2>Extraction results</h2><small>Separate from the decision register</small></div>` +
+      current.map(card).join('') + (current.length ? fold('Earlier comparison · Saved Hebrew pilot', pilot) : pilot)
   }
   function work(runs, modes) {
     const current = runs.filter((r) => [...active, 'paused'].includes(r.state))
@@ -130,12 +140,15 @@ window.hebrewDesk = (() => {
   const he = (v) => `<bdi lang="he" dir="rtl">${esc(v)}</bdi>`
   const value = (v) => (/[א-ת]/.test(String(v)) ? he(v) : `<bdi dir="ltr">${esc(v)}</bdi>`)
   const text = (v) => (v ? `<p lang="he" dir="rtl">${esc(v)}</p>` : '')
-  const original = (doc, page) =>
+  const original = (doc, page, region) =>
     '/api/candidate-source?' +
-    new URLSearchParams({ id: batch.id, doc: doc.doc, ...(page ? { page } : {}) })
+    new URLSearchParams({ id: batch.id, doc: doc.doc, ...(page ? { page } : {}), ...region })
+  const detail = (v, label) => v?.box?.length
+    ? `<button class="textButton" data-h-box="${esc(v.box.join(','))}" data-h-view="${esc(v.sha256)}" data-h-page="${Number(v.page)}">${esc(label)}</button>`
+    : ''
   const cite = (p) =>
     p?.page
-      ? `<button class="textButton" data-page="${Number(p.page)}">${icon('file')} Page ${num(p.page)}</button>`
+      ? `<button class="textButton" data-page="${Number(p.page)}">${icon('file')} Page ${num(p.page)}</button>${detail(p.view, 'Enlarge')}`
       : ''
   const proofs = (ps) =>
     (Array.isArray(ps) ? ps : [ps])
@@ -205,15 +218,15 @@ window.hebrewDesk = (() => {
         proofs(f.support.citations.map(n => quotes?.[n - 1]).filter(Boolean))) : ''}
       ${details.map(([k, v]) => `<small>${esc(prettify(k))} · <bdi dir="auto">${esc(typeof v === 'boolean' ? (v ? 'Yes' : 'No') : v)}</bdi></small>`).join('')}</div>`
   }
-  function item(i) {
+  function item(i, summaryShown = false) {
     if (!i) return ''
-    return `<div class="hAnswer" data-h-identifier="${esc(i.ref || '')}">${text(i.summary || i.operative)}
-      ${i.operative && i.summary !== i.operative ? text(i.operative) : ''}
-      <small>${he(i.authority)} · ${esc(prettify(i.type))} · ${esc(prettify(i.date_role))} ${esc(i.day || i.action_date?.value || '')} ${i.ref ? ' · ' + value(i.ref) : ''}</small>
+    return `<div class="hAnswer" data-h-identifier="${esc(i.ref || '')}">${summaryShown ? '' : text(i.summary || i.operative)}
+      ${i.operative && i.summary && i.summary !== i.operative ? text(i.operative) : ''}
+      <small>${he(i.authority)} · ${esc(prettify(i.type))} · ${esc(prettify(i.date_role))} ${esc(i.day || i.action_date?.value || (i.id ? 'date unconfirmed' : ''))} ${i.ref ? ' · ' + value(i.ref) : ''}</small>
       ${i.depends_on?.length ? '<small>Depends on items ' + i.depends_on.map(num).join(', ') + '</small>' : ''}
       ${i.presence ? '<small>' + Object.entries(i.presence).map(([k,v]) => esc(prettify(k)) + ' · ' + esc(prettify(v))).join(' / ') + '</small>' : ''}
-      ${text(i.reason)}${i.gaps?.length ? '<small>Missing or uncertain details</small>' + list(i.gaps) : ''}
-      ${text(i.uncertainty)}${i.scope_note ? '<small>Source clarification</small>' + text(i.scope_note) : ''}${text(i.question)}
+      ${text(i.reason)}${!summaryShown && i.gaps?.length ? '<small>Missing or uncertain details</small>' + list(i.gaps) : ''}
+      ${summaryShown ? '' : text(i.uncertainty)}${i.scope_note ? '<small>Source clarification</small>' + text(i.scope_note) : ''}${text(i.question)}
       ${(i.background || []).map((v) => text(v.value) + proofs(v.proof)).join('')}
       ${(i.facts || []).map((f) => fact(f, i.proof, i.sign_warnings)).join('')}
       ${i.calculations?.length ? fold('Arithmetic checks', i.calculations.map(eq => {
@@ -251,11 +264,11 @@ window.hebrewDesk = (() => {
       first = a?.value
     const subject = f || (row.adjudication?.choose === 'b' && b?.value) || first || b?.value || {}
     const title = subject.title || subject.subject || subject.name || subject.issuer
-    const verdict = row.unsupported ? 'Unsupported claim' :
+    const verdict = row.redundant ? 'Extra heading removed' : row.unsupported ? 'Unsupported claim' :
       row.result === 'unable_to_judge' ? 'Needs review' :
       row.result === 'validation_incomplete' ? 'Validation incomplete' :
       blocked ? 'Rejected / held' : prettify(row.result)
-    const unit = k.replace(/^items:/, 'Decision ').replace(':', ' ')
+    const unit = k.replace(/^items:/, blocked && readable(batch) ? 'Item ' : 'Decision ').replace(':', ' ')
     const heading = `${subject.kind === 'context' ? 'Supporting document' : esc(prettify(unit))} · ${esc(verdict)}`
     const changed =
       f && first
@@ -267,7 +280,7 @@ window.hebrewDesk = (() => {
     return fold(
       heading + (title ? ' · ' + he(title) : ''),
       (blocked && k.startsWith('items:') ? '<small>Withheld from verified decisions</small>' : '') +
-        text(blocked || row.reason) +
+        (blocked ? '<p dir="auto">' + esc(blocked) + '</p>' : text(row.reason)) +
         (row.affects?.length ? '<small>Affects decisions · ' +
           row.affects.map(s => esc(s.split(':')[1])).join(', ') + '</small>' : '') +
         fold('Quotations to check (' + quotations.length + ')', quotations.map(q =>
@@ -294,7 +307,7 @@ window.hebrewDesk = (() => {
         (f ? fold('Verified answer', side(f)) : ''),
     )
   }
-  function heldReviews(holds, blocked) {
+  function heldReviews(holds, blocked, showSubjects = false) {
     const decisions = holds.filter(([key]) => key.startsWith('items:'))
     const related = new Map()
     let other = ''
@@ -323,8 +336,9 @@ window.hebrewDesk = (() => {
         related.set(id, (related.get(id) || '') + detail)
       }
     }
-    return fold('Rejected or held decisions (' + decisions.length + ')', decisions.map(([key, row]) =>
-      '<div data-h-held="' + esc(key) + '">' + review(key, row, blocked[key], related.get(key)) + '</div>').join('')) +
+    const items = decisions.map(([key, row]) =>
+      '<div data-h-held="' + esc(key) + '">' + review(key, row, blocked[key], related.get(key)) + '</div>').join('')
+    return (showSubjects ? items : fold('Rejected or held decisions (' + decisions.length + ')', items)) +
       fold(decisions.length ? 'Other review issues' : 'Rejected or held entries', other)
   }
   function rate(n) {
@@ -497,22 +511,78 @@ window.hebrewDesk = (() => {
       fold('No recorded decision (' + num(final.no_decision?.length || 0) + ')', absent) + '</div>'
   }
   function stageProgress(final) {
-    const names = {initial:'Reading document', independent:'Independent review', adjudication:'Resolving findings'}
+    const names = {source_review:'Hebrew source review', initial:'Reading document', independent:'Independent review', adjudication:'Resolving findings'}
     if (!final.stages) return ''
     return '<div class="hDiagnosis">' +
       (final.verification_only ? '<strong>Offline check · Scripted responses and usage</strong>' : '') +
       Object.entries(final.stages).map(([role, r]) =>
       '<small><strong>' + names[role] + '</strong> · ' + (r.complete ? 'Complete' : 'Incomplete') +
-      ' · ' + num(r.pages) + ' pages · ' + num(r.findings) + (role === 'adjudication' ? ' rulings' : ' findings') +
+      ' · ' + num(r.pages) + (r.pages === 1 ? ' page · ' : ' pages · ') +
+      num(r.findings) + (role === 'adjudication' ? ' ruling' : ' finding') + (r.findings === 1 ? '' : 's') +
       ' · ' + num(r.requests) + (r.requests === 1 ? ' completed request' : ' completed requests') + '</small>').join('') +
       (final.status?.startsWith('validation_') ? '<small>Provisional findings remain private until review finishes.</small>' : '') + '</div>'
   }
   function savedOutcomes(records) {
-    if (!records.length) return ''
-    const totals = new Map()
-    for (const {type} of records) totals.set(type, (totals.get(type) || 0) + 1)
-    const groups = Array.from(totals, ([type, n]) => num(n) + ' ' + esc(prettify(type || 'unspecified').toLowerCase()))
-    return '<small data-h-tally>Saved outcomes · ' + groups.join(' · ') + '</small>'
+    return records.length ? '<small data-h-tally>Saved outcomes · ' + outcomeSummary(records) + '</small>' : ''
+  }
+  function sourceReview(check) {
+    if (!check) return ''
+    const date = check.date
+    return fold('Collection source · ' + (check.confirmed ? 'Confirmed' : 'Needs review') +
+      (date ? ' · ' + (date.role === 'meeting' ? 'Meeting' : 'Issued') + ' <time>' + esc(date.value) + '</time>' : ''),
+      text(check.issuer) + text(check.reason) + proofs(date?.proof) +
+      (check.confirmed ? '' : '<p>Extraction skipped for this original. Check its issuer and date in Collection Desk.</p>'),
+      !check.confirmed)
+  }
+  function scanHistory(scan) {
+    if (!scan) return ''
+    const sources = {collection:'Collection Desk', desk:'Saved OCR', local:'Local OCR', catalogue:'Catalogue', unavailable:'Search unavailable'}
+    const rows = scan.pages.map(p => `<small>Page ${num(p.page)} · ${sources[p.via]} · ${num(p.lines)} searchable lines</small>`).join('')
+    const views = Object.values(scan.views)
+    const usage = scan.usage
+    const summary = usage && rows ? `<small>OCR pages · ${num(usage.reused)} reused · ${num(usage.processed)} newly processed · ${num(usage.unavailable)} unavailable · Additional OCR API cost $${usage.incremental_api_cost.toFixed(2)}</small>` : ''
+    return summary + fold('Scan evidence', '<p>OCR locates passages. Only the original can support a decision.</p>' +
+      (rows || '<small>Scan search unavailable. Review used original pages.</small>') +
+      `<small>Requested searches ${num(scan.requested)} · Automatic lookups ${num(scan.searches - scan.requested)} · No match ${num(scan.misses)}</small>` +
+      (views.length ? '<div class="hScanLinks">' +
+        views.map((v, i) => detail(v, 'Page ' + num(v.page) + ' · Detail ' + num(i + 1))).join('') + '</div>' : ''))
+  }
+  function pageLinks(proof) {
+    const pages = new Set((proof || []).map(p => p.page).filter(Boolean))
+    return [...pages].sort((a,b) => a - b).map(page => cite({page})).join('')
+  }
+  function outcomeSummary(records) {
+    const nouns = {approved:'approval', discussed:'discussion', reported:'report', rejected:'rejection',
+      recommended:'recommendation', referred:'referral', deferred:'deferral'}
+    const counts = new Map()
+    for (const {type} of records) counts.set(type, (counts.get(type) || 0) + 1)
+    return [...counts].map(([type, n]) => {
+      const noun = nouns[type]
+      return num(n) + ' ' + (noun ? noun + (n === 1 ? '' : 's') : esc(prettify(type || 'unspecified').toLowerCase()))
+    }).join(' · ')
+  }
+  function decisionCard(i, review, simple = false) {
+    const row = review?.[i.id?.split('/').pop()]
+    const proof = (i.proof || []).map(p => ({...p}))
+    for (const site of Object.values(row?.locations || {})) {
+      const p = proof[site.index - 1]
+      if (p?.page === site.page && site.view?.box?.length) p.view = site.view
+    }
+    const views = (row?.adjudication?.locations || []).map(s => detail(s.view, 'Checked detail · Page ' + s.page)).join(' ')
+    if (simple) {
+      const outcome = {discussed:'Discussion', reported:'Report'}[i.type] || prettify(i.type || 'unspecified')
+      const risk = text(i.uncertainty) + list(i.gaps) +
+        (i.sign_warnings?.length ? '<p>Check the amount sign in the original before use.</p>' : '')
+      return `<article class="hOutcome">
+        <div class="hOutcomeTop">${pill(outcome, i.type === 'approved' ? 'ok' : 'blue')}
+          <div class="runButtons">${pageLinks(proof)}</div></div>
+        <h3 lang="he" dir="rtl">${esc(i.title || i.subject)}</h3>
+        ${text(i.summary || i.operative)}
+        ${risk ? '<div class="hBlocker"><strong>Check before use</strong>' + risk + '</div>' : ''}
+        ${fold('Details and evidence', item({...i, proof}, true) + views)}
+      </article>`
+    }
+    return fold(he(i.title || i.subject), item({...i, proof}) + views)
   }
   function arm(k, value, doc) {
     const { initial, final } = value,
@@ -527,22 +597,16 @@ window.hebrewDesk = (() => {
         .filter((s) => v[s]?.error)
         .map((s) => '<small>' + esc(prettify(key)) + ' · ' + prettify(s) + '</small>' + text(v[s].error)),
     )
-    return `<section class="hArm"><div class="spread"><h3>${names[k]}</h3>${badge(final.status)}</div>
-      <small>${service(k, doc.costs[k])} · ${duration(doc.costs[k].elapsed)} · ${num(records.length)} admitted by extraction</small>
-      ${savedOutcomes(records)}
-      ${observations(doc.measurements?.[k])}
-      ${grade(doc.scores?.[k], doc.measurements?.[k]?.initial.reference_kind)}
-      ${stageProgress(final)}
+    const checks = `${stageProgress(final)}
+      ${sourceReview(final.source_review)}
+      ${scanHistory(final.scan_search)}
       ${diagnosis(final)}
-      ${submissionChecks(final.failed_checks)}
-      ${final.failure ? '<div class="notice">' + esc(final.failure) + '</div>' : ''}
-      ${final.meeting?.kind === 'context' ? fold('Supporting document details', reading({meeting:final.meeting}),true) :
-        records.length ? records.map((i) => fold(he(i.title || i.subject), item(i))).join('') : '<p>No verified decisions</p>'}
-      ${heldReviews(holds, blocked)}
-      ${fold('Source coverage and limitations', (final.source_coverage || []).map(c =>
+      ${submissionChecks(final.failed_checks)}`
+    const failure = final.failure ? '<div class="notice">' + esc(final.failure) + '</div>' : ''
+    const coverage = fold('Source coverage and limitations', (final.source_coverage || []).map(c =>
         '<small>' + esc(prettify(c.status)) + '</small>' + list(c.questions) +
-        fold('Original AI review note', text(c.reason)) + proofs(c.proof)).join(''))}
-      ${fold('Validation details', list(final.issues))}
+        fold('Original AI review note', text(c.reason)) + proofs(c.proof)).join(''))
+    const history = `${fold('Validation details', list(final.issues))}
       ${fold('Validation failures (' + failures.length + ')', failures.join(''))}
       ${investigationHistory(final.investigations)}
       ${fold((final.investigations?.initial?.first_checked_revision ?
@@ -555,7 +619,50 @@ window.hebrewDesk = (() => {
           .map(([key, v]) => review(key, v))
           .join(''),
         false, true,
-      )}
+      )}`
+    const meeting = final.meeting
+    const context = meeting?.kind === 'context'
+    if (readable(batch) && !doc.blind) {
+      const documentDates = [...new Set((meeting?.dates || []).filter(d => d.role === 'document').map(d => d.value))]
+      const date = meeting?.date ? 'Meeting ' + meeting.date :
+        documentDates.length === 1 ? (context ? 'Issued ' : 'Document date ') + documentDates[0] : ''
+      const held = holds.filter(([key]) => key.startsWith('items:')).length
+      const needsReview = holds.length || !['complete', 'context'].includes(final.status)
+      const reviewLabel = held ? num(held) + (held === 1 ? ' item needs review' : ' items need review') : 'Needs review'
+      const outcome = records.length ? outcomeSummary(records) : needsReview ? reviewLabel :
+        context ? 'Background document' : 'No decisions recorded'
+      return `<section class="hArm hReader">
+        <div class="hDocHead"><div>
+          <h2>${esc(doc.city)} · <span data-h-tally class="${needsReview && !records.length ? 'hPending' : ''}">${outcome}</span></h2>
+          <small>${date ? esc(date) + ' · ' : ''}${he(doc.title)}</small>
+        </div><a href="${original(doc)}" target="_blank" rel="noopener">Open original ${icon('open')}</a></div>
+        ${needsReview && records.length ? '<div class="notice">' + reviewLabel + ' · See below the saved results.</div>' : ''}
+        ${failure}
+        ${final.verification_only ? '<div class="notice">Offline check only</div>' : ''}
+        ${final.source_review?.confirmed === false ? sourceReview(final.source_review) : ''}
+        ${meeting?.uncertainty ? '<div class="hBlocker">' + text(meeting.uncertainty) + '</div>' : ''}
+        ${context ? `<article class="hOutcome">
+          <div class="hOutcomeTop"><strong>No meeting decision</strong><div class="runButtons">${pageLinks(meeting.proof)}</div></div>
+          ${text(meeting.reason)}${fold('Document details and evidence', reading({meeting}))}</article>` : ''}
+        ${records.map(i => decisionCard(i, final.review, true)).join('')}
+        ${held ? '<p class="hPending">Withheld from results. Open an item to see why.</p>' : ''}
+        ${heldReviews(holds, blocked, true)}
+        ${coverage}
+        ${fold('Review and processing details', `<small>${names[k]} · ${esc(doc.doc)} · ${service(k, doc.costs[k])} · ${duration(doc.costs[k].elapsed)}</small>` +
+          checks + history, false, true)}
+        <small class="hFootnote">AI review only · Saved separately from the decision register</small>
+      </section>`
+    }
+    return `<section class="hArm"><div class="spread"><h3>${names[k]}</h3>${badge(final.status)}</div>
+      <small>${service(k, doc.costs[k])} · ${duration(doc.costs[k].elapsed)} · ${num(records.length)} admitted by extraction</small>
+      ${savedOutcomes(records)}
+      ${observations(doc.measurements?.[k])}
+      ${grade(doc.scores?.[k], doc.measurements?.[k]?.initial.reference_kind)}
+      ${checks}${failure}
+      ${context ? fold('Supporting document details', reading({meeting}),true) :
+        records.length ? records.map((i) => decisionCard(i, final.review)).join('') : '<p>No verified decisions</p>'}
+      ${heldReviews(holds, blocked)}
+      ${coverage}${history}
     </section>`
   }
   function documentView(doc) {
@@ -578,6 +685,11 @@ window.hebrewDesk = (() => {
         (i) => '<strong>' + esc(prettify(i.phase)) + ' review' + (i.field ? ' · ' + esc(prettify(i.field)) : '') + '</strong>' + text(i.reason) + proofs(i.proof),
       )
       .join('')
+    if (readable(batch) && !doc.blind && Object.keys(doc.arms).length === 1) {
+      const [k, v] = Object.entries(doc.arms)[0]
+      return (doc.warning ? '<p class="notice">' + esc(doc.warning) + '</p>' : '') +
+        fold('Unresolved judgments (' + doc.issues.length + ')', issues) + arm(k, v, doc)
+    }
     return `<div class="hDocHead"><div><strong>${esc(doc.city)}</strong> · ${he(doc.title)}
       <small>${esc(doc.doc)} · ${doc.pages} physical page${doc.pages === 1 ? '' : 's'}</small></div>
       <div class="runButtons">${badge(doc.status)}${cite({ page: 1 })}
@@ -633,7 +745,8 @@ window.hebrewDesk = (() => {
       .join('')
     $('#hSelected').innerHTML = selected
       ? esc(selected.city) + ' · ' + he(selected.title) + ' · ' + esc(label(selected.status)) : 'No matching documents'
-    $('#hMatches').textContent = rows.length + ' of ' + batch.total + ' documents'
+    const single = readable(batch) && batch.total === 1
+    $('#hMatches').textContent = single ? '' : rows.length + ' of ' + batch.total + ' documents'
     $('#hContent').innerHTML = selected
       ? documentView(selected)
       : '<p class="nothing">No matching decisions or documents</p>'
@@ -641,8 +754,18 @@ window.hebrewDesk = (() => {
       for (const fact of $$('#hContent [data-h-amount]')) {
         if (fact.dataset.hAmount === amount && !fact.closest('.hHistory')) fact.classList.add('hMatch')
       }
+      const cards = $$('#hContent .hOutcome')
+      const matched = cards.filter(card => amount === null ? matches(card.textContent) :
+        card.querySelector('.hMatch') || [...card.querySelectorAll('[data-h-identifier]')].some(n => matches(n.dataset.hIdentifier)))
+      if (matched.length && matched.length < cards.length) {
+        for (const card of cards) card.hidden = !matched.includes(card)
+        $('#hMatches').textContent = matched.length + ' of ' + cards.length + ' items shown'
+      }
       for (const el of $$('#hContent details')) {
         const arm = el.closest('.hArm')
+        if (matched.length && el.closest('.hReader > .hHistory')) continue
+        if (amount === null && el.parentElement.matches('.hOutcome') &&
+            [...el.parentElement.querySelectorAll(':scope > [lang=he]')].some(n => matches(n.textContent))) continue
         if (el.closest('.hHistory') && arm?.querySelector('.hMatch:not(.hHistory *)')) continue
         if (el.querySelector('.hMatch') || (amount === null ? matches(el.textContent) :
             [...el.querySelectorAll('[data-h-identifier]')].some(n => matches(n.dataset.hIdentifier)))) el.open = true
@@ -689,9 +812,12 @@ window.hebrewDesk = (() => {
   function render() {
     const root = $('#candidateDetail')
     const excluded = batch.documents.find((d) => d.status === 'excluded')
-    root.innerHTML = `<div class="panelHead"><div><h2>${esc(title(batch, modes))}</h2>
+    const simple = readable(batch)
+    const documents = section === 'documents'
+    const back = '<button class="textButton" data-cmd="resultsPane">All results</button>'
+    const header = `<div class="panelHead"><div><h2>${esc(title(batch, modes))}</h2>
       <small>GPT-6.2 Sol · Low · Standard · AI review only</small></div>
-      <div class="runButtons">${badge(batch.state)}<button class="textButton" data-cmd="resultsPane">All results</button></div></div>
+      <div class="runButtons">${badge(batch.state)}${back}</div></div>
       <div class="hSummary"><div class="spread"><b>${progress(batch)} · ${batch.total - batch.attempted} not run</b>
       <small>${funds(batch)}</small></div><div class="hCosts">${costGrid()}</div>
       <small>${batch.budget ? 'API spending is estimated from receipts. ' : ''}${batch.mode === 'hebrew_pair' ? 'Standard estimates apply the same rates to both approaches. ' : ''}${batch.mode !== 'hebrew_api' ? 'Credits are estimates.' : ''}</small>
@@ -702,9 +828,17 @@ window.hebrewDesk = (() => {
           : batch.note
             ? '<div class="notice">' + esc(batch.note) + '</div>'
             : ''
-      }</div>
-      <div class="hTools"><div class="runButtons">${['documents', 'activity'].map((k) => `<button data-h-tab="${k}" aria-pressed="${section === k}">${prettify(k)}</button>`).join('')}</div>
-      ${section === 'documents' ? '<input id="hSearch" aria-label="Search Hebrew candidates" type="search" dir="auto" placeholder="Search decisions, amounts or IDs"><label class="hPicker"><span id="hSelected" aria-hidden="true"></span><select id="hDocument" aria-label="Candidate document" dir="auto"></select></label><small id="hMatches"></small>' : ''}</div>
+      }</div>`
+    const compact = simple && documents
+    const alerts = (batch.note ? '<div class="notice">' + esc(batch.note) + '</div>' : '') +
+      (Object.values(batch.costs).some(c => c.reserved || c.unknown) ? '<div class="notice">Check outstanding usage in Costs and activity.</div>' : '')
+    const tabs = simple ? (documents ? back + '<button data-h-tab="activity">Costs and activity</button>' :
+      '<button data-h-tab="documents">Back to results</button>') :
+      ['documents', 'activity'].map(k => `<button data-h-tab="${k}" aria-pressed="${section === k}">${prettify(k)}</button>`).join('')
+    root.innerHTML = `${compact ? alerts : header}
+      <div class="hTools${simple ? ' hSimpleTools' : ''}"><div class="runButtons">${tabs}</div>
+      ${documents ? `<input id="hSearch" aria-label="Search decisions, amounts or IDs" type="search" dir="auto" placeholder="Search decisions, amounts or IDs">
+        <label class="hPicker" ${simple && batch.total === 1 ? 'hidden' : ''}><span id="hSelected" aria-hidden="true"></span><select id="hDocument" aria-label="Candidate document" dir="auto"></select></label><small id="hMatches" aria-live="polite"></small>` : ''}</div>
       <div id="hContent"></div>`
     if (section === 'documents') {
       $('#hSearch').oninput = display
@@ -737,31 +871,49 @@ window.hebrewDesk = (() => {
     if (jump) {
       const target = [...jump.closest('.hArm').querySelectorAll('[data-h-held]')].find(n => n.dataset.hHeld === jump.dataset.hJump)
       if (target) {
-        target.closest('details').open = true
+        const group = target.closest('details')
+        if (group) group.open = true
         target.querySelector('details').open = true
         target.querySelector('summary').focus()
         target.scrollIntoView({block:'start'})
       }
       return
     }
-    const ref = e.target.closest('[data-page]')
+    const ref = e.target.closest('[data-page], [data-h-box]')
     if (!ref || !selected) return
-    const show = (n) => {
+    const show = (n, region) => {
       modal(
         'Original · Page ' + n + ' of ' + selected.pages,
         `<div class="spread"><button id="hPrev" ${n <= 1 ? 'disabled' : ''}>Previous</button>
         <a href="${original(selected)}" target="_blank" rel="noopener">Open original</a>
         <button id="hNext" ${n >= selected.pages ? 'disabled' : ''}>Next</button></div>
+        ${region ? `<div class="spread"><small>Detail from the original</small>
+        <button id="hSize" aria-controls="hDetail">Fit width</button></div>
+        <div class="hEnlargement" tabindex="0" dir="ltr"><img id="hDetail" alt="Enlarged area from page ${n}" src="${original(selected, n, region)}"></div><small>Full page</small>` : ''}
         <img id="hPage" alt="Original page ${n}" src="${original(selected, n)}">`,
         'source',
       )
       $('#hPrev').onclick = () => show(n - 1)
       $('#hNext').onclick = () => show(n + 1)
-      $('#hPage').onerror = () => {
-        $('#hPage').replaceWith('Source unavailable or changed.')
+      if (region) {
+        const image = $('#hDetail'), frame = image.parentElement
+        const center = () => {
+          frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2
+          frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2
+        }
+        image.onload = center
+        if (image.complete) center()
+        $('#hSize').onclick = () => {
+          const fit = image.classList.toggle('fit')
+          $('#hSize').textContent = fit ? 'Enlarge' : 'Fit width'
+          center()
+        }
       }
+      for (const image of [$('#hPage'), $('#hDetail')].filter(Boolean))
+        image.onerror = () => image.replaceWith('Source unavailable or changed.')
     }
-    show(Number(ref.dataset.page))
+    show(Number(ref.dataset.hPage || ref.dataset.page),
+      ref.dataset.hBox ? {box:ref.dataset.hBox, view:ref.dataset.hView} : undefined)
   }
   function leave() {
     version++

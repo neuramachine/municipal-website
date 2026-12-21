@@ -41,7 +41,7 @@ def interact(client, cwd, source, instructions, packet, schema, log, remaining):
                 for x in m["supportedReasoningEfforts"]) for m in listing), "Sol Low unavailable")
     from . import assessment
     candidate = schema in (contract.READING,contract.RULING)
-    reading = schema in (findings.READING, findings.JUDGMENT)
+    reading = schema in findings.READING_SCHEMAS
     dynamic = [] if reading else [dict(name=t["name"],type="function",description=t["description"],inputSchema=t["parameters"])
                for t in contract.tools(schema)]
     start = client.call("thread/start", dict(ephemeral=True, cwd=cwd, model=MODEL,
@@ -158,7 +158,7 @@ class Sessions:
 
     def ask(self, source, role, instructions, packet, schema):
         db, doc = self.db, source.info["document"]
-        reading = schema in (findings.READING, findings.JUDGMENT)
+        reading = schema in findings.READING_SCHEMAS
         if not reading and not instructions.endswith((contract.WORK, contract.CANDIDATE_WORK)):
             instructions += (contract.CANDIDATE_WORK if schema in (contract.READING, contract.RULING)
                              else contract.WORK)

@@ -15,6 +15,7 @@ import publisher
 from render import BlankConversion, check_conversion, manifest, render
 from store import (
     HERE,
+    live_access,
     RULES,
     STAGES,
     TYPES,
@@ -43,6 +44,12 @@ class Stale(ValueError):
 
 
 def current(db, d):
+    require(d["kind"] != "archive_context", "Archive only. Decision processing is not authorized.")
+    require(_check_original(db, d), "Archive restriction or changed permissions. Sync before processing.")
+
+
+def _check_original(db, d):
+    """Verify the physical binding even for archived material retained for audit."""
     source = Path(db.execute("select value from meta where name='corpus'").fetchone()[0])
     with closing(read_db(source)) as c:
         status = (
@@ -53,6 +60,13 @@ def current(db, d):
         r = c.execute(
             f"select sha256,source_path,municipality,{status} from documents where id=?", (d["doc"],)
         ).fetchone()
+        if r:
+            access = live_access(c, d["sha"], r[2])
+            grants = {tuple(a) for a in db.execute("""
+                select json_extract(details,'$.collection_evidence.date_basis'),
+                       json_extract(details,'$.collection_evidence.date_value')
+                from aliases where key=? and json_extract(details,'$.archive_access')='review'""", (d["key"],))}
+            authorized = access is not None and grants == access and len(grants) <= 1
     cities = json.loads(db.execute("select value from meta where name='cities'").fetchone()[0])
     if not r or tuple(r)[:3] != (d["sha"], d["path"], cities[d["city"]]):
         raise Stale("Catalogue changed. Sync before continuing.")
@@ -61,6 +75,7 @@ def current(db, d):
         raise Stale(
             "Original missing or hash mismatch. Restore matching bytes or sync the new version."
         )
+    return authorized
 
 
 def prepare(db, key, work=WORK, *, run_id=0):
@@ -247,6 +262,7 @@ def request(db, d, token, folder, info, work):
             evidence=[info["pages"][n - 1] for n in nums],
         )
     if extract:
+        current(db, d)
         segments = english(db, d)
         # No source path, region hints, earlier decisions, reviews or Hebrew in the extractor input.
         for n, t in segments.items():
@@ -340,7 +356,7 @@ def request(db, d, token, folder, info, work):
 
 def available(db, stage=None, key=None, city=None, band=None, max_pages=None, run_id=0):
     params = [run_id]
-    sql = """select d.* from docs d where active and not exists(select 1 from jobs j where j.key=d.key and j.state='open')
+    sql = """select d.* from docs d where active and d.kind is not 'archive_context' and not exists(select 1 from jobs j where j.key=d.key and j.state='open')
              and not exists(select 1 from aliases a where a.doc=d.doc and json_extract(a.details,'$.sealed'))
              and not exists(select 1 from batch_files b where b.key=d.key and b.run<>? and b.state in ('queued','running'))
              and not exists(select 1 from issues i where i.key=d.key and i.blocking and i.closed is null)"""
@@ -911,7 +927,13 @@ def audit(db, work=WORK):
     failed = []
     for d in db.execute("select * from docs where active and manifest is not null"):
         try:
-            current(db, d)
+            if d["kind"] == "archive_context":
+                require(d["stage"] == "context" and not db.execute(
+                    "select 1 from jobs where key=? and state='open'", (d["key"],)).fetchone(),
+                    "Restricted original still assigned")
+                _check_original(db, d)
+            else:
+                current(db, d)
             require(d["rules"] == RULES, "Different interpretation rules")
             info = manifest(d, work, True)
             require(len(info["pages"]) == d["physical"], "Page count changed")
@@ -1100,7 +1122,9 @@ def export(db, folder, work=WORK):
 def cli():
     parser = argparse.ArgumentParser(description="Local municipal decision workflow")
     commands = parser.add_subparsers(dest="cmd", required=True)
-    for name in ["sync", "status", "jobs", "audit"]:
+    commands.add_parser("sync").add_argument("--collection-authorities", action="store_true",
+        help="Include approved Collection Desk authorities on this and subsequent syncs")
+    for name in ["status", "jobs", "audit"]:
         commands.add_parser(name)
     for name in ["restore", "leads"]:
         commands.add_parser(name).add_argument("doc")
@@ -1143,7 +1167,7 @@ def cli():
     with connect() as db:
         cmd = args.cmd
         if cmd == "sync":
-            return sync(db)
+            return sync(db, collection_authorities=args.collection_authorities)
         require(db.execute("select 1 from syncs").fetchone(), "Run sync first")
         if cmd == "status":
             return overview(db)

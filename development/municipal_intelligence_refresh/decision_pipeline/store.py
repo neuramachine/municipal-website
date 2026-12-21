@@ -219,8 +219,8 @@ def get(db, key, active=True):
 
 
 def fingerprint(corpus):
-    # Refresh older local queues once when the cached catalogue fields change.
-    return "collection-targets-v1:" + dump(
+    # Refresh older queues once when catalogue fields or interpretation rules change.
+    return "collection-targets-v2:" + RULES + ":" + dump(
         [
             (p.stat().st_size, p.stat().st_mtime_ns) if p.exists() else None
             for p in (corpus, Path(str(corpus) + "-wal"))
@@ -377,8 +377,85 @@ def collection_inputs(path):
     return links, inventory, warning
 
 
-def sync(db, corpus=CORPUS, base=BASE, *, collection=None):
-    """Rescan the indexed municipality subset. The corpus has no reliable modified-at field."""
+def additional_authorities(src, hist, collection):
+    """Preserve historical identifiers. Admit only exact, approved registry bindings."""
+    from contextlib import closing
+
+    require(collection and collection.is_file(), "Collection authority ledger unavailable")
+    with closing(read_db(collection)) as desk:
+        registered = dict(desk.execute("select city,code from authorities"))
+    history = {r["city"]: (r["authority_code"], r["id"]) for r in hist.execute(
+        "select city,authority_code,id from cities"
+    )}
+    codes = {code for code, _ in history.values()}
+    ids = {key for _, key in history.values()}
+    extra = {}
+    for name, code, he in src.execute("""
+        select s.municipality,s.authority_code,a.registry_name_he
+        from municipal_collection_scope s join municipal_authority_catalog a
+          on a.authority_code=s.authority_code and a.municipality=s.municipality
+        where s.collection_decision='collect' order by s.authority_code"""):
+        if name in history or registered.get(name) != code or code in codes:
+            continue
+        key = f"authority-{code}"
+        require(key not in ids and key not in extra, "Municipality identifier collision")
+        extra[key] = dict(name=name, code=code, he=he or "")
+    return extra
+
+
+def archive_access(meta, marker, digest_, retrieval):
+    """Legacy rows retain their workflow. A new-format grant must be complete and consistent."""
+    evidence = meta.get("collection_evidence")
+    proof = meta.get("collection_review")
+    evidence = evidence if isinstance(evidence, dict) else {}
+    proof = proof if isinstance(proof, dict) else {}
+    managed = retrieval in ("archive_verified_passages", "archive_original_only")
+    if not (managed or str(marker).startswith("municipal_archive_")
+            or "archive_class" in evidence or "archive_policy" in proof):
+        return None
+    date_basis = evidence.get("date_basis")
+    stamp = evidence.get("date_value")
+    if (managed and marker == "municipal_archive_verified"
+            and date_basis in ("meeting","issued") and isinstance(stamp, str) and len(stamp) == 10
+            and meta.get("verified_source_dates") == {date_basis: stamp}
+            and meta.get("catalogue_year_basis") == date_basis and meta.get("issuer_relationship") == "municipal"
+            and evidence.get("policy") == proof.get("archive_policy") == "municipal-archive-1"
+            and evidence.get("archive_class") == proof.get("archive_class") == "verified"
+            and evidence.get("original_sha256") == proof.get("original_sha256") == digest_
+            and evidence.get("archive") == "approved_and_stored"
+            and evidence.get("source_review_eligible") is True and evidence.get("source_review") == "required"
+            and evidence.get("decision_extraction") is False and evidence.get("classification") == "verified"
+            and evidence.get("governing_date") == "supported"
+            and proof.get("approved_signature") and isinstance(meta.get("collection_approval"),dict)
+            and proof["approved_signature"] == meta["collection_approval"].get("signature")):
+        return "review"
+    return "context"
+
+
+def live_access(src, digest_, municipality):
+    """Check all matching originals, even when an alias has changed since sync."""
+    columns = {r[1] for r in src.execute("pragma table_info(documents)")}
+    marker = "metadata_status" if "metadata_status" in columns else "null"
+    retrieval = "retrieval_status" if "retrieval_status" in columns else "null"
+    grants = set()
+    for raw, status, text_status in src.execute(
+            f"select metadata_json,{marker},{retrieval} from documents where sha256=? and municipality=?",
+            (digest_, municipality)):
+        try:
+            meta = json.loads(raw or "{}")
+        except ValueError:
+            meta = {}
+        found = archive_access(meta if isinstance(meta,dict) else {}, status, digest_, text_status)
+        if found == "context":
+            return None
+        if found:
+            evidence = meta["collection_evidence"]
+            grants.add((evidence["date_basis"], evidence["date_value"]))
+    return grants
+
+
+def sync(db, corpus=CORPUS, base=BASE, *, collection=None, collection_authorities=False):
+    """Rescan the selected scope. Explicit expansion persists in this queue only."""
     from contextlib import closing
 
     start = fingerprint(corpus)
@@ -386,8 +463,23 @@ def sync(db, corpus=CORPUS, base=BASE, *, collection=None):
         collection = ROOT / "municipal_data/collection/state/collection.sqlite3"
     hints, inventory, warning = collection_inputs(collection)
     with closing(read_db(corpus)) as src, closing(read_db(base)) as hist:
+        src.execute("begin")
         cities = {r["city"]: r["id"] for r in hist.execute("select id,city from cities")}
         labels = {r["id"]: r["city"] for r in hist.execute("select id,city from cities")}
+        prior_scope = db.execute("select value from meta where name='collection_authorities'").fetchone()
+        expanded = collection_authorities or prior_scope is not None
+        if expanded:
+            extra = additional_authorities(src, hist, collection)
+            require(extra, "No matching additional collection authorities")
+            if prior_scope:
+                saved = json.loads(prior_scope[0])
+                for key, row in saved.items():
+                    require(extra.get(key, {}).get("name") == row["name"],
+                            "Collection authority missing or changed. Check the registry before sync.")
+                if not collection_authorities:
+                    extra = {key: extra[key] for key in saved}
+            labels.update({key: row["name"] for key, row in extra.items()})
+            cities.update({row["name"]: key for key, row in extra.items()})
         # Limit historical membership to its city AND exact bytes.
         prior = {
             (r["city"], r["sha"]): r
@@ -406,14 +498,14 @@ def sync(db, corpus=CORPUS, base=BASE, *, collection=None):
                 "select distinct document_id from supplemental_file_references where file_review='validation_not_run' and document_id not in (select document_id from source_type_details)"
             )
         }
-        src.execute("begin")
         status = (
             "retrieval_status"
             if any(r[1] == "retrieval_status" for r in src.execute("pragma table_info(documents)"))
             else "null"
         )
+        marker = "metadata_status" if any(r[1]=="metadata_status" for r in src.execute("pragma table_info(documents)")) else "null"
         rows = src.execute(
-            f"""select id,municipality,source_path,sha256,pages,text_pages,metadata_json,{status} retrieval
+            f"""select id,municipality,source_path,sha256,pages,text_pages,metadata_json,{status} retrieval,{marker} marker
                from documents where municipality in ("""
             + ",".join("?" * len(cities))
             + ") order by rowid",
@@ -451,6 +543,10 @@ def sync(db, corpus=CORPUS, base=BASE, *, collection=None):
                         "catalog_date",
                         "catalog_year_strings",
                         "source_topics",
+                        "collection_evidence",
+                        "collection_observations",
+                        "collection_topic_coverage",
+                        "collection_withheld_topics",
                         "discovery_page",
                         "source_urls",
                         "document_type",
@@ -477,6 +573,9 @@ def sync(db, corpus=CORPUS, base=BASE, *, collection=None):
                     url = ""
                 elif coverage := collection_targets.coverage(meta, *link, inventory, ROOT):
                     details["coverage"] = coverage
+                access = archive_access(meta, d['marker'], digest_, d['retrieval'])
+                if access:
+                    details['archive_access'] = access
                 yield (
                     d["id"],
                     key,
@@ -496,9 +595,13 @@ def sync(db, corpus=CORPUS, base=BASE, *, collection=None):
             db.execute("create index temp.upcoming on incoming(key)")
         with db:
             db.execute("begin immediate")
+            require(db.execute("select value from meta where name='collection_authorities'").fetchone() == prior_scope,
+                    "Municipality scope changed during sync. Run sync again.")
             first = not db.execute("select 1 from syncs limit 1").fetchone()
             stamp = now()
             db.execute("insert or replace into meta values('cities',?)", (dump(labels),))
+            if expanded:
+                db.execute("insert or replace into meta values('collection_authorities',?)", (dump(extra),))
             db.execute("insert or replace into meta values('corpus',?)", (str(corpus),))
             db.execute("insert or replace into meta values('history',?)", (str(base),))
             require(
@@ -589,6 +692,15 @@ def sync(db, corpus=CORPUS, base=BASE, *, collection=None):
             db.execute("""insert into aliases select doc,key,path,url,details from incoming where true
                 on conflict(doc) do update set key=excluded.key,path=excluded.path,url=excluded.url,details=excluded.details
                 where (aliases.key,aliases.path,aliases.url,aliases.details) is not (excluded.key,excluded.path,excluded.url,excluded.details)""")
+            # Collapse permissions by exact source, regardless of the preferred alias.
+            # A context restriction survives removal of the original alias and restart.
+            db.execute('''update docs set stage='context',kind='archive_context',
+                       summary='Archive only. Decision processing is not authorized.',updated=?
+                       where active and stage!='done' and (kind is not 'archive_context' or stage!='context')
+                       and (kind='archive_context' or key in
+                            (select key from incoming where json_extract(details,'$.archive_access')='context'))''', (stamp,))
+            db.execute('''update jobs set state='retired' where state='open' and key in
+                       (select key from docs where kind='archive_context')''')
             if first or added:
                 seed(db, hist)
             for r in db.execute(

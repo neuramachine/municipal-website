@@ -322,6 +322,32 @@ async function simulatedWork(browser) {
   await p.click('[data-action=stop]')
   await p.getByText('Stopped', { exact: true }).first().waitFor()
   assert.deepEqual(actions, ['resume', 'pause', 'stop'])
+  // Reuse the saved partial reading in a simulated single-provider batch.
+  // Outcomes must be legible without expanding the evidence or processing log.
+  const doc = job.documents[0]
+  job.state = doc.status = 'review'
+  job.note = ''
+  await p.goto(base + '?result=' + job.id + '#process')
+  const card = p.locator('.hOutcome').first()
+  await card.waitFor()
+  assert.match(await p.innerText('.hDocHead'), /1 discussion · 1 approval/)
+  assert.equal(await card.locator('h3').innerText(), sample.title)
+  assert.equal(await card.locator(':scope > p').innerText(), sample.summary)
+  assert(await card.locator('.hOutcomeTop [data-page]').first().isVisible())
+  assert.equal(await p.locator('.hHistory:visible[open], .hSummary:visible, #hDocument:visible').count(), 0)
+  await p.fill('#hSearch', 'פתיחת מקלטים')
+  assert.equal(await p.locator('.hOutcome:visible').count(), 1)
+  assert.equal(await p.locator('.hAnswer:visible').count(), 0)
+  await p.fill('#hSearch', '1250000')
+  assert.equal(await p.locator('.hOutcome .hMatch:visible').count(), 2)
+  await p.fill('#hSearch', '')
+  await card.locator(':scope > details > summary').click()
+  assert(await card.locator('.hAnswer').isVisible())
+  await p.click('[data-h-tab=activity]')
+  assert(await p.locator('.hCosts').isVisible())
+  await p.click('[data-h-tab=documents]')
+  assert.equal(await p.locator('.hOutcome:visible').count(), 2)
+  doc.status = 'failed'
   job.state = 'failed'
   job.note = 'API funds unavailable'
   job.costs.api.unknown = 1

@@ -111,25 +111,38 @@ def original_span(text, quote):
     return None
 
 
+def catalogue_record(db, document, archive_check):
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA query_only=ON")
+    db.execute("BEGIN")
+    columns = {r[1] for r in db.execute("PRAGMA table_info(documents)")}
+    marker = "metadata_status" if "metadata_status" in columns else "NULL"
+    row = db.execute(f"""SELECT id,municipality,source_path,sha256,pages,retrieval_status,
+                         metadata_json,{marker} AS marker FROM documents WHERE id=?""", (document,)).fetchone()
+    require(row and row["municipality"], "Missing catalogue record")
+    if archive_check is not None:
+        grant = archive_check(db, row)
+        require(grant, "Collection source review is not authorized")
+        return row, grant
+    require(row["retrieval_status"] in ACCESS, "Missing, restricted or unsupported catalogue record")
+    # Standalone readers cannot open a managed source via a legacy alias.
+    require(not db.execute(f"""SELECT 1 FROM documents WHERE sha256=? AND municipality=?
+        AND ({marker} GLOB 'municipal_archive_*'
+          OR retrieval_status IN ('archive_verified_passages','archive_original_only')
+          OR CASE WHEN json_valid(metadata_json) THEN
+               json_type(metadata_json,'$.collection_review.archive_policy') IS NOT NULL
+               OR json_type(metadata_json,'$.collection_evidence.archive_class') IS NOT NULL END)
+        LIMIT 1""", (row["sha256"], row["municipality"])).fetchone(),
+        "Managed archive original requires independent English review or the Desk's Hebrew source review")
+    return row, None
+
+
 class Source:
-    def __init__(self, document, catalogue=CORPUS, sources=SOURCES):
+    def __init__(self, document, catalogue=CORPUS, sources=SOURCES, *, archive_check=None):
+        self.catalogue = catalogue
+        self.archive_check = archive_check
         with closing(sqlite3.connect(catalogue.resolve().as_uri() + "?mode=ro", uri=True)) as db:
-            db.row_factory = sqlite3.Row
-            db.execute("PRAGMA query_only=ON")
-            db.execute("BEGIN")
-            row = db.execute("""SELECT id,municipality,source_path,sha256,pages,retrieval_status,
-                               metadata_json FROM documents WHERE id=?""", (document,)).fetchone()
-            require(row and row["municipality"] and row["retrieval_status"] in ACCESS,
-                    "Missing, restricted or unsupported catalogue record")
-            # The direct reader must not bypass the English review gate by opening
-            # an older alias with the same original bytes and municipality.
-            require(not db.execute("""SELECT 1 FROM documents WHERE sha256=? AND municipality=?
-                AND (retrieval_status IN ('archive_verified_passages','archive_original_only')
-                  OR CASE WHEN json_valid(metadata_json) THEN
-                       json_type(metadata_json,'$.collection_review.archive_policy') IS NOT NULL
-                       OR json_type(metadata_json,'$.collection_evidence.archive_class') IS NOT NULL END)
-                LIMIT 1""", (row["sha256"], row["municipality"])).fetchone(),
-                "Managed archive original requires independent English review")
+            row, self.archive_review = catalogue_record(db, document, archive_check)
             texts = dict(db.execute("SELECT page,raw_text FROM pages WHERE document_id=? ORDER BY page",
                                     (document,)))
         path = Path(row["source_path"]).resolve(strict=True)
@@ -153,14 +166,33 @@ class Source:
                     all(type(p) is int and 1 <= p <= self.pages for p in texts),
                     "Physical pagination conflicts with catalogue")
             self.text = {i: texts.get(i) or "" for i in range(1, self.pages + 1)}
+            # Catalogue OCR is a page locator, never a line of original text.
+            # Mixed records may also contain unmodified native pages.
+            self.scan_hints = {}
+            if row["retrieval_status"] not in ("native_text_indexed", "partial_native_text"):
+                for n, text in self.text.items():
+                    if text and ("ocr" in row["retrieval_status"] or
+                                 normal(text) != normal(self.pdf[n-1].get_text("text"))):
+                        self.scan_hints[n] = text
+                        self.text[n] = ""
             self.info = dict(document=document, municipality=row["municipality"], source=str(path),
                              sha256=row["sha256"], url=meta.get("source_url") or meta.get("url"),
                              retrieval=row["retrieval_status"], pages=self.pages,
                              indexed=row["pages"], renderer=pymupdf.VersionBind,
                              text_sha256=digest(encode(list(texts.items())).encode()))
+            if self.archive_review:
+                self.info["archive_review"] = self.archive_review["binding"]
         except BaseException:
             self.close()
             raise
+
+    def recheck_archive(self):
+        """Revalidate the authority for this exact in-memory original, including any new aliases."""
+        if self.archive_review:
+            with closing(sqlite3.connect(self.catalogue.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+                _, grant = catalogue_record(db, self.info["document"], self.archive_check)
+            require(grant == self.archive_review and digest(Path(self.info["source"]).read_bytes()) == self.info["sha256"],
+                    "Collection source changed during review")
 
     def close(self):
         self.pdf.close()
@@ -222,7 +254,7 @@ class Source:
 
 
 # The physical page is the unit of delivery. Line numbers only select exact spans.
-ADDRESS = re.compile(r"(?:p([1-9]\d*)\.(?:image|region([1-9]))|t([1-9]\d*):([1-9]\d*)(?:-([1-9]\d*))?)")
+ADDRESS = re.compile(r"(?:p([1-9]\d*)\.(?:image|(region[1-9]|zoom[1-9]\d{0,5}))|t([1-9]\d*):([1-9]\d*)(?:-([1-9]\d*))?)")
 MAX_PAGES = 10
 MAX_TEXT = 24000
 
@@ -266,7 +298,11 @@ class Evidence:
         for key in sorted(set(regions)):
             page, m = address(key)
             require(page in self.lines and m[2], "Unknown enlargement")
-            row, col = divmod(int(m[2])-1, 3)
+            if m[2].startswith("zoom"):
+                from .scan_search import box
+                self.image(key, page, box(source, page, int(m[2][4:])))
+                continue
+            row, col = divmod(int(m[2][-1])-1, 3)
             # Overlap adjacent cells so a row on a grid boundary stays legible.
             self.image(key, page, [max(0, col*333-45), max(0, row*333-45),
                                    min(1000, (col+1)*333+45), min(1000, (row+1)*333+45)])
