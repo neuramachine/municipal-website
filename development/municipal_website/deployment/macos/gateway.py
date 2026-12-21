@@ -5,6 +5,8 @@ from hashlib import sha256
 from hmac import compare_digest
 from html import escape, unescape
 import site_activity
+import operation_log
+from uuid import uuid4
 from resident_catalog import SOURCE_RESPONSE_TYPES
 from reader_public import ReaderPages
 from reader_sources import ReaderSources, POLICY as TEXT_POLICY
@@ -141,6 +143,8 @@ class Gateway(ThreadingHTTPServer):
         self.snapshot = snapshot
         self.accounts = None
         self.public_activity = None
+        self.operations = None
+        self.public_log = False
         self.questions = site_activity.QuestionCatalog(CITY, resources)
         presentation = json.loads(resources.get('/api/presentation', b'{}'))
         self.records = {row['id'] for row in presentation.get('episodes', [])
@@ -304,8 +308,81 @@ class Proxy(BaseHTTPRequestHandler):
         if self.command != 'HEAD':
             self.wfile.write(body)
 
+    def send_response_only(self, code, message=None):
+        self.response_code = code
+        super().send_response_only(code,message)
+
     def do_GET(self):
-        self.forward()
+        self.diagnostics = None
+        self.diagnostic_steps = []
+        self.outcome = ''
+        self.response_code = 0
+        self.replay = False
+        self.trace = uuid4().hex
+        started = monotonic()
+        try:
+            self.forward()
+        except (BrokenPipeError,ConnectionResetError):
+            self.outcome = 'disconnected'
+            raise
+        except Exception:
+            self.outcome = 'exception'
+            raise
+        finally:
+            if self.diagnostics and not self.replay:
+                try:
+                    self.record_operation(round((monotonic()-started)*1000))
+                except Exception:
+                    # Log storage is optional. Preserve the original response or exception.
+                    self.diagnostics.dropped += 1
+
+    def record_operation(self, elapsed):
+        code = self.response_code
+        event = self.outcome or ('http_'+str(code) if code>=400 else 'ok' if code else 'interrupted')
+        failed = code>=500 or event in ('timed_out','failed','unavailable','model_unavailable','exception','interrupted')
+        level = 'error' if failed else 'warning' if code>=400 or event in (
+            'busy','google_failed','disconnected') else 'info'
+        route = self.route
+        # Startup probes and module refreshes fetch the same page on several ports.
+        # Only a top-level browser navigation is a successful Reader page load.
+        if level=='info' and route==PAGE and (self.command!='GET' or
+                self.headers.get('Sec-Fetch-Dest')!='document'):
+            return
+        service = 'Gateway'
+        if route.startswith('/_account/desk/'):
+            service = 'OpenAI' if self.diagnostic_steps else 'Enrichment'
+        elif route.startswith('/_account/'):
+            service = 'Google' if 'google' in route else 'Account'
+        elif route in POST:
+            service = 'Ollama' if event=='model_unavailable' else 'Search'
+        elif route in MAP_ROUTES:
+            service = 'Map'
+        elif route in PAGES:
+            service = 'Reader'
+        # The private origin reports phases on this request, never as a second event.
+        # Choose the provider's own error when a wrapper re-raises it.
+        for step in sorted(self.diagnostic_steps,key=lambda s: s['phase'] not in (
+                'ollama_chat','verifier_chat','ollama_embedding','GovMap','Planning','Land','Archive','Census','OpenAI')):
+            phase = step['phase']
+            if phase in ('ollama_chat','verifier_chat','ollama_embedding'):
+                service = 'Ollama'
+            if step.get('error'):
+                if phase in ('GovMap','Planning','Land','Archive','Census','OpenAI'):
+                    service = phase
+                if level=='info':
+                    level = 'warning'
+                event = phase+'_'+step['error']
+                break
+        if level=='info' and route not in {'/context-api/ask',PAGE,'/_account/login','/_account/register',
+                '/_account/google/callback'} and service!='OpenAI':
+            return
+        self.diagnostics.emit(service,event,level,trace=self.trace,ms=elapsed,status=code,
+                              route=route,detail=self.diagnostic_steps)
+
+    def instrument(self, body):
+        if self.diagnostics and b'/_diagnostics/browser.js' not in body:
+            return body.replace(b'</head>', b'<script defer src="/_diagnostics/browser.js"></script></head>',1)
+        return body
 
     do_HEAD = do_GET
     do_POST = do_GET
@@ -346,6 +423,19 @@ class Proxy(BaseHTTPRequestHandler):
             if any(value != server.release_pin for value in supplied):
                 # Reject stale data and writes before account or quota operations.
                 return self.reply(409)
+        if (server.operations and server.ready and
+                public_origin.startswith('https://') == server.public_log):
+            if path in (operation_log.REPORT,operation_log.SCRIPT):
+                return server.operations.browser(self,public_origin)
+            if path in POST | MAP_ROUTES | PAGES | ASSETS | READER_ASSETS | RESIDENT_RESOURCES.keys() or path in (
+                '/_account/login','/_account/register','/_account/google','/_account/google/callback',
+                '/_account/desk/submit','/_account/desk/collect','/_account/desk/cancel','/_account/desk/recover'):
+                self.diagnostics = server.operations
+                self.route = path
+            elif CORPUS_SOURCE.fullmatch(path) or READER_SOURCE.fullmatch(path) or path in (
+                    '/municipalities/api/source','/question-source-page') or path.startswith(NARRATIVE_SOURCE):
+                self.diagnostics = server.operations
+                self.route = 'source'
         # Public disclosures need no session, quota cookie or analytics request.
         if path in POLICY_FILES and server.accounts is not None:
             if self.command not in ('GET', 'HEAD') or self.path != path:
@@ -450,6 +540,8 @@ class Proxy(BaseHTTPRequestHandler):
         target = upstream_path + ('?' + urlencode(query, doseq=True) if query else '')
         internal_origin = f'http://{LOCAL}:{server.origin_port}'
         headers = {'Host': f'{LOCAL}:{server.origin_port}'}
+        if self.diagnostics and path in POST | MAP_ROUTES:
+            headers['X-Municipal-Trace'] = self.trace
         body = None
         if posting:
             if self.headers.get_all('Origin') != [public_origin]:
@@ -495,6 +587,7 @@ class Proxy(BaseHTTPRequestHandler):
                     except sqlite3.Error:
                         return self.reply(503)
                     if reservation.replay is not None:
+                        self.replay = True
                         return self.reply(200, reservation.replay or b'{"status":"busy","results":[]}', json_headers)
                     if reservation.denial:
                         status, reason = reservation.denial
@@ -516,6 +609,11 @@ class Proxy(BaseHTTPRequestHandler):
         except (OSError, HTTPException, ValueError):
             self.close_connection = True
         finally:
+            if path=='/context-api/ask' and not self.replay:
+                if isinstance(outcome,str) and outcome in operation_log.OUTCOMES:
+                    self.outcome = outcome
+                elif outcome is not None:
+                    self.outcome = 'failed'
             activity = self.public_activity
             if reservation and reservation.row is not None:
                 server.settle_search(reservation, attempt)
@@ -570,6 +668,8 @@ class Proxy(BaseHTTPRequestHandler):
             upstream.close()
             return failure(503)
         try:
+            if self.diagnostics:
+                self.diagnostic_steps = operation_log.steps(response.getheader('X-Municipal-Steps'))
             if not 200 <= response.status < 300:
                 return failure(response.status if response.status in (400, 403, 404, 429, 503) else 502)
             mime = response.headers.get_content_type()
@@ -632,7 +732,7 @@ class Proxy(BaseHTTPRequestHandler):
                     return self.reply(502)
                 if pages:
                     body = pages.render(body, parse_qs(urlsplit(target).query, keep_blank_values=True))
-                body = self.server.question_menu(body, self.reader_activity)
+                body = self.instrument(self.server.question_menu(body, self.reader_activity))
                 if self.server.release_pin:
                     from release_assets import page
                     body, policy = page(body, policy, self.server.release_pin)
@@ -644,6 +744,7 @@ class Proxy(BaseHTTPRequestHandler):
                 policy = response.getheader('Content-Security-Policy')
                 if mime != 'text/html' or not policy or b'</head>' not in body or b'</body>' not in body:
                     return self.reply(502)
+                body = self.instrument(body)
                 if self.server.accounts:
                     body = self.server.accounts.dashboard(body)
                 if self.public_activity:

@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import secrets
 
+import answer_timing
 import enrichment as e
 from enrichment import check, encode
 
@@ -20,11 +21,21 @@ class API:
         check(isinstance(self.key, str) and re.fullmatch(r'[!-~]{1,1024}', self.key), 'invalid API key')
 
     def send(self, path, data=None, mime='application/json'):
+        with answer_timing.span('OpenAI') as timing:
+            return self._send(path,data,mime,timing)
+
+    def _send(self,path,data,mime,timing):
+        client_id = secrets.token_hex(16)
+        if timing is not None:
+            timing['request'] = client_id
         conn = HTTPSConnection('api.openai.com', timeout=120)
         try:
             conn.request('GET' if data is None else 'POST', '/v1/'+path, data,
-                         {'Authorization':'Bearer '+self.key, 'Content-Type':mime})
+                         {'Authorization':'Bearer '+self.key, 'Content-Type':mime, 'X-Client-Request-Id':client_id})
             response = conn.getresponse()
+            if timing is not None:
+                timing['http'] = response.status
+                timing['request'] = response.getheader('x-request-id') or client_id
             check(200 <= response.status < 300, f'OpenAI HTTP {response.status} for {path}')
             return response.read()
         finally:

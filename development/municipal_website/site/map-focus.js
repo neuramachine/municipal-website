@@ -1815,6 +1815,30 @@
   function mapProvider(frame,button,city,reset,signal){
     let local=top.readerMapProvider==='local', epoch='', generation=0, timer, navigation, message, camera;
     let pending=false, changing=false, rendered=false,startedAt,activation,booting=false;
+    // Only the supervising host knows whether the selected viewer really recovered.
+    let incident, attempt;
+    const reported=new Set();
+    function diagnose(code) {
+      if (signal?.aborted || !message) return;
+      const key=epoch+':'+message.requestId;
+      const resolution=['recovered','local_fallback','unavailable','local_unavailable'].includes(code);
+      if(attempt!==key){
+        // A new layer request or viewer retry can repeat the same fault.
+        // A successful fallback still belongs to the fault that triggered it.
+        if(!resolution)incident=undefined;
+        attempt=key;
+        reported.clear();
+      }
+      const event=code==='local_unavailable'?'unavailable':code;
+      if(reported.has(event))return;
+      reported.add(event);
+      try {
+        const id=globalThis.municipalDiagnostic?.(code,incident,performance.now()-(startedAt??performance.now()));
+        incident=resolution?undefined:id;
+        // A layer can fail again after a confirmed recovery on the same view.
+        if(code==='recovered')reported.clear();
+      } catch { /* Keep fallback independent of diagnostics. */ }
+    }
     function clearDeadline(){
       clearTimeout(timer);
       activation?.disconnect();activation=null;
@@ -1841,7 +1865,8 @@
     function stop(){
       clearDeadline();clearTimeout(navigation);
     }
-    function fallback(coldTimeout){
+    function fallback(coldTimeout,reason='provider_timeout'){
+      if(!local)diagnose(reason);
       // Let GovMap preload. Replacing an iframe during navigation can
       // restore the wrong document on Back and cancel its local reads.
       const panel=frame.closest('#narrative-map[inert],#reader-home[inert],#reader-home[hidden]');
@@ -1866,6 +1891,7 @@
     // Only a deliberate choice carries over to other maps. A failed
     // background load in Nearby must not pin the decision map to local.
     button.addEventListener('click',()=>{
+      incident=attempt=undefined;
       top.readerMapProvider=local?'govmap':'local';
       switchTo(!local);
     },{signal});
@@ -1922,11 +1948,23 @@
       }
       // Reuse the confirmed camera and current selection on one fresh
       // GovMap document. A replacement has a nonempty epoch.
-      if(data.status==='directory_failed'&&!local&&!epoch){switchTo(false);return false;}
-      if(data.status==='background_failed'&&!local){fallback();return false;}
+      if(data.status==='directory_failed'&&!local){
+        diagnose('directory_failed');
+        if(!epoch){switchTo(false);return false;}
+      }
+      if(data.status==='background_failed'&&!local){fallback(undefined,'background_failed');return false;}
       if(data.status==='fallback'&&!local){
-        if(message.focus.shapes?.some(s=>s.style_key==='canopy'))return true;
-        fallback();return false;
+        if(message.focus.shapes?.some(s=>s.style_key==='canopy')){
+          diagnose('layers_partial');
+          return true;
+        }
+        fallback(undefined,data.failure==='startup'?'startup_failed':'drawing_failed');return false;
+      }
+      if(data.status==='unavailable')diagnose(local&&!incident?'local_unavailable':'unavailable');
+      if(data.status==='rendered'){
+        if(!local&&data.layer_statuses?.some(r=>['unavailable','unconfirmed'].includes(r.status)))
+          diagnose('layers_partial');
+        else if(incident)diagnose(local?'local_fallback':'recovered');
       }
       if(data.status==='rendered'||data.status==='unavailable'){
         stop();pending=false;rendered=data.status==='rendered';
@@ -1936,9 +1974,9 @@
     function move(view){
       if(changing)return;
       clearTimeout(navigation);
-      if(!local)navigation=setTimeout(()=>{camera=view;switchTo(true);},3200);
+      if(!local)navigation=setTimeout(()=>{camera=view;diagnose('provider_timeout');switchTo(true);},3200);
       try{(frame.contentWindow.localRenderer||frame.contentWindow.govmap).zoomToXY(view,'map');}
-      catch{if(!local){camera=view;switchTo(true);}}
+      catch{if(!local){camera=view;diagnose('drawing_failed');switchTo(true);}}
     }
     return {send,accept,move,retry:()=>switchTo(local),get local(){return local;}};
   }

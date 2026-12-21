@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="inspection" content="{{inspection}}">
+  <title>Logs · Municipality Guide</title>
+  <link rel="stylesheet" href="logs.css">
+  <script defer src="logs.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#5cddc0"/><path d="M5 15h5l3-8 4 14 2-6h4" fill="none" stroke="#123443" stroke-width="2.3" stroke-linejoin="round"/></svg>Municipality Guide</div>
+    <nav><a href="/_account/analytics/">Analytics</a><a href="/progress-timeline/">Reader ↗</a></nav>
+  </div></header>
+  <main class="wrap">
+    <div class="heading">
+      <div><p class="eyebrow">Administration</p><h1>Logs</h1></div>
+      <div class="actions">
+        <span id="updated" role="status"></span>
+        <button id="pause" aria-pressed="false">Pause updates</button>
+        <button id="refresh" class="primary">Refresh</button>
+      </div>
+    </div>
+    <div class="tabs" aria-label="Log views">
+      <button data-view="events" aria-pressed="true">All events</button>
+      <button data-view="incidents" aria-pressed="false">Incidents</button>
+      <button data-view="agents" aria-pressed="false">AI agents</button>
+      <button data-view="services" aria-pressed="false">Services</button>
+    </div>
+    <form id="filters">
+      <label>Source<select id="source"><option value="local">Local preview</option><option value="public">Public site</option></select></label>
+      <label>Time range<select id="days"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label>
+      <label>Service<select id="service"></select></label>
+      <label>Level<select id="level"><option value="">All levels</option><option value="error">Errors</option><option value="warning">Warnings</option><option value="info">Info</option></select></label>
+      <label class="search">Search<input type="search" id="search" maxlength="100" placeholder="Event, route or trace ID"></label>
+    </form>
+    <div id="alert" role="alert" hidden></div>
+    <div class="card">
+      <div class="totals">
+        <h2 id="title">All events</h2>
+        <span class="count error" id="errors"></span><span class="count warning" id="warnings"></span><span class="count info" id="infos"></span>
+      </div>
+      <p id="hint"></p>
+      <div id="rows"></div>
+      <div class="pages"><span id="page"></span><button id="back">Previous</button><button id="next">Next</button></div>
+    </div>
+    <p class="foot">Times shown in Israel time. Routine events are kept for 14 days and issues for 90 days, up to 50,000 events. Agent history follows its source records.</p>
+  </main>
+  <dialog id="detail" aria-labelledby="caption">
+    <div class="bar"><span class="eyebrow" id="origin"></span><button id="close" aria-label="Close details">×</button></div>
+    <h2 id="caption"></h2>
+    <div id="facts"></div>
+    <div class="actions"><button class="primary" id="copy">Copy diagnostics</button><button id="inspect">Inspect input and output</button></div>
+    <p id="notice" role="status"></p>
+    <div id="content"></div>
+  </dialog>
+</body>
+</html>

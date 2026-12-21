@@ -10,7 +10,7 @@
     let target = home + '?view=records'
     const hash = location.hash.slice(1)
     const returning = ['signed-in','google_failed'].includes(hash)
-    const intent = {mode: returning || hash === 'desk' ? hash : 'account'}
+    const intent = {mode: returning || hash === 'desk' || hash === 'logs' ? hash : 'account'}
     const setup = new URLSearchParams(hash).get('setup')
     if (setup && !returning) intent.setup = setup
     try {
@@ -21,7 +21,10 @@
           const url = new URL(saved.href)
           if (url.origin === location.origin && url.pathname === home && !url.username && !url.password) {
             target = url.href
-            intent.draft = saved.draft
+            if (saved.logs === true) {
+              intent.mode = 'logs'
+              intent.googleFailed = hash === 'google_failed'
+            } else intent.draft = saved.draft
           }
         }
       }

@@ -6,7 +6,7 @@ const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
 const source=readFileSync(require.resolve('../../municipal_website/site/map-focus.js'),'utf8');
 
-function start(hidden=false){
+function start(hidden=false,municipalDiagnostic){
   let now=0,listener,click;
   const panel={inert:hidden};
   class MutationObserver {
@@ -18,21 +18,66 @@ function start(hidden=false){
   const frame={dataset:{},closest:()=>panel.inert?panel:null,contentWindow:{
     postMessage(){},location:{replace:url=>switches.push(url)}
   }};
-  const ctx=vm.createContext({MutationObserver,top:{},location:{origin:'http://127.0.0.1'},performance:{now:()=>now},
+  const ctx=vm.createContext({MutationObserver,municipalDiagnostic,top:{},location:{origin:'http://127.0.0.1'},performance:{now:()=>now},
     setTimeout(fn,delay){timers.set(fn,now+delay);return fn;},
     clearTimeout(fn){timers.delete(fn);}
   });
   vm.runInContext(source,ctx);
   const owner=ctx.MunicipalMapFocus.mapProvider(frame,{dataset:{},addEventListener(type,fn){if(type==="click")click=fn;}},()=>null);
-  owner.send({requestId:1,focus:{camera_key:'view'}});
+  const send=requestId=>owner.send({requestId,focus:{camera_key:'view'}});
+  send(1);
   function tick(ms,status,extra={}){
     now=ms;
     for(const [fn,due] of timers)if(due<=now){timers.delete(fn);fn();}
     if(status)owner.accept({requestId:1,status,...extra});
   }
   tick(0,'starting');
-  return {tick,switches,back:()=>click(),data:frame.dataset,show(){panel.inert=false;listener?.();}};
+  return {tick,send,switches,back:()=>click(),data:frame.dataset,show(){panel.inert=false;listener?.();}};
 }
+
+test('failed diagnostics do not interfere with automatic fallback',()=>{
+  const {tick,switches}=start(false,()=>{throw new Error('offline')});
+  tick(3750);
+  assert.equal(switches.length,1);
+  assert.match(switches[0],/mode=local/);
+});
+
+test('a fallback and its cause share one incident even with repeated iframe messages',()=>{
+  const events=[];
+  const {tick}=start(false,(code,id='incident')=>{events.push([code,id]);return id;});
+  tick(200,'background_failed');
+  tick(201,'background_failed');
+  tick(310,'ready',{epoch:'1'});
+  tick(400,'rendered',{epoch:'1'});
+  tick(500,'rendered',{epoch:'1'});
+  assert.deepEqual(events,[['background_failed','incident'],['local_fallback','incident']]);
+});
+
+test('partial layers count once per request and again after a confirmed recovery',()=>{
+  const events=[];
+  const {tick,send}=start(false,(code,id=events.length+1)=>{events.push([code,id]);return id;});
+  const partial={layer_statuses:[{status:'unavailable'},{status:'unconfirmed'}]};
+  tick(10,'rendered',partial);
+  tick(20,'rendered',partial);
+  send(2);
+  tick(30,'rendered',{requestId:2,...partial});
+  tick(35,'rendered',partial); // Late result for the previous selection.
+  tick(40,'rendered',{requestId:2});
+  tick(50,'rendered',{requestId:2});
+  tick(60,'rendered',{requestId:2,...partial});
+  assert.deepEqual(events,[['layers_partial',1],['layers_partial',2],['recovered',2],['layers_partial',4]]);
+});
+
+test('a failed local fallback has one terminal error even with duplicate messages',()=>{
+  const events=[];
+  const {tick}=start(false,(code,id='fault')=>{events.push([code,id]);return id;});
+  tick(10,'fallback',{failure:'startup'});
+  tick(11,'fallback',{failure:'startup'});
+  tick(20,'ready',{epoch:'1'});
+  tick(30,'unavailable',{epoch:'1'});
+  tick(40,'unavailable',{epoch:'1'});
+  assert.deepEqual(events,[['startup_failed','fault'],['unavailable','fault']]);
+});
 
 test('a slow SDK, confirmed camera and drawing can finish in the original GovMap document',()=>{
   const {tick,switches}=start();

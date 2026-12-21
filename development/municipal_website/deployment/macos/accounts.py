@@ -9,6 +9,7 @@ from hmac import compare_digest
 from http.client import HTTPSConnection, HTTPException
 from http.cookies import CookieError, SimpleCookie
 import json
+import hmac
 import os
 from pathlib import Path
 import re
@@ -35,6 +36,7 @@ LINKS = [
     ('Collection Desk', 'http://127.0.0.1:8817'),
     ('Evidence graph', 'http://127.0.0.1:8785/?entity=plan%3A304-0540534&candidates=0'),
     ('Analytics', ROOT + 'analytics/'),
+    ('Logs', ROOT + 'logs/'),
 ]
 
 
@@ -88,6 +90,8 @@ class Accounts:
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.path = directory / 'accounts.sqlite3'
         self.desk = desk
+        self.agent_root = None
+        self._inspection_key = secrets.token_bytes(32)
         self.google_origins = None
         self.slots = BoundedSemaphore(2)
         self.client = os.getenv('MUNICIPAL_GOOGLE_CLIENT_ID')
@@ -411,6 +415,57 @@ class Accounts:
                         else:
                             self.activity.count(site, event, item)
                     return send(dict(ok=True))
+                if local and path in ('logs','logs/') and request.command=='GET' and (
+                        request.headers.get('Sec-Fetch-Dest')=='document' or
+                        (not request.headers.get('Sec-Fetch-Dest') and 'text/html' in request.headers.get('Accept',''))):
+                    # Only a browser navigation gets the account UI. Data and inspection
+                    # requests still require an existing local administrator session.
+                    if not admin or path=='logs':
+                        target = 'logs/' if admin else '#logs'
+                        return request.reply(303, headers=[('Location',ROOT+target)])
+                if path.startswith('logs/') and local:
+                    if not admin:
+                        raise Rejected('forbidden', 403 if user else 401)
+                    action = path[len('logs/'):]
+                    log = request.server.operations
+                    if not log:
+                        raise Rejected('unavailable',503)
+                    # Only an actual top-level navigation can issue an inspection
+                    # token. Map scripts cannot obtain it with a same-origin fetch.
+                    proof = hmac.digest(self._inspection_key,old.encode(),'sha256').hex()
+                    if not post and not action:
+                        token = proof if request.headers.get('Sec-Fetch-Dest')=='document' else ''
+                        body = (HERE/'logs.html').read_bytes().replace(b'{{inspection}}',token.encode())
+                        return request.reply(200,body,[('Content-Type','text/html; charset=utf-8'),
+                             ('Content-Security-Policy',POLICY),('Cross-Origin-Opener-Policy','same-origin')])
+                    if not post and action in ('logs.css','logs.js'):
+                        return asset(HERE/action)
+                    if post and action=='query':
+                        import operation_log
+                        source = data.pop('source',None)
+                        operation_log.filters(data)
+                        if source=='local':
+                            return send(dict(log.query(data),source=source))
+                        if source=='public':
+                            from production_activity import public_operations
+                            return send(public_operations(data))
+                        if source=='agents':
+                            import agent_history
+                            return send(dict(agent_history.query(self.agent_root,self.desk,data),source=source))
+                        raise Rejected('invalid_request')
+                    if post and action=='inspect':
+                        if (set(data)!={'trace'} or not isinstance(data['trace'],str) or
+                            not re.fullmatch(r'[a-zA-Z0-9_-]{1,220}',data['trace']) or
+                            not compare_digest(request.headers.get('X-Log-Inspection',''),proof)):
+                            raise Rejected('forbidden',403)
+                        import agent_history
+                        try:
+                            result = agent_history.query(self.agent_root,self.desk,{},data['trace'])
+                        except PermissionError:
+                            raise Rejected('protected',403)
+                        log.audit(user['id'],data['trace'])
+                        return send(result)
+                    raise Rejected('unknown_route',404)
                 if path.startswith('analytics/') and local:
                     if not admin:
                         raise Rejected('forbidden', 403 if user else 401)
@@ -494,6 +549,7 @@ class Accounts:
                             _, scoped, _ = access_headers(db, token, True)
                         headers.extend([*scoped, cookie(name, token, LIFETIME, secure), ('Location', target+'#signed-in')])
                     except (Rejected, KeyError, TypeError, OSError, HTTPException, ValueError):
+                        request.outcome = 'google_failed'
                         headers.append(('Location', target+'#google_failed'))
                     return request.reply(303, headers=headers)
 
@@ -506,6 +562,14 @@ class Accounts:
                 if not post and action in ('', 'style.css', 'mark.svg', 'enrichment.js', 'enrichment.css'):
                     return asset(self.desk.web / (action or 'enrichment.html'))
                 if post or action == 'status':
+                    if getattr(request,'diagnostics',None):
+                        import answer_timing
+                        import operation_log
+                        with answer_timing.request(None):
+                            try:
+                                return send(self.desk.action(action, data))
+                            finally:
+                                request.diagnostic_steps = operation_log.steps(answer_timing.summary())
                     return send(self.desk.action(action, data))
             raise Rejected('unknown_route', 404)
         except Rejected as error:

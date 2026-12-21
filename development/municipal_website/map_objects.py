@@ -1,5 +1,7 @@
 """Read official and archived GovMap features for the map details card."""
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
+import answer_timing
 from datetime import datetime, timezone
 from functools import lru_cache
 from gzip import GzipFile
@@ -139,6 +141,14 @@ def fetch_json(url, limit, *, timeout=6):
     # Bound both wire and decoded bytes; a damaged stream is an upstream error.
     archive = url.startswith(f'{ARCHIVE}/api/tables')
     request = Request(url, headers={'Accept-Encoding': 'gzip'}) if archive else url
+    provider = {'www.govmap.gov.il':'GovMap','open.govmap.gov.il':'GovMap',
+                'ags.iplan.gov.il':'Planning','apps.land.gov.il':'Land','www.over.org.il':'Archive',
+                'data.gov.il':'Census','services2.arcgis.com':'Census'}.get(urlsplit(url).hostname,'Metadata')
+    with answer_timing.span(provider):
+        return _fetch_json(request,limit,timeout,archive)
+
+
+def _fetch_json(request,limit,timeout,archive):
     with urlopen(request, timeout=timeout) as response:
         data = response.read(limit + 1)
         if archive and response.headers.get('Content-Encoding', '').lower() == 'gzip' and len(data) <= limit:
@@ -297,7 +307,7 @@ def archive_snapshot(dataset_id):
     # The complete reserve, stop and road layers are 14–16 MB uncompressed.
     large = (NATURE_LAYERS['216477'],TRANSPORT_LAYERS['20'][0],TRANSPORT_LAYERS['210506'][0])
     limit = 18_000_000 if dataset_id in large else 12_000_000
-    with urlopen(url, timeout=6) as response, GzipFile(fileobj=response) as stream:
+    with answer_timing.span('Archive'), urlopen(url, timeout=6) as response, GzipFile(fileobj=response) as stream:
         data = stream.read(limit + 1)
     if len(data) > limit:
         raise ValueError('Map layer snapshot exceeded the expected size')
@@ -567,7 +577,7 @@ def archived_circle_points(x, y, radius, ids, backup=None):
     points = []
     with ThreadPoolExecutor(max_workers=4) as pool:
         queries = {
-            layer_id: pool.submit(_circle_features, layer_id, tables[layer_id], bbox)
+            layer_id: pool.submit(copy_context().run, _circle_features, layer_id, tables[layer_id], bbox)
             for layer_id in ids if layer_id in tables and layer_id not in cached
         }
         for layer_id, future in queries.items():
@@ -995,7 +1005,8 @@ def read_tenders(ids, x, y):
     layers = [key for key in TENDER_LAYERS if key in ids]
     # Independent publication dates mean one archive may lag the other.
     with ThreadPoolExecutor(max_workers=2) as pool:
-        data = dict(zip(layers, pool.map(lambda layer: tender_at(layer, pin), layers)))
+        jobs = {layer: pool.submit(copy_context().run, tender_at, layer, pin) for layer in layers}
+        data = {layer: job.result() for layer, job in jobs.items()}
     if len(layers) == 2:
         bounds, areas = data['362']['items'], data['363']['items']
         if (len(bounds) == len(areas) == 1 and bounds[0].get('url')
@@ -1192,7 +1203,7 @@ def read_archive_layers(ids, x, y, resolution, *, backup=None, status=None):
         tables = backup.tables
         cached.update(remote_ids)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        jobs = {layer: pool.submit(read_layer, tables[layer], point, radius, bbox)
+        jobs = {layer: pool.submit(copy_context().run, read_layer, tables[layer], point, radius, bbox)
                 for layer in remote_ids if layer in tables and layer not in cached}
         limited = len(jobs) + len(cached) < len(remote_ids)
         for layer, job in jobs.items():
@@ -1284,6 +1295,11 @@ def read_census(x, y):
 
 
 def planning_point(endpoint, x, y, fields, **options):
+    with answer_timing.span('Planning'):
+        return _planning_point(endpoint, x, y, fields, **options)
+
+
+def _planning_point(endpoint, x, y, fields, **options):
     url = endpoint + '?' + urlencode({
         'geometry': f'{x},{y}', 'geometryType':'esriGeometryPoint', 'inSR':2039,
         'spatialRel':'esriSpatialRelIntersects', 'where':'1=1', 'f':'json',

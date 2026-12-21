@@ -160,7 +160,8 @@ class AccountTests(unittest.TestCase):
         cookie = self.session('register',dict(self.credentials,setup=setup))
         session = self.request('session',cookie=cookie)[2]
         self.assertTrue(session['admin'])
-        self.assertEqual(len(session['links']),5)
+        self.assertEqual(len(session['links']),6)
+        self.assertIn(['Logs', '/_account/logs/'],session['links'])
         self.assertIn(['Analytics', '/_account/analytics/'],session['links'])
         self.assertNotIn('#',self.accounts.setup_link(self.origin))
         self.assertEqual(self.request('login',dict(self.credentials,setup=setup))[0],403)
@@ -409,6 +410,8 @@ class AccountTests(unittest.TestCase):
     @patch('gateway.HTTPConnection')
     def test_analytics_counts_only_final_search_outcomes(self, origin):
         self.site._answers.clear()
+        log = self.enterContext(gateway.operation_log.Operations(self.accounts.path.parent))
+        self.enterContext(patch.object(self.site,'operations',log))
         admin = self.cookies('register',dict(self.credentials,setup=self.accounts.setup_link(self.origin).split('#setup=')[1]))
         guest = self.cookies('session')
         upstream = origin.return_value.getresponse.return_value
@@ -424,7 +427,7 @@ class AccountTests(unittest.TestCase):
                 self.request(ask,question,guest)
             row = dict(source='/context-api/corpus-source/doc-'+'a'*20)
             upstream.read.return_value = json.dumps(dict(status='answered',results=[row],
-                                                         statements=[dict(reference=1)])).encode()
+                                                         statements=[dict(reference=1,text='A cited statement')])).encode()
             self.assertEqual(self.request(ask,question,guest)[2]['status'],'insufficient_evidence')
             with patch.object(self.site,'citations',{'doc-'+'a'*20:'ok'}):
                 self.assertEqual(self.request(ask,question,guest)[2]['status'],'answered')
@@ -435,6 +438,12 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(report['totals'],dict(busy=2,timed_out=1,failed=1,answered=1,
                                               insufficient_evidence=1,requests=6))
         self.assertNotIn(question['query'].encode(),self.accounts.activity.path.read_bytes())
+        log.queue.join()
+        rows = log.query({})['rows']
+        # One registration plus eight searches including admin and address. No suggestions.
+        self.assertCountEqual([r['route'] for r in rows],['/_account/register']+[ask]*8)
+        self.assertEqual([r['level'] for r in rows if r['event']=='model_unavailable'],['error'])
+        self.assertNotIn(question['query'].encode(),log.path.read_bytes())
 
     def test_throttle(self):
         with closing(self.accounts.db()) as db:

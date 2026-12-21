@@ -432,6 +432,7 @@ class MunicipalCoverageChecks(unittest.TestCase):
         with patch.object(sys, 'path', [runtime, *sys.path]):
             from resident_server import Edition
         self.state = Edition.__new__(Edition)
+        self.state.archive_capture = None
         self.state.area = box(10,10,20,20)
         self.outline = box(1,1,40,40).difference(box(22,22,24,24))
         self.geometry = dict(crs=2039, type='polygon', wkts=[self.outline.wkt,box(50,50,55,55).wkt])

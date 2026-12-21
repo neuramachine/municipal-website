@@ -134,6 +134,7 @@ function retry(){
   welcome.querySelector('span').textContent='הטעינה לא הושלמה. אפשר לנסות שוב או לחזור לדף הבית.';
   welcome.querySelector('progress').hidden=true;
   if(welcome.querySelector('button'))return;
+  window.municipalDiagnostic?.('download');
   const again=document.createElement('button');
   again.textContent='ניסיון נוסף';again.onclick=()=>location.reload();welcome.append(again);
 }
@@ -2418,6 +2419,7 @@ async function startHome(){
       ]);
       if(!valid())return;
       if(!geo)throw Error('Map unavailable');
+      if(!localMap()&&(!online||online.provider_error))window.municipalDiagnostic?.('autocomplete_failed');
       const places=online&&!online.provider_error&&!localMap()?online:
         await (await import('/local-geography.js')).localSearch(input,current,geo);
       if(!valid())return;

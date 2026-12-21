@@ -29,6 +29,7 @@ DATA = ROOT / 'resident'
 READER = SITE.parent / 'municipal_reader'
 sys.path[:0] = [str(SITE), str(SITE.parent)]
 
+import answer_timing
 import local_answers
 import map_config
 import map_objects
@@ -303,6 +304,17 @@ class Edition:
 
 
 class Handler(BaseHTTPRequestHandler):
+    def end_headers(self):
+        if getattr(self,'headers',None) and self.headers.get('X-Municipal-Trace'):
+            detail = answer_timing.summary()
+            if 2<len(detail)<=4096:
+                self.send_header('X-Municipal-Steps',detail)
+        super().end_headers()
+
+    def handle_one_request(self):
+        with answer_timing.request(None):
+            super().handle_one_request()
+
     def log_message(self, *args):
         pass
 

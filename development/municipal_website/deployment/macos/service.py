@@ -433,7 +433,11 @@ def run(root, verification=False, *, candidate=None, slot=None, channel=None):
         # checks use independent gateways and never touch production counters.
         if tunnel and not verification:
             from production_activity import PublicActivity, serve
+            from operation_log import Operations
             gateway.public_activity = PublicActivity(root)
+            gateway.public_log = True
+            gateway.operations = stack.enter_context(Operations(root/'state/diagnostics', release.name))
+            gateway.operations.emit('Service','worker_ready')
             try:
                 stack.enter_context(serve(gateway,site/'resident', **(
                     {'address': root/'run'/f'analytics-{slot}.sock'} if channel else {})))
@@ -465,6 +469,8 @@ def run(root, verification=False, *, candidate=None, slot=None, channel=None):
             while healthy():
                 sleep(1)
                 maintain()
+            if gateway.operations:
+                gateway.operations.emit('Service','worker_exited','error')
             raise RuntimeError('A deployment worker exited')
         finally:
             gateway.ready = False

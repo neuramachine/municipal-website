@@ -1,4 +1,4 @@
-"""Persistent public counters and a summary-only connection on the hosting Mac."""
+"""Private counters and bounded operational metadata on the hosting Mac."""
 from contextlib import closing, contextmanager, nullcontext
 import ctypes
 from datetime import datetime
@@ -118,9 +118,16 @@ class SummaryRequest(StreamRequestHandler):
         try:
             if not mac_admin(peer_uid(self.request)):
                 return
-            filters = json.loads(self.rfile.readline(256))
-            days, site = filters['days'],filters['site']
+            filters = json.loads(self.rfile.readline(2048))
+            if not isinstance(filters,dict):
+                return
             gateway = self.server.gateway
+            if set(filters)=={'operations'}:
+                if gateway.operations and gateway.public_log:
+                    result = gateway.operations.query(filters['operations'])
+                    self.wfile.write(json.dumps(dict(result,source='public')).encode())
+                return
+            days, site = filters['days'],filters['site']
             accounts = closing(gateway.accounts.db()) if gateway.accounts else nullcontext()
             with accounts as db:
                 result = gateway.public_activity.summary(days,site,db,gateway,self.server.catalog)
@@ -161,6 +168,17 @@ def serve(gateway, resident, address=SOCKET):
 
 
 def public_summary(days, site, address=SOCKET):
+    return _read_public(dict(days=days,site=site),address)
+
+
+def public_operations(filters,address=SOCKET):
+    result = _read_public(dict(operations=filters),address)
+    if not isinstance(result,dict) or result.get('source')!='public' or 'rows' not in result:
+        raise OSError('Public logs unavailable')
+    return result
+
+
+def _read_public(filters,address):
     try:
         service_uid = pwd.getpwnam('_katzrin').pw_uid
         with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as conn:
@@ -168,7 +186,7 @@ def public_summary(days, site, address=SOCKET):
             conn.connect(str(address))
             if peer_uid(conn) != service_uid:
                 raise OSError('Unexpected analytics service')
-            conn.sendall(json.dumps(dict(days=days,site=site)).encode()+b'\n')
+            conn.sendall(json.dumps(filters).encode()+b'\n')
             with conn.makefile('rb') as stream:
                 raw = stream.read(MAX_REPLY+1)
             if len(raw)>MAX_REPLY:

@@ -202,7 +202,8 @@
   }
   function publicFallback() {
     if(latest.supervised){
-      report(latest.local?'unavailable':'fallback',{provider:latest.local?'local':'govmap'});
+      report(latest.local?'unavailable':'fallback',{provider:latest.local?'local':'govmap',
+        failure:ready?'drawing':'startup'});
       return;
     }
     let frame = document.getElementById('fallback');

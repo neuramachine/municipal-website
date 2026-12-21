@@ -48,7 +48,7 @@
     const result = await response.json()
     if (!response.ok) throw Error(result.error)
     if (action === 'session') result.refreshAfter = Number(response.headers.get('X-Account-Refresh-After'))
-    if (['register','login','logout','request-upgrade'].includes(action)) notifyTabs()
+    if (['register','login','logout','request-upgrade'].includes(action)) notifyTabs(action)
     return result
   }
   function error(code) {
@@ -78,9 +78,10 @@
     return `חיפושי AI שנותרו${user.email ? ' היום' : ''}: ${user.search.remaining}`
   }
   function form() {
-    const title = setup ? 'הגדרת חשבון מנהל' : register ? 'יצירת חשבון'
+    const title = mode === 'logs' ? 'כניסת מנהל ליומן המערכת' : setup ? 'הגדרת חשבון מנהל' : register ? 'יצירת חשבון'
       : mode === 'sign_in' ? 'כדי להמשיך, יש להיכנס לחשבון' : 'כניסה לחשבון'
     const info = setup ? 'קישור חד־פעמי. אפשר להירשם או להיכנס לחשבון קיים כדי להגדיר אותו כמנהל.'
+      : mode === 'logs' ? (user.email ? 'לחשבון הנוכחי אין הרשאת מנהל. יש להיכנס עם חשבון המנהל המקומי.' : 'כדי לצפות ביומן יש להיכנס עם חשבון המנהל המקומי.')
       : mode === 'desk' ? 'יש להיכנס עם חשבון מנהל כדי לגשת לכלי ההעשרה.'
       : mode === 'sign_in' ? balance() + ' · השאלה שלך נשמרה כאן.'
       : balance()
@@ -90,6 +91,7 @@
     $('password').minLength = register ? 15 : 1
     $('hint').hidden = !register
     $('submit').textContent = register ? 'יצירת חשבון' : 'כניסה'
+    $('mode-label').hidden = $('mode').hidden = mode === 'logs'
     $('mode-label').textContent = register ? 'כבר יש לך חשבון?' : 'עדיין אין לך חשבון?'
     $('mode').textContent = register ? 'כניסה לחשבון' : 'הרשמה'
   }
@@ -168,7 +170,7 @@
   // Share an invalidation only. Each tab reads its own account from the
   // server, without exposing credentials or trusting another tab's count.
   const channel = window.BroadcastChannel && new BroadcastChannel('municipal-account')
-  function notifyTabs() { channel?.postMessage('refresh') }
+  function notifyTabs(action='refresh') { channel?.postMessage(action) }
   let renewal, retryRead
   async function refresh() {
     try {
@@ -189,6 +191,14 @@
     entry.setAttribute('aria-label',label)
     entry.querySelector('b').textContent = (user.email || '').slice(0,1).toUpperCase()
   }
+  function showLogsAccess() {
+    if (user.admin) {
+      window.top.location.replace('/_account/logs/')
+      return
+    }
+    register = false
+    form()
+  }
   function open(reason = '') {
     mode = reason
     perform(async () => {
@@ -198,11 +208,12 @@
       }
       await refresh()
       if (!dialog.open) return
-      if (!user.email || (setup && !user.admin)) form()
+      if (mode === 'logs') showLogsAccess()
+      else if (!user.email || (setup && !user.admin)) form()
       else if ((reason === 'upgrade' && user.tier === 'free') ||
                (reason === 'daily_limit' && user.tier === 'paid')) offer()
       else profile()
-      if (reason === 'google_failed') error(reason)
+      if (reason === 'google_failed' || (mode === 'logs' && intent.googleFailed)) error('google_failed')
     })
   }
   function reveal(visible) {
@@ -236,6 +247,10 @@
       await request(register ? 'register' : 'login', {email:$('email').value,password:$('password').value,setup})
       setup = ''
       await refresh()
+      if (mode === 'logs') {
+        $('credentials').reset()
+        return showLogsAccess()
+      }
       dialog.close()
     })
   }
@@ -254,7 +269,7 @@
     try {
       const draft = !search.closest('form')?.classList.contains('hasSearchMatch') ? search.value : ''
       sessionStorage.setItem('municipal-google-return', JSON.stringify({
-        href:window.top.location.href, draft, until:Date.now()+600000
+        href:window.top.location.href, draft, logs:mode === 'logs', until:Date.now()+600000
       }))
     } catch {}
     window.top.location.assign(target.href)
@@ -277,6 +292,7 @@
     const previous = user
     try { await refresh() } catch { return }
     if (!dialog.open || busy) return
+    if (mode === 'logs') return showLogsAccess()
     if (!user.email || (setup && !user.admin)) form()
     else if (previous?.email !== user.email || previous?.tier !== user.tier || !$('member').hidden) profile()
     else if (!$('account-offer').hidden) offer()
@@ -292,8 +308,8 @@
   window.addEventListener('pageshow', e => { if (e.persisted) sync() })
   window.addEventListener('focus', () => { if (!document.hidden && !busy) sync() })
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync() })
-  if (mode === 'signed-in') notifyTabs()
-  if (['account','desk','google_failed'].includes(mode)) open(mode)
+  if (mode === 'signed-in') notifyTabs('login')
+  if (['account','desk','logs','google_failed'].includes(mode)) open(mode)
   else refresh().catch(()=>{})
 
   // Wait for the dashboard's own initial selection before restoring a draft.

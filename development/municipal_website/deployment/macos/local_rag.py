@@ -179,9 +179,14 @@ def application(edition, cities, ports, backend_port, model_port, *, dispatched=
                                    workspace/'web.json')
             stack.callback(tools.close)
         accounts = Accounts(state/'accounts', tools)
+        operations = stack.enter_context(gateway.operation_log.Operations(state/'diagnostics',edition.parent.parent.name))
+        if tools and workspace == verification/'offline-enrichment':
+            accounts.agent_root = verification.parents[2]
         for site in sites:
             site.accounts = accounts
+            site.operations = operations
             site.archive_cities = {city: group for group, names in cities.items() for city in names}
+        operations.emit('Service','reader_ready')
         yield backend, sites
 
 

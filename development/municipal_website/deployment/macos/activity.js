@@ -26,7 +26,10 @@
 
   // A landing page displays a featured item before anyone chooses a decision.
   // Follow actual selection changes, including bookmarks and in-page navigation.
-  const params = new URLSearchParams(location.search)
+  // The dashboard sometimes resolves the default record via replaceState
+  // before this deferred script runs. Use the URL actually requested.
+  const initial = performance.getEntriesByType('navigation')[0]
+  const params = new URL(initial?.name || location.href).searchParams
   const navigation = window.parent.performance.getEntriesByType('navigation')[0]
   // Returning to the saved selection after signing in is also a restoration.
   const returningFromAccount = window.parent.document.referrer === location.origin+'/_account/'
