@@ -121,19 +121,75 @@ def date_observations(s, answer, seen):
             # set of observations that can corroborate a date or century.
             if s.p['agent_policy'] in source.CACHED_POLICIES:
                 L.require(obs['printed'].strip(), 'No date printed')
+            if s.p['agent_policy']==source.V463 and obs['function']=='register':
+                register = s.p.get('register_date',{})
+                L.require(obs['refs']==['register_date'] and not obs['century'] and obs['reason'].strip()
+                          and register.get('document')==s.p['bound']['sha']
+                          and any(re.search(r'(?<!\d)'+re.escape(obs['printed'])+r'(?!\d)',cell)
+                                  for cell in register.get('cells',[])), 'Missing authenticated register citation')
+                observations.append(dict(obs))
+                continue
             refs = s.select(obs['refs'], seen)
             L.require('publisher' not in refs, 'Only original dates qualify')
             evidence = s.evidence(refs, seen)
             texts = [v['text'] for k,v in evidence.items() if k.startswith('t')]
-            L.require(not texts or any(obs['printed'] in text for text in texts), 'Missing literal date')
+            if s.p['agent_policy'] == source.V463:
+                token = obs['printed'].strip()
+                L.require(token and obs['reason'].strip(), 'Explain the printed date and its ownership')
+                L.require(not texts or any(re.search(r'(?<!\d)'+re.escape(token)+r'(?!\d)', text)
+                                           for text in texts), 'Cite the exact text or use the original image alone')
+            else:
+                L.require(not texts or any(obs['printed'] in text for text in texts), 'Missing literal date')
             observations.append(dict(obs, refs=refs))
         except ValueError as exc:
             observations.append(dict(obs, error=str(exc)))
     return observations
 
 
-def validate_date(row, refs, legacy=False, *, extended=False):
+def explicit_year(obs, year):
+    # Check the reader's supplied year against its cited token. Never scan the page.
+    if obs['function']!='reporting' and obs['printed'].strip()==year:
+        return False
+    return bool(re.search(r'(?<!\d)'+year+r'(?!\d)', obs['printed']))
+
+
+def agent_date(row, refs, observations):
+    """Check the agent's normalized answer and evidence, without interpreting the original."""
+    basis, stamp = C.date_parts(row['value'])
+    L.require(stamp and basis in ('meeting','issued','reporting'), 'Invalid calendar date or period')
+    for obs in observations:
+        if (obs['function'] != basis or obs.get('normalized') != stamp
+                or row['printed'] and row['printed'] != obs['printed']):
+            continue
+        shared = [k for k in obs['refs'] if k in refs]
+        if not shared:
+            continue
+        full = explicit_year(obs, stamp[:4])
+        if obs['century'] or not full:
+            # A missing or conflicting full year cannot masquerade as an abbreviation.
+            if re.search(r'\d{4}', obs['printed']) or not re.search(r'(?<!\d)'+stamp[2:4]+r'(?!\d)', obs['printed']):
+                continue
+        if obs['century']:
+            linked = [o for o in observations if o['function']=='register']
+            if ('register_date' not in refs or basis=='reporting' or len(linked)!=1
+                    or linked[0]['normalized']!=stamp or not explicit_year(linked[0],stamp[:4])
+                    or linked[0]['weekday'] not in ('none',date.fromisoformat(stamp).strftime('%A'))):
+                continue
+        elif not full:
+            if basis == 'reporting' or not any(
+                    anchor['century'] and anchor['function'] not in (basis,'unknown','deadline','referenced_event','register','reporting')
+                    and anchor.get('normalized','')[:4] == stamp[:4]
+                    and C.date_parts('issued:'+anchor['normalized'])[1] and explicit_year(anchor,stamp[:4])
+                    for anchor in observations):
+                continue
+        return next((k for k in shared if k.startswith('t')), shared[0])
+    raise ValueError('Cite a matching normalized date observation and original evidence for its century')
+
+
+def validate_date(row, refs, legacy=False, *, extended=False, policy=None):
     observations = [v for v in row.get('observations', []) if not v.get('error')]
+    if policy == source.V463:
+        return agent_date(row, refs, observations)
     return check_date(row['value'], refs, row['printed'], legacy=legacy, observations=observations, extended=extended)
 
 
@@ -164,12 +220,18 @@ def validate(s, row, seen, *, judging):
               'Hosting cannot establish this field')
     refs = s.evidence(row['refs'], seen)
     if k == 'date':
-        if (s.p['agent_policy'] in source.REGISTER_POLICIES and s.p.get('register_date')
+        if s.p['agent_policy']==source.V463:
+            basis, stamp = C.date_parts(v)
+            if s.p.get('register_date') and any(
+                    o['century'] and not o.get('error') and o['function']==basis and o.get('normalized')==stamp
+                    and o['printed']==row['printed'] for o in row['observations']):
+                refs['register_date']=s.p['register_date']
+        elif (s.p['agent_policy'] in source.REGISTER_POLICIES and s.p.get('register_date')
                 and any(o['century'] and o['printed']==row['printed'] and not o.get('error')
                         and o['function']==C.date_parts(v)[0] for o in row.get('observations',[]))
                 and re.fullmatch(r'\d{1,2}[-./]\d{1,2}[-./]\d{2}',row['printed'])):
             refs['register_date']=s.p['register_date']
-        validate_date(row, refs, legacy, extended=s.p['agent_policy'] in source.PRESERVATION_POLICIES)
+        validate_date(row, refs, legacy, policy=s.p['agent_policy'], extended=s.p['agent_policy'] in source.PRESERVATION_POLICIES)
     return refs
 
 
@@ -484,6 +546,10 @@ def finish(s, reads, pending, trace, *, reassess=False):
         dates = [r['rows']['date'] for r in reads.values() if 'date' in r['rows']]
         conflict = any(row['status']=='conflict' for row in dates)
         if 'register_date' in claims['date']['evidence']:
+            if p['agent_policy']==source.V463:
+                citations = [[o['printed'] for o in reads[stage]['rows'].get('date',{}).get('observations',[])
+                              if o['function']=='register' and not o.get('error')] for stage in C.READS]
+                conflict |= len(citations[0])!=1 or citations[0]!=citations[1]
             for reader in C.READS:
                 row=reads[reader]['rows'].get('date')
                 if not (row and row['status']=='supported' and row['value']==claims['date']['value']
@@ -513,7 +579,7 @@ def finish(s, reads, pending, trace, *, reassess=False):
     if date_ok and basis != 'reporting':
         d = claims['date']
         selected = decisions.get('date') or reads['initial']['rows']['date']
-        ref = validate_date(selected, d['evidence'], legacy, extended=p['agent_policy'] in source.PRESERVATION_POLICIES)
+        ref = validate_date(selected, d['evidence'], legacy, policy=p['agent_policy'], extended=p['agent_policy'] in source.PRESERVATION_POLICIES)
         loc = d['evidence'][ref] if ref else next(v for v in d['evidence'].values() if 'page' in v)
         date_context = dict(date=stamp, role='meeting' if basis == 'meeting' else 'document',
                             page=loc['page'] or int(loc['source']), source=ref or d['sources'][0],
@@ -594,9 +660,25 @@ def hosting_claim(publisher):
                 reason='Verified municipal hosting only. Authorship and affiliation are unknown.')
 
 
+def agent_dateline(row):
+    """A dateline has no governing authority, even when both readers confirm it."""
+    dates = [o for o in row.get('observations',[]) if o['function']=='document_dateline']
+    if row.get('status') not in ('absent','ambiguous') or row.get('value') or len(dates)!=1:
+        return None
+    obs = dates[0]
+    stamp = obs.get('normalized','')
+    if (obs.get('error') or obs['century'] or not obs['reason'].strip()
+            or not C.date_parts('issued:'+stamp)[1] or not explicit_year(obs,stamp[:4])):
+        return None
+    pages = {k for k in obs['refs'] if re.fullmatch(r'p[1-9]\d*\.image',k)}
+    day = date.fromisoformat(stamp)
+    if len(pages)==1 and obs['weekday'] in ('none',day.strftime('%A')):
+        return day, pages.pop()
+
+
 def context_year(r):
     """Verify two independent document-level observations without creating a date claim."""
-    if (r.get('agent_policy') != source.V462 or r.get('classification') != 'context_only'
+    if (r.get('agent_policy') not in (source.V462, source.V463) or r.get('classification') != 'context_only'
             or r.get('date_gate_passed') or r['label']['year_field'] or r['label']['dates']
             or 'Conflicting date or printed weekday' in r['issues']):
         return None
@@ -605,6 +687,12 @@ def context_year(r):
     confirmed = []
     for stage in C.READS:
         row = r['readings'][stage]['rows'].get('date', {})
+        if r['agent_policy']==source.V463:
+            match = agent_dateline(row)
+            if not match:
+                return None
+            confirmed.append(match)
+            continue
         if row.get('status') not in ('absent', 'ambiguous') or row.get('value'):
             return None
         dates = [o for o in row.get('observations',[]) if o['function']=='document_dateline']

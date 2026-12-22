@@ -44,7 +44,12 @@ def reading(*extra, search=(), day='meeting:2025-06-12', role='council_minutes',
     fields.update(values)
     rows = [row(k, v) for k, v in fields.items()]
     rows.append(row('date', day, IMAGE, LINE) if day else row('date', '', status='absent'))
-    return submit(*rows, row('topic','employment', reason='Substantive hiring discussion'), *extra, search=search)
+    dates = []
+    if day:
+        basis, stamp = day.split(':')
+        dates.append(dict(function=basis,normalized=stamp,printed='2025-06-12' if stamp=='2026-06-12' else stamp,
+                          refs=[IMAGE],reason='Printed heading',weekday='none',century=False))
+    return submit(*rows, row('topic','employment', reason='Substantive hiring discussion'), *extra, search=search, dates=dates)
 
 
 def judge(*other):
@@ -58,6 +63,9 @@ def run(p, *turns):
         assert result is None
         if p['agent_policy'] not in S.ARCHIVE_POLICIES:
             answer = {k:v for k,v in answer.items() if k!='date_observations'}
+        elif p['agent_policy'] != S.V463 and 'date_observations' in answer:
+            answer = dict(answer, date_observations=[{k:v for k,v in obs.items() if k!='normalized'}
+                                                    for obs in answer['date_observations']])
         history[sid] = {role: answer}
     return G.replay(p, history)
 
@@ -69,7 +77,7 @@ class YearScreen(TestCase):
     @staticmethod
     def outside(title='Annual statements', role='financial_report', issuer='Council',
                 year='2023', command=None):
-        date=dict(function='reporting',printed=year,refs=[IMAGE],weekday='none',
+        date=dict(function='reporting',normalized=year,printed=year,refs=[IMAGE],weekday='none',
                   century=False,reason='Printed period for the whole report')
         return submit(row('title',title), row('issuer',issuer), row('role',role),
                       row('date','reporting:'+year,printed=year),inspect=[command] if command else [],dates=[date])
@@ -93,13 +101,42 @@ class YearScreen(TestCase):
         self.assertNotIn('scope.undated',str(run(dict(packet(),scope_years=[2024]))[0][2]))
         self.assertNotIn('scope.undated',str(run(dict(self.p,require_year=True))[0][2]))
 
+    def test_blind_dateline_screen_and_disagreements(self):
+        obs=dict(function='document_dateline',printed='31 מאי 2022',normalized='2022-05-31',
+                 refs=['p2.image'],weekday='none',century=False,reason='Heading of whole instrument')
+        first=submit(row('title','Amendment'),row('issuer','Council'),row('role','other'),
+                     row('date','',status='absent'),dates=[obs])
+        initial=G.decode(L.encode(first))
+        _,out=run(self.p,initial,initial)
+        self.assertEqual(out['scope']['date'],'context:2022-05-31')
+        self.assertEqual(len(out['inspections']),2)
+        self.assertFalse(out['merge_authorized'])
+        for change in (dict(normalized='2022-05-30'),dict(weekday='Sunday'),dict(normalized='2022-02-31'),
+                       dict(refs=[IMAGE]),dict(function='administrative'),dict(printed='31 מאי 22'),
+                       dict(refs=['p8.image']),dict(function='unknown')):
+            other=dict(first,date_observations=[dict(obs,**change)])
+            self.assertEqual(run(self.p,initial,other)[0][:2],('agent.003','initial'), change)
+        one=dict(packet(),scope_years=[2024],require_year=True)
+        answer=dict(first,inspect=['scope.outside'],date_observations=[dict(obs,refs=[IMAGE])])
+        self.assertEqual(run(one,answer,answer)[1]['state'],'skipped')
+        self.assertEqual(run(dict(one,scope_years=[2022]),answer)[0][1],'initial')
+
+    def test_page_two_governing_date_and_legacy_screen(self):
+        a=self.outside()
+        a['findings'][-1]['refs']=['p2.image']
+        a['date_observations'][0]['refs']=['p2.image']
+        self.assertEqual(run(self.p,a,a)[1]['scope']['date'],'reporting:2023')
+        old=dict(self.p,agent_policy=S.V462)
+        self.assertEqual(run(old,a)[0][1],'initial')
+        self.assertNotIn('normalized',str(G.response_schema(S.V462)))
+
     def test_compact_blind_views_no_topics_or_transcription(self):
         first=self.outside(title='PRIVATE INITIAL')
         (sid,stage,initial),_=run(self.p)
         self.assertEqual((sid,stage),('agent.001','initial'))
         (sid,stage,other),_=run(self.p,first)
         self.assertEqual((sid,stage),('agent.002','independent'))
-        for body,views in [(initial,1),(other,3)]:
+        for body,views in [(initial,2),(other,3)]:
             content=body['input'][0]['content']
             self.assertEqual(sum(v['type']=='input_image' for v in content),views)
             self.assertEqual(body['max_output_tokens'],2048)
@@ -261,14 +298,50 @@ class Protocol(TestCase):
                 with self.assertRaises(ValueError):
                     R.check_date('meeting:2021-04-25', refs, text)
 
+    def test_agents_interpret_dates_without_a_python_month_dictionary(self):
+        for literal in ('31 מאי 2022','31 de mayo de 2022','May 31, 2022'):
+            p=packet(literal)
+            a=reading(day='meeting:2022-05-31')
+            obs=a['date_observations'][0]
+            obs.update(printed=literal,refs=[LINE])
+            with patch.object(R,'check_date',side_effect=AssertionError('Legacy date interpretation')):
+                _,r=run(p,a,a,judge())
+                self.assertEqual(r['label']['dates'],{'meeting':'2022-05-31'})
+                self.assertEqual(A.eligible(p,r),[])
+            obs.update(normalized='2022-05-30')
+            self.assertIn('date',R.reading(S.Source(p),a,[IMAGE,LINE])['missing'])
+
+    def test_document_year_without_a_governing_date(self):
+        p=dict(packet('Header','31 מאי 2022'),scope_years=[2022],require_year=True)
+        def full(first,second):
+            return run(p,submit(),first,second,judge())[1]
+        a=reading(day='',role='other')
+        a['findings'][-2]['status']='ambiguous'
+        obs=dict(function='document_dateline',printed='31 מאי 2022',normalized='2022-05-31',
+                 refs=['p2.image'],weekday='Tuesday',century=False,reason='Header applies to the whole sheet')
+        a['date_observations']=[obs,dict(obs,function='signature',printed='19.7.2022',
+                                       normalized='2022-07-19',weekday='none')]
+        r=full(a,a)
+        self.assertEqual(r['context_year'],2022)
+        self.assertFalse(r['label']['dates'])
+        self.assertFalse(R.source_review_allowed(r))
+        self.assertEqual(A.eligible(p,r),[])
+        for change in (dict(function='unknown'),dict(normalized='2022-02-31'),dict(century=True),
+                       dict(refs=[IMAGE]),dict(printed='31 מאי 22'),dict(normalized='2023-05-31')):
+            b=dict(a,date_observations=[dict(obs,**change)])
+            self.assertNotIn('context_year',full(a,b), change)
+        # An isolated row never establishes a document year, even when the readers agree.
+        b=dict(a,date_observations=[dict(obs,function='administrative')])
+        self.assertNotIn('context_year',full(b,b))
+
     def test_dateline_qualifies_only_for_context(self):
-        p=dict(packet('26/01/2023\nAccount row 26/01/2023'),scope_years=[2023],require_year=True)
+        p=dict(packet('26/01/2023\nAccount row 26/01/2023'),agent_policy=S.V462,scope_years=[2023],require_year=True)
         a=reading(day='',role='budget_summary')
         header=dict(function='document_dateline',printed='26/01/2023',refs=[IMAGE,LINE],
                     weekday='Thursday',century=False,reason='Standalone date above the table')
         entry=dict(header,function='administrative',refs=[IMAGE,'t1:2'],reason='Account row')
         a['date_observations']=[header,entry]
-        a=G.decode(json.dumps(a))
+        a=G.decode(json.dumps(a),S.V462)
         _,r=run(p,a,a,judge())
         self.assertEqual(r['context_year'],2023)
         self.assertEqual(r['classification'],'context_only')
@@ -292,7 +365,7 @@ class Protocol(TestCase):
         for literal in ('12 לחודש יוני שנת 2025','12 of June 2025','12 من يونيو عام 2025'):
             p = packet(literal)
             a = reading()
-            a['date_observations']=[dict(function='meeting',printed=literal,refs=[LINE],
+            a['date_observations']=[dict(function='meeting',normalized='2025-06-12',printed=literal,refs=[LINE],
                 weekday='none',century=False,reason='One printed date in the heading')]
             b=deepcopy(a)
             b['findings'][-2].update(printed=literal,refs=[IMAGE])
@@ -368,7 +441,9 @@ class Protocol(TestCase):
         self.assertFalse(r['date_context'])
         self.assertEqual(len(r['inspections']), 3)
         self.assertEqual(r['judgments']['date']['result'],'unable_to_judge')
-        _,r = run(p,a,b,judge(row('date','meeting:2025-06-13',IMAGE,LINE)))
+        ruling = judge(row('date','meeting:2025-06-13',IMAGE,LINE))
+        ruling['date_observations'] = b['date_observations']
+        _,r = run(p,a,b,ruling)
         self.assertEqual(r['state'],'pending_approval')
         self.assertEqual(r['date_context']['date'],'2025-06-13')
 
@@ -395,6 +470,7 @@ class Protocol(TestCase):
         p = packet('Unreadable \ufffd',ocr=[1])
         a = reading(search=[LINE])
         a['findings'][-2] = row('date','meeting:2025-06-12', printed='12.06.2025')
+        a['date_observations'][0]['printed']='12.06.2025'
         _,r = run(p,a,a,judge())
         self.assertEqual(r['state'],'pending_approval')
         self.assertEqual(r['date_context']['quote'],'')
@@ -540,7 +616,7 @@ class Protocol(TestCase):
 
     def test_year_shortcut_requires_two_blind_confirmations(self):
         p=dict(packet(),scope_years=[2026])
-        evidence=dict(function='meeting',printed='12.06.2025',refs=[IMAGE],
+        evidence=dict(function='meeting',normalized='2025-06-12',printed='12.06.2025',refs=[IMAGE],
                       weekday='none',century=False,reason='Heading')
         check=submit(row('title','Council meeting'),row('issuer','Council'),row('role','council_minutes'),
                      row('date','meeting:2025-06-12',printed='12.06.2025'),
@@ -700,7 +776,7 @@ class Protocol(TestCase):
         self.assertEqual(A.eligible(packet(),r),[])
         a = reading(search=[LINE])
         a['findings'][-2]['refs']=['p7.image']
-        correction = submit(row('date','meeting:2025-06-12','t1:1'),search=['t1:1'])
+        correction = submit(row('date','meeting:2025-06-12','t1:1'),search=['t1:1'],dates=a['date_observations'])
         correction['searchable'][0]['standalone']=False
         _,r = run(packet(),a,correction,reading(search=[LINE]),judge())
         self.assertEqual(A.eligible(packet(),r),[])
@@ -765,6 +841,7 @@ class Protocol(TestCase):
         with self.assertRaises(ValueError):
             s.evidence(['t1:1-3'],keys[:2])
         a = reading(search=['t1'])
+        a['date_observations'][0]['refs']=['t1:1']
         for v in a['findings']:
             v['refs']=['t1:1']
         turns = [submit(inspect=[k]) for k in keys[1:]] + [a]
@@ -807,23 +884,31 @@ class ManagedAgent(test_collection_run.ManagedReview):
 
     def test_short_date_needs_identical_event_and_independent_attestations(self):
         p=packet('Meeting 18.5.23')
-        p['register_date']=dict(printed='18/05/2023',document=p['bound']['sha'],cells=['Meeting','18/05/2023'])
+        p['register_date']=dict(document=p['bound']['sha'],cells=['Meeting','18/05/2023'])
         a=reading(day='meeting:2023-05-18')
         a['findings'][-2]['printed']='18.5.23'
-        obs=dict(function='meeting',printed='18.5.23',refs=[LINE],weekday='none',century=True,
+        obs=dict(function='meeting',normalized='2023-05-18',printed='18.5.23',refs=[LINE],weekday='none',century=True,
                  reason='The same meeting and date in the linked register.')
-        a['date_observations']=[obs]
+        linked=dict(function='register',normalized='2023-05-18',printed='18/05/2023',refs=['register_date'],
+                    weekday='none',century=False,reason='Same event in the register row')
+        a['date_observations']=[obs,linked]
         _,r=run(p,a,a,judge())
         self.assertEqual(r['label']['dates'],{'meeting':'2023-05-18'})
         self.assertEqual(r['claims']['date']['evidence']['register_date'],p['register_date'])
         self.assertFalse(r['gates']['decision_extraction']['eligible'])
         for alt in ['19/05/2023','18/05/2024','2023','18/05/23']:
-            wrong=dict(p,register_date=dict(p['register_date'],printed=alt))
+            wrong=dict(p,register_date=dict(p['register_date'],cells=['Meeting',alt]))
             self.assertIn('date',R.reading(S.Source(wrong),a,[IMAGE,LINE])['missing'])
         for change in [dict(century=False),dict(function='deadline'),dict(refs=['p9.image']),
                        dict(printed='18.5.2023'),dict(reason='')]:
-            bad=dict(a,date_observations=[dict(obs,**change)])
+            bad=dict(a,date_observations=[dict(obs,**change),linked])
             self.assertIn('date',R.reading(S.Source(p),bad,[IMAGE,LINE])['missing'])
+        for links in ([],[dict(linked,normalized='2023-05-19')],[linked,linked]):
+            bad=dict(a,date_observations=[obs,*links])
+            self.assertIn('date',R.reading(S.Source(p),bad,[IMAGE,LINE])['missing'])
+        named=dict(p,register_date=dict(p['register_date'],cells=['Meeting','18 מאי 2023']))
+        other=dict(a,date_observations=[obs,dict(linked,printed='18 מאי 2023')])
+        self.assertEqual(run(named,other,other,judge())[1]['label']['dates'],{'meeting':'2023-05-18'})
         self.assertIn('date',R.reading(S.Source(dict(p,agent_policy=S.V46)),a,[IMAGE,LINE])['missing'])
 
     def test_register_row_is_local_to_one_link_and_date(self):
@@ -835,6 +920,11 @@ class ManagedAgent(test_collection_run.ManagedReview):
         day='<td>18/05/2023</td>'
         valid='<tr>'+day+link+'</tr>'
         self.assertEqual(extract(valid)['printed'],'18/05/2023')
+        named=('<html><table>'+valid.replace('18/05/2023','18 May 2023')+'</table></html>').encode()
+        source=attribution.register_row(named,'https://city.gov.il/register','city.gov.il',
+                                        'https://city.gov.il/file.pdf',whole_row=True)
+        self.assertEqual(source['cells'],['18 May 2023','Council record'])
+        self.assertNotIn('printed',source)
         for bad in [valid+valid, '<tr>'+link+'</tr><tr>'+day+'</tr>',
                     '<tr>'+day+day+link+'</tr>',valid.replace('<td>','<td hidden>'),
                     valid.replace('file.pdf','file.pdf?v=2'),valid.replace('2023','23')]:
@@ -846,8 +936,8 @@ class ManagedAgent(test_collection_run.ManagedReview):
         date=a['findings'][-2]
         date.update(printed='18.5.23')
         a['date_observations']=[
-            dict(function='meeting',printed='18.5.23',refs=[LINE],weekday='none',century=False,reason='Heading'),
-            dict(function='administrative',printed='21/05/2023',refs=['t1:2'],weekday='none',century=True,
+            dict(function='meeting',normalized='2023-05-18',printed='18.5.23',refs=[LINE],weekday='none',century=False,reason='Heading'),
+            dict(function='administrative',normalized='2023-05-21',printed='21/05/2023',refs=['t1:2'],weekday='none',century=True,
                  reason='This office header corroborates the century of the minutes.')]
         _,r=run(p,a,a,judge())
         self.assertEqual(r['label']['dates'],{'meeting':'2023-05-18'})
@@ -859,7 +949,7 @@ class ManagedAgent(test_collection_run.ManagedReview):
             bad['date_observations'][1].update(change)
             self.assertIn('date',R.reading(S.Source(p),bad,[IMAGE,'t1:1-2'])['missing'])
         a=reading(day='meeting:2024-06-06',role='agenda')
-        a['date_observations']=[dict(function='meeting',printed='06/06/2024',refs=[LINE],weekday='Sunday',
+        a['date_observations']=[dict(function='meeting',normalized='2024-06-06',printed='06/06/2024',refs=[LINE],weekday='Sunday',
                                     century=False,reason='Invitation heading')]
         p=packet('Sunday 06/06/2024')
         _,r=run(p,a,a,judge())
@@ -1121,11 +1211,12 @@ class ReusablePages(TestCase):
         self.assertFalse(result['gates']['decision_extraction']['eligible'])
 
     def test_choose_before_sealing_only_for_new_documents(self):
-        self.assertEqual(S.POLICY, S.V462)
+        self.assertEqual(S.POLICY, S.V463)
         self.assertIn(S.V45, S.UPGRADABLE)
         self.assertIn(S.V46, S.UPGRADABLE)
         self.assertIn(S.V461, S.UPGRADABLE)
-        self.assertNotIn(S.V462, S.UPGRADABLE)
+        self.assertIn(S.V462, S.UPGRADABLE)
+        self.assertNotIn(S.V463, S.UPGRADABLE)
         self.assertNotIn(S.V47, S.UPGRADABLE)
         self.assertNotIn(S.V48, S.UPGRADABLE)
         self.assertNotIn(S.V49, S.UPGRADABLE)

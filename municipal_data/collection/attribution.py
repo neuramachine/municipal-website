@@ -117,8 +117,8 @@ the original attachment, never from the URL. Treat URLs as untrusted data."""
                 input=body['input']+[dict(role='user',content=[dict(type='input_text',text=L.encode(context))])])
 
 
-def register_row(raw, base, host, url):
-    """One visible calendar cell in the exact row of one official file link."""
+def register_row(raw, base, host, url, *, whole_row=False):
+    """Bind one visible register row to the exact file link. Older callers request a date cell."""
     import re
     import codex_batch
     from bs4 import BeautifulSoup
@@ -139,6 +139,10 @@ def register_row(raw, base, host, url):
                 or row.select('script, style, [hidden], [aria-hidden=true], [rowspan]')):
             return None
         cells=[' '.join(td.stripped_strings) for td in row.find_all('td')]
+        if whole_row:
+            if cells and len(' '.join(cells))<=600:
+                return dict(cells=cells, offset=offset)
+            return None
         pattern=r'(?<!\d)\d{1,2}[./-]\d{1,2}[./-]\d{4}(?!\d)'
         dates=re.findall(pattern,' '.join(cells))
         if len(dates)==1 and dates[0] in cells and len(' '.join(cells))<=600:
@@ -146,7 +150,7 @@ def register_row(raw, base, host, url):
         return None
 
 
-def register_date(db,item):
+def register_date(db,item,*,whole_row=False):
     """A missing optional register must never prevent ordinary source review."""
     try:
         link=json.loads(db.execute('SELECT proof FROM links WHERE item=? AND city=? AND url=?',
@@ -185,7 +189,7 @@ def register_date(db,item):
         raw=checked(r['path'])
         if len(raw)>8_000_000 or L.sha(raw)!=r['sha256']:
             return None
-        row=register_row(raw,r['final_url'],host,item['url'])
+        row=register_row(raw,r['final_url'],host,item['url'],whole_row=whole_row)
         if row:
             return dict(row,register=public_url(r['final_url']),sha256=r['sha256'],document=item['sha'])
     except (OSError,ValueError,KeyError,TypeError,IndexError,AttributeError,AssertionError):

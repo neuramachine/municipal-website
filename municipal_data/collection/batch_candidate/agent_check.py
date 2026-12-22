@@ -107,7 +107,7 @@ class Script:
                 answer=T.submit(inspect=['p1.image','p1.region3','find:Public safety'])
             else:
                 assert data['results']['matches']['find:Public safety']==[T.LINE]
-                answer=T.submit(T.row('date','meeting:2025-06-12','t1:1'))
+                answer=T.submit(T.row('date','meeting:2025-06-12','t1:1'), dates=T.reading()['date_observations'])
         elif url.endswith('f.pdf'):
             topic=T.row('topic','education',reason='Scholarship application rules')
             if data['role']=='adjudicate':

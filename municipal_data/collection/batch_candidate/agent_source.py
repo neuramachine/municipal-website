@@ -22,11 +22,12 @@ V45 = 'source-agent-4.5'
 V46 = 'source-agent-4.6'
 V461 = 'source-agent-4.6.1'
 V462 = 'source-agent-4.6.2'
-REGISTER_POLICIES = (V461, V462)
+V463 = 'source-agent-4.6.3'
+REGISTER_POLICIES = (V461, V462, V463)
 V47 = 'source-agent-4.7'
 V48 = 'source-agent-4.8'
 V49 = 'source-agent-4.9'
-POLICY = V462  # The cached contract is for isolated evaluation only.
+POLICY = V463  # The cached contract is for isolated evaluation only.
 SHARED_EVIDENCE_POLICIES = (V48, V49)
 CACHED_POLICIES = (V47, *SHARED_EVIDENCE_POLICIES)
 SCREEN_POLICIES = (V46, *REGISTER_POLICIES, *CACHED_POLICIES)
@@ -110,7 +111,7 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after"):
             packet['scan'] = dict(mode=ocr_mode, pages=pages)
     if policy in REGISTER_POLICIES and ext == '.pdf':
         with closing(L.ledger('ro')) as db:
-            register = attribution.register_date(db, item)
+            register = attribution.register_date(db, item, whole_row=policy==V463)
         if register:
             packet['register_date'] = register
     return packet
