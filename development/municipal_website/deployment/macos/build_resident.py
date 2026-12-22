@@ -20,6 +20,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[i]) for i in (1, 3)]
 from macos.resident_catalog import SOURCE_EXTENSIONS
 from macos.manage import LOOKUPS, REVIEWED, check_lookups, reviewed_environment, snapshot_id
 from municipal_intelligence_refresh.resident_geography.local_maps import read_edition
+from municipal_intelligence_refresh.resident_geography.map_stories import compose as compose_map_stories
 from municipal_website import reader_relationships as relationships
 import packing_parity
 from readiness import question_coverage
@@ -514,6 +515,7 @@ def stage_code(checkout, site, commit, *, reader=False):
                 or path == WEB / 'site/local-osm.json'
                 or path.is_relative_to(WEB / 'site') and path.suffix in {'.js','.css','.html','.woff2'}
                 or name in (str(WEB / 'requirements.txt'), str(EVENT_MAP))
+                or path.match('development/municipal_intelligence_refresh/resident_geography/local_sources/*/map-stories.json')
                 or name in {'development/municipal_context_map/web/protocol-map.js',
                             'development/municipal_context_map/web/protocol-map.css'}):
             continue
@@ -938,6 +940,9 @@ def main():
                             if (item['id'] if isinstance(item,dict) else item) in ids]
     geography_payload = portable(geo)
     geography_payload['local_map'] = portable_event_atlas(geo['local_map'])
+    geography_payload['map_stories'] = compose_map_stories(
+        geography_payload, packed, collection, versions,
+        directory=resident.parent / EVENT_MAP.parent.parent)
     dump(resident / 'geography.json', geography_payload)
     with read_db(args.preview / PILOT) as db:
         # Use the same reviewed map projection as the development origin,

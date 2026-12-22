@@ -1,10 +1,12 @@
 #!/bin/zsh
 set -eu
 root="${0:A:h}"
-# Normal development always opens the reviewed Reader. The live archive
-# can still be launched independently on an explicit test port.
+# The unified launcher starts the managed Reader when its backend is absent.
 port="${MUNICIPAL_READER_PORT:-31982}"
 if [[ "$port" == 31982 ]]; then
+  if (( $# == 0 )); then
+    exec "$root/../municipal_unified/start.command"
+  fi
   exec "$root/../municipal_website/deployment/macos/local-rag.command" --open "$@"
 fi
 [[ "$port" == <1-65535> ]] || exit 1

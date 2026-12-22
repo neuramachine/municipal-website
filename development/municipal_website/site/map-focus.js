@@ -302,7 +302,7 @@
     link.target='_blank';link.rel='noopener noreferrer';
     return link;
   }
-  const serviceLabel=id=>id==='200555'?'תחנות טיפת חלב':'בתי חולים';
+  const serviceLabel=id=>id==='200555'?'תחנות טיפת חלב':id==='96'?'מוסדות בריאות ומרפאות':'בתי חולים';
   // Each profile names its two defaults, why they help, and optional extras.
   // In mixed views use the first matching profile, independent of draw order.
   function profile(label,first,whyFirst,second,whySecond,...extras){
@@ -452,7 +452,7 @@
     const key=guidance?.city&&guidance.profile?'reader.layers.v1.'+guidance.city+'.'+guidance.profile:null;
     let saved=key?savedLayers(key,rows):null;
     const selected=()=>new Set(rows.filter(row=>row.checked).map(row=>row.number));
-    const apply=ids=>{for(const row of rows)row.checked=ids.has(row.number);};
+    const apply=ids=>{for(const row of rows)row.checked=!row.portal&&ids.has(row.number);};
     // On the home map a saved choice is a shortcut, never a startup layer.
     let savedActive=!!saved&&!guidance?.manualOnly;
     if(guidance)apply(guidance.manual??(savedActive?saved:guidance.defaults));
@@ -484,7 +484,7 @@
       const button=document.createElement('button');
       button.type='button';button.textContent=name;button.dataset.preset=ids.join(',');
       button.onclick=()=>{
-        for(const row of rows)if(ids.includes(row.number)&&!unavailable.has(row.number))row.checked=true;
+        for(const row of rows)if(!row.portal&&ids.includes(row.number)&&!unavailable.has(row.number))row.checked=true;
         edited();
       };
       tools.append(button);
@@ -516,6 +516,15 @@
       const group=document.createElement('div'),heading=document.createElement('b');
       heading.textContent=name;group.append(heading);choices.append(group);
       for(const layer of rows.filter(layer=>layer.group===name)){
+        if(layer.portal){
+          const link=document.createElement('a');
+          link.dataset.national=layer.number;
+          link.textContent=layer.label_he+' · GovMap ↗';
+          link.href=layer.portal;link.target='_blank';link.rel='noopener noreferrer';
+          group.append(link);
+          entries.push({layer,group,button:link});
+          continue;
+        }
         const button=document.createElement('button'),badge=document.createElement('span');
         button.type='button';button.dataset.national=layer.number;
         button.append(layer.label_he,badge);group.append(button);
@@ -536,7 +545,7 @@
     // Shortcuts and the catalogue share the same selection and provider status.
     for(const id of guidance?.suggestions||[]){
       const entry=entries.find(item=>item.layer.number===id);
-      if(!entry)continue;
+      if(!entry||entry.layer.portal)continue;
       const button=document.createElement('button'),badge=document.createElement('span');
       button.type='button';button.dataset.suggestLayer=id;
       button.append(entry.layer.label_he,badge);
@@ -651,6 +660,7 @@
       const failed=[];
       for(const entry of entries){
         const {layer,shortcut}=entry;
+        if(layer.portal)continue;
         const available=status.get(layer.aliases[0].toLowerCase());
         const current=local&&available==='unavailable'?'unavailable':layer.checked?(available||'loading'):'off';
         const label={partial:'כיסוי חלקי',off:'',loading:'טוען…',enabled:'פעילה',unavailable:'לא זמינה',unconfirmed:'לא אושרה',
@@ -1463,6 +1473,12 @@
         }
       }
       const addsContext=id=>addsGeometry(id,atlas.objects[id]);
+      // A reviewed story can name one enclosing plan. A second plan crossing
+      // the same cell is not part of that story just because it is nearby.
+      if(focus?.story_context&&ids.has(focus.story_context)){
+        documented.clear();
+        documented.add(focus.story_context);
+      }
       const supported=[...documented].filter(addsContext);
       const objects=supported.length?supported:[...ids].filter(addsContext);
       if(supported.length)documentedLayers.push(layer);
@@ -1607,7 +1623,8 @@
     const stops=enabled.includes('transport')?new Map(busStops(atlas).map(s=>[s.id,s])):new Map();
     let bounds=onlyContext?null:focus.bounds?.slice();
     for(const layer of enabled)for(const id of options.get(layer)?.objects||[]){
-      const f=atlas.objects[id], g=f.geometry, bus=stops.get(id);
+      const boundary=id===focus.story_context?focus.story_boundary:null;
+      const f=atlas.objects[id], g=boundary?.geometry||f.geometry, bus=stops.get(id);
       const distances=main.filter(s=>s.type==='point').flatMap(s=>s.wkts.map(w=>{
         const coords=w.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?/ig)?.map(Number);
         return coords?.length===2?{metres:Math.round(Math.hypot(coords[0]-g.bounds[0],coords[1]-g.bounds[1])),name:s.label_he}:null;
@@ -1635,7 +1652,8 @@
         reference:{name:f.name,kind:layer==='transport'?'stop':g.type,note,
           ...(bus?{bus:{notice:bus.notice,routes:bus.routes}}:{}),
           ...(match?{match_he:match}:{context:focus.decision_mode?option.label_he:atlas.event_layers?.[layer]?.label_he}),
-          links:[{label:f.source,href:f.url},...(f.copy?[{label:f.note_he?'מקור נוסף':'עותק השכבה שנבדק',href:f.copy}]:[])],evidence:true}});
+          links:[{label:f.source,href:f.url},...(boundary?.url?[{label:'מקור הגבול המוצג',href:boundary.url}]:[]),
+            ...(f.copy?[{label:f.note_he?'מקור נוסף':'עותק השכבה שנבדק',href:f.copy}]:[])],evidence:true}});
       // Nearby stops share the street view. A whole cadastral block or plan
       // can extend far beyond the subject and must never set the camera.
       if(onlyContext&&!bounds)bounds=g.bounds.slice();
@@ -1814,7 +1832,7 @@
   }
   function mapProvider(frame,button,city,reset,signal){
     let local=top.readerMapProvider==='local', epoch='', generation=0, timer, navigation, message, camera;
-    let pending=false, changing=false, rendered=false,startedAt,activation,booting=false;
+    let pending=false, changing=false, rendered=false,startedAt,booting=false, retries=0;
     // Only the supervising host knows whether the selected viewer really recovered.
     let incident, attempt;
     const reported=new Set();
@@ -1841,20 +1859,12 @@
     }
     function clearDeadline(){
       clearTimeout(timer);
-      activation?.disconnect();activation=null;
     }
-    function deadline(ms){
+    function deadline(){
       clearDeadline();
-      timer=setTimeout(fallback,ms);
-    }
-    function coldDeadline(ms){
-      clearDeadline();
-      timer=setTimeout(()=>{
-        // An unseen preload has no waiting reader. Let a slow download
-        // finish, but keep the short stall limit for an open, blank map.
-        if(ms<10000&&frame.closest('[inert],[hidden]'))deadline(10000-(performance.now()-startedAt));
-        else fallback(ms);
-      },ms-(performance.now()-startedAt));
+      // Wait for slow SDK handshakes. Only replace a stalled document
+      // after its own startup timeout. Never select another map for the user.
+      timer=setTimeout(()=>fallback(),35000);
     }
     function update(){
       frame.dataset.provider=local?'local':'govmap';
@@ -1865,22 +1875,23 @@
     function stop(){
       clearDeadline();clearTimeout(navigation);
     }
-    function fallback(coldTimeout,reason='provider_timeout'){
-      if(!local)diagnose(reason);
-      // Let GovMap preload. Replacing an iframe during navigation can
-      // restore the wrong document on Back and cancel its local reads.
-      const panel=frame.closest('#narrative-map[inert],#reader-home[inert],#reader-home[hidden]');
-      if(!panel){switchTo(true,coldTimeout);return;}
+    function fallback(reason='provider_timeout'){
+      if(local||signal?.aborted)return;
+      diagnose(reason);
       stop();
-      activation=new MutationObserver(()=>{if(!panel.inert&&!panel.hidden)switchTo(true);});
-      activation.observe(panel,{attributes:true,attributeFilter:['inert','hidden']});
+      const retry=()=>{
+        if(signal?.aborted||local)return;
+        if(document.hidden||!frame.getClientRects().length){
+          timer=setTimeout(retry,2500);
+          return;
+        }
+        switchTo(false);
+      };
+      timer=setTimeout(retry,Math.min(30000,1000*2**Math.min(retries++,5)));
     }
-    function switchTo(next,coldTimeout){
+    function switchTo(next){
       if(signal?.aborted)return;
       stop();
-      // Only an actual visible cold-start deadline carries this diagnostic.
-      if(coldTimeout)frame.dataset.coldTimeout=String(coldTimeout);
-      else delete frame.dataset.coldTimeout;
       local=next;
       changing=true;rendered=false;pending=false;
       epoch=String(++generation);
@@ -1899,7 +1910,7 @@
     update();
     function send(next){
       if(!next||signal?.aborted)return;
-      if(activation&&next.requestId!==message?.requestId){stop();pending=false;}
+
       if(!pending&&!changing&&!rendered&&!epoch){local=top.readerMapProvider==='local';update();}
       if(next.focus.camera_key!==message?.focus.camera_key||next.selection_key!==message?.selection_key||
          (next.recenter&&message?.requestId!==next.requestId))camera=null;
@@ -1919,17 +1930,10 @@
       }
       if(data.status==='starting'&&!pending&&!local){
         pending=true;startedAt=performance.now();booting=!rendered;
-        if(rendered||epoch)deadline(7500);
-        else coldDeadline(3750);
+        deadline();
       }
       if(data.status==='frame_loaded'&&pending&&booting){
-        // Navigation alone may still be a stalled document. Completed
-        // downloads get more time for the SDK handshake on slow devices.
-        if(epoch){
-          // Return opens a fresh viewer too. Extend only a completed load,
-          // within the same total handshake budget as the first visit.
-          if(data.complete)deadline(10000-(performance.now()-startedAt));
-        }else coldDeadline(data.complete?10000:5400);
+        deadline();
         return false;
       }
       if((data.status==='provider_ready'||data.status==='camera_ready')&&pending){
@@ -1938,13 +1942,13 @@
         booting=false;
         // A confirmed camera leaves a separate bounded window for the
         // first geometry acknowledgement, even after a slow SDK load.
-        deadline(7500);
+        deadline();
         return false;
       }
       if(data.status==='layers_loading'&&pending){
         booting=false;
         // The base provider is alive. Bound optional catalogue work separately.
-        deadline(9500);
+        deadline();
       }
       // Reuse the confirmed camera and current selection on one fresh
       // GovMap document. A replacement has a nonempty epoch.
@@ -1952,16 +1956,18 @@
         diagnose('directory_failed');
         if(!epoch){switchTo(false);return false;}
       }
-      if(data.status==='background_failed'&&!local){fallback(undefined,'background_failed');return false;}
+      if(data.status==='background_failed'&&!local){fallback('background_failed');return false;}
       if(data.status==='fallback'&&!local){
         if(message.focus.shapes?.some(s=>s.style_key==='canopy')){
           diagnose('layers_partial');
           return true;
         }
-        fallback(undefined,data.failure==='startup'?'startup_failed':'drawing_failed');return false;
+        fallback(data.failure==='startup'?'startup_failed':'drawing_failed');return false;
       }
+      if(data.status==='unavailable'&&!local){fallback('unavailable');return false;}
       if(data.status==='unavailable')diagnose(local&&!incident?'local_unavailable':'unavailable');
       if(data.status==='rendered'){
+        retries=0;
         if(!local&&data.layer_statuses?.some(r=>['unavailable','unconfirmed'].includes(r.status)))
           diagnose('layers_partial');
         else if(incident)diagnose(local?'local_fallback':'recovered');
@@ -1974,9 +1980,9 @@
     function move(view){
       if(changing)return;
       clearTimeout(navigation);
-      if(!local)navigation=setTimeout(()=>{camera=view;diagnose('provider_timeout');switchTo(true);},3200);
+      if(!local)navigation=setTimeout(()=>{camera=view;fallback();},15000);
       try{(frame.contentWindow.localRenderer||frame.contentWindow.govmap).zoomToXY(view,'map');}
-      catch{if(!local){camera=view;diagnose('drawing_failed');switchTo(true);}}
+      catch{if(!local){camera=view;fallback('drawing_failed');}}
     }
     return {send,accept,move,retry:()=>switchTo(local),get local(){return local;}};
   }

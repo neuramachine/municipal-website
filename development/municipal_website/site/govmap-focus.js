@@ -32,7 +32,8 @@
   // These are GovMap catalogue geometry types, not inferred decision topics.
   // Several opaque area layers can conceal point symbols and the base map.
   const areaLayers = new Set(['parcel_all', 'sub_gush_all', 'neighborhoods_area', 'retzefmigrashim','mehoziot_app_taba','economylots_v2',
-    'basin','layer_237715','layer_227582','layer_227583','layer_227581',
+    'taagidim_maim','layer_227366','mapi_orto_2026','matara_mitham','matara_mig','layer_240040',
+    'cancel_parcel','layer_248133','basin','layer_237715','layer_227582','layer_227583','layer_227581',
     'tochniotshivuk','michrazim','michrazim_haluka','mehoziot_app_yk','mt_il','regional_authorities','local_committees',
     'layer_224990','stat_area_2022','area_authority',
     'open_area_sens','res_parks_meforat','layer_216478','res_parks_colelani','res_parks_tmm',
@@ -44,7 +45,7 @@
   window.municipalMapState = state;
   function report(status, extra = {}) {
     state.status = status;
-    if(!latest?.local&&!streets)osmCredit.hidden = status !== 'rendered' || !state.focus?.shapes.some(
+    if(!latest?.local)osmCredit.hidden = status !== 'rendered' || !state.focus?.shapes.some(
       shape => shape.reference?.links?.some(link => link.href === osmCredit.href)
     );
     syncPointTargets();
@@ -294,6 +295,9 @@
       const id=++version;
       clearTimeout(timer);
       if(!visible||document.hidden||!nativeExtent||!Number.isFinite(nativeLevel))return;
+      // The SDK archive years have different tile paths. Never attribute
+      // a current-year probe or its capture date to a historical layer.
+      if(background>1){state.backgroundHealth='archive';return;}
       state.backgroundHealth='checking';
       async function check(delayed=false){
         if(id!==version)return;
@@ -338,29 +342,11 @@
     });
     return schedule;
   }
-  let checkBackground,streets,streetLoad;
-  async function prepareStreets(city){
-    try{
-      const [module]=await Promise.all([import('/local-map.js'),loadScript('/vendor/ol.js')]);
-      streets=await module.streetContext(city,osmCredit);
-      if(nativeExtent)streets(nativeExtent);
-      // Touch drags don't always activate the iframe's CSS :active state.
-      // A coalesced PAN can arrive after its final EXTENT_CHANGE.
-      govmap.onEvent(govmap.events.PAN,'map').progress(({extent})=>{
-        if(extent&&(extent.xmin!==nativeExtent?.xmin||extent.ymin!==nativeExtent?.ymin)){
-          document.getElementById('map').classList.add('panning');
-        }
-      });
-    }catch{ /* An optional local resource must never block GovMap. */ }
-  }
+  let checkBackground;
   function extentChanged(event) {
     const oldLevel=nativeLevel;
     nativeExtent=event.extent;nativeLevel=event.lod?.level;
     state.extent = event.extent; state.level = event.lod?.level;
-    if(nativeExtent&&streets){
-      streets(nativeExtent);
-      document.getElementById('map').classList.remove('panning');
-    }
     checkBackground?.();
     if(latest?.supervised&&nativeExtent&&Number.isFinite(nativeLevel)){
       const {xmin,xmax,ymin,ymax}=nativeExtent;
@@ -699,7 +685,7 @@
               const nearby=key.startsWith('point-near-');
               const size=nearby?(shapes[0].count?21:17):focus.decision_mode?(background?18:24):background?24:symbol==='address'?32:28;
               const icon=shapes[0].count?countSymbol(shapes[0].count,nearby):
-                MunicipalMapFocus.mapSymbol(symbol,size,true,focus.decision_mode||nearby?color:undefined);
+                MunicipalMapFocus.mapSymbol(symbol,size,true,focus.decision_mode||nearby||shapes[0].comparison_color?color:undefined);
               if(!await drawMarkers(parts,icon,size,'local-'+key))return;
               continue;
             }
@@ -797,7 +783,7 @@
       }
       const nextView = JSON.stringify(focus);
       const nextCamera = focus.camera_key || nextView;
-      const background = !request.local && request.background === 1 ? 1 : 0;
+      const background = !request.local && [1,39,41,43,42].includes(request.background) ? request.background : 0;
       if (background !== state.background) {
         govmap.setBackground(background, 'map');
         state.background = background;
@@ -874,8 +860,6 @@
       const publicURL = new URL(request.public_url); publicURL.searchParams.set('z', String(nativeLevel));
       state.focus = focus;state.fallback_reason=null;renderedRevision=current;
       report('rendered', {provider:state.provider,kind: focus.kind, radius_m: focus.radius_m,public_url:publicURL.href});
-      // Keep the optional street extract and renderer off the startup path.
-      if(request.supervised&&!request.local)streetLoad??=prepareStreets(request.city);
     } catch (error) {
       // A provider failure is local to this update, never a permanent latch.
       drawKey='';viewKey='';if(!ready)starting=null;

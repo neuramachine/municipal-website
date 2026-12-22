@@ -37,6 +37,7 @@ import search_index
 from municipal_intelligence_refresh import corpus_api
 from municipal_intelligence_refresh.progress_expansion.preview import registered_place
 from municipal_intelligence_refresh.resident_geography.local_maps import complete_directory, selected_atlas
+from municipal_intelligence_refresh.resident_geography.map_stories import compose as compose_map_stories
 
 MIME = {'.json':'application/json', '.js':'text/javascript', '.css':'text/css', '.html':'text/html',
         '.woff2':'font/woff2', '.svg':'image/svg+xml'}
@@ -179,7 +180,17 @@ class Edition:
                      and item.get('url', '').startswith('https://'))
             local['area_pins'] = map_objects.area_pins(areas, pin_area)
         # Use the same verified source versions as the timeline and Reader.
-        archive = map_documents(self.publications, data('packing-parity.json').get('approved_citation_versions', {}))
+        versions = data('packing-parity.json').get('approved_citation_versions', {})
+        archive = map_documents(self.publications, versions)
+        timeline = data('timeline.json')
+        # Dev runs the same composer against the loaded immutable edition. A
+        # packaged site serves its own selection without reading working files.
+        if DATA != ROOT / 'resident':
+            from municipal_website import reader_relationships
+            titles = {q['id']: q['title'] for q in timeline['menu_questions']
+                      if q['kind'] == 'map-question' and q.get('city') == self.geography.get('city')}
+            reader_relationships.project_geography(self.geography, titles)
+            self.geography['map_stories'] = compose_map_stories(self.geography, timeline, self.collection, versions)
         decision_places = self.geography.get('decision_places', {})
         self.parcel_documents = map_objects.parcel_documents(decision_places, archive)
         for key in self.parcel_documents:
@@ -208,7 +219,7 @@ class Edition:
                                                   'sealed_not_opened':0}},
                          'municipalities_items':len(self.records)}
         corpus_api.use_resident_catalog(self.catalog)
-        menu = data('timeline.json')['menu_questions']
+        menu = timeline['menu_questions']
         search_index.use_resident_collection(CITY, 'Katzrin', label, self.records.values(),
                                              [(row['title'],row['records'][0]) for row in menu if row['records']])
         self.pages = {

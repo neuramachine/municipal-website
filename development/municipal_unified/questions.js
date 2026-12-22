@@ -1,5 +1,5 @@
 import {refresh} from "./account.js";
-import {esc,button,ic,json,keyOf} from "./catalog.js";
+import {esc,button,ic,keyOf} from "./catalog.js";
 import {localSearch} from "/local-geography.js";
 import {normalize} from "/progress-timeline/menu-search.js?v=5";
 import {readerQuestion} from "/progress-timeline/question-header.js";
@@ -69,6 +69,28 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     input.blur();dismiss();
     selectPlace(place);
   }
+  async function verifiedAddress(query,signal) {
+    // Keep an explicit request pending through SDK retries. Dismissing
+    // the suggestions, changing the text or choosing the local map cancels it.
+    let viewer;
+    while(!signal.aborted&&!window.MunicipalMapFocus.activeLocalMap()){
+      viewer=["near-map","map"].map(id=>document.getElementById(id)?.contentWindow)
+        .find(w=>w?.municipalMapState?.provider==="govmap"&&w.municipalMapState.status==="rendered"&&w.govmap);
+      if(viewer)break;
+      if(!document.querySelector("#near-map[src],#map[src],#near-map[data-provider],#map[data-provider]"))throw Error();
+      await new Promise(done=>setTimeout(done,350));
+    }
+    if(!viewer||signal.aborted)throw Error();
+    const g=viewer.govmap;
+    let timer;
+    try{
+      const result=await Promise.race([g.geocode({keyword:query+" "+c.name,type:g.geocodeType.AccuracyOnly},"map"),
+        new Promise((_,fail)=>{timer=setTimeout(fail,10000);})]);
+      const hit=result?.data??result;
+      if(Array.isArray(hit))return hit.length===1?hit[0]:null;
+      return hit;
+    }finally{clearTimeout(timer);}
+  }
   // Typing stays local. Only an explicit address lookup contacts GovMap.
   async function locations(input,query,box,online=false) {
     lookup?.abort();
@@ -80,45 +102,40 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     const offer=(label,click)=>{
       const el=document.createElement("button");
       el.type="button";el.className="place-hit";el.innerHTML=ic("pin")+esc(label);
-      el.onclick=()=>click();box.append(el);
+      // Replacing the results detaches the button during this click. Do
+      // not let the document's outside-click handler cancel its own lookup.
+      el.onclick=event=>{event.stopPropagation();click();};box.append(el);
     };
     try{
+      let message="";
       if(online) {
-        box.textContent="מחפשים כתובת…";
-        const response=await fetch("https://www.govmap.gov.il/api/search-service/autocomplete",{
-          method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({searchText:query+" "+c.name,language:"he",isAccurate:false,maxResults:10}),
-          signal:AbortSignal.any([request.signal,AbortSignal.timeout(3500)])
-        });
-        if(!response.ok)throw Error();
-        const result=await response.json();
-        if(!currentBox())return;
-        box.textContent="";
-        for(const hit of result.results||[]) {
-          const point=/^POINT\s*\(\s*([-+\d.e]+)\s+([-+\d.e]+)\s*\)$/i.exec(hit.shape||"");
-          if(!point||hit.type!=="address"||!hit.text)continue;
-          const x=Number(point[1]),y=Number(point[2]);
-          if(!inside(x,y,atlas.search_bounds)&&!inside(x,y,atlas.national_search_bounds))continue;
-          offer(hit.text,async()=>{
-            if(!currentBox())return;
-            try{
-              const pin=await json("/context-api/map-center?"+new URLSearchParams({
-                x:x/6378137*180/Math.PI,y:Math.atan(Math.sinh(y/6378137))*180/Math.PI}));
-              if(!currentBox())return;
-              if(!inside(pin.x,pin.y,atlas.itm_bounds)&&!inside(pin.x,pin.y,atlas.national_bounds))throw Error();
-              setPlace(input,{label:hit.text,pin});
-            }catch{if(currentBox())box.textContent="לא ניתן לאמת את המיקום. אפשר לסמן נקודה במפה.";}
-          });
+        selected=-1;
+        box.textContent="מחכים לבדיקת הכתובת ב־GovMap…";
+        try{
+          const hit=await verifiedAddress(query,request.signal);
+          if(!currentBox())return;
+          const x=Number(hit?.X),y=Number(hit?.Y);
+          if(Number(hit?.ResultCode)===1&&Number.isFinite(x)&&Number.isFinite(y)&&
+              (inside(x,y,atlas.itm_bounds)||inside(x,y,atlas.national_bounds))){
+            box.textContent="";
+            const label=query+" · "+c.name;
+            offer(label,()=>setPlace(input,{label,pin:{x,y}}));
+            return;
+          }
+          message="לא אומת מספר הבית. אפשר לסמן נקודה במפה.";
+        }catch{
+          if(!currentBox())return;
+          message="בדיקת הכתובת לא זמינה כרגע. אפשר לסמן נקודה במפה.";
         }
-        if(box.childElementCount)return;
       }
       const found=await localSearch(query,c.city,c.geo);
       if(!currentBox())return;
-      box.textContent=online?"לא אומת מספר הבית. אפשר לסמן נקודה במפה.":"";
+      box.textContent=message;
       for(const match of found.suggestions.slice(0,3)){
-        const label=match.label+(match.type==="street"?" · רחוב בלבד":match.type==="facility"?" · מיקום המוסד":"");
+        const label=match.label+(match.type==="street"?" · רחוב בלבד":match.type==="facility"?" · כתובת שפורסמה":"");
         offer(label,()=>setPlace(input,{...match,label}));
       }
+      if(message)box.insertAdjacentHTML("beforeend",external("https://www.govmap.gov.il/","חיפוש במפת GovMap"));
       const exact=found.suggestions.filter(hit=>normalize(hit.label)===normalize(query));
       if(exact.length===1&&!numbered(query)){
         const hit=exact[0];
@@ -268,7 +285,7 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     }
     if(e.key==="Enter"&&!e.shiftKey){
       e.preventDefault();
-      if(selected>=0&&open)open.querySelectorAll("button")[selected].click();
+      if(selected>=0&&open)open.querySelectorAll("button")[selected]?.click();
       else e.target.form.requestSubmit();
     }
   });

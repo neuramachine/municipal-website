@@ -28,6 +28,7 @@ export function trackMapMarkers(home){
 
 function activeMap({t,popup},desk){
   if(t.doc||popup&&!popup.opener?.closest("#geo,#reader-home"))return;
+  if(t.near?.vertices)return;
   if(desk)return desk.querySelector("#narrative-map:not([inert]) #layout-govmap");
   return $("#reader-home:not([hidden]) #near-map,#geo:not([hidden]) #map");
 }
@@ -72,8 +73,8 @@ async function captureMap(frame,municipality,signal){
   const state=await ready(frame);
   if(state.provider==="local")return {image:mapPixels(frame)};
 
-  // GovMap draws inside a cross-origin frame. Reuse the Reader's local map
-  // for this exact camera and selection without moving the user's live map.
+  // Only reached after the resident explicitly requests a local copy.
+  // Keep the GovMap camera and selection intact.
   const {xmin,ymin,xmax,ymax}=state.extent;
   const focus={...state.focus,center:{...state.focus.center,crs:2039},
     shapes:[...state.focus.shapes,...(state.contextPoints||[]),...(nearbyMarkers.get(frame)||[])]};
@@ -203,7 +204,7 @@ function researchCard(doc,card,add,t,info,brief,check){
   if(t.preview)card.source=citation(t.preview);
 }
 
-function snapshot({t,info,level,city,title,brief,views,popup,source,link},desk){
+function snapshot({t,info,level,city,title,brief,views,popup,source,compare,link},desk){
   const label=["","בקצרה","התמונה הרחבה","עיון מעמיק"][level];
   const card={title,city,label,link,lines:[]};
   const add=(heading,value,tone="")=>{
@@ -246,10 +247,17 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,link},desk){
     card.title="מה יש בסביבה ב"+city+"?";
     if(selected){
       const results=$("#near-results");
-      card.title="ברדיוס של "+$("#radius").selectedOptions[0].text;
+      card.title=t.near?.relation&&t.near.relation!=="within"?text($("#near-hint")):
+        "ברדיוס של "+$("#radius").selectedOptions[0].text;
       card.link=null;
       if(results.hasAttribute("aria-busy")||!$("#near-retry").hidden)add("",text($("#near-status")));
-      else{
+      else if(t.mapView?.study){
+        card.label=text(results.querySelector("#area-view option:checked"));
+        add("",text(results.querySelector("h2")));
+        add("",[...results.querySelectorAll("#area-filter option:checked,#area-topic option:checked,#area-year option:checked")]
+          .filter(o=>o.value).map(text).join(" · "));
+        add("",text(results.querySelector(".note")),"sand");
+      }else{
         card.counts=[...results.querySelectorAll("[data-near=filter]")].map(node=>({
           label:text(node.firstChild),count:text(node.querySelector("b"))
         }));
@@ -285,8 +293,17 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,link},desk){
     }
     if(t.big){
       card.label="מפה";
-      add("",text($("#limits .legend strong"))||b.where);
-      add("",b.passage||b.what);
+      if(stage&&compare&&compare.issue===stage.issue&&compare.id!==stage.id){
+        card.label="השוואת שלבים במפה";
+        card.meta="";
+        const pair=[compare,stage];
+        pair.forEach((e,i)=>add((i?"ב׳":"א׳")+" · "+(e.undatedLabel||e.display_date||"ללא מועד"),e.heading));
+        card.sourceLabel="מקורות";
+        card.source=join(pair.map(e=>citation({title:e.source_title,page:e.pages?.[0]})));
+      }else{
+        add("",text($("#limits .legend strong"))||b.where);
+        add("",stage?.heading||b.passage||b.what);
+      }
       add("חשוב לדעת",text($("#map-warning"))||b.why,"sand");
     }else if(level===1){
       if(entry){
@@ -384,7 +401,7 @@ function paint(card){
     });
     y=top+h+10;
     const credit=card.map.original?"GovMap · המרכז למיפוי ישראל":"מפה מקומית";
-    paragraph(credit+" · \u2066© OpenStreetMap contributors · ODbL\u2069",26,540,sub,2);
+    paragraph(card.map.original?credit:credit+" · \u2066© OpenStreetMap contributors · ODbL\u2069",26,540,sub,2);
   }
   if(card.counts?.length){
     const top=y+32,w=(inner+16)/card.counts.length;
@@ -512,12 +529,33 @@ export async function openShare(options){
     }
     prepareSend(file);
   }
-  if(frame){
-    try{
-      card.map=await captureMap(frame,options.municipality,controller.signal);
-      const credit=card.map.localCopy?"בתמונה מוצגת מפה מקומית, ללא תצלומי אוויר ושכבות ייחודיות ל־GovMap.":"";
-      status.textContent=[pin,credit].filter(Boolean).join(" ")||notice;
-    }catch{status.textContent="המפה אינה זמינה כרגע. התמונה כוללת את המידע בלבד.";}
+  const govmap=frame&&frame.dataset.provider!=="local";
+  async function localImage(){
+    card.map=await captureMap(frame,options.municipality,controller.signal);
+    const credit=card.map.localCopy?"בתמונה מוצגת מפה מקומית, ללא תצלומי אוויר ושכבות ייחודיות ל־GovMap.":"";
+    status.textContent=[pin,credit].filter(Boolean).join(" ")||notice;
+  }
+  if(govmap){
+    // An embedded GovMap cannot be read from the parent canvas. Keep the
+    // offer to add a fallback separate from the opt-in browser capture.
+    status.textContent="התמונה כוללת את המידע בלבד. הוספת מפה לבחירתכם.";
+    const fallback=original.cloneNode(false);
+    fallback.classList.add("capture-local");
+    fallback.textContent="הוספת מפה מקומית במקום GovMap";
+    fallback.hidden=false;
+    original.after(fallback);
+    fallback.onclick=async()=>{
+      fallback.disabled=original.disabled=true;
+      try{
+        await localImage();
+        await showImage();
+        fallback.remove();
+      }catch{status.textContent="המפה המקומית אינה זמינה כרגע.";}
+      finally{fallback.disabled=original.disabled=false;}
+    };
+  }else if(frame){
+    try{await localImage();}
+    catch{status.textContent="המפה אינה זמינה כרגע. התמונה כוללת את המידע בלבד.";}
   }
   try{await showImage();}
   catch{
@@ -529,16 +567,22 @@ export async function openShare(options){
     window.BrowserCaptureMediaStreamTrack?.prototype.restrictTo&&navigator.mediaDevices?.getDisplayMedia){
     original.hidden=false;
     original.onclick=async()=>{
+      if(frame.contentWindow?.municipalMapState?.status!=="rendered"){
+        status.textContent="ממתינים ל־GovMap. נסו לצלם אחרי טעינת המפה.";
+        return;
+      }
+      const fallback=find(".capture-local");
+      if(fallback)fallback.disabled=true;
       original.disabled=true;
       status.textContent="בחרו בכרטיסייה הנוכחית. רק המפה תיכלל בתמונה.";
       try{
         card.map=await captureOriginal(frame,controller.signal);
         await showImage();
-        original.hidden=true;
+        original.hidden=true;fallback?.remove();
         status.textContent=pin||"המפה המוצגת נוספה לתמונה.";
       }catch{
         status.textContent="הצילום לא הושלם. התצוגה הקודמת נשמרה.";
-      }finally{original.disabled=false;}
+      }finally{original.disabled=false;if(fallback)fallback.disabled=false;}
     };
   }
 }

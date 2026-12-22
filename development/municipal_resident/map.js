@@ -1,6 +1,373 @@
-import {evidenceMaps} from "/progress-timeline/evidence-map.js";
+import {evidenceMaps,recordPlaces} from "/progress-timeline/evidence-map.js";
 import {$,esc,button,ic,json,reader} from "./catalog.js";
 import {external,dataFormat} from "./sources.js";
+import {dateLabel} from "/progress-timeline/question-header.js";
+
+// Extra layers belong to the unified map. They are optional context and
+// never candidates for automatic source attribution or a proximity result.
+export function explorationLayers(M,center){
+  const groups=[
+    ['תכנון ובנייה',[
+      [240870,'lyrplanroads','כבישים בתכנון'],[240871,'lyrplanaddr','כתובות בתכנון'],
+      [248131,'layer_248131','תכניות · נקודות'],[248132,'layer_248132','תכניות · קווים'],
+      [248133,'layer_248133','תכניות · שטחים'],[240040,'layer_240040','תהליכי קדסטר'],
+      [263691,'cancel_parcel','חלקות מבוטלות · מידע חלקי'],[143,'economylots_v2','מגרשי תעשייה'],
+      [200557,'matara_mitham','מתחמים במחיר מפוקח'],[200558,'matara_mig','מגרשים במחיר מפוקח'],
+      [250253,'mapi_orto_2026','מפתח תאריכי צילום · 2026']]],
+    ['תחבורה',[[245863,'ROUNDABOUT','מעגלי תנועה'],[245865,'TRAFFIC_LIGHT_JNCTN','צמתים מרומזרים'],
+      [60,'shvilim_allr','שבילים']]],
+    ['שירותי בריאות',[[253176,'clinics_and_medical_services','מרפאות לפי קופה'],[253177,'layer_253177','בתי מרקחת בהסדר']]],
+    ['שירותים לציבור',[[443,'glass_recylce_stands','זכוכית · פח סגול'],[444,'kartoniot','קרטוניות'],
+      [200718,'orange_trash','אריזות · פח כתום'],[229423,'taagidim_maim','תאגידי מים וביוב']]],
+    ['נחלים וניקוז',[[227366,'layer_227366','רשויות ניקוז ונחלים']]],
+    ['טבע ומורשת',[[239769,'DIVUCHIM2025','מרשם פליטות לסביבה · 2025'],[251076,'cont_soils','רשומות קרקע · כולל חשד בבדיקה']]]
+  ];
+  return [...M.nationalLayers,...groups.flatMap(([group,rows])=>rows.map(([id,alias,label_he])=>({
+    group,label_he,id:'national-'+id,number:String(id),national:true,aliases:[alias],govmap_layers:[id]
+  })))].map(row=>{
+    const layer={...row};
+    if(["253176","253177","227366"].includes(row.number)){
+      // GovMap exposes these layers in its portal, but the embedded viewer
+      // cannot confirm them. Keep them searchable without a false "on" state.
+      layer.portal=center?M.pointURL(center,[row.number],8):"https://www.govmap.gov.il/?lay="+row.number;
+    }
+    return layer;
+  });
+}
+
+
+// These relationships already belong to the published edition. Recheck
+// every member before counting a place or showing a financial connection.
+export function storyPlaces(c,key){
+  const g=c.geo,story=g.map_stories?.[key],atlas=g.decision_places;
+  if(!story||["needs_review","overview","orientation","interest"].includes(story.mode)||story.orientation||
+     story.sources?.some(s=>!c.data.source_copies[s.sha]))return [];
+  const map=story.mode==="map"?c.maps.get(story.id):null;
+  if(map?.choices?.length)return [];
+  const links=map?.features?.map(id=>["",id])||story.places||[], places=new Map();
+  for(const [record,id] of links){
+    const mention=record&&atlas.records[record]?.find(p=>p.site_id===id);
+    if(record&&(!mention||mention.orientation_only||mention.fallback||mention.context_for))return [];
+    const item=record?atlas.objects[mention.object]:g.features[id];
+    const geo=item?.geometry;
+    if(!geo?.wkts?.length||geo.crs!==2039||!geo.bounds?.every(Number.isFinite))return [];
+    const name=story.labels?.[id]||mention?.name||item.name_he;
+    places.set(id,{...item,id,name,kind:mention?.kind||item.kind,
+      url:mention?.source_url||item.source_url||g.sources[item.source]?.url,
+      note:story.note||map?.limit||mention?.limit||item.limit_he});
+  }
+  return [...places.values()];
+}
+
+// A shared vote can cover unrelated projects. Only a reviewed question
+// for this specific financial case can identify a place on its map.
+export function financePlaces(c,fund){
+  const sites=new Map();
+  for(const id of fund.questions||[]){
+    const key="question:"+id,row=c.items.get(key),story=c.geo.map_stories?.[key];
+    if(!row||row.detail?.awaiting_source_review||!["reviewed","map","reference"].includes(story?.mode))continue;
+    const places=storyPlaces(c,key);
+    const belongs=story.places?.some(([record])=>fund.records.some(([id])=>id===record));
+    const endpoint=fund.transfer?.some(([,question])=>question===id);
+    if(story.mode==="reference"&&(places.length!==1||!(belongs||endpoint)))continue;
+    for(const place of places){
+      const signature=JSON.stringify(place.geometry.wkts);
+      if(!sites.has(signature))sites.set(signature,{...place,question:key});
+    }
+  }
+  return [...sites.values()];
+}
+
+function mapChoice(label,detail,action){
+  const b=document.createElement('button');
+  b.type='button';b.className='choice';
+  b.innerHTML=ic('pin')+'<span>'+esc(label)+(detail?'<small>'+esc(detail)+'</small>':'')+'</span>'+ic('arrow');
+  b.onclick=action;
+  return b;
+}
+
+
+const referenceDates=new Map([
+  ["retrieval_only","מועד בדיקת המקור"],["retrieval_date","מועד בדיקת המקור"],
+  ["resource_modified","עדכון הקובץ"],["resource_updated","עדכון הקובץ"],
+  ["data_version","גרסת הנתונים"],["layer_update","עדכון השכבה"],["undated_signature","ללא מועד חתימה"]
+]);
+export const stageDate=e=>[referenceDates.get(e.date_role)||dateLabel(e.date_role),e.undatedLabel||e.display_date]
+  .filter(Boolean).join(" · ")||"ללא מועד";
+function sourceLink(c,sha,page,label){
+  const doc=c.data.source_copies[sha];
+  if(!sha||!doc||doc!=="doc-"+sha.slice(0,20))return;
+  return {label,href:new URL("/context-api/corpus-source/"+doc+(page?"#page="+page:""),reader).href};
+}
+
+function stageOptions(c,stages,stage,current,body,go){
+  const issue=stages[0].issue;
+  const panel=document.createElement("div");
+  panel.className="stage-pair";
+  const selects=["שלב א׳","שלב ב׳"].map((name,i)=>{
+    const label=document.createElement("label"),s=document.createElement("select");
+    s.id=i?"compare-to":"compare-from";
+    for(const e of stages){
+      const status=c.geo.map_stories["stage:"+e.id];
+      const suffix=!status||["overview","needs_review"].includes(status.mode)?" · ללא סימון":"";
+      s.add(new Option([stageDate(e),e.heading].join(" · ")+suffix,e.id));
+    }
+    // Native selects clip long stage names. Keep the native picker and wrap
+    // its selected text in the same grid cell, out of the accessibility tree.
+    const value=document.createElement("span");
+    value.className="stage-value";value.setAttribute("aria-hidden","true");
+    label.append(name,s,value);panel.append(label);
+    return s;
+  });
+  const selected=stages.findIndex(e=>e.id===stage);
+  const eligible=stages.filter(e=>datedStage(e)&&storyPlaces(c,"stage:"+e.id).length);
+  const second=stages[selected]||eligible.at(-1)||stages.at(-1);
+  const first=eligible.findLast(e=>e.observed<second.observed)||eligible.find(e=>e!==second)||
+    stages.find(e=>e!==second);
+  const pair=current.pair||[first,second].sort((a,b)=>stages.indexOf(a)-stages.indexOf(b));
+  const feedback=document.createElement("p"),apply=document.createElement("button");
+  apply.type="button";apply.id="compare-stages";apply.className="soft";apply.textContent="הצגת שני השלבים במפה";
+  const preview=()=>{
+    for(const s of selects)s.nextElementSibling.textContent=s.selectedOptions[0].textContent;
+    const [a,b]=selects.map(s=>stages[s.selectedIndex]);
+    const dates=a!==b&&datedStage(a)&&datedStage(b);
+    apply.disabled=a===b;
+    feedback.textContent=a===b?"בחרו שני שלבים שונים.":dates?
+      "המועדים מתייחסים לשלבים המתועדים. הבדל בסימון אינו מעיד לבדו על שינוי בשטח.":
+      "באחד השלבים אין מועד לאירוע עצמו. תאריך בדיקת מקור אינו תאריך ביצוע.";
+  };
+  selects.forEach((s,i)=>{s.value=pair[i].id;s.onchange=preview;});
+  apply.onclick=()=>go({key:"project:"+issue,layer:2,big:true,moment:selects[1].selectedIndex,compare:selects[0].value});
+  feedback.setAttribute("role","status");
+  panel.append(feedback,apply);preview();
+  body.append(panel);
+  if(!current.pair)return;
+  for(const [i,e] of current.pair.entries()){
+    const title=(i?"ב׳":"א׳")+" · "+stageDate(e)+" · "+e.heading;
+    const b=mapChoice(title,e.body,()=>go({key:"project:"+issue,layer:2,moment:stages.indexOf(e),big:true}));
+    b.dataset.singleStage=e.id;body.append(b);
+    const href=sourceLink(c,e.source?.sha,e.pages?.[0],e.source_title||"מסמך המקור");
+    if(href)body.insertAdjacentHTML("beforeend",external(href.href,href.label));
+  }
+}
+
+// Keep the dates as published. Do not turn a registry lookup into a
+// construction milestone. Undated sources can still be inspected manually.
+export const datedStage=e=>!e.undatedLabel&&/^\d{4}-\d{2}-\d{2}$/.test(e.observed)&&
+  !referenceDates.has(e.date_role);
+
+function stageComparison(c,info,first,second,evidence){
+  const M=window.MunicipalMapFocus;
+  if(!first||!second||first===second||first.issue!==second.issue||info.row.kind!=="project"||
+     first.issue!==info.row.id)return;
+  const pair=[first,second],sites=new Map(),copies=[],present=[];
+  evidence.setPack(c.geo);
+  for(const [i,e] of pair.entries()){
+    const key="stage:"+e.id,story=c.geo.map_stories[key];
+    const copy=sourceLink(c,e.source?.sha,e.pages?.[0],(i?"ב׳":"א׳")+" · "+stageDate(e)+" · "+e.heading);
+    if(!copy)return;
+    copies.push(copy);
+    const view=evidence.composed(key);
+    const features=story?.mode==="map"&&c.maps.has(story.id)?placesFor(c,{mapped:c.maps.get(story.id)},null):
+      view&&!view.overview?view.features:[];
+    present.push(features.length);
+    for(const f of features){
+      const signature=JSON.stringify(f.geometry.wkts);
+      const entry=sites.get(signature)||{...f,bits:0,limits:new Set(),role_links:[]};
+      entry.bits|=1<<i;
+      if(f.limit_he)entry.limits.add(f.limit_he);
+      if(f.orientation_only)entry.limits.add("סימון להתמצאות בלבד.");
+      entry.role_links.push(copy,...(f.role_links||[]));
+      sites.set(signature,entry);
+    }
+  }
+  const shared=[...sites.values()].filter(s=>s.bits===3).length;
+  const base=!sites.size?"אין סימון מאומת לאף אחד מהשלבים. מוצגת מפת היישוב בלבד.":
+    !present[0]||!present[1]?"יש סימון רק לשלב "+(present[0]?"א׳":"ב׳")+". לשלב האחר אין מיקום מאומת.":
+    shared===sites.size?"אותם סימונים בשני השלבים.":shared?(shared===1?"סימון אחד משותף. ":shared+" סימונים משותפים. ")+"השאר מתועדים בשלב אחד בלבד.":
+    "הסימונים בשני השלבים שונים.";
+  const note=[base,"הסימון מתאר את התיעוד בכל שלב. אין להסיק ממנו על ביצוע בשטח."].join(" ");
+  const labels=["","א׳","ב׳","א׳ + ב׳"],colors=["","#277284","#a45122","#645089"];
+  const features=[...sites.values()].map(f=>({...f,name_he:labels[f.bits]+" · "+f.name_he,
+    limit_he:[...f.limits].join(" "),map_symbol:f.map_symbol||M.placeSymbol(f.kind)}));
+  if(!features.length)features.push({id:c.city,kind:"municipality",name_he:c.name,geometry:c.geo.local_map.municipality_area.geometry});
+  const places=features.map(f=>({...f,features:[f]}));
+  const focus=M.reviewed(places,{places,municipality_overview:{name_he:c.name}});
+  const title="א׳ · "+stageDate(first)+"   /   ב׳ · "+stageDate(second);
+  for(const shape of focus.shapes){
+    const item=sites.get(JSON.stringify(shape.wkts));
+    if(item)shape.color=shape.comparison_color=colors[item.bits];
+  }
+  Object.assign(focus,{kind:"resident-question",story_comparison:true,town_only:!sites.size,question_layer_mode:"curated",
+    note_he:note,map_notices:[title,base],story_sources:copies,camera_key:c.city+"/pair/"+first.id+"/"+second.id});
+  return {...layerSelection(c,info,features,focus,[],[],title,note,!sites.size,false),pair};
+}
+
+// Switch documents through the Reader's actual navigation so browser
+// history, sharing, citations and the selected date all change together.
+function exploreMaps(c,info,stage,current,body,go,send,local){
+  const {focus,rows,tab,imagery}=current;
+  const {groups=[],overlaps={}}=c.geo.map_guides||{};
+  const key=info.row?.kind+':'+info.row?.id;
+  const event=c.data.events[stage];
+  const issue=event?.issue||info.issue?.id;
+  const mid=info.mapped?.id;
+  const relevant=groups.filter(group=>group.items.includes(key)||group.maps.includes(mid)||
+    issue&&group.items.includes('project:'+issue));
+  const heading=t=>body.append(Object.assign(document.createElement('h3'),{textContent:t}));
+  const note=t=>body.append(Object.assign(document.createElement('p'),{textContent:t}));
+  const jump=(key,moment)=>go({key,layer:Number.isInteger(moment)?2:1,moment,big:true});
+  const stages=c.stages.get(issue)||[];
+  const title=e=>[e.display_date,e.heading].filter(Boolean).join(' · ');
+  if(event&&!current.pair){
+    heading(title(event));
+    note(event.body);
+  }
+  if(info.row?.fund){
+    const fund=info.row.fund;
+    heading(fund.amount+" · "+fund.status);
+    note(fund.summary);
+    if(fund.transfer)note(fund.transfer.map(([name])=>name).join(" ← "));
+    note(fund.gap);
+    body.append(mapChoice("פירוט התקציב והמקורות",fund.title,()=>go({key,layer:2})));
+    for(const id of fund.projects){
+      const row=c.items.get("project:"+id);
+      if(row)body.append(mapChoice(row.title,"ציר הזמן של הפרויקט",()=>jump("project:"+id)));
+    }
+  }
+  if(info.answer&&!stage){
+    const cited=new Set(info.answer.parts.filter(p=>p.kind!=="record_request").flatMap(p=>p.refs||[]));
+    const documents=document.createElement("details");
+    for(const id of cited){
+      const e=c.data.events[id];
+      if(!e||e.record||!c.data.source_copies[e.source?.sha]||!c.items.has("project:"+e.issue)||
+         !storyPlaces(c,"stage:"+id).length)continue;
+      const i=c.stages.get(e.issue).indexOf(e);
+      if(i>=0)documents.append(mapChoice(e.heading,stageDate(e),()=>jump("project:"+e.issue,i)));
+    }
+    if(documents.children.length){
+      documents.insertAdjacentHTML("afterbegin","<summary>מסמכים עם מיקום שנזכרו בתשובה · "+documents.children.length+"</summary>");
+      body.append(documents);
+    }
+  }
+  if(stages.length>1&&c.items.has('project:'+issue)){
+    heading('השוואת שני שלבים בציר הזמן');
+    stageOptions(c,stages,stage,current,body,go);
+    heading('מקומות לאורך ציר הזמן');
+    note('בחירת שלב פותחת את המפה והמקור שלו. מיקום משלב אחר אינו בהכרח מקום העבודות.');
+    if(current.projectContext&&!current.pair){
+      const b=mapChoice(current.showingContext?"חזרה למפת השלב":"הצגת מיקום הפרויקט ברקע",
+        "המיקום משותף להחלטות בפרויקט. לשלב הנבחר אין מיקום מאומת משלו.",()=>{
+          go({context:!current.showingContext});
+        });
+      b.dataset.projectMap=issue;
+      body.append(b);
+    }
+    const details=document.createElement('details');
+    details.innerHTML='<summary>כל השלבים · '+stages.length+'</summary>';
+    details.open=stages.length<=6;
+    stages.forEach((e,i)=>{
+      const story=c.geo.map_stories['stage:'+e.id];
+      const label=story?.mode==='overview'?'התמצאות ביישוב':!story||story.mode==='needs_review'?
+        'אין מיקום מאומת':story.orientation||story.mode==='orientation'?'להתמצאות בלבד':'מפת השלב';
+      const b=mapChoice(title(e),stage===e.id?'שלב נבחר · '+label:label,()=>jump('project:'+issue,i));
+      b.disabled=stage===e.id;
+      b.dataset.stage=e.id;
+      details.append(b);
+    });
+    body.append(details);
+  }
+  const overlap=overlaps[mid];
+  if(overlap){
+    heading('החלק המשותף לשתי המפות');
+    note('ביחד, המגרשים מכסים '+overlap.percent+'% משטח תא התכנון. שיעור החפיפה מתוך כל מגרש מופיע בנפרד.');
+    for(const part of overlap.portions){
+      const f=c.geo.features[part.site];
+      const button=mapChoice(f.name_he,'חפיפה של '+part.percent+'% משטח המגרש',()=>{
+        current.overlap=current.overlap===part?null:part;
+        for(const row of body.querySelectorAll('[data-overlap]'))row.setAttribute('aria-pressed',String(current.overlap?.site===row.dataset.overlap));
+        send();
+      });
+      button.dataset.overlap=part.site;
+      button.setAttribute('aria-pressed',String(current.overlap===part));
+      body.append(button);
+    }
+  }
+  const mapIds=new Set();
+  for(const map of c.geo.questions)if(map.story_question&&map.story_question===info.answer?.id)mapIds.add(map.id);
+  const layers=new Set();
+  for(const guide of relevant){
+    heading(guide.title);
+    for(const id of guide.maps)mapIds.add(id);
+    for(const id of guide.layers)layers.add(id);
+    const more=document.createElement("details");
+    more.innerHTML="<summary>נושאים ומקורות קשורים</summary>";
+    for(const item of guide.items){
+      const row=c.items.get(item);
+      if(item!==key&&row&&!row.detail?.awaiting_source_review)
+        more.append(mapChoice(row.title,'פתיחת הנושא והמקורות',()=>jump(item)));
+    }
+    if(more.children.length>1)body.append(more);
+  }
+  if(mid&&info.mapped.answer)note(info.mapped.answer);
+  for(const id of mapIds){
+    const row=c.items.get('map-question:'+id);
+    const m=c.maps.get(id);
+    if(id===mid||!row||!m||row.detail?.awaiting_source_review||!m.features?.length||
+      !m.features.every(k=>c.geo.features[k]?.geometry?.wkts?.length))continue;
+    const b=mapChoice(m.title,m.answer,()=>jump('map-question:'+id));
+    b.dataset.relatedMap=id;
+    body.append(b);
+  }
+  if(!local&&imagery){
+    heading('השוואת תצלומי אוויר');
+    const years=document.createElement('div');
+    years.className='row';
+    for(const [id,label] of [[0,'רחובות'],[1,'תצלום עדכני'],[42,'2023'],[43,'2022'],[41,'2021'],[39,'2019']]){
+      const b=document.createElement('button');
+      b.className='soft';b.type='button';b.textContent=label;b.dataset.year=id;
+      b.setAttribute('aria-pressed',String((imagery.checked?tab.aerialYear||1:0)===id));
+      b.onclick=()=>{tab.aerialYear=id;imagery.checked=!!id;send(true);};
+      years.append(b);
+    }
+    body.append(years);
+    note('השנה מציינת את סדרת הצילום. הכיסוי משתנה בין אזורים. התצלום לבדו אינו מעיד על היתר או על פתיחה לציבור.');
+    const center=focus.center;
+    if(Number.isFinite(center?.x)&&Number.isFinite(center.y)){
+      const link=document.createElement('div');
+      link.innerHTML=external(window.MunicipalMapFocus.pointURL(center,['250253'],10),'בדיקת תאריך הצילום במרכז המפה · מפתח 2026 ב־GovMap');
+      body.append(link);
+    }
+  }
+  if(local)note('תצלומים ושכבות מקוונות זמינים ב־GovMap בלבד.');
+  else{
+    heading('שכבות להשוואה');
+    note('שכבות חיצוניות עשויות להשתנות. קרבה אינה מעידה על השפעה, סיכון, נגישות או זמינות בפועל.');
+    const list=document.createElement('details');
+    list.innerHTML='<summary>כל שכבות GovMap</summary>';
+    const suggested=document.createElement('div');suggested.className='row';
+    for(const row of rows.filter(x=>x.national)){
+      const b=document.createElement('button');
+      b.type='button';b.className='soft';b.dataset.overlay=row.number;
+      const status=current.menu.querySelector('[data-national="'+row.number+'"]')?.querySelector('span')?.textContent;
+      b.textContent=row.label_he+(row.checked&&status?' · '+status:'');
+      b.setAttribute('aria-pressed',String(!!row.checked));
+      b.onclick=()=>{current.menu.querySelector('[data-national="'+row.number+'"]').click();send("close");};
+      const parent=layers.has(row.number)?suggested:list;
+      const unavailable=["unavailable","unconfirmed"].includes(
+        current.menu.querySelector('[data-national="'+row.number+'"]')?.dataset.status);
+      const point=focus.center;
+      if(row.portal||point&&unavailable){
+        parent.insertAdjacentHTML("beforeend",external(row.portal||window.MunicipalMapFocus.pointURL(point,[row.number],8),
+          row.label_he+" · בדיקה ישירה ב־GovMap"));
+        if(!row.checked)continue;
+      }
+      parent.append(b);
+    }
+    body.append(suggested,list);
+  }
+}
+
 
 export async function geography(c) {
   c.setGeography(await json("/context-api/resident-geography?"+new URLSearchParams({
@@ -17,7 +384,7 @@ function placesFor(c,info,zone) {
   let rows;
   if(zone) rows=[...zone.records.values()].slice(0,1);
   else {
-    const groups=(info.ids||[]).map(id=>(atlas.records[id]||[]).filter(p=>
+    const groups=(info.ids||[]).map(id=>recordPlaces(g,id).filter(p=>
       p.object && !p.fallback && !p.context_for && atlas.objects[p.object]?.geometry?.crs===2039));
     // A question spanning several decisions has no single implied site. Show only shared locations.
     rows=(groups[0]||[]).filter(p=>groups.every(group=>group.some(other=>other.object===p.object)));
@@ -32,7 +399,41 @@ function placesFor(c,info,zone) {
     geometry:atlas.objects[p.object].geometry}));
 }
 
-function selection(c,info,zone,evidence) {
+
+// A case amount is presented once. Its associated questions are context,
+// never a geographic allocation of the money or proof that it was paid.
+function investment(c,info){
+  const M=window.MunicipalMapFocus,fund=info.row.fund;
+  const features=financePlaces(c,fund).map(p=>{
+    const question=c.items.get(p.question);
+    return {id:p.id,name_he:p.name,geometry:p.geometry,kind:p.kind,limit_he:p.note,source_url:p.url,
+      map_symbol:M.placeSymbol(p.kind,p.map_symbol||p.symbol),
+      role_links:[{label:question.title,href:c.extended(question)}]};
+  });
+  const overview=!features.length;
+  if(overview)features.push({id:c.city,kind:"municipality",name_he:c.name,geometry:c.geo.local_map.municipality_area.geometry});
+  const places=features.map(f=>({...f,features:[f]}));
+  const focus=M.reviewed(places,{places,municipality_overview:{name_he:c.name}});
+  const note=overview?"למקרה הזה אין אתר מאומת במפה. מוצג תחום היישוב להתמצאות.":
+    "הסימונים קשורים לשאלות על התקציב. הסכום מתייחס למקרה כולו ואינו מעיד על תשלום בכל אתר.";
+  const copies=fund.steps.flatMap(([title,,refs])=>refs.map(([name,sha,page])=>
+    sourceLink(c,sha,page,title+" · "+name+(page?" · עמ׳ "+page:"")))).filter(Boolean);
+  Object.assign(focus,{kind:"resident-question",question_layer_mode:"curated",town_only:overview,story_comparison:true,
+    note_he:note,map_notices:[fund.amount+" · "+fund.status,note],story_sources:copies,camera_key:c.city+"/finance/"+fund.id});
+  if(!overview)focus.shapes.forEach((s,i)=>s.color=s.comparison_color=["#277284","#a45122","#645089"][i%3]);
+  return layerSelection(c,info,features,focus,[],[],fund.title,note,overview,false);
+}
+
+function selection(c,info,zone,evidence,stage) {
+  if(info.row?.fund&&!stage&&!zone)return investment(c,info);
+  const keyOfStory=stage?"stage:"+stage:info.row?.kind+":"+info.row?.id;
+  const story=c.geo.map_stories?.[keyOfStory];
+  if(story&&!zone&&(!info.mapped||story.mode!=="map")&&(!info.record||stage||story.mode==="needs_review")){
+    evidence.setPack(c.geo);
+    const view=evidence.composed(keyOfStory);
+    if(view)return layerSelection(c,info,view.features,view.focus,view.record_ids,view.layers,
+      view.title,view.focus.note_he,view.overview,view.approximate);
+  }
   const features=placesFor(c,info,zone).filter(f=>f.geometry?.crs===2039 && f.geometry.wkts?.length);
   const M=window.MunicipalMapFocus;
   if(!features.length) {
@@ -45,7 +446,7 @@ function selection(c,info,zone,evidence) {
   const atlas=c.geo.local_map;
   const key=JSON.stringify(features.map(f=>f.id));
   let focus=M.reviewed(places,{places,municipality_overview:{name_he:c.name}});
-  if(info.record&&!overview) {
+  if(info.record&&!stage&&!overview) {
     // Reuse the regular Reader's grouping, links, source symbols and parcel references.
     const item={record:info.row.id,date:info.entry.display_date,title:info.entry.heading,places:features};
     evidence.setPack(c.geo);
@@ -61,7 +462,7 @@ function selection(c,info,zone,evidence) {
       if(i>=0&&s.type==="polygon")s.comparison_color=colors[i%colors.length];
     }
   } else focus.town_only=true;
-  focus.camera_key=key;
+  focus.camera_key=stage?c.city+"/"+keyOfStory:key;
   if(info.insight&&!overview&&focus.bounds) {
     const [a,b,x,y]=focus.bounds;
     const padding=Math.max(0,(720-Math.max(x-a,y-b))/2);
@@ -94,9 +495,16 @@ function selection(c,info,zone,evidence) {
   }
   if(info.insight)note=overview?"הנתונים מתייחסים ליישוב. המפה להתמצאות בלבד.":
     info.row.card?.siteNote||"מתוך החלטה בסקירה. "+note;
-  const notices=[...(info.record?records.map(id=>atlas.decisions[id]?.note):[info.mapped?.limit]),
+  const notices=[story?.date&&"מועד בתיעוד · "+story.date,
+    story?.background_title&&"מפת רקע · "+story.background_title,
+    ...(info.record&&!stage?records.map(id=>atlas.decisions[id]?.note):[info.mapped?.limit]),
     ...features.map(f=>atlas.site_notices?.[f.id])].filter(Boolean);
   focus.map_notices=[...new Set(notices.length?notices:note?[note]:[])];
+  return layerSelection(c,info,features,focus,records,info.mapped?.layers,title,note,overview,approximate);
+}
+
+function layerSelection(c,info,features,focus,records,layers,title,note,overview,approximate) {
+  const M=window.MunicipalMapFocus;
   // Use the same site classification as the Reader. Never suggest layers for
   // an overview, a fallback marker or an orientation-only location.
   const sites=overview?[]:features.filter(f=>!f.orientation_only).map(f=>{
@@ -107,10 +515,13 @@ function selection(c,info,zone,evidence) {
   });
   const guidance=M.suggestNationalLayers(sites);
   guidance.city=c.city;
-  guidance.defaults=new Set(guidance.suggestions.slice(0,2));
+  // Do not cover a comparison or an explicitly selected background with
+  // another planning overlay. Residents can still turn it on themselves.
+  guidance.defaults=new Set(focus.story_context||focus.story_comparison?
+    []:guidance.suggestions.slice(0,2));
   guidance.anchors=sites.filter(s=>s.shape?.type==="point"&&M.suggestNationalLayers([s]).profile===guidance.profile)
     .flatMap(s=>s.shape.wkts);
-  const options=M.localLayers(atlas,records,focus,info.mapped?.layers);
+  const options=M.localLayers(c.geo.local_map,records,focus,layers);
   return {focus,title,note,records,guidance,options,overview,approximate};
 }
 
@@ -159,7 +570,7 @@ async function inspectLayer(container,params,signal) {
   }
 }
 
-export function makeMap(c,openInfo) {
+export function makeMap(c,openInfo,go) {
   const M=window.MunicipalMapFocus;
   const frame=$("#map"), status=$("#mapstatus"), toggle=$("#provider"), tools=$("#map-tools");
   const drawer=$("#layers"),panel=$("#layer-panel"),quick=$("#quick-layers"),aerial=$("#imagery");
@@ -167,13 +578,36 @@ export function makeMap(c,openInfo) {
   const evidence=evidenceMaps(document,{},{
     el:tag=>document.createElement(tag),
     recordLink:id=>({href:c.extended(c.items.get("record:"+id))}),
-    verifiedCopy:sha=>c.data.source_copies[sha]?new URL("/context-api/corpus-source/"+c.data.source_copies[sha],reader).href:""
+    verifiedCopy:(sha,page)=>c.data.source_copies[sha]?new URL("/context-api/corpus-source/"+c.data.source_copies[sha]+(page?"#page="+page:""),reader).href:""
   });
   let provider,requestId=0,ready=false,current,timer,restore,last,report=[];
   const title=drawer.querySelector("summary");
   title.insertAdjacentHTML("afterbegin",ic("layers"));
   title.insertAdjacentHTML("beforeend",ic("down"));
   infoButton.innerHTML=ic("info");
+  infoButton.title=infoButton.ariaLabel="מידע על המפה, שכבות והשוואה";
+  function explore(opener){
+    const body=document.createElement("div");
+    body.className="place-notes";
+    const snapshot=current;
+    const close=openInfo({opener,title:current.title,icon:"layers",label:"השוואה במפה",body});
+    if(!close)return;
+    exploreMaps(c,current.info,current.stage,current,body,fields=>{
+      close();
+      if(current!==snapshot)return;
+      if("context" in fields){
+        const {tab,stage,info}=snapshot;
+        tab.projectContext=fields.context?c.data.events[stage].issue:null;
+        delete tab.camera;delete tab.mapLayers;delete tab.manualLayers;
+        last=null;
+        show(tab,info,null,stage);
+      }else go(fields);
+    },finish=>{
+      if(current!==snapshot)return;
+      if(finish)close();
+      if(finish!=="close")send();
+    },provider.local);
+  }
   infoButton.onclick=()=>{
     drawer.open=false;
     const body=document.createElement("div");
@@ -181,7 +615,9 @@ export function makeMap(c,openInfo) {
     body.innerHTML=`<p>${provider.local?"מפה מקומית · OpenLayers ו־OpenStreetMap. הכיסוי המקומי חלקי.":"GovMap · המרכז למיפוי ישראל."}</p>
       <p>לחצו על סימון כדי לראות מה הוא מייצג ומאיפה הגיע המידע. שכבות הרקע מציגות את הסביבה ואינן מעידות על קשר להחלטה.</p>
       ${external(current.focus.map_url,"פתיחת האזור ב־GovMap")}`;
-    openInfo({opener:infoButton,label:"מידע על המפה והשכבות",title:current.title,icon:"info",body});
+    const more=mapChoice("השוואה במפה","שלבים, שכבות ותצלומי אוויר",()=>{close();explore(infoButton);});
+    body.prepend(more);
+    const close=openInfo({opener:infoButton,label:"מידע על המפה והשכבות",title:current.title,icon:"info",body});
   };
   document.addEventListener("pointerdown",e=>{if(!drawer.contains(e.target))drawer.open=false;});
   // An open drawer needs room on short screens. Bring the live map into
@@ -244,19 +680,21 @@ export function makeMap(c,openInfo) {
     const {focus,title,note,overview,approximate,where}=current;
     const shapes=focus.shapes.filter(s=>!s.background);
     const label=overview||approximate?"להתמצאות בלבד":focus.decision_mode?"מיקום מתועד":"";
-    const showKey=shapes.length>1&&shapes.some(s=>s.comparison_color);
+    const showKey=(current.pair||current.info.row?.fund||shapes.length>1)&&shapes.some(s=>s.comparison_color);
     const colored=(s,text)=>`<span class="swatch" style="color:${esc(s.comparison_color||s.color||"#526a80")}"></span><strong>${esc(text)}</strong>`;
-    const legend=showKey?shapes.map(s=>colored(s,s.label_he)).join(""):
+    const legend=showKey?shapes.map(s=>`<span class="map-key">${colored(s,s.label_he)}</span>`).join(""):
       colored(shapes[0]||{},title)+(label?`<span class="precision">${label}</span>`:"");
     const all=shapes.flatMap(s=>s.reference?.links||[]);
     const details=shapes.map(s=>{
       const r=s.reference||{};
-      const links=(r.links||[]).filter(l=>!dataFormat(l.href));
+      const links=(r.links||[]).filter(l=>!dataFormat(l.href)&&!focus.story_sources?.some(x=>x.href===l.href));
       const name=shapes.length>1||s.label_he!==title?colored(s,s.label_he):"";
       const noteText=r.note&&r.note!==note&&r.note!==where?r.note:"";
       return `${name||noteText?"<p>"+name+esc(noteText)+"</p>":""}
         ${links.length?`<div class="row">${referenceLinks(links)}</div>`:""}`;
     }).join("");
+    const sources=focus.story_sources||[];
+    $("#limits").hidden=!showKey&&!sources.length;
     $("#limits").innerHTML=`<div class="legend" title="${esc(title)}">${legend}</div>
       <button type="button" aria-haspopup="dialog" aria-controls="panel">מקומות ומקורות ${ic("arrow")}</button>`;
     const opener=$("#limits button");
@@ -266,6 +704,7 @@ export function makeMap(c,openInfo) {
       const detailsUrl=all.some(link=>link.href===focus.map_url)?"":focus.map_url;
       body.innerHTML=`${where?"<p>"+esc(where)+"</p>":""}
         ${!note||where===note?"":"<p>"+esc(note)+"</p>"}
+        ${sources.length?`<section><h3>מקורות הנושא</h3><div class="row">${current.pair?sources.map(s=>referenceLinks([s])).join(""):referenceLinks(sources)}</div></section>`:""}
         ${details}<div class="row">${referenceLinks(all.filter(l=>dataFormat(l.href)))}
         ${external(detailsUrl,"פתיחת האזור ב־GovMap")}</div>`;
       openInfo({opener,icon:"areas",label:"מקומות ומקורות",title,body});
@@ -273,6 +712,25 @@ export function makeMap(c,openInfo) {
     const warning=$("#map-warning");
     warning.hidden=!focus.map_notices.length;
     warning.textContent=focus.map_notices.join(" ");
+    const {info,stage}=current;
+    const groups=c.geo.map_guides?.groups||[];
+    const history=info.issue&&c.stages.get(info.issue.id);
+    if(go&&(stage||info.row?.fund||current.tab.big&&history?.length>1||groups.some(g=>g.items.includes(info.row?.kind+":"+info.row?.id)||
+       g.items.includes("project:"+info.issue?.id)||g.maps.includes(info.mapped?.id)))){
+      const compare=document.createElement("button");
+      compare.id="map-compare";compare.type="button";compare.className="tiny";
+      compare.textContent="השוואה במפה";
+      compare.onclick=()=>explore(compare);
+      warning.hidden=false;
+      warning.prepend(compare," ");
+      if(current.projectContext)compare.textContent=current.showingContext?"חזרה למפת השלב":"מפת הפרויקט והשוואה";
+      if(current.showingContext)compare.onclick=()=>{
+        delete current.tab.projectContext;
+        delete current.tab.camera;
+        last=null;
+        show(current.tab,current.info,null,current.stage);
+      };
+    }
   }
 
   function shortcuts() {
@@ -316,7 +774,7 @@ export function makeMap(c,openInfo) {
     const compact=focus.decision_mode&&box&&Math.max(box[2]-box[0],box[3]-box[1])<=600&&focus.shapes.some(s=>s.type==="polygon");
     const saved=tab.mapLayers;
     for(const l of options.values())l.checked=saved?saved.has(l.id):l.background?!!compact:!!l.recommended;
-    const national=M.nationalLayers.map(l=>({...l}));
+    const national=explorationLayers(M,focus.center);
     if(tab.manualLayers)guidance.manual=tab.manualLayers;
     current.rows=[...options.values(),...national];
     current.imagery=current.rows.find(l=>l.background);
@@ -367,7 +825,7 @@ export function makeMap(c,openInfo) {
       clear.hidden=!!text;
       panel.querySelector('[role="status"]').hidden=!!hits;
     };
-    aerial.onclick=()=>{current.imagery.checked=!current.imagery.checked;send();};
+    aerial.onclick=()=>{tab.aerialYear=1;current.imagery.checked=!current.imagery.checked;send();};
     shortcuts();legend();sync();
   }
   function sync() {
@@ -385,7 +843,25 @@ export function makeMap(c,openInfo) {
     canvas.classList.toggle("local",provider.local);
     aerial.hidden=!imagery||provider.local;
     aerial.setAttribute("aria-pressed",String(!!imagery?.checked));
+    const year=imagery?.checked&&!provider.local&&({39:2019,41:2021,43:2022,42:2023})[current.tab.aerialYear];
     const label=imagery?.checked?"מפה רגילה":"תצלום אוויר";
+    let summary=$("#comparison-status");
+    if(!summary){
+      summary=document.createElement("div");summary.id="comparison-status";
+      summary.className="row";summary.setAttribute("role","status");
+      $("#map-tools").append(summary);
+    }
+    summary.replaceChildren();
+    const reset=(text,action)=>{
+      const b=document.createElement("button");
+      b.type="button";b.className="tiny";b.textContent=text+" ×";b.onclick=action;
+      summary.append(b);
+    };
+    if(current.pair)reset("סיום השוואת השלבים",()=>go({key:current.tab.key,layer:2,big:true,moment:current.tab.moment}));
+    if(year)reset("סדרת צילום "+year,()=>aerial.click());
+    if(current.overlap)reset("חפיפה · "+c.geo.features[current.overlap.site].name_he+" · "+current.overlap.percent+"%",
+      ()=>{current.overlap=null;send();});
+    summary.hidden=!summary.childElementCount;
     aerial.innerHTML=ic(imagery?.checked?"areas":"photo");
     aerial.title=label;aerial.setAttribute("aria-label",label);
   }
@@ -394,7 +870,11 @@ export function makeMap(c,openInfo) {
     status.textContent="טוענים את המפה…";
     frame.style.visibility="hidden";frame.parentElement.classList.add("loading");
     clearTimeout(timer);
-    if(!ready)timer=setTimeout(failed,19000);
+    if(!ready)timer=setTimeout(waitForMap,19000);
+  }
+  function waitForMap(){
+    if(provider.local)return failed();
+    status.textContent="ממתינים ל־GovMap…";
   }
   function failed() {
     clearTimeout(timer);
@@ -420,10 +900,16 @@ export function makeMap(c,openInfo) {
         circle_radius_m:0,radius_m:0,camera_key:focus.camera_key+"~"+picked.id,point_only:false,
         shapes:[...focus.shapes.filter(s=>s.layerObjectId!==picked.id),marker]};
     }
+    if(current.overlap&&!picked){
+      const part=current.overlap;
+      focus={...focus,shapes:[...focus.shapes.map(s=>({...s,secondary:true})),
+        {type:"polygon",wkts:[part.wkt],label_he:"שטח משותף · "+part.percent+"%",color:"#a45122",
+          comparison_color:"#a45122",style_key:"intersection-"+part.site}]};
+    }
     restore=recenter?tab.camera:null;
     if(recenter)pending();
     provider.send({type:"municipal-map-focus",requestId:++requestId,focus,selection_key:last,recenter,
-      decision_places:true,background:imagery?.checked?1:0,
+      decision_places:true,background:imagery?.checked?tab.aerialYear||1:0,
       density:M.densityPlan(density,rows,menu,atlas,picked?.place.geometry.wkts||guidance.anchors),
       layers:enabled.flatMap(l=>l.aliases),public_url:focus.map_url});
   }
@@ -439,7 +925,7 @@ export function makeMap(c,openInfo) {
         [msg.camera?.x,msg.camera?.y,msg.camera?.level].every(Number.isFinite))current.tab.camera=msg.camera;
       if(!provider.accept(msg))return;
       if(msg.status==="ready") { ready=true;send(true); }
-      if(msg.status==="starting") {clearTimeout(timer);timer=setTimeout(failed,19000);}
+      if(msg.status==="starting") {clearTimeout(timer);timer=setTimeout(waitForMap,19000);}
       if(msg.status==="rendered"&&msg.requestId===requestId) {
         clearTimeout(timer);
         frame.style.visibility="visible";frame.parentElement.classList.remove("loading");
@@ -452,8 +938,7 @@ export function makeMap(c,openInfo) {
     frame.contentWindow.location.replace("/govmap-focus.html?layout=inline");
     pending();
   }
-  return {
-    show(tab,info,zone) {
+  function show(tab,info,zone,stage) {
       if(!c.geo||!M) {
         canvas.hidden=tools.hidden=true;
         if(c.mapFailed||!M)failed();
@@ -466,19 +951,59 @@ export function makeMap(c,openInfo) {
       expand.innerHTML=ic(tab.big?"back":"open");
       expand.title=tab.big?"חזרה":"הגדלת המפה";
       expand.setAttribute("aria-label",expand.title);
-      const next=JSON.stringify([tab.uid,tab.key,tab.zone,tab.topic,tab.browse]);
+      const next=JSON.stringify([tab.uid,tab.key,tab.zone,tab.topic,tab.browse,stage,tab.big&&tab.compare]);
       if(last===next&&current.tab===tab)return;
       last=next;
-      // A linked question uses its own map only when the published relation is unique.
-      const maps=info.answer&&!info.mapped&&!c.geo.decision_places.interest?.[info.answer.id]?.places?.length?
+      // A stage must not inherit the previous stage's camera or suggested layers.
+      if(tab.mapStage!==stage){
+        delete tab.aerialYear;
+        delete tab.camera;delete tab.mapLayers;delete tab.manualLayers;
+        tab.mapStage=stage;
+      }
+      const story=c.geo.map_stories?.[stage?"stage:"+stage:info.row?.kind+":"+info.row?.id];
+      const maps=info.answer&&!info.mapped&&!stage&&!story&&!c.geo.decision_places.interest?.[info.answer.id]?.places?.length?
         c.geo.questions.filter(q=>c.answerMaps.get(q.id)===info.answer):[];
       if(maps.length===1)info={...info,mapped:maps[0]};
-      current={...selection(c,info,zone,evidence),tab,where:info.record?info.issue.place:""};
+      if(story?.mode==="map"){
+        const mapped=c.maps.get(story.id);
+        const choice=mapped?.choices?.[0];
+        info={...info,mapped:choice?{...mapped,features:choice.features,limit:choice.text||mapped.limit}:mapped};
+      }
+      current={...selection(c,info,zone,evidence,stage),tab,info,stage,where:info.record&&!stage?info.issue.place:""};
+      const event=c.data.events[stage];
+      if(tab.big&&tab.compare&&stage){
+        const other=c.data.events[tab.compare];
+        const compared=stageComparison(c,info,other,event,evidence);
+        if(compared)Object.assign(current,compared);
+      }
+      const context=event&&!current.pair&&story?.mode==="overview"&&!event.record&&
+        c.geo.map_guides?.backgrounds?.[event.issue];
+      if(context?.length&&context.every(id=>c.data.events[id]?.issue===event.issue&&
+          c.data.source_copies[c.data.events[id].source?.sha]&&c.geo.map_stories["stage:"+id]?.mode==="decision")){
+        current.projectContext=context;
+        if(tab.projectContext===event.issue){
+          const background=evidence.composed("stage:"+context[0]);
+          if(background&&!background.overview){
+            const title="רקע מהחלטות הפרויקט · "+background.title;
+            const note="לשלב הזה אין מיקום מאומת משלו. מוצג מקום משותף להחלטות הפרויקט בלבד.";
+            const focus={...background.focus,camera_key:c.city+"/context/"+event.issue,
+              map_notices:[note,event.display_date].filter(Boolean),note_he:note,
+              story_sources:context.map(id=>{
+                const e=c.data.events[id];
+                return {label:e.display_date+" · "+e.heading,href:location.origin+"/context-api/corpus-source/"+
+                  c.data.source_copies[e.source.sha]+(e.pages?.length?"#page="+e.pages[0]:"")};
+              })};
+            Object.assign(current,layerSelection(c,info,background.features,focus,[],[],title,note,false,true),
+              {showingContext:true});
+          }
+        }
+      }
       frame.title="מפה · "+current.title;
       report=[];
       if(!provider)start();
       install();send(true);
-    },
+    }
+  return {show,
     retry(){if(provider)provider.retry();else location.reload();}
   };
 }

@@ -1,12 +1,10 @@
 # Municipal reader
 
-Open [the development Reader](http://127.0.0.1:31982/progress-timeline/) or run [start.command](start.command). Katzrin opens by default. Select a different municipality to open the [live archive](http://127.0.0.1:31981/progress-timeline/) in the same tab. Select Katzrin to return. The sources and updates panel also links to the current local document archive, including files that are outside the approved edition. A local bookmark for another listed municipality opens the matching archive city and retains its record and question.
+Run [start.command](start.command) to open the [unified resident website](http://127.0.0.1:31990/). Port 31982 supplies the managed backend. Browser visits to the old Katzrin Reader page redirect to the unified site. Bookmarks for other listed municipalities still use the [local archive](http://127.0.0.1:31981/progress-timeline/).
 
-## Automatic reload on 31982
+## Local updates
 
-Run [start.command](start.command) once. Save changes in the active checkout, including uncommitted edits. After about three quiet seconds the launcher updates JavaScript and CSS in place or starts a fresh application worker for Python, HTML, runtime settings and edition changes. It probes the Reader before switching traffic. Existing requests finish on their original worker. The account store, loopback ports, dedicated Ollama on 31984 and its two models stay in place. Reopening the launcher checks the running version and avoids opening a second tab when it sees a recent browser heartbeat.
-
-Expand **Dev** in the bottom left of the Reader to compare loaded and on-disk Git revisions, modification flags and source hashes and see the edition, readiness time and last failure. A failed edit leaves the previous version serving. Fix the indicated file and save again. Open pages refresh at the same URL. Focused forms, unsaved dashboard input, displayed answers and question links can defer refresh to avoid losing input or submitting a question again. Return to an idle page to pick up the change.
+Refresh the unified page after editing the preview. The managed backend watches its own source tree. After about three quiet seconds the launcher updates assets or starts a fresh worker and checks it before switching traffic. A failed edit leaves the previous version serving. Existing requests finish on their original worker. The account store, loopback ports and dedicated Ollama on 31984 stay in place.
 
 From this directory check the running checkout, port and content hashes with the following command. It does not start or restart a server.
 

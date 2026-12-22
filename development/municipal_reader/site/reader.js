@@ -58,57 +58,120 @@
     if(node && !node.querySelector(':scope > .r-icon'))node.prepend(icon(name));
   }
   function objectPaths(object){
-    return object.rings||object.geometry.wkts?.map(w=>[...w.matchAll(/\(([^()]+)\)/g)]
-      .map(m=>m[1].split(',').map(pair=>pair.trim().split(/\s+/).map(Number))));
+    // Preserve separate shells in MULTIPOLYGON. A third ordinate is
+    // elevation and does not participate in a horizontal distance.
+    if(object.rings)return object.rings;
+    return object.geometry.wkts?.flatMap(w=>{
+      const parts=/^MULTIPOLYGON/i.test(w)?w.split(/\)\s*,\s*(?=\(\s*\()/):[w];
+      return parts.map(part=>[...part.matchAll(/\(([^()]+)\)/g)].map(m=>
+        m[1].split(',').map(pair=>pair.trim().split(/\s+/,2).map(Number))));
+    });
   }
-  // These are straight-line measurements from the provider's pin to a
-  // published geometry in Israeli Transverse Mercator metres, never a claim
-  // that an address is affected or that a service is accessible by road.
-  function measure({x,y},object,radius,geometry){
+  // Coordinates are metres in EPSG:2039. Test the published paths, including
+  // holes. Bounding boxes alone cannot distinguish an island from a hole.
+  function edgeDistance([x,y],[a,b],[c,d]){
+    const dx=c-a,dy=d-b;
+    const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));
+    return Math.hypot(x-a-t*dx,y-b-t*dy);
+  }
+  function edgeRelation(a,b,c,d){
+    if(Math.max(a[0],b[0])<Math.min(c[0],d[0])||Math.max(c[0],d[0])<Math.min(a[0],b[0])||
+       Math.max(a[1],b[1])<Math.min(c[1],d[1])||Math.max(c[1],d[1])<Math.min(a[1],b[1]))return 0;
+    const side=([x,y],[u,v],[i,j])=>{
+      const cross=(u-x)*(j-y)-(v-y)*(i-x);
+      // Ignore sub-micrometre coordinate rounding in published GIS exports.
+      return Math.abs(cross)<=1e-6*Math.hypot(u-x,v-y)?0:Math.sign(cross);
+    };
+    const s=side(a,b,c),t=side(a,b,d),u=side(c,d,a),v=side(c,d,b);
+    if(s*t>0||u*v>0)return 0;
+    if(s||t||u||v)return 1;
+    const axis=Math.abs(a[0]-b[0])<Math.abs(a[1]-b[1])?1:0;
+    return Math.min(Math.max(a[axis],b[axis]),Math.max(c[axis],d[axis]))>
+      Math.max(Math.min(a[axis],b[axis]),Math.min(c[axis],d[axis]))+1e-6?2:1;
+  }
+  function validSketch(vertices,polygon){
+    if(vertices.length<(polygon?3:2))return false;
+    if(!polygon)return true;
+    const ring=[...vertices,vertices[0]];
+    let area=0;
+    for(let i=1;i<ring.length;i++){
+      const a=ring[i-1],b=ring[i];
+      area+=a[0]*b[1]-a[1]*b[0];
+      for(let j=1;j<i;j++){
+        const adjacent=j===i-1||j===1&&i===ring.length-1;
+        if(edgeRelation(a,b,ring[j-1],ring[j])>(adjacent?1:0))return false;
+      }
+    }
+    return Math.abs(area)>0;
+  }
+  function measure({x,y},object,radius,geometry,query){
     const g=object?.geometry;
-    if(g?.crs!==2039)return;
-    if(g.type==='point'){
-      const [a,b]=g.bounds||[];
-      const distance=Math.hypot(x-a,y-b);
-      if(distance<=radius)return {distance};
+    if(g?.crs!==2039||!['point','polygon','line'].includes(g.type))return;
+    const mode=query?.relation||'within',polygon=g.type==='polygon';
+    const drawing=mode==='route'||mode==='polygon',target=query?.vertices;
+    const border=mode==='boundary',area=border||mode==='area'?query.pin?.area:null;
+    if(drawing&&!query.complete||mode==='area'&&!area||border&&(!polygon||!area||area.id===object.id))return;
+    if(mode==='contains'&&!polygon)return;
+    const [west,south,east,north]=g.bounds||[];
+    if(![west,south,east,north].every(Number.isFinite))return;
+    if(!drawing&&!area&&(west>x+radius||east<x-radius||south>y+radius||north<y-radius))return;
+    if(area){
+      // Source bounds can retain more digits than the six-decimal WKT.
+      // Keep touching candidates for the exact geometry test below.
+      const b=area.geometry?.bounds,pad=1e-6;
+      if(area.geometry?.crs!==2039||area.geometry.type!=='polygon'||!b||b.length!==4||
+          !b.every(Number.isFinite)||west>b[2]+pad||south>b[3]+pad||east<b[0]-pad||north<b[1]-pad)return;
+    }
+    const paths=g.type==='point'?[[[[west,south]]]]:objectPaths(object);
+    if(!paths?.length||paths.some(part=>!part.length||part.some(line=>line.length<
+        (polygon?4:g.type==='line'?2:1)||line.some(p=>p.length<2||!p.every(Number.isFinite)))))return;
+    const lines=paths.flat();
+    if(area||drawing){
+      const rings=area?objectPaths(area):[[mode==='polygon'?[...target,target[0]]:target]];
+      if(!rings?.length||border&&JSON.stringify(paths)===JSON.stringify(rings))return;
+      const other=rings.flat();
+      // Use every component of a named area and preserve its holes. A
+      // containment hit need not cross an edge in either direction.
+      if(!border){
+        if(polygon&&other.some(line=>geometry.insideRings(line[0][0],line[0][1],paths))||
+            mode!=='route'&&lines.some(line=>geometry.insideRings(line[0][0],line[0][1],rings))||
+            g.type==='point'&&other.some(line=>line.some((p,i)=>i&&edgeDistance([west,south],line[i-1],p)<1e-7)))
+          return {distance:0,relation:mode};
+      }
+      let edge=0;
+      for(const line of lines)for(let i=1;i<line.length;i++)
+        for(const path of other)for(let j=1;j<path.length;j++){
+          edge=Math.max(edge,edgeRelation(line[i-1],line[i],path[j-1],path[j]));
+          if(edge>= (border?2:1))return {distance:0,relation:mode};
+        }
       return;
     }
-    const polygon=g.type==='polygon';
-    // The bounds can rule out a site, but a corner of the bounds need
-    // not belong to the actual footprint. Test the vertices themselves.
-    const [west,south,east,north]=g.bounds||[];
-    if(west<x-radius||east>x+radius||south<y-radius||north>y+radius)return;
-    const paths=objectPaths(object);
-    if(!paths?.length||(!polygon&&g.type!=='line'))return;
-    // A disk is convex. If every vertex of every part is inside, every
-    // segment between them is too, even when the pin is inside a polygon.
-    for(const part of paths){
-      if(!part.length)return;
-      for(const line of part){
-        if(line.length<2||!line.every(([a,b])=>Math.hypot(x-a,y-b)<=radius))return;
-      }
+    let distance=Infinity,within=true;
+    for(const line of lines)for(let i=0;i<line.length;i++){
+      const point=line[i],d=Math.hypot(x-point[0],y-point[1]);
+      if(d>radius)within=false;
+      if(!within&&mode==='within')return;
+      distance=Math.min(distance,i?edgeDistance([x,y],line[i-1],point):d);
     }
-    if(polygon&&geometry.insideRings(x,y,paths))return {distance:0,inside:true};
-    let distance=Infinity;
-    for(const line of paths.flat()){
-      for(let i=1;i<line.length;i++){
-        const [a,b]=line[i-1], dx=line[i][0]-a, dy=line[i][1]-b;
-        const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));
-        distance=Math.min(distance,Math.hypot(x-a-t*dx,y-b-t*dy));
-      }
-    }
-    return {distance};
+    const inside=polygon&&(distance===0||geometry.insideRings(x,y,paths));
+    if(mode==='contains'&&!inside)return;
+    if(!inside&&distance>radius)return;
+    return {distance:inside?0:distance,inside,relation:inside?'contains':within?'within':'intersects'};
   }
-  function nearbyResults(pack,pin,radius,geometry=window.MunicipalMapFocus,allSites=false){
+
+  function nearbyResults(pack,pin,radius,geometry=window.MunicipalMapFocus,allSites=false,query){
     const places=pack.decision_places, cache=new Map(), decisions=[], features=[];
     for(const [id,list] of Object.entries(places?.records||{})){
       let best;
       for(const mention of list){
         // A plan supplied as context for a point must not outrank the
         // point or personalise recommendations for the whole plan.
+        const story=pack.map_stories?.['record:'+id];
+        if(allSites&&story&&(story.mode!=='decision'||!story.places.some(([rid,sid])=>
+          rid===id&&sid===mention.site_id)))continue;
         const p=mention.context_for?{...mention,orientation_only:true}:mention;
         if(p.fallback||!p.object)continue;
-        if(!cache.has(p.object))cache.set(p.object,measure(pin,places.objects[p.object],radius,geometry));
+        if(!cache.has(p.object))cache.set(p.object,measure(pin,places.objects[p.object],radius,geometry,query));
         const hit=cache.get(p.object);
         if(!hit)continue;
         // A decision can cover several distinct places. The homepage needs
@@ -130,7 +193,7 @@
     // rather than merging names (opposite directions can share a name).
     const atlas=pack.local_map,byFeature=new Map();
     for(const bus of geometry?.busStops?.(atlas)||[]){
-      const hit=measure(pin,bus.stop,radius,geometry);
+      const hit=measure(pin,bus.stop,radius,geometry,query);
       if(!hit)continue;
       const key=atlas.drawing_groups?.['layer/'+bus.id];
       const feature=pack.features?.[key];
@@ -142,11 +205,11 @@
     for(const f of Object.values(pack.features||{})){
       const bus=byFeature.get(f.id);
       if(bus){
-        features.push({...measure(pin,bus.stop,radius,geometry),feature:f.id,title:bus.stop.name,bus,
+        features.push({...measure(pin,bus.stop,radius,geometry,query),feature:f.id,title:bus.stop.name,bus,
           limit:f.limit_he,source:pack.sources?.[f.source]});
         continue;
       }
-      const hit=measure(pin,f,radius,geometry);
+      const hit=measure(pin,f,radius,geometry,query);
       if(hit&&f.name_he)
         features.push({...hit,feature:f.id,title:f.name_he,limit:f.limit_he,source:pack.sources?.[f.source]});
     }
@@ -211,7 +274,7 @@
   }
   function highlightSites(focus,sites,objects,geometry,limit,closeUp){
     if(!sites.length)return [];
-    const pin=focus.orientation_ring, unit=geometry.metersPerPixel(focus.level);
+    const pin=focus.orientation_ring||focus.center, unit=geometry.metersPerPixel(focus.level);
     const size=Math.max(22,Math.min(28,24+2*(focus.level-8)));
     const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
     // Pick well separated real places, starting near the pin. Each remaining
@@ -400,7 +463,7 @@
   // Reuse the existing same-origin GovMap host and its geometry renderer.
   // Listen for free clicks only in this picker. Evidence maps retain their
   // normal click-to-inspect behaviour. Nothing puts the pin in a URL.
-  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,restarting,onPick,hover,inspect,national,nationalMenu,density,providerButton}){
+  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,restarting,onPick,hover,inspect,national,nationalMenu,density,providerButton,explore}){
     const boundary=pack.local_map?.municipality_area?.geometry;
     if(boundary?.crs!==2039||!boundary.bounds?.every(Number.isFinite)||boundary.bounds.length!==4){
       failed();return;
@@ -426,7 +489,7 @@
       if(!lastFocus||signal.aborted)return;
       layerChange=false;
       const selected=national.filter(layer=>layer.checked);
-      const url=window.MunicipalMapFocus.pointURL(lastFocus.center,
+      const url=selection.vertices?'https://www.govmap.gov.il/':window.MunicipalMapFocus.pointURL(lastFocus.center,
         selected.map(layer=>layer.number),lastFocus.level);
       provider.send({type:'municipal-map-focus',requestId:++wireId,focus:lastFocus,
         background:selection.aerial?1:0,
@@ -434,6 +497,7 @@
         layers:selected.flatMap(layer=>layer.aliases),public_url:url});
     }
     draw.retry=provider.retry;
+    draw.validSketch=()=>validSketch(selection.vertices,selection.relation==='polygon');
     draw.layersChanged=()=>{
       // A density or preset change cannot create coverage. Keep unsupported
       // local layers disabled while the next drawing is being acknowledged.
@@ -454,7 +518,7 @@
       sendLayers();
     };
     let ringLevel, overviewLevel, cameraKey, matches, marks, names=[], zoomTimer, limit;
-    let allSites, viewExtent, visibleKeys, movingExtent;
+    let allSites, viewExtent, visibleKeys, movingExtent, study;
     const markerLimit=()=>matchMedia('(max-width:740px)').matches?3:5;
     // Opening a group changes only the view. Keep the original search
     // circle and a path back through the exact parents, even on a pinch.
@@ -490,7 +554,7 @@
       if(revision!==delivered)pendingView=view;
       else provider.move(view);
     }
-    const timeout=()=>setTimeout(failed,30000);
+    const timeout=()=>setTimeout(()=>provider.local?failed():loading(),30000);
     let timer=timeout();
     signal.addEventListener('abort',()=>{clearTimeout(timer);clearInterval(zoomTimer);},{once:true});
     // Keep off-screen decisions in the circle list while assigning the
@@ -552,22 +616,40 @@
         }
         ringLevel=level;
         // Reuse the camera on a zoom so an off-centre gesture is respected.
-        if(!zoomOnly||recenter)cameraKey='pin-'+(revision+1);
+        if((!zoomOnly||recenter)&&(!selection.vertices||selection.complete))cameraKey='pin-'+(revision+1);
         focus.camera_key=cameraKey;
         focus.level=level;
         focus.fit_radius_m=0;
-        focus.orientation_ring={...pin,radius_m:selection.radius};
+        if(selection.vertices){
+          const vertices=selection.vertices, closed=selection.complete&&selection.relation==='polygon';
+          const coords=(closed?[...vertices,vertices[0]]:vertices).map(p=>p.join(' ')).join(',');
+          if(vertices.length>1)focus.shapes.push({type:closed?'polygon':'line',color:'#6854ac',
+            label_he:closed?'השטח שסימנתם':'הקו שסימנתם',
+            wkts:[closed?'POLYGON(('+coords+'))':'LINESTRING('+coords+')']});
+        }else if(!['contains','boundary','area'].includes(selection.relation))
+          focus.orientation_ring={...pin,radius_m:selection.radius};
         const area=selection.pin.area;
         if(area)focus.shapes.push({type:'polygon',wkts:area.geometry.wkts,
           color:'#6854ac',label_he:area.name_he});
         const symbol=selection.pin.symbol;
-        focus.shapes.push({type:'point',place_kind:symbol==='bus'?'stop':symbol||'address',symbol:symbol||'address',
+        if(!['boundary','area'].includes(selection.relation)&&!selection.complete)focus.shapes.push({type:'point',place_kind:symbol==='bus'?'stop':symbol||'address',symbol:symbol||'address',
           color:symbol?geometry.mapSymbol(symbol).color:'#553cb5',
           label_he:selection.label||'הנקודה שבחרתם',wkts:['POINT('+pin.x+' '+pin.y+')']});
         const objects=pack.decision_places?.objects;
         if(!zoomOnly){
-          matches=nearbyResults(pack,pin,selection.radius,geometry,true);
+          study=explore?.(object=>measure(pin,object,selection.radius,geometry,selection));
+          matches=study?[[],[]]:nearbyResults(pack,pin,selection.radius,geometry,true,selection);
           allSites=decisionSites(matches[0],objects,geometry);
+        }
+        if(study){
+          focus.shapes.push(...study.shapes);
+          // Isolating a result changes only the camera, never the search area.
+          if(study.box){
+            const [w,s,e,n]=study.box;
+            focus.center={x:(w+e)/2,y:(s+n)/2,crs:2039};
+            if(!zoomOnly)ringLevel=level=focus.level=geometry.fittedLevel(
+              {bounds:study.box,fit_radius_m:100},frame.clientWidth,frame.clientHeight,true);
+          }
         }
         const closeUp=level>overviewLevel;
         const candidates=branch?.sites||allSites;
@@ -612,7 +694,7 @@
     // Resolve only the sites actually drawn for this circle. Always use
     // the live extent so a pan never leaves a target at its old position.
     function hitTest({x,y},touch=false){
-      if(!selection.pin||revision!==delivered)return;
+      if(!selection.pin||revision!==delivered||selection.vertices&&!selection.complete)return;
       const win=frame.contentWindow, {extent,level}=win.municipalMapState;
       if(!extent||level!==ringLevel)return;
       const sx=(extent.xmax-extent.xmin)/win.innerWidth;
@@ -629,7 +711,7 @@
       }
       if(closest)return closest;
       const pin=selection.pin;
-      if(Math.hypot(x-pin.x,y-pin.y)>selection.radius)return;
+      if(!selection.vertices&&selection.relation!=='boundary'&&Math.hypot(x-pin.x,y-pin.y)>selection.radius)return;
       // Leave the visible pin itself available for small corrections.
       if(Math.abs(x-pin.x)<10*sx&&y>=pin.y&&y-pin.y<27*sy)return;
       for(const {item} of [...marks].reverse()){
@@ -646,7 +728,19 @@
       const item=hitTest(point,touch);
       if(double&&draw.zoomGroup(item))return;
       if(!double&&item){inspect(item);return;}
-      selection.pin={x,y};
+      if(selection.vertices){
+        if(selection.complete||double||selection.vertices.length>=100)return;
+        const prev=selection.vertices.at(-1);
+        if(prev&&Math.hypot(x-prev[0],y-prev[1])<0.05)return;
+        selection.vertices=[...selection.vertices,[x,y]];
+        selection.pin={x,y};
+      }else{
+        if(['boundary','area'].includes(selection.relation)){
+          selection.relation='within';
+          selection.radius=selection.preset??500;
+        }
+        selection.pin={x,y};
+      }
       selection.label='';
       onPick();
       draw(level);

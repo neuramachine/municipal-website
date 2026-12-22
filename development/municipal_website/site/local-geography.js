@@ -21,7 +21,8 @@ export async function edition(city){
 const normalize=s=>s.normalize('NFKD').replace(/[\u0591-\u05c7\u200e\u200f״"'׳’]/g,'')
   .replace(/[-,\s]+/g,' ').trim().replace(/^רח(?:וב)? /,'').replace(/יי+/g,'י').toLowerCase();
 export async function localSearch(query,city,pack){
-  const [osm,data]=await Promise.all([baseMap(city).catch(()=>null),pack||edition(city)]);
+  const fallback=MunicipalMapFocus.activeLocalMap();
+  const [osm,data]=await Promise.all([fallback?baseMap(city).catch(()=>null):null,pack||edition(city)]);
   if(data.city!==city)throw Error('Wrong municipality');
   const atlas=data.local_map;
   const town=normalize(data.name);
@@ -43,6 +44,19 @@ export async function localSearch(query,city,pack){
     matches.set(id,{id,text:label,label,type,precision:type,pin:{x,y},area,partial_match:true,local:true,rank});
   }
   for(const [name,xy] of Object.entries(osm?.streets||{}))add(name,'street',xy);
+  for(const site of Object.values(data.features||{})){
+    if(site.kind==='street'&&site.geometry?.type==='point'&&site.geometry.crs===2039&&
+       (fallback||/^https:\/\/(?:www\.|open\.)?govmap\.gov\.il\//.test(data.sources[site.source]?.url)))
+      add(site.name_he,'street',site.geometry.bounds);
+  }
+  for(const story of Object.values(data.map_stories||{})){
+    if(!story.address_sites)continue;
+    for(const site of Object.values(story.address_sites)){
+      const label=normalize(site.address);
+      if(numbered?(label===text||label===text+' '+town):normalize(site.name_he).includes(text))
+        add(site.name_he,'facility',site.geometry.bounds,site.id);
+    }
+  }
   if(numbered){
     for(const [key,address] of Object.entries(atlas.facility_addresses||{})){
       const item=atlas.objects[key]||atlas.directory_points?.[key];

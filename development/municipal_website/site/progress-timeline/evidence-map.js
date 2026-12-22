@@ -1,5 +1,17 @@
 // Use only the decisions already linked to this question or shown on this timeline.
 // A locator belongs to one decision; a neighborhood overlay only describes where it lies.
+export function recordPlaces(pack,id,includeContext=false) {
+  const rows=pack.decision_places.records[id]||[];
+  const story=pack.map_stories?.['record:'+id];
+  if(!story)return rows;
+  if(story.mode==='needs_review')return [];
+  const selected=new Set(story.places.filter(([record])=>record===id).map(([,site])=>site));
+  // Keep text-only references and the attached context of a selected site.
+  const visible=rows.filter(p=>!p.object||selected.has(p.context_for||p.site_id)||
+    includeContext&&story.mode==='decision'&&p.orientation_only);
+  return story.mode==='orientation'?visible.map(p=>({...p,orientation_only:true})):visible;
+}
+
 export function evidenceMaps(doc, nav, ui) {
   const win=doc.defaultView;
   const {el, detailLink, link, recordLink, verifiedCopy}=ui;
@@ -17,7 +29,7 @@ export function evidenceMaps(doc, nav, ui) {
     if (!scope || !pack?.decision_places?.records || scope.city!==pack.city) return null;
     // The research list includes text-only connections and jurisdiction defaults.
     // Only existing reviewed geometry belongs in this map renderer.
-    const entries=scope.entries.map(entry=>({...entry,places:(scope.useEntryPlaces?entry.places:pack.decision_places.records[entry.record] || [])
+    const entries=scope.entries.map(entry=>({...entry,places:(scope.useEntryPlaces?entry.places:recordPlaces(pack,entry.record))
       .filter(place=>place.object && pack.decision_places.objects[place.object])}));
     return {...scope,kind,id,entries,located:entries.filter(entry=>entry.places.length)};
   }
@@ -156,6 +168,104 @@ export function evidenceMaps(doc, nav, ui) {
     const b=makeBook('timeline',key,{city:pack.city,title,entries,useEntryPlaces:true});
     if(!b?.located.length)return null;
     return focusFor(selection('timeline~'+key,b));
+  }
+  // Both websites resolve the same edition-bound selection. Only references
+  // link records to the atlas or an edition-bound reviewed address.
+  function composed(key) {
+    const story=pack?.map_stories?.[key], M=win.MunicipalMapFocus;
+    if(!story||!M||story.mode==='map')return null;
+    const {city,decision_places:atlas,local_map:local}=pack;
+    const interest=story.mode==='interest'?atlas.interest[story.id]:null;
+    const selected=interest?interest.places.map(p=>['',p.site_id,p]):story.places||[];
+    const features=[], records=new Set();
+    const fromLayer=story.source_stage||story.source_stages||story.document_only;
+    const copies=(story.sources||[]).flatMap(({sha,title,pages})=>{
+      const href=verifiedCopy(sha,pages[0]);
+      return href?[{label:title+(pages.length?' · עמ׳ '+pages.join(', '):''),href}]:[];
+    });
+    for(const [record,id,item] of selected){
+      const p=item||atlas.records[record]?.find(row=>row.site_id===id&&row.object&&!row.fallback);
+      const f=record||item?null:story.address_sites?.[id]||pack.features[id];
+      const obj=atlas.objects[p?.object], geometry=obj?.geometry||f?.geometry;
+      if(!geometry?.wkts?.length||geometry.crs!==2039||p?.context_for)break;
+      const kind=p?.kind||f?.kind;
+      const symbol=local.record_symbols?.[record]?.[id]||local.display_symbols?.[id]||
+        M.placeSymbol(kind,obj?.symbol||f?.map_symbol);
+      const links=fromLayer?[]:[...(p?.role_links||f?.role_links||[])];
+      if(record&&!fromLayer){
+        records.add(record);
+        const info=atlas.record_info[record];
+        links.push({label:info.title,href:recordLink(record,true).href});
+        const href=verifiedCopy(info.source.sha,info.source.pages?.[0]);
+        if(href&&!copies.some(c=>c.href===href))links.push({label:'מקור ההחלטה',href});
+      }
+      const source_url=p?.source_url||f?.source_url||pack.sources[f?.source]?.url;
+      if(p?.map_url&&p.map_url!==source_url)links.push({label:'המקום במפת המקור',href:p.map_url});
+      features.push({id,kind,geometry,source_url,map_symbol:symbol,role_links:links,
+        name_he:story.labels?.[id]||p?.name||f?.name_he,
+        limit_he:(story.document_only||(!fromLayer&&story.orientation))&&story.note||p?.limit||f?.limit_he,
+        orientation_only:p?.orientation_only||story.orientation||story.mode==='orientation',object:p?.object});
+    }
+    // The local layer may hold a simplified outline. Draw the provider
+    // geometry from the same reviewed packet as the foreground.
+    let boundary;
+    if(story.context){
+      const parent=atlas.records[story.context_record]?.find(p=>p.site_id===story.context);
+      const feature=story.context_record?null:pack.features[story.context];
+      const geometry=atlas.objects[parent?.object]?.geometry||feature?.geometry;
+      if(geometry?.type==='polygon'&&geometry.crs===2039&&geometry.wkts?.length){
+        boundary={geometry,url:parent?.source_url||feature?.source_url||pack.sources[feature?.source]?.url};
+      }
+    }
+    const unresolved=story.mode==='needs_review'||features.length!==selected.length||
+      copies.length!==(story.sources||[]).length||Boolean(story.context&&!boundary);
+    if(unresolved){features.length=0;records.clear();}
+    const overview=!features.length;
+    if(overview)features.push({id:city,name_he:pack.name,kind:'municipality',geometry:local.municipality_area.geometry});
+    // Shared coordinates keep all of their source links, including when two
+    // decisions use the same site identifier.
+    const bySite=new Map();
+    for(const feature of features){
+      if(!bySite.has(feature.id))bySite.set(feature.id,[]);
+      bySite.get(feature.id).push(feature);
+    }
+    const places=[...bySite.values()].map(rows=>{
+      const f={...rows[0],role_links:rows.flatMap(r=>r.role_links||[]),
+        limit_he:[...new Set(rows.map(r=>r.limit_he).filter(Boolean))].join(' ')};
+      return {...f,features:[f]};
+    });
+    const focus=M.reviewed(places,{places,municipality_overview:{name_he:pack.name}});
+    const approximate=features.some(f=>f.orientation_only);
+    const title=overview?'מפת '+pack.name:focus.shapes.length===1?focus.shapes[0].label_he:focus.shapes.length+' מקומות במפה';
+    const [located,total]=story.coverage||[];
+    const detail=unresolved?'לא ניתן לשייך מיקום מסוים לנושא הזה על סמך המקורות.':
+      overview?'מפת היישוב להתמצאות. לא סומן מיקום מסוים לנושא הזה.':
+      story.note|| (approximate?'הסימון להתמצאות בלבד. המיקום המדויק לא אומת.':
+      located<total?'מיקום מזוהה ב־'+located+' מתוך '+total+' החלטות מקושרות. לשאר ההחלטות אין מיקום חד־משמעי.':
+      story.mode==='comparison'?'להשוואה בין המקומות שתועדו בהחלטות המקושרות.':
+      story.mode==='reference'?'המיקום לפי ההחלטות המקושרות.':'');
+    const limits=[...new Set(features.map(f=>f.limit_he).filter(Boolean))];
+    const notes=[...new Set([story.date&&'מועד בתיעוד · '+story.date,interest?.note,detail,
+      story.note?'':limits.length===1||focus.shapes.length===1?limits[0]:
+        limits.length>1?'לכל סימון יש הסבר ומגבלות במקור שלו.':'',
+      ...features.map(f=>local.site_notices?.[f.id])].filter(Boolean))];
+    const camera=city+'/'+key;
+    Object.assign(focus,{kind:'resident-question',question_layer_mode:'curated',town_only:overview,
+      multi_location:!overview,label_he:title,map_notices:notes,note_he:notes.join(' '),camera_key:camera,
+      story_context:!overview&&story.context,story_boundary:!overview&&boundary,story_sources:overview?[]:copies,
+      story_comparison:!overview&&(focus.shapes.length>1||story.members?.length>1)});
+    focus.shapes.forEach((s,i)=>{
+      if(s.reference){
+        s.reference.links=[...new Map(s.reference.links.filter(l=>l.href).map(l=>[l.href,l])).values()];
+        const f=features.find(f=>s.site_ids?.includes(f.id));
+        if(f?.object&&!f.orientation_only)s.style_key=f.object;
+        if(atlas.objects[f?.object]?.has_parcel_source)s.reference.parcelOutline=f.object;
+      }
+      if(s.type==='polygon'&&focus.shapes.length>1)s.comparison_color=colors[i%colors.length];
+      if(s.symbol)s.color=s.comparison_color||M.mapSymbol(s.symbol).color;
+    });
+    return {city,key:camera,focus,layers:overview||approximate?[]:interest?.layers||story.layers||[],local_map:local,
+      record_ids:story.mode==='reviewed'||approximate?[]:[...records],features,title,overview,approximate};
   }
   function change(rid,enabled) {
     const {b}=current;
@@ -342,5 +452,6 @@ export function evidenceMaps(doc, nav, ui) {
     lastInterest={key,pack,view};return view;
   }
   function setPack(value){if(pack!==value){pack=value;currentToken='';current=null;controls(null);}}
-  return {setPack,decisionView,storyView,interestView,entryLink,sync,stageMapToken,dismissStageMap,detail,ready:()=>Boolean(pack?.decision_places?.records)};
+  return {setPack,decisionView,composed,recordPlaces:id=>recordPlaces(pack,id,true),
+    storyView,interestView,entryLink,sync,stageMapToken,dismissStageMap,detail,ready:()=>Boolean(pack?.decision_places?.records)};
 }

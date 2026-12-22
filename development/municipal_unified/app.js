@@ -735,8 +735,13 @@ function showNearby(t){
   t.mapView??={
     get near(){return t.near;},
     set near(selection){
+      const label=t.near?.label||"";
       t.near=selection;
       this.group||="records";
+      if(t===active&&label!==selection.label){
+        const tab=$("#top .strip .tab.selected");
+        if(tab)tab.outerHTML=tabButton(t);
+      }
     }
   };
   local.show(t.mapView);
@@ -782,7 +787,13 @@ function render() {
 function displayMap() {
   const t=active;
   $("#geo").hidden=!t.big&&(!page.classList.contains("reading")||narrow.matches);
-  if(!$("#geo").hidden)map.show(t,infoOf(t),zoneOf(t));
+  if(!$("#geo").hidden){
+    const info=infoOf(t);
+    const timeline=layerOf(t)>1&&info.row&&!info.mapped&&
+      (info.row.kind==="project"||Number.isInteger(t.moment));
+    const stage=timeline?views.currentStage(info,t.moment)?.id:undefined;
+    map.show(t,info,zoneOf(t),stage);
+  }
 }
 function readingPane() {
   return story.querySelector(".brief-body,.listing,.discovery-body")||story;
@@ -801,7 +812,7 @@ function publicState(t) {
   const {uid,key,browse,topic,zone,big,records,y,mapY,doc}=t;
   const preview=t.preview;
   return {uid,slot:t.slot,key,browse,topic,zone,big,records,y,mapY,update:t.update,from:t.from,layer:layerOf(t),
-    views:t.views,desk:t.desk,moment:t.moment,wide:t.wide,preview:preview&&{id:preview.id,page:preview.page,record:preview.record,zoom:preview.zoom},
+    views:t.views,desk:t.desk,moment:t.moment,compare:t.compare,wide:t.wide,preview:preview&&{id:preview.id,page:preview.page,record:preview.record,zoom:preview.zoom},
     doc:doc&&!t.ask?{id:doc.id,record:doc.record,page:doc.page,zoom:doc.zoom,y:doc.y,left:doc.left}:null};
 }
 function restored(s) {
@@ -833,6 +844,13 @@ function route(t) {
   if(r&&(layerOf(t)>1||defaultLevel(r)!==layerOf(t)))url.searchParams.set("layer",layerOf(t));
   if(r&&t.update&&layerOf(t)===1)url.searchParams.set("update",t.update);
   if(t.big)url.searchParams.set("map","1");
+  if(t.big&&layerOf(t)>1&&r?.kind==="project"){
+    const stage=c.stages.get(r.id)?.[t.moment];
+    if(stage)url.searchParams.set("at",stage.id);
+    if(stage&&t.compare&&c.data.events[t.compare]?.issue===r.id&&t.compare!==stage.id){
+      url.searchParams.set("compare",t.compare);
+    }
+  }
   return url.pathname+url.search;
 }
 // Shared links identify a public item and selection, never the tab session.
@@ -883,6 +901,9 @@ function fromURL() {
   if(t.layer>1&&params.has("at")){
     const i=milestones(c,info).findIndex(e=>e.id===params.get("at"));
     if(i>=0)t.moment=i;
+    const other=params.get("compare");
+    if(t.big&&i>=0&&info.row.kind==="project"&&other&&other!==params.get("at")&&
+       c.data.events[other]?.issue===info.row.id)t.compare=other;
   }
   if(t.layer===3){
     const mode=params.get("mode"),study=Number(params.get("study"))-1;
@@ -1057,7 +1078,7 @@ function action(target) {
       requests.dismiss();
       const selection=desk.inspected(t,true),info=infoOf(selection),level=layerOf(t);
       return openShare({city:c.name,municipality:c.city,title:caption(selection),t:selection,info,level,brief,views,popup,
-        source:primarySource(info),link:shareLink(selection,info,level)});
+        source:primarySource(info),compare:c.data.events[selection.compare],link:shareLink(selection,info,level)});
     }
     case "expand-doc":if(t.preview)return openDoc({...t.preview,doc:t.preview.id},target);return;
     case "home":if(!isHome(t))navigate({layer:1});return;
@@ -1107,7 +1128,7 @@ function action(target) {
     case "summary":return changeDepth(1);
     case "map":
       remember();
-      if(t.big){t.big=false;t.y=t.mapY;}
+      if(t.big){t.big=false;t.y=t.mapY;delete t.compare;}
       else {t.mapY=t.y;t.big=true;t.y=0;}
       display();
       return;
@@ -1168,7 +1189,7 @@ async function loadMap() {
     const grid=story.querySelector(".listing");
     if(grid)fitListing(grid);
   }
-  if(!$("#geo").hidden)map.show(active,info,zoneOf(active));
+  if(!$("#geo").hidden)displayMap();
 }
 async function start() {
   watchSourceLinks(document);
@@ -1179,6 +1200,18 @@ async function start() {
     const body=document.createElement("div");
     body.className="place-notes";
     body.textContent=$("#near-status").textContent;
+    const provider=$("#near-provider");
+    if(provider.dataset.provider){
+      const local=provider.dataset.provider==="local";
+      const action=document.createElement("button");
+      action.type="button";action.className="tiny outline";action.id="near-map-switch";
+      action.textContent=local?"חזרה ל־GovMap":"בחירה במפת גיבוי מקומית";
+      const note=document.createElement("p");
+      note.textContent=local?"המפה המקומית מבוססת על OpenStreetMap. הכיסוי חלקי.":
+        "אם GovMap מתעכבת, המפה תמשיך לנסות להיטען. מפת גיבוי מבוססת OpenStreetMap זמינה לבחירתכם בלבד.";
+      action.onclick=()=>{closeModal();provider.click();};
+      body.append(note,action);
+    }
     openInfo({opener:nearInfo,label:nearInfo.title,title:"מפת "+c.name,icon:"info",body});
   };
   c=await load();
@@ -1191,9 +1224,9 @@ async function start() {
     }});
   views=layers(c,refs,{sourceList,detailStory,brief});
   desk=investigation(c,views,{action,visit,save,openDoc,current:()=>active});
-  map=makeMap(c,openInfo);
+  map=makeMap(c,openInfo,navigate);
   trackMapMarkers($("#reader-home"));
-  local=nearby(c,choice,()=>{requests?.dismiss();resetNearbySize();},openInfo);
+  local=nearby(c,choice,()=>{requests?.dismiss();resetNearbySize();},openInfo,navigate);
   history.scrollRestoration="manual";
   let saved;
   try {saved=JSON.parse(sessionStorage.getItem(storageKey));}catch{}

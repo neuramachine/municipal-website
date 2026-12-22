@@ -10,6 +10,7 @@ import sys
 from threading import Thread
 import traceback
 from time import monotonic
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from sources import ROOT, MAC
 sys.path.insert(0, str(ROOT/MAC))
@@ -60,6 +61,15 @@ class DevelopmentProxy(gateway.Proxy):
     def reply(self, code, body=b'', headers=()):
         path = getattr(self,'path','').split('?')[0]
         if code == 200 and path in (gateway.PAGE,gateway.PAGE+'index.html','/municipalities/ask'):
+            # Only send browser visits to the unified preview. The preview's
+            # own metadata request, the launcher probe and test ports need HTML.
+            if (path != '/municipalities/ask' and self.command == 'GET'
+                    and self.request_origin() == f'http://{gateway.LOCAL}:{local.reader_port}'
+                    and self.headers.get('Sec-Fetch-Dest') == 'document'):
+                public = {'record', 'question', 'view', 'topic', 'section', 'layer'}
+                args = [(k, v) for k, v in parse_qsl(urlsplit(self.path).query) if k in public]
+                target = f'http://{gateway.LOCAL}:31990/' + ('?' + urlencode(args) if args else '')
+                return super().reply(302, headers=[('Location', target)])
             version = (ROOT/'version').read_text()
             if path != '/municipalities/ask':
                 tag = f'<script defer src="/_dev/reader.js" data-version="{version}"></script>'

@@ -233,7 +233,7 @@ export async function load() {
   const available=new Set([...insights.flatMap(q=>q.entry.browse||[]),...questions.flatMap(q=>topics.subjects(q)),...timeline.flatMap(r=>topics.byRecord.get(r.id)||[])]);
   const categories=new Map([...topics.labels].filter(([id])=>available.has(id)));
   const catalog={
-    projects,finance,officials,duties,roleSources,byIssue,stages,answerSections,
+    projects,finance,officials,duties,roleSources,byIssue,stages,answerSections,evidence,
     decisionContext:collection.resident_decision_context||{},
     city, name:municipality.label, data, issues, records, event, answers, council, decisions,
     topics, categories, changes, timeline, questions, insights, insightsFailed, items, search,

@@ -1,0 +1,2700 @@
+{
+  "city": "municipality-katzrin",
+  "reviews": {
+    "question:katzrin/public-core:terminal": {
+      "focus": [
+        "kz-core-413"
+      ],
+      "context": "plan-220-1200518",
+      "result": "confirmed",
+      "revision": "2ca4dab4cfcd140cf7a8fdfc3832e6ac225d7d62cd188d29f9e285b83dce807c",
+      "independent": "9eb97f4cd4cd8434ac14eb189ee77a8d7e992dd1069455bf5498ede4caf31bad",
+      "note": "בתא 413 הותר מסוף לצד שימושים ציבוריים. מיקום הרציפים והכניסה ומועד ההפעלה טרם אומתו.",
+      "selection_digest": "340395fc9cbed503140058c0a7f8541b4d6f9e51fe654339097a44f0597e5cb2"
+    },
+    "question:katzrin/public-core:commerce": {
+      "focus": [
+        "kz-core-413",
+        "kz-core-399",
+        "kz-core-400"
+      ],
+      "context": null,
+      "result": "corrected",
+      "revision": "ae5669cb2a82513c8a0ed00a5ec8fb37ac9f556b9a01049b59e142ab981d855a",
+      "independent": "6ed370797764e1c99cd3717cce0e18beec4ffa097f36fb8bec488ac3c08e61f4",
+      "adjudication": "802f48e303b868c69ab62ab4759d077e90cc858b95ec5094a10dba43c6673aff",
+      "note": "בתא 413 המסחר מותנה בבנייה ציבורית. בתאים 399 ו־400 חלה גם מגבלת שטח. המפה אינה מציגה חנויות שנבנו.",
+      "selection_digest": "9fcf8deb038bab58f2193718df64cc2bd3e1d8436b828013a0ed5fbdd2222cbd"
+    },
+    "question:katzrin/public-core:vote": {
+      "focus": [
+        "kz-core-399",
+        "kz-core-400",
+        "kz-core-413"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "dfc106527f45f7612a54e7f4bbe57a306b2559d2c973a29727b0ae36fa03774c",
+      "independent": "81caa752881ef52a7e8bf0e2e8b34a4ddf178a2213aa89320a0646f9cdf6b498",
+      "note": "ההצבעה כללה את קריית החינוך בתאים 399 ו־400 ואת השימושים הציבוריים בתא 413. אין כאן אישור ביצוע למבנים עצמם.",
+      "selection_digest": "2b1866694aa9bc5f87522fd54b458c3ecfd7a1576f89663dac9efe823c04063a"
+    },
+    "question:katzrin/public-core:public-services": {
+      "focus": [
+        "kz-core-399",
+        "kz-core-400",
+        "kz-core-413",
+        "xplan:220-1200518:411"
+      ],
+      "context": "plan-220-1200518",
+      "result": "corrected",
+      "revision": "2d4702c473608e2c0a44c3532247a879d9f973fc98ed03ff73a582ed633e4519",
+      "independent": "5c17e58a89f0b140103f1c0599934acc9a9dbf66bd1fed1bb3d67b84bfb07dff",
+      "adjudication": "f9a715a6d36b2f0de916f010d8d0ac44fc00c3f2e1cfabd7faa2e19ff2fe53c8",
+      "note": "קריית החינוך בתאים 399 ו־400, המעונות בתא 411 והמסוף בתא 413. מוצגים ייעודי הקרקע. מיקום המבנים ותחום ההפקעה אינם מסומנים.",
+      "selection_digest": "17f06c007710941f33640e4a35a5eee0617c785414261dac041b0ade61b83c47"
+    },
+    "question:katzrin/public-core:dorm-sewer": {
+      "focus": [
+        "campus-dorm-cell-411"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "c3c9af4330710816f0f3ffcb2f04eae12b6c635016799937c6cab29c9b24273f",
+      "independent": "fa03f55a35c465d426a514bd60ec5a840e3019b245dc88be31b50b5c063b105c",
+      "note": "תא 411 מיועד למעונות. אין במפה תוואי ביוב מאומת או מידע על אכלוס בפועל.",
+      "selection_digest": "bc6b33b78e0fc90bfb7d56b13f1b2ad61ae1d0e092b10ceed641b9cf31724bec"
+    },
+    "question:katzrin/gamla:lab": {
+      "focus": [
+        "poi|POI_MID_POINT|125295"
+      ],
+      "context": null,
+      "result": "corrected",
+      "revision": "e5a68c1f43299bbb8983880c0dd117ef6b042b504e978a1b4f74842153596f1c",
+      "independent": "5c00f2b42076573131787a9c8e4152d39b1728d5e58f346d7d4b5a410caa8080",
+      "adjudication": "8cbe4bde5c0e57d6d8cce62dcff7611ef8f53cee7bf900c47a74559c8b53cce3",
+      "note": "בית הספר גמלא מסומן להתמצאות בלבד. לא אומתו מיקום חדר המייקרים או מסירת הציוד.",
+      "labels": {
+        "poi|POI_MID_POINT|125295": "בית הספר גמלא"
+      },
+      "selection_digest": "77ef548f191714b0ae03b00d52f108cd5e8e10d09cbf177cf28dce81d7f21baa"
+    },
+    "question:katzrin/gamla:makers-use": {
+      "focus": [
+        "poi|POI_MID_POINT|125295"
+      ],
+      "context": null,
+      "result": "corrected",
+      "revision": "bcfd3a3709c0c6d1130ca476c05f46a494851172f3e1ebfc971a5e095e475022",
+      "independent": "cd5ed9c5e08bf7114dcad71c43bf6399d99d0c265be73153f1b378e096103258",
+      "adjudication": "c2025bc8d2dd70243b9f5b0bcbb5b46be6335e5fa377c5e2c7bd7f44874e6700",
+      "note": "הסימון מזהה את בית הספר גמלא בלבד. מיקום החדר ומועד פתיחתו לתלמידים לא אומתו.",
+      "labels": {
+        "poi|POI_MID_POINT|125295": "בית הספר גמלא"
+      },
+      "selection_digest": "c2445a0ce0f1699c18677d650ff03577f9125927496d8f0c39d33a0ea32bf3a8"
+    },
+    "stage:katzrin/public-core#plan-education": {
+      "focus": [
+        "kz-core-399",
+        "kz-core-400",
+        "kz-core-413"
+      ],
+      "context": "plan-220-1200518",
+      "result": "confirmed",
+      "revision": "4eb70baf67a5cc803d12b298a83648c249d9d488d67b9c0a76b1a41310ffd22a",
+      "independent": "884ea4e705a89d4bd44d26dfba2f15bfc96dd88c9bdaabf985f5a60f28ba7902",
+      "adjudication": "b8032d0a5f06b4b924b0c73d7db3567be0064433d4b1b7141767506b7dbd6ce8",
+      "note": "בתאים 399 ו־400 הוגדל מספר הקומות מעל הקרקע מארבע לשמונה. בתא 413 השינוי הוא מחמש לשמונה.",
+      "selection_digest": "bb4da0dbb049d7f17ac7001ff8370a4ec7a97833cacc1bee6d6e1fe01de2344a"
+    },
+    "stage:katzrin/public-core#plan-terminal": {
+      "focus": [
+        "kz-core-413"
+      ],
+      "context": "plan-220-1200518",
+      "result": "confirmed",
+      "revision": "e94a1b009367a643d8539c65c7e1fff3d125b450801b420ed123b4fa23538422",
+      "independent": "24e1ca341a441d63f3ddf36de2e8aa7ede636c9559792ec841c8c4654213f3b0",
+      "note": "בתא 413 הותר מסוף לצד שימושים ציבוריים. מיקום הרציפים והכניסה ומועד ההפעלה טרם אומתו.",
+      "selection_digest": "b75b9ea86d695b4b057b9ca252cad89de9ff448d04e5dd88b08cee4b6d623d72"
+    },
+    "stage:katzrin/district12-lot-166#homes-registry": {
+      "focus": [
+        "kz-parcel-201054-146"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "2538d2fbd6052b88eb0de3ae97ae8cf00afc6a8f29890b55fd5174860556754f",
+      "independent": "f0db100cbe32467c20b0997848dc38e76aae66f6593ec66f7697eae1dc8f8675",
+      "selection_digest": "2a19601bd39fffaa13244a206fe184ff2a625b2d4fb0a81b004653bfa41a4556",
+      "note": "תיק המגורים · מועד דרישת האגרה תוכנן. במרשם שנבדק לא הופיע היתר ל־33 הדירות."
+    },
+    "stage:katzrin/district12-lot-166#works-permit": {
+      "focus": [
+        "kz-parcel-201054-146"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "eae0f4cfb54f86d578857bb1ccb8435cc74beada2912f7537395dd88d5ef8dac",
+      "independent": "ba2c45ea5b0b18e7ca44649e04e08543fcd44cc9a3f3369a25f265e5d56f71f5",
+      "selection_digest": "f9a61fe97f711902e05ab106c510e49fba5380c5ff29f3cffa1d9bf839dae070",
+      "note": "היתר 5980 · חפירה, ביסוס ורצפה ראשונה. אין בכך אישור להתחלת העבודה או היתר לבניית הדירות."
+    },
+    "service-question:katzrin/library-family-hours": {
+      "site": "library-map",
+      "independent": "87b85000cfdf3960e6b565a52eb1f7237afce2bcb44183755848326b8cb40674",
+      "revision": "d1d1bbe67d436fc6f70f6cbabfc367627c049fb0d1c6df198d9b86a257f461e1"
+    },
+    "stage:katzrin/district12-lot-126#a126": {
+      "focus": [
+        "govmap:201054:127"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "696bde40e2f09aaf00382d08e05a10883c704cafe2899642540949a81024e43e",
+      "independent": "0f04605ec856e4479d1ba199028f9c6e3f9cac07da4ccb8a1003472690552440",
+      "selection_digest": "791d2cf3157a65fb080a45baa34bdb21b838cf2ec82ec8aecf9dcf9c4e79cc54",
+      "labels": {
+        "govmap:201054:127": "גוש 201054 · חלקה 127"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-126#w126": {
+      "focus": [
+        "govmap:201054:127"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "a8a9fc84d6620f399afacd483ec5bde8bb0ecaeb4487868176d107e92ae64bd0",
+      "independent": "28c344a4dfddfe3cb8db6f8486cbd5d72375a03d90bc942979072e9c14421e8b",
+      "selection_digest": "ace0420804385eefdc3a917a2b43d4094e2000256181462cbcf72c65733bc9e1",
+      "labels": {
+        "govmap:201054:127": "גוש 201054 · חלקה 127"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-501#a501": {
+      "focus": [
+        "govmap:201054:156,157,158"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "beb6573240af9ff9297a365fd669a4d79f2a79de79452de9d606d8bbeb3834a5",
+      "independent": "3c0a6944788ac58a2f904a739a8d73eba7cbc03a6616a4713b7ac4008283dcaa",
+      "selection_digest": "d21ab71f8910a2c05c64492c26dc097be805fc28bd72b19c2163532e8521a867",
+      "labels": {
+        "govmap:201054:156,157,158": "גוש 201054 · חלקות 156, 157, 158"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-503#a503": {
+      "focus": [
+        "govmap:201054:159,160"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "81c616f833818bb443ba4b367f47010f6c3af5b3169bb5d3d11d859f66827be2",
+      "independent": "5bbfa1bbab07293d303b0f8a2ca4d37c8ab4b61d80e6f0deeaf737490948f11e",
+      "selection_digest": "b00347cd0d385dbc0ccb8767b9d49200396b3be5a398be684c37f349ae4f3cf8",
+      "labels": {
+        "govmap:201054:159,160": "גוש 201054 · חלקות 159, 160"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-504#a504": {
+      "focus": [
+        "govmap:201054:128,139,140"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "2d4ac695e211629408e8a9ddb0ad1ad7a5c3ff1cdae046acdc6841d89814e514",
+      "independent": "ded6581dd0ae7976d6e7e8ee25bb03fd7528eb7e8badfb821f71bbcd17f8aa2a",
+      "selection_digest": "260b2ac62b50a66dd46fb94739eb766d296fef1e384d926d65ec04f2ffaef50b",
+      "labels": {
+        "govmap:201054:128,139,140": "גוש 201054 · חלקות 128, 139, 140"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-504#w504": {
+      "focus": [
+        "govmap:201054:128,139,140"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "929b15d83cc31e1acdeec98e56204d70fa08e9b76882ab44a58c3775516994c4",
+      "independent": "664332075935e0e8ed790c9fe48a2c8cfc65048f0c2e7a4c112d4cc18c6383a4",
+      "selection_digest": "2ad77bbbdca882b92b0ac2f3b6ea17417050306d2c1edd7f94b72803f2b16150",
+      "labels": {
+        "govmap:201054:128,139,140": "גוש 201054 · חלקות 128, 139, 140"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-505#a505": {
+      "focus": [
+        "govmap:201054:129,137,138"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "33de799060d990c4a86c1ae5d95ec940825aa6460644111f20a5b267b179f245",
+      "independent": "1c60667b5ce89944ce283461b97d2a10b5d6402ec285aafed1e62281f0ad4839",
+      "selection_digest": "53955a6e8f41dd04b5cfe5a317b234f49cf9fcda579ca727d2c7ceaa72fa4218",
+      "labels": {
+        "govmap:201054:129,137,138": "גוש 201054 · חלקות 129, 137, 138"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-505#w505": {
+      "focus": [
+        "govmap:201054:129,137,138"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "9aad8cfe3ab250a92307c703a0dede09ff4fbcf860259f7e22fbcb0587291a16",
+      "independent": "7193f0a0224e8be95359748f7a84cbb38cd94b4c28b19598fcc1d570221849dd",
+      "selection_digest": "080de83445f50fc5355cef917ffb37ffda378a1cdbc2ae01c03def6bbef2a3f1",
+      "labels": {
+        "govmap:201054:129,137,138": "גוש 201054 · חלקות 129, 137, 138"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-506#a506": {
+      "focus": [
+        "govmap:201054:206,207,208,209"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "a52bfcfb751e03400765d635b4072212360e35ecf5d24f023973e02fe0fad52f",
+      "independent": "1315f9f36b10f867545b2ddd6ccbe60d9cc660c603c4b11ef0e6d133664e7d95",
+      "selection_digest": "b6e3b72379895d6664b2e83b19eb8074d933623f0c8eee33abf69a610e941395",
+      "labels": {
+        "govmap:201054:206,207,208,209": "גוש 201054 · חלקות 206, 207, 208, 209"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-506#w506": {
+      "focus": [
+        "govmap:201054:206,207,208,209"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "75b5f3c53651fb54fe0dc16c975434f2f92f0201ef22bb4340ac476193d87217",
+      "independent": "b320dba947c3ddd2adbe56833739fda13db30df24448eaa84620f1bfdac29acc",
+      "selection_digest": "771602a90887c2063c491810730b3be1a9a3cc480ff7e9f3b802d0a412c805e3",
+      "labels": {
+        "govmap:201054:206,207,208,209": "גוש 201054 · חלקות 206, 207, 208, 209"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-507#a507": {
+      "focus": [
+        "govmap:201054:130,135,136"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "6a95153c2798c27816e334e201fd92fd4533d32f77794f0a5a1dac354cc09623",
+      "independent": "61ea723d1a511479aebbbe6db739c2733f5f2bf3ea1dc14085d6071f22d648ad",
+      "selection_digest": "e00d31d518892847a1330b78f2c6ac6d80eaa0118b592d7b13fc1899a5cabafa",
+      "labels": {
+        "govmap:201054:130,135,136": "גוש 201054 · חלקות 130, 135, 136"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-507#w507": {
+      "focus": [
+        "govmap:201054:130,135,136"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "98bfbb7a8dc38d4d00870f5377f0fc3f6605da5e88d3ed37053f4f5ca3d6a213",
+      "independent": "5593a345fed86609211b41d508670f292f7bff9042fd477c2608c293a826e8bb",
+      "selection_digest": "5ae44edb8e406d6a06616c2fab0ea8206f806a2805186585eead530d345a33e1",
+      "labels": {
+        "govmap:201054:130,135,136": "גוש 201054 · חלקות 130, 135, 136"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-515#a515": {
+      "focus": [
+        "govmap:201054:176,177"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "596a1a5781a54410e6b1b50b80a9494066b58b996f5d06f4cf6847af0066e431",
+      "independent": "5832d2233abcc34d63a42e73baffd7b0b9f12305f6637cc08f9ff101bf53f1c0",
+      "selection_digest": "fe431d07878d9837c7ed7a86478606f3d6ae6539873ac96f49d122492586802e",
+      "labels": {
+        "govmap:201054:176,177": "גוש 201054 · חלקות 176, 177"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-515#w515": {
+      "focus": [
+        "govmap:201054:176,177"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "df294b6a8c6ce8c38dd5d6948dfa35820253c825b446bbae0d5e0b95f0c887f6",
+      "independent": "8e2041cbfa094baa60d41f10ea12b48ecac42ec74267e911e1dfb69ee7c434b1",
+      "selection_digest": "14025a7506c70f1ce27e3301e375c84e810f9b8a4c9a74a06a7c959bc7cf1fb0",
+      "labels": {
+        "govmap:201054:176,177": "גוש 201054 · חלקות 176, 177"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-517#a517": {
+      "focus": [
+        "govmap:201054:202,203,204,205"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "b78201c67b229e31e49dc4962689b1d5106af2727401ed8eb7082855177baa60",
+      "independent": "ca19a58710403ea357770e9b16eef5c257c38c4cb98651af058b7c0a300e4f7a",
+      "selection_digest": "d02e4719bc722645aa327b42c613e221e59d6dba456680074a5c2002a8449d32",
+      "labels": {
+        "govmap:201054:202,203,204,205": "גוש 201054 · חלקות 202, 203, 204, 205"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-517#w517": {
+      "focus": [
+        "govmap:201054:202,203,204,205"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "706679640f0450706cf60ba4ee5d190d841dc907359f91493933a21012e1592e",
+      "independent": "e564422cf9b5fb8ddb4a04f4efadb1095ce33e5cc52024646e1ce984d2252a01",
+      "selection_digest": "69c887d4924aa9d97704499ed69a4cb1136285b646412f01ba4731fb5f3697e8",
+      "labels": {
+        "govmap:201054:202,203,204,205": "גוש 201054 · חלקות 202, 203, 204, 205"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-518#a518": {
+      "focus": [
+        "govmap:201054:172,173,174,175"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "d27588a7db376d515e8d55b7e5c147ca99ca0123ff18c447729ce77f2f662a66",
+      "independent": "862899a9bcd4b00371f19e6f4113ac0808536c427a075a67a73a32adbc35623f",
+      "selection_digest": "80fc92166f9b0637799f9d118671dfb6f7484cbd6ba57a585bbf1c045c1d97ab",
+      "labels": {
+        "govmap:201054:172,173,174,175": "גוש 201054 · חלקות 172, 173, 174, 175"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-518#w518": {
+      "focus": [
+        "govmap:201054:172,173,174,175"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "b05d2b80e15a12b8101c6a04fb70b01f24f41d38cecf72975c2728c44674a357",
+      "independent": "7fc9d5296f91ac0922552ab1ed909ff1e9a26deeab8c218dd63cc497ac9342a3",
+      "selection_digest": "7fc5362291955d919ab530fb6668a071708120adc7e62f9bdb1974d4d59889ae",
+      "labels": {
+        "govmap:201054:172,173,174,175": "גוש 201054 · חלקות 172, 173, 174, 175"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-519#a519": {
+      "focus": [
+        "govmap:201054:190,191,192,193"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "6aa70c71a20b062454be484432e3bb8efea68747d972543552ff33c9d3c3df43",
+      "independent": "1cd1cf32524c80555538950545dbd729f044db58dd3de77b0c6b703dff5dedd6",
+      "selection_digest": "aa7d6fd87959f01e8328f98a212aa37ab71d992c3638f8749e978cd3039353cf",
+      "labels": {
+        "govmap:201054:190,191,192,193": "גוש 201054 · חלקות 190, 191, 192, 193"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-519#w519": {
+      "focus": [
+        "govmap:201054:190,191,192,193"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "d529376edba215adbf94fe6c9089c7ca329afe9dc4b32bf8597f3cfe53791df6",
+      "independent": "92c9b00aa30483cc8e64b11d647073734e9b15b054ef84f3bc0093e240a712e0",
+      "selection_digest": "eae75565ccdbecea116026031414ced1bc2c31469a32aaf3aa048c96929b803b",
+      "labels": {
+        "govmap:201054:190,191,192,193": "גוש 201054 · חלקות 190, 191, 192, 193"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-520#a520": {
+      "focus": [
+        "govmap:201054:185,186,187,188,189"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "e00961db7a06b72e5dcf53d2f145f5f3efd9543ba2c3c1ca8bba4838a27adba7",
+      "independent": "791d4ba76be6e95da692e12ef6a2222871e8b3786a451b525eaff4de32a6b1f9",
+      "selection_digest": "8ab372ce1b2c8a568d2735680ae5f43c62bb140e48fb1b8333170e87f68daccb",
+      "labels": {
+        "govmap:201054:185,186,187,188,189": "גוש 201054 · חלקות 185, 186, 187, 188, 189"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-520#w520": {
+      "focus": [
+        "govmap:201054:185,186,187,188,189"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "fe82ad27a36a265815a897ba906c14dca1c6a2383a4d2ebd5b60d81a82a438bd",
+      "independent": "76d0241d370d6e3ffeb3bf89906b523e10c28bacf5dff8591ce5fe885fa1bd1a",
+      "selection_digest": "9631eadde0139841c636e33892e1acb9736c0053c6192bc73d7d4280e5be037b",
+      "labels": {
+        "govmap:201054:185,186,187,188,189": "גוש 201054 · חלקות 185, 186, 187, 188, 189"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-255#a255": {
+      "focus": [
+        "govmap:201054:201"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "ca9f89b9cd402f7e5bdd877ae4666e0137456a4613cd11cdbdaf891c427fe592",
+      "independent": "4e583d5ddffa0bd2c265bcd7f13d144b880d9f957253dd5d1d14cff88254cc33",
+      "selection_digest": "4c45799c0d8a131f50f9502e02cd6d00625899b9cfbe9abc21372ecddad6a8ff",
+      "labels": {
+        "govmap:201054:201": "גוש 201054 · חלקה 201"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-255#w255": {
+      "focus": [
+        "govmap:201054:201"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "e9190cbada591b5be61a833c35ccf5c2305173aac810b0331c12289f10b0d409",
+      "independent": "c6e18e2def3cdd7cb381ae052de7be476962b674e9937905776f17e08f9214d8",
+      "selection_digest": "7a4bb04d2f66b442204886509bf5a88ba9c56ddb7f6befffdc1d75d6dca0e404",
+      "labels": {
+        "govmap:201054:201": "גוש 201054 · חלקה 201"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-530#events530": {
+      "focus": [
+        "govmap:201054:236,237"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "3a82119e4353a6e6106664b9abf5b0eba336eba984acb40871b306e12b4d3b06",
+      "independent": "224f2defdb1981397768f75293f91f3ca838a99219b7182abef957eb9081ea1b",
+      "selection_digest": "27e2bed649ce09c3d2ff28bf75ef30375f002c64205622a2d428ef7092385803",
+      "labels": {
+        "govmap:201054:236,237": "גוש 201054 · חלקות 236, 237"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-532#events532": {
+      "focus": [
+        "govmap:201054:240,241"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "56d5d50a286a162e250166dd59423189899a020b896d801e8a4ef6b925252962",
+      "independent": "60b1e0a93fb3be1ff2f9ed40224d5afa60aff9bcf8a37d3ae45793461903d694",
+      "selection_digest": "4e0739347b49c91582d4c874ed7023929891abf89c362614f16eda4d7499e437",
+      "labels": {
+        "govmap:201054:240,241": "גוש 201054 · חלקות 240, 241"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-500#a500": {
+      "focus": [
+        "govmap:201054:148,149,150"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "70d270c1fce552e9fc9eafe643923b63817e3a044c7df2879c60d4d230d094b2",
+      "independent": "dc352ba8ae36e543d2b777c9ebb8d2ff2290d3964e696ac0a0f5c41d2f74405b",
+      "selection_digest": "0a3b2c848f1f6e9f53fffa0e3aace5993f83262542b7e131fa84b9af1ad89eb8",
+      "labels": {
+        "govmap:201054:148,149,150": "גוש 201054 · חלקות 148, 149, 150"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-500#ev500": {
+      "focus": [
+        "govmap:201054:148,149,150"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "75741402d5d17bab5fd5c2c8cb737641115c626ee36cd84130e8c0da16f901ee",
+      "independent": "248c2a1a3d50646262e62217c6cc9c2b5ba23908e9fe969967dfbfb010404046",
+      "selection_digest": "bb6905978f3168d7c4461fa7968db507e0b4b6297407f6747662e44b7ecf397b",
+      "labels": {
+        "govmap:201054:148,149,150": "גוש 201054 · חלקות 148, 149, 150"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-500#w500": {
+      "focus": [
+        "govmap:201054:148,149,150"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "8cf38c0efc69adff01436333474d4c976d691754a0f10d0fe2cc15163255c26a",
+      "independent": "6624b4b2e257e75f90deaee33948f9df8673b934a66e0f89f5e8e0e9945e19d9",
+      "selection_digest": "86736f5c74bc9c48e1ca1e362e3c41ec01430f889e51d77409d9e23645d0e2f3",
+      "labels": {
+        "govmap:201054:148,149,150": "גוש 201054 · חלקות 148, 149, 150"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-509#a509": {
+      "focus": [
+        "govmap:201054:164,165,166"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "3b8f17007ef8a8065583468ca01e7ed6c47de23fd5856cdeb2b9d7c786a6b6df",
+      "independent": "98b1d155f7554bc67b3c19bf548ca9697d4b4dd5fc7322f82486b080258b66b2",
+      "selection_digest": "d7d12f49436cbf01433cb89ec0839f4478e4a7ea237e9a9eb30ccaa777519a23",
+      "labels": {
+        "govmap:201054:164,165,166": "גוש 201054 · חלקות 164, 165, 166"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-509#ev509": {
+      "focus": [
+        "govmap:201054:164,165,166"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "5e673322c06d3d4b211615c434bbf1fde9ecb0e01acc2604d1e8099ee7a39403",
+      "independent": "e62ca679003dea52551b1713239ac14ea4fde144348f874d1c09284c8cfb65eb",
+      "selection_digest": "04518895d46be5cda03eecb9455d346b754eee280105398156c5fbb4091486b2",
+      "labels": {
+        "govmap:201054:164,165,166": "גוש 201054 · חלקות 164, 165, 166"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-509#w509": {
+      "focus": [
+        "govmap:201054:164,165,166"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "47804452b3a62b9eeb55589bb9be270287c44277c5306319ec62e97dfe13aaba",
+      "independent": "5303af7778500175a0b2e4145e283678b94cb4acaa4bbe989d21c7ae8d2e1492",
+      "selection_digest": "e8f209933a0f8652290903cf64716b5c7f3f737d269797852633e4394cee507c",
+      "labels": {
+        "govmap:201054:164,165,166": "גוש 201054 · חלקות 164, 165, 166"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-510#a510": {
+      "focus": [
+        "govmap:201054:161,162,163"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "cd2f7e47042be03e06c23897722175dce9de837ac6eabc27dbb22f9b64033de1",
+      "independent": "c84508293d6ac1fc422e72604e5219c1c4332995e58be4c397f7b91859feda94",
+      "selection_digest": "39759367f7530f07fdb72f6f0c8d642031304950ce974c52f9e2a925e8ae56b2",
+      "labels": {
+        "govmap:201054:161,162,163": "גוש 201054 · חלקות 161, 162, 163"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-510#ev510": {
+      "focus": [
+        "govmap:201054:161,162,163"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "da6d32fdf5976338d390a1094a6d1fa75352925b17c4ffe97c6d94c44e381ae0",
+      "independent": "4f7a884b3d01811932f2c8a3ef15d8ea15a087ab2d0ab796aed874adf7c0ea82",
+      "selection_digest": "b82d86b1ebe20609fd52b56b323f7b557c296b57e7d7c6543372e2f0d46bd21d",
+      "labels": {
+        "govmap:201054:161,162,163": "גוש 201054 · חלקות 161, 162, 163"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-510#w510": {
+      "focus": [
+        "govmap:201054:161,162,163"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "a632e91ce2918cc263bb13e15bf1f5a4e567c4ad3c11e045eb8b975a245ae282",
+      "independent": "5671ea317265d8b5e4bfc5d393e0d6e9e98c744822ed133d6e3fe7475e24f06d",
+      "selection_digest": "56a5d4aae3c552f899d22abf01ad8973f04c29d1ffa4f7d740a8d8672c4f0e54",
+      "labels": {
+        "govmap:201054:161,162,163": "גוש 201054 · חלקות 161, 162, 163"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-511#a511": {
+      "focus": [
+        "govmap:201054:182,183,184,212"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "c851d0691981a9a33a68743d4f344f4a31120ef9f8b417a1e127239fc3e6120b",
+      "independent": "bf6a29aa173ccb3a62111580eca4ed2ab3a76576c6de758fb5683ecbd688eaa8",
+      "selection_digest": "32da032a32285e3269bce4a3b5a995f170402bf1a68514ad178c6f60e1ed1dab",
+      "labels": {
+        "govmap:201054:182,183,184,212": "גוש 201054 · חלקות 182, 183, 184, 212"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-511#ev511": {
+      "focus": [
+        "govmap:201054:182,183,184,212"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "770f72bd19e6ea37498a798a8961abf7222a1796fb559dd036237eeee32925bd",
+      "independent": "5c4166ebbfe1c1129bb9dc6ba689f429a83d1383479e864cb8592ff4619f06bb",
+      "selection_digest": "4b0c4bd5bda77183dce9709611fbb0ce7e5da19734173b000c1b7c2ed5c47acf",
+      "labels": {
+        "govmap:201054:182,183,184,212": "גוש 201054 · חלקות 182, 183, 184, 212"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-511#w511": {
+      "focus": [
+        "govmap:201054:182,183,184,212"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "9a1cc16eaae553b11f1cf43721d5ee82ac02dcb21801f8736ee8a12d4e4c1e34",
+      "independent": "98ed5698c7faf9695fbb6b8389281714a05e4ddf7c4359eeeebcae0ea75704ca",
+      "selection_digest": "c5acf9149a2010be8056384655da7880de9b5c9acf7f338042c441505efca8d1",
+      "labels": {
+        "govmap:201054:182,183,184,212": "גוש 201054 · חלקות 182, 183, 184, 212"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-512#a512": {
+      "focus": [
+        "govmap:201054:178,179,180,181"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "3e51a49af393dba44c0d91f95cf142b991d95dc36eaf24afd98eb6eb96a2d061",
+      "independent": "9742371b0c4ae43b4e0b0c31413cef58143fe1b5176ab1c9126b58375b762f58",
+      "selection_digest": "6e82b2d8d5126ce68187f10a8f56e1ff1d6777bbfc1e814c0672a2f79d92ebb5",
+      "labels": {
+        "govmap:201054:178,179,180,181": "גוש 201054 · חלקות 178, 179, 180, 181"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-512#ev512": {
+      "focus": [
+        "govmap:201054:178,179,180,181"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "e70fc44be1d2fca9c233a2216c4ebfeea9175ce1d24c8b36f548f1be954750fb",
+      "independent": "c5eba26f7f51ca549e826d2a9facc6ef555e06f21f3677c046ff7f3deab5021e",
+      "selection_digest": "86bcf132ed2a02435be60b76c4728c5bc692d9ca4e7a986909ad775643b5b3b6",
+      "labels": {
+        "govmap:201054:178,179,180,181": "גוש 201054 · חלקות 178, 179, 180, 181"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-512#w512": {
+      "focus": [
+        "govmap:201054:178,179,180,181"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "2f6b27e98f83fbba26953883fdc7b96e00e0e56d44129917bbeb196a1825f49d",
+      "independent": "01cedc34d0003191d619bc00dee55a7d561b0a639f444f26f254619b6ddd241d",
+      "selection_digest": "669362f442e4bc8f758aa2befe087280825be1d3961ea72032a4c9f3f2d0d096",
+      "labels": {
+        "govmap:201054:178,179,180,181": "גוש 201054 · חלקות 178, 179, 180, 181"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-513#a513": {
+      "focus": [
+        "govmap:201054:131,132,141"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "504f92ed47f487abdb9e582404204e14b2061547e7f7307534531970ec2ccec2",
+      "independent": "898cb7bd1756f9526967d53ef01baf35992e420013f77c793ae8467cbf1cd8a1",
+      "selection_digest": "cff55e8abe48dffc0fb75200524e01d728ded70e9cb6c87fdb3cdba722545def",
+      "labels": {
+        "govmap:201054:131,132,141": "גוש 201054 · חלקות 131, 132, 141"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-513#ev513": {
+      "focus": [
+        "govmap:201054:131,132,141"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "c368c9378a6fbb475d8ba055e66f95005b747236a0e11a5c8754b48f5210cfeb",
+      "independent": "2c564a1162e2186e80eaad55f875e8e212a4da03bfab0ac24f3ca770ddba2650",
+      "selection_digest": "319d64eb67a74fe1a8735b0fecbed8a6e411ec7447bb3eecba84b7ff4e0551e7",
+      "labels": {
+        "govmap:201054:131,132,141": "גוש 201054 · חלקות 131, 132, 141"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-513#w513": {
+      "focus": [
+        "govmap:201054:131,132,141"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "fb31e975b2fe5788c33a41f8341f749639488d0917de0b276dfbfd70f17a63c7",
+      "independent": "eb1ed0edcada6b35e871d868d94b3e730a41ba1879db8b4a656b29a117c0e7ea",
+      "selection_digest": "02461038e5568fb3f9822d621329976b34f588b667ddb4043bb3478d0a161229",
+      "labels": {
+        "govmap:201054:131,132,141": "גוש 201054 · חלקות 131, 132, 141"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-514#a514": {
+      "focus": [
+        "govmap:201054:134,144"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "44754812b7f0e5b28820940334a2aa1400ebba687b63d3fe5ccfe130572d21b2",
+      "independent": "8133161be725b26c55583f6a0b00469abae875653fc83548c552f1dba91ac52b",
+      "selection_digest": "51762f05b57e576669780fc794d79c5152936ce82b6df80ddb265db092db231f",
+      "labels": {
+        "govmap:201054:134,144": "גוש 201054 · חלקות 134, 144"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-514#ev514": {
+      "focus": [
+        "govmap:201054:134,144"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "5770d116b07864c236840e4a61a2284e9c5eb52d1bebec366d88d225586f18ee",
+      "independent": "e9e2c532c4164f670a7c857e77e87982057d2086f89145d46cca3930c1f26aac",
+      "selection_digest": "5c43710b6ffda4d9ea3dec5571eba3fd7ce4bdafd71545b4407ad19397387bf9",
+      "labels": {
+        "govmap:201054:134,144": "גוש 201054 · חלקות 134, 144"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-514#w514": {
+      "focus": [
+        "govmap:201054:134,144"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "b5de210e5b166cf1da078f19975a9d78ff7211bdd7553ca3cc50dd2d8a23fcf9",
+      "independent": "784cc44ea96de9d30a91a917ad4ed059104b6b87591fe1b1bbde3245e359a3f0",
+      "selection_digest": "7af9e743bcab320742fbfff7dda8b9497a9fd6ae93d14134a6be9ba217716d61",
+      "labels": {
+        "govmap:201054:134,144": "גוש 201054 · חלקות 134, 144"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-516#a516": {
+      "focus": [
+        "govmap:201054:133,142,143"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "21d2ec067e4caed138923a250cb24c8e4cc15e2bff626e037f1ad06164091533",
+      "independent": "d7e2df93e9d78c570994c659702dc942e9466187afcf0ef874fb3d48ddd9719d",
+      "selection_digest": "7191deed668d4bdc7f2948f484f8c00d581fb102f9feaa7cb43ab222a97a29ef",
+      "labels": {
+        "govmap:201054:133,142,143": "גוש 201054 · חלקות 133, 142, 143"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-516#ev516": {
+      "focus": [
+        "govmap:201054:133,142,143"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "e53a816a338453ecf27f0b8ca008ce754ea9c714dc7daff3e883a378d1f9f1a6",
+      "independent": "c25bbb819f1fd9f119c40d037fe459befb456152dd44a613e8c7d63c82ed7730",
+      "selection_digest": "9c605add722048d49c44f0bf552b80062309d8d9f4466114e2e9c0fff2298ad1",
+      "labels": {
+        "govmap:201054:133,142,143": "גוש 201054 · חלקות 133, 142, 143"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-516#w516": {
+      "focus": [
+        "govmap:201054:133,142,143"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "50781a30039059a07bece8dc0b1a0ce30ae62d220929f99ae8fc6c63d9804140",
+      "independent": "00ecd3d45411b73275efe9e84a601e703230cb015f9bc83274c21dd8fba9dfbd",
+      "selection_digest": "10949d797d7e0f371d9a2c7ce94deec6eac098c5c6b1dee42f54fe6cd57f13ba",
+      "labels": {
+        "govmap:201054:133,142,143": "גוש 201054 · חלקות 133, 142, 143"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-225#a225": {
+      "focus": [
+        "govmap:201054:171"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "96953c0941a125e25c1e6e0bf6faa3e1937f1d334c67dd492dc8a43a2dce6bb1",
+      "independent": "a4e43e76195208a321ab100742720176cc1d72777b9e7432b9e147d2a7d92080",
+      "selection_digest": "9f102e97e059218d4d6751658a6f45b392ee4a7f2af206f0e5d04a2d7801a581",
+      "labels": {
+        "govmap:201054:171": "גוש 201054 · חלקה 171"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-248#a248": {
+      "focus": [
+        "govmap:201054:194"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "9c72d90fb341219a5c1051b8e3adf6b399f17e6ab3ee3b9a59190aac82179a0d",
+      "independent": "30689f64feca1c97447c2c1316393188e6e13f40e44622e18cd7b49f287f24f7",
+      "selection_digest": "f5300dda79c5194926ea0c80fad394c39e0b67e0a6a9f58a1cf16bb394a73f7b",
+      "labels": {
+        "govmap:201054:194": "גוש 201054 · חלקה 194"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-502#a502": {
+      "focus": [
+        "govmap:201054:151,152,153,154,155"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "dddf50ae9760a85415d44a41b775497d5b5924052d4798d3f5df16711c09b64c",
+      "independent": "f1c7900d522864fd59ef2c0edf0e43ea2fe236f984d5bf268dd776e2a2750581",
+      "selection_digest": "a5224e938e5971ec2fb426780bcb8c04fd05bc7478afa01cf5bff730ddac135d",
+      "labels": {
+        "govmap:201054:151,152,153,154,155": "גוש 201054 · חלקות 151, 152, 153, 154, 155"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-508#a508": {
+      "focus": [
+        "govmap:201054:167,168,200,210,211"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "1c299f8da06a80660837d44e7e67a1c3dbdb484af19a4cf8ae568a1f90cb0734",
+      "independent": "6600b4ecf20cd0162d13069c3537f6e1e5734461e874c4d4ea9d56b5a07c8385",
+      "selection_digest": "c375ea4f31e68a9e92097b8aeafc46cb173c86ee89653a43c7c20e95bad0d059",
+      "labels": {
+        "govmap:201054:167,168,200,210,211": "גוש 201054 · חלקות 167, 168, 200, 210, 211"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-221#a221": {
+      "focus": [
+        "govmap:201054:169"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "37968b868ce1a878e7d21a1847883d5c2f26ca295acc58a638a51693750dc5d4",
+      "independent": "1093618646d9e9af4ca0067a378130ca9dac34234f7f5d2671bafdc781f15ab0",
+      "selection_digest": "e16d7fec4fa0adc29940f42f2f53ed6562e4b56a173f80f75aecbdf6df7ad9d9",
+      "labels": {
+        "govmap:201054:169": "גוש 201054 · חלקה 169"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-521#a521": {
+      "focus": [
+        "govmap:201054:198,199"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "b26524a31998140c7543bc22cec3f8ea062c4d552a9932e3faa056d09810bf1c",
+      "independent": "66789f7c751aeec01f00db0bfa31d509ea1a05f720370ac6b7319ff8a243ac7f",
+      "selection_digest": "3584357cd397eaaeab9be3a78b641b83d20f350bdc5943024070af58beb1f9ee",
+      "labels": {
+        "govmap:201054:198,199": "גוש 201054 · חלקות 198, 199"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-900#a900": {
+      "focus": [
+        "govmap:201054:272"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "8d6674f0999a8b4633c874ee15768c88c9af70a15524fa2409b8405816c17515",
+      "independent": "84d47b0609c89719ac3843414668a65ec1e445bded096a0ebf225d4734b0edb3",
+      "selection_digest": "95cafe72f1004fa3b76863475a9c7ad3d8b142ced93d19b20ae0a4f12fb7487a",
+      "labels": {
+        "govmap:201054:272": "גוש 201054 · חלקה 272"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-900#w900": {
+      "focus": [
+        "govmap:201054:272"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "73b5abbba71399493bbe367fd6dfda3d4717ae9d24decc2ba0cfaa8e303aa62b",
+      "independent": "e9dfb079d0cfdc2e36a1c591eb01c3138a5f5d90075feff5044e9e2264518214",
+      "selection_digest": "e658d6f30ab37916b9881ca22d83bfb83bbf21d8841fdf3717a394ed694da890",
+      "labels": {
+        "govmap:201054:272": "גוש 201054 · חלקה 272"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-901#a901": {
+      "focus": [
+        "govmap:201054:273"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "991bf0ae19acfb47e0b988f31c524b6adb74aceaa3ea4998fca00f89da76da89",
+      "independent": "a34b21b554d189192a347593f7f812327aefca23dd3dc5828bdd610359d40607",
+      "selection_digest": "d9f237f52331e706c886ab47aceab3d48ba2922668c709aafcd95cb08b93565e",
+      "labels": {
+        "govmap:201054:273": "גוש 201054 · חלקה 273"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5683#status": {
+      "focus": [
+        "kz-parcel-201092-51"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "dd8e91b33b544b0cf3756c24c4fe4d9f2d49f75deb6a59fa54edd6a5428d20bb",
+      "independent": "90c58cd138d59a708628a9eaed4b0241f7999d4e96e8f796482e57c0c981aa2d",
+      "selection_digest": "c53496bc5a203b69b29e45812f0dd140606241d0cccc21ae2699e6c3abe92ad5",
+      "labels": {
+        "kz-parcel-201092-51": "גוש 201092 · חלקה 51"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5690#status": {
+      "focus": [
+        "kz-parcel-201092-46"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "6a14c8705b66a69e2e8e9720e0b140e443034426bf0b4ea6621b64d400281c29",
+      "independent": "8040d5242e4e373e754032831906cd0e0644b5150601a0aaa5640730781fd9ce",
+      "selection_digest": "d1e6268e60b694a9a7c4db8aae9299c7f0bb969b6ef01c7d7fb49ece66481306",
+      "labels": {
+        "kz-parcel-201092-46": "גוש 201092 · חלקה 46"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5684#status": {
+      "focus": [
+        "kz-parcel-201090-94"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "8dc28ea15f27c34c68c5c6f8d0c41881ec54a250d24211b188724b98c36f4c27",
+      "independent": "c0190aa8455d9f6e37c4f4924ca6b70ed418e04e1a2b4436cc853683da5d5782",
+      "selection_digest": "79f194ea9ce2d10f52c4f4afe27de2da89504c27e5202145674f2ce6b422e708",
+      "labels": {
+        "kz-parcel-201090-94": "גוש 201090 · חלקה 94"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industry-site-2478#status": {
+      "focus": [
+        "kz-parcel-201090-38"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "ddf1e0c09b80977e8205bc9f143a2cb7627f9914ec617de254026b9682d92504",
+      "independent": "103593f9af072ed82156e3bff15696b1329c9c40b0c53afb752c7441cc456a07",
+      "selection_digest": "1881dce227f50527ca01947d5e621efe1322c0813b15f65732c714fea712efd2",
+      "labels": {
+        "kz-parcel-201090-38": "גוש 201090 · חלקה 38"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industry-site-600#status": {
+      "focus": [
+        "kz-parcel-201092-58"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "488ecc7901841ded0b2072c835d89fc67df3e7808dbaec94c9e56b0ec8b52693",
+      "independent": "ea77179c0dacd5a031671925956aceeae78a2464cccc9a9ced6fe94b525591be",
+      "selection_digest": "738d8a5e6f24e02d334a448caa0d6f4a2b5504cccf26bec1707b70c00c928ce7",
+      "labels": {
+        "kz-parcel-201092-58": "גוש 201092 · חלקה 58"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5648#status": {
+      "focus": [
+        "kz-parcel-201054-271"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "11229e0b9902a843662cb06e65a6e48ec0c9f6333c0580f40371e990984ced6b",
+      "independent": "a8cd8479658ba30999524262afd1f7244bffa3bc36338021204cbeb4c40b2912",
+      "selection_digest": "a4823894d596599580116230915ed8ffe21f0d9f2544c38a25d8d8d1b0432af6",
+      "labels": {
+        "kz-parcel-201054-271": "גוש 201054 · חלקה 271"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5645#status": {
+      "focus": [
+        "kz-parcel-201054-260"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "eecf9a8e352a794175332a24b76dc88ca50cb932ca8da040353c6f1e70c08cd4",
+      "independent": "86d4c6f9112669c384139ca031700656aff75c49af3b59e767a65586d2212b58",
+      "selection_digest": "83631606f90f47bf9eb06bbc61050b6200aa213299aef3476ec7221d53b78337",
+      "labels": {
+        "kz-parcel-201054-260": "גוש 201054 · חלקה 260"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5626#status": {
+      "focus": [
+        "kz-parcel-201054-251"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "4d980b29be441ec45efa21365ac0a5a87218854a77ad66f84b98b59a7b6261ac",
+      "independent": "1fa455fc6486a35ea23b1144b75c3b90b50610ff43f8db3f85991cade7d51aac",
+      "selection_digest": "c48b0af7be31abb9562a441611ba3be870939076590318785006caa25ca15a2a",
+      "labels": {
+        "kz-parcel-201054-251": "גוש 201054 · חלקה 251"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5627#status": {
+      "focus": [
+        "kz-parcel-201054-251"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "c33235166f73b53babb240b79908f060d31dcf1d83146bdfb7752137272ed2b1",
+      "independent": "4e3b78b9096d25e3fa47dc60e28e157faf23dd8e6407a857620dfd97c34b4736",
+      "selection_digest": "ac2ebd11c173543c90255d14de98c741f6d982ea0e8bf0c9ff4a864b2c80f9c6",
+      "labels": {
+        "kz-parcel-201054-251": "גוש 201054 · חלקה 251"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5646#status": {
+      "focus": [
+        "kz-parcel-201054-251"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "f155e0ac41434b6588ac7bc828539f2ebbfc4e2238f2ef6c8a971a3182fa24cf",
+      "independent": "c88f7b67537ec2bad81ed657a64dabea7c6955cbdf6cb7f65bf717a584dd548e",
+      "selection_digest": "bce03e1faf66a2b459b52475fd6961f91529e6f7efafc5923effd25b51f004fc",
+      "labels": {
+        "kz-parcel-201054-251": "גוש 201054 · חלקה 251"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5635#status": {
+      "focus": [
+        "kz-parcel-201054-253"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "bedde2a9272b339e0766c47f1f92c0b84f60c1e9c49269c4a042a1a31b5c307e",
+      "independent": "239cc16fe779dba01b57ade7a1c2cbee95071b4f2bff98cce00b7c60e6265997",
+      "selection_digest": "de2ccfe89a713e8e316a3b6d88fba9d806c599e44f78160176fc48a678fa263d",
+      "labels": {
+        "kz-parcel-201054-253": "גוש 201054 · חלקה 253"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5637#status": {
+      "focus": [
+        "kz-parcel-201054-255"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "9f72138f1dbe6d02eaa14a73a533baf1060e8f5e0e99ea9c608e20671a168749",
+      "independent": "77e664bdaa7d815640433fd1e2c1657703836c335f771e1f0d03e366e2510c30",
+      "selection_digest": "fe74c98d721f2eb8a439cfe9240abee21386284ad7bc9d3618c6617dbe9e0462",
+      "labels": {
+        "kz-parcel-201054-255": "גוש 201054 · חלקה 255"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5633#status": {
+      "focus": [
+        "kz-parcel-201054-249"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "b10773fd94bac89a5cefb5131bc3531f710b18ce2662cd83685db5b65b68e033",
+      "independent": "679461eae325a5ff410885b84cc7e8c1e90be4381635df5b9f7149ad86d6ca81",
+      "selection_digest": "581066cb7761751a9639c4f6ed264682adf5f154dc1779e4c06696aff1276170",
+      "labels": {
+        "kz-parcel-201054-249": "גוש 201054 · חלקה 249"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5634#status": {
+      "focus": [
+        "kz-parcel-201054-256"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "67fe8f2a014d3b5d9a42131c55fce9f9c9b0c09aa2cb48775e4f2650e79dd18e",
+      "independent": "7488e9cca5a61567ad7f55a66f90015cd7c0869c25551ef42417da507a941978",
+      "selection_digest": "81bcd985444b3c641610e95d34453423472a9bd2a03bca7e3df77843d05e8bd2",
+      "labels": {
+        "kz-parcel-201054-256": "גוש 201054 · חלקה 256"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5636#status": {
+      "focus": [
+        "kz-parcel-201054-252"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "2ceb2cf3421c99c400b55ac18228dd47a4f3d69e4100368a52fc1fea25bcef66",
+      "independent": "0b8f03247df21bc7be176208836fe5ab577e3a1c41711ca9f2f9b4323cb3bd9a",
+      "selection_digest": "6c409aadaa23afa0201fa08ff182238a34bebbb3d27e7b177bdd04450b69dc1a",
+      "labels": {
+        "kz-parcel-201054-252": "גוש 201054 · חלקה 252"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-165#homes-registry": {
+      "focus": [
+        "kz-parcel-201054-145"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "c026f0938ca2beadda6f302e2f4fa649e256a1011a2eb097a0f22dba43415a0d",
+      "independent": "8d954b29ca885de275cdd368e1dfa34a45adcbce416656f3e6fa1236386846e2",
+      "selection_digest": "b37fb8b8099cb5b68ef5c4846816cfcf61f58492ba168823c1b8d43208e80c79",
+      "labels": {
+        "kz-parcel-201054-145": "גוש 201054 · חלקה 145"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-47#homes-registry": {
+      "focus": [
+        "kz-parcel-201054-48"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "59a556e2ce561fee76bf8bfcea3a4cec789eb120abbd21cfbe7e302a71285ad8",
+      "independent": "004ae5d1e9ac0281d705054a14732303cf4f196bb43082e5e0bf87ba84f5535d",
+      "selection_digest": "b06bbf47d67c1e17167284f8ad8541f1745da108fc58f323b96fc453c1a94371",
+      "labels": {
+        "kz-parcel-201054-48": "גוש 201054 · חלקה 48"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1006#homes-registry": {
+      "focus": [
+        "kz-parcel-201054-280"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "6d6ac856742f4c3dfedd236c493368559d1a5a68f0876c103ae63c509076ad3e",
+      "independent": "0d194fc3012c3fc5851b5735152b2ff1c097057be9812535e86a24da2972aecc",
+      "selection_digest": "f7bd9273060b710aa370b956d3e7d2b430c916210954e1466b7d033bf30270f0",
+      "labels": {
+        "kz-parcel-201054-280": "גוש 201054 · חלקה 280"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industrial-714-permits#supervision": {
+      "focus": [
+        "kz-parcel-201092-78"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "048e93db610db12b90797cfb88cfe8760308304ca67f0d04cb5e68097224fa51",
+      "independent": "45d046ccdcdfba7a27399085ee50d2bd3c1b644dcdb16588816c67deb0cc8543",
+      "selection_digest": "0da1f70f4553499ffd395ef39a2af268f3891521c6af378a5dbdd67f3e8947ab",
+      "labels": {
+        "kz-parcel-201092-78": "גוש 201092 · חלקה 78"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industrial-242#event-3": {
+      "focus": [
+        "kz-parcel-201090-54"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "7e9574eb5fce004c43a44efe8bb47463b64897252f9364c7b84a4c0c846e628b",
+      "independent": "09c904182f2b034bc7e5e2325f7fcc461092032b50abad5cd678921183a493b3",
+      "selection_digest": "73202ad65a53b1ec384ade05d715cd7f44276979925a25a918cb5582f4739ce4",
+      "labels": {
+        "kz-parcel-201090-54": "גוש 201090 · חלקה 54"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industrial-242#event-4": {
+      "focus": [
+        "kz-parcel-201090-54"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "28b8814177802ec989c5cbc20da6f341313d6a9180cdcd4984d34f18f7ef2ad9",
+      "independent": "d07f8cdf31a827fb9be167eba588c71511fdfda8004c3576f1e84d47bba52767",
+      "selection_digest": "e46c178f4f48548f5a65f89528002dedad109d63619dfc019dc337c8767a0c57",
+      "labels": {
+        "kz-parcel-201090-54": "גוש 201090 · חלקה 54"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industry-site-318#log318": {
+      "focus": [
+        "kz-parcel-201090-62"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "07875b5e244565affea9e2f5cd883a8c336cfe60d86c9f67ab1a5f49e0ad7ab6",
+      "independent": "86204621c9462f51a233d096771978af50bcf0e50124310834e8afffe7ebf570",
+      "selection_digest": "b531f8b4ba7a4e919a10e371a0c8db88769bf364b9148d25c0b507afa627c85b",
+      "labels": {
+        "kz-parcel-201090-62": "גוש 201090 · חלקה 62"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industry-site-346#log346": {
+      "focus": [
+        "kz-parcel-201090-60"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "45ee8a64beb410d7e109473340945c44fc91f192887a979f50aa2c5c88bcccd8",
+      "independent": "87068085d4cdf5af2fbef4b77c9572aa0e2011bfb37644d41435d7e81860fc5d",
+      "selection_digest": "43488ca952f21254a8a28eb680a54aa7fc8862a9d00b589943549c798f29ddaa",
+      "labels": {
+        "kz-parcel-201090-60": "גוש 201090 · חלקה 60"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industry-site-713a#previous": {
+      "focus": [
+        "kz-parcel-201092-57"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "f1f85151395a686cafe1aa780d8e74d362cc98b4b76f216447a29111006896fa",
+      "independent": "be527b37a88a224bbe5844cd59441e9052b4495541b4c60a599296d8de278af7",
+      "selection_digest": "686e50201dfe4e9e91f61eddd93a79166d4b5bf27b8c847250ea54673ee2fea4",
+      "labels": {
+        "kz-parcel-201092-57": "גוש 201092 · חלקה 57"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industry-site-713a#renew": {
+      "focus": [
+        "kz-parcel-201092-57"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "1f3ee0c3e6e3645f721c9350304fe0d06334c39a31a1349cef0d8b9a77da9553",
+      "independent": "e632eb7499edefe2137ff56e09a92ef29ca4f79372448d3a61fac34f2f5afb91",
+      "selection_digest": "16bf46144f9e2398c3d876dd4007549fc24e2331e7d5e4732d60fb1c76723cad",
+      "labels": {
+        "kz-parcel-201092-57": "גוש 201092 · חלקה 57"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industrial-714-permits#log714": {
+      "focus": [
+        "kz-parcel-201092-78"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "36e6241e8ed923c8d959afe69df39cfc9c12ccaea594de370e7e868542674f26",
+      "independent": "e8c6a4ee49be301a14033fdceacbefe4dcedb79af05f0142dc2ff47a447bc40a",
+      "selection_digest": "3350f850c1fd49434bccfdefad01331547754f8125dbc67a81def3d7f0d6b93c",
+      "labels": {
+        "kz-parcel-201092-78": "גוש 201092 · חלקה 78"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1000#permit-check": {
+      "focus": [
+        "kz-parcel-201054-274"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "961a0be1a376ac729ce9eddd752d7c70fafca3460fcc6c4bf5e90e709dff672f",
+      "independent": "344573dcb65df77ab412eb8b71e86434ce32afe7a47e05a43792a52d336064a8",
+      "selection_digest": "73f4d62859c1659150089689de772aa561e0a7f22785ac9650d4538a029d890d",
+      "labels": {
+        "kz-parcel-201054-274": "גוש 201054 · חלקה 274"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1001#permit-check": {
+      "focus": [
+        "kz-parcel-201054-275"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "bc7bdfc89575b4c074ea5c92eeb2aa9481511b535042d7704b69338fee3da7f2",
+      "independent": "8ed0dbb5cd30f89f6c376198d5afcf29972a73c796a74b1566eae284b6a15983",
+      "selection_digest": "83da522c363fd9be7459085a88f67382b7ed13c1c8a88f1284acc28c545343f5",
+      "labels": {
+        "kz-parcel-201054-275": "גוש 201054 · חלקה 275"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1002#permit-check": {
+      "focus": [
+        "kz-parcel-201054-276"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "ede6cd492dca444aa1e90c20fcfd3f966a15d812c7f3f2bbf5a2314e712f6437",
+      "independent": "36ddfac0f1fc5a12a568a48d2372bc3ae8f2aa91cb155d2280bfe28312e9004c",
+      "selection_digest": "be5b5f2390eeef7c1af3bd0d59cc9d3f400622cfb3e10b2a5c048cb11a5af1f2",
+      "labels": {
+        "kz-parcel-201054-276": "גוש 201054 · חלקה 276"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1003#permit-check": {
+      "focus": [
+        "kz-parcel-201054-277"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "482bffc45a5d1f7c5678269f760cbd97689d1feaab7f690086c07e69c27d54c1",
+      "independent": "fbd1a2e6ddf1ae1cd54916a08d2e2861a896d9fa4480163fe058a05f38d3f452",
+      "selection_digest": "4d01ccb7554acc7aeb6c5b040bab73f049c8bbfb8c1946021c5b10b8bb5a57c8",
+      "labels": {
+        "kz-parcel-201054-277": "גוש 201054 · חלקה 277"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1004#permit-check": {
+      "focus": [
+        "kz-parcel-201054-278"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "3078f512f61fd6604b97ffb03dad3c4d9dc7589b7d1e0aaf90d1413e8579d991",
+      "independent": "0ae3f3b08cf02d94fe44ed686cb008838ca55958dec36294451ac36fcb6f2fb2",
+      "selection_digest": "5f3554b666574f6da06bf216c5a1484e591e62792b34a7021798abe18d5314f6",
+      "labels": {
+        "kz-parcel-201054-278": "גוש 201054 · חלקה 278"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1005#permit-check": {
+      "focus": [
+        "kz-parcel-201054-279"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "587b38f305e7cbdb8a980cd9b19b570ab23788b5fed2282b482acb6fd5dde815",
+      "independent": "fcae900d03a7f63c02ddb6a7232be2ee4e06f4883c6b20cf707e7e9fe5a16706",
+      "selection_digest": "ad6be97d7992399da82799ac8ff8fd41515394916b987654c61634d1b7ebe225",
+      "labels": {
+        "kz-parcel-201054-279": "גוש 201054 · חלקה 279"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1007#permit-check": {
+      "focus": [
+        "kz-parcel-201054-281"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "32224712b33b7ea4cbdf094ca372e2e817392e4157561e6fdb75f5c0cdfe2c2c",
+      "independent": "0f708d851b9db3c6696b6ba6783bc64a0b8cf847dd84a741149457a8039fad7a",
+      "selection_digest": "0b3c3501b2d3d0ffd2093fc12ebab6103d9a4ed6f8c4324951f65e39ed7b721f",
+      "labels": {
+        "kz-parcel-201054-281": "גוש 201054 · חלקה 281"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1008#permit-check": {
+      "focus": [
+        "kz-parcel-201054-282"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "b0f61a004426de05f1ae99dfb0949632f0fdda388211ea44e4a06058ed239bd0",
+      "independent": "16e7ead5149ff04832b02b5f446e4fb81591f2d30e051c2faf572ece657d5ed9",
+      "selection_digest": "cf13b38ac41a15d513d378b485e39415af28f03ca82f608317f633df513f8e4c",
+      "labels": {
+        "kz-parcel-201054-282": "גוש 201054 · חלקה 282"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1010#permit-check": {
+      "focus": [
+        "kz-parcel-201054-283"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "0b2a2e0f9edbe1cf7911cbb44b16d184edf7155bfd928afa0b9da292610e4af1",
+      "independent": "342ee50f4f48e651630fa8db66ff2973176620a0c49dec2d3dd8461e3f03be71",
+      "selection_digest": "02059524b3828531ea224021d295ef10c98b421107bc4f95e56d520ebb244965",
+      "labels": {
+        "kz-parcel-201054-283": "גוש 201054 · חלקה 283"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1011#permit-check": {
+      "focus": [
+        "kz-parcel-201054-284"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "ab1dba75381c8cddcab34e732aae866b9e7dacc2c74a96c320d880c807f9c165",
+      "independent": "b071775e522a5a8685ff582becbb1fc0650a29766e308669342c497ef2b29f8a",
+      "selection_digest": "d86d5e923b306c3e9faa527abc4e0e6edcda226636c7c669058860f13ef12692",
+      "labels": {
+        "kz-parcel-201054-284": "גוש 201054 · חלקה 284"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1012#permit-check": {
+      "focus": [
+        "kz-parcel-201054-285"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "cc79bb85ee2401191e405d171ebffad475f5658c1c47eb5bd3f8b98117680e6f",
+      "independent": "7c8709acf7bea1894e7d30d509513b101e4a7a9cbd56cea60574f29ea8947282",
+      "selection_digest": "0fc240f6877f4c15c6551b08e6b324383ce7cb79614958a796deb74ed884e770",
+      "labels": {
+        "kz-parcel-201054-285": "גוש 201054 · חלקה 285"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1013#permit-check": {
+      "focus": [
+        "kz-parcel-201054-302"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "5ad398fdb5d7616518f0701753e4748d93ba3563b6e09d4d9b68968f45d97cbc",
+      "independent": "3b7fcf609705f9cab8be48db883f48ca5d69950173e2da5fea1df1fc9ffad978",
+      "selection_digest": "96902631f239aa699d8ff7cc9b97bf247e73a233388a3acacc743733225b8b49",
+      "labels": {
+        "kz-parcel-201054-302": "גוש 201054 · חלקה 302"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1014#permit-check": {
+      "focus": [
+        "kz-parcel-201054-304"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "24a20bcc749dbbfb080b436f07d27778ce7ca2b649b4813fbf4a22f5f4aae335",
+      "independent": "38dc552b4f039a00b2becdc441bbbc046e2da095021120714903096277351736",
+      "selection_digest": "30ccd9e3f2aa48ced20a8b5a7e4fcd39777425bb88a4d220ba4b034ddbdf388a",
+      "labels": {
+        "kz-parcel-201054-304": "גוש 201054 · חלקה 304"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1016#permit-check": {
+      "focus": [
+        "kz-parcel-201054-288"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "d347a137f16efa302fe2efc2d27acb8e37fd16260ace904ddb515f4ac9d1a0f5",
+      "independent": "500458dead2a7e7185cf32681630d84f382b1a37a14986edd35f816da0391088",
+      "selection_digest": "76fd55003657bba49cd41c22bfdefea309ca2761631a4161ae8d53a567d34b3e",
+      "labels": {
+        "kz-parcel-201054-288": "גוש 201054 · חלקה 288"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1017#permit-check": {
+      "focus": [
+        "kz-parcel-201054-289"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "556e3ed6bbac777ca58bff915fdb2b4dc759f5b6867c6acfd675c96221065e40",
+      "independent": "cf61b6e58966a0b956fea2f10f0da4455ffcbbe8ab7d8c8d7dbee0ad43491565",
+      "selection_digest": "1e207c9bdb55c193750eb7908230ba41857c06149c33d4a2c3e1727b8f15838c",
+      "labels": {
+        "kz-parcel-201054-289": "גוש 201054 · חלקה 289"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1018#permit-check": {
+      "focus": [
+        "kz-parcel-201054-290"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "3389999376c5d8acee1e383ed585152fc1970c5d276a2301c3d8e6e775719315",
+      "independent": "3ea8727619d80eb93de324bb8aeb2954f194e4ad26fa8ccce0b3bab91188995a",
+      "selection_digest": "acdccd4e4e6e499bfd2ac911d0fc3c16128845554d57564969f139c05e0c1380",
+      "labels": {
+        "kz-parcel-201054-290": "גוש 201054 · חלקה 290"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1019#permit-check": {
+      "focus": [
+        "kz-parcel-201054-291"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "41c7f1fd38623b0c559a3f729a7bf1a007f39db56c54a555f6a68092b112db89",
+      "independent": "01dc474ed755aaafb27b6585435cd4fe3186d03925d47b60d70a25f15dd29baa",
+      "selection_digest": "0bd9430905086373eef26d380c450b2a748825058ce79a8d1c02fb477cc6671b",
+      "labels": {
+        "kz-parcel-201054-291": "גוש 201054 · חלקה 291"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1020#permit-check": {
+      "focus": [
+        "kz-parcel-201054-292"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "e154c62e64c83b15cee7b215cad7bb39cc47ce042aa085ff81fb67e5c4f764e4",
+      "independent": "d3309e93e8798039545988d405f4d4ca2820ddc7596471cc8cf80355e0e63723",
+      "selection_digest": "1a3b14edbbfca12a83777a9a702fc33177a70f811f1e15acb3e7af0400ee003b",
+      "labels": {
+        "kz-parcel-201054-292": "גוש 201054 · חלקה 292"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1021#permit-check": {
+      "focus": [
+        "kz-parcel-201054-293"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "4d7cb7579bd20f963caefcc0cebd9890333f4202395de15015460336bc27d5e7",
+      "independent": "886302fcbfa2a747053d132114f5e8de451d250b24302f47cc03c27ac453f2c9",
+      "selection_digest": "3dc68d08bff0c696215341b61be5667284c6328ec949242d09d72c7d6190d9d7",
+      "labels": {
+        "kz-parcel-201054-293": "גוש 201054 · חלקה 293"
+      },
+      "note": "הסימון מציג את החלקות במרשם הבקשה. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-126#start126": {
+      "focus": [
+        "govmap:201054:127"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "23111cd3e5bf5714354e4218f03cc679691729827c166144e03d5f030a5f84ff",
+      "independent": "8aab390e7725a53141eac41cf2f027574da1815d89494d8749a24feec274e7a9",
+      "selection_digest": "bb4a0e6b7ff605203f66c91824ff0db9a9dd52d90c464ed9c19dad7ad843b12c",
+      "labels": {
+        "govmap:201054:127": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-506#start506": {
+      "focus": [
+        "govmap:201054:206,207,208,209"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "f3936f22865d10e6dc64eb4e317e607fdb636a615bfafe6cf534b0d6718a3634",
+      "independent": "fc0463acd7e3c03b908a067ed746922922419f853cda993029457e7bec2ea13e",
+      "selection_digest": "549b9889f2f5c5086909b9c8e4f46c04c92ad7a3f24f5a14782f759174d33a04",
+      "labels": {
+        "govmap:201054:206,207,208,209": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-515#start515": {
+      "focus": [
+        "govmap:201054:176,177"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "c7574941dd278efc15538f46414b1da6ad268649601fa57d674d8a00649ea591",
+      "independent": "f4d6ae3f4c85b5b8b1811de662086399af679cd22883b65d16561fdbaad4839f",
+      "selection_digest": "364449f5aafe68d13e4a071d27a8b7206820b4d1c5a4c03428281468dd67911d",
+      "labels": {
+        "govmap:201054:176,177": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-517#start517": {
+      "focus": [
+        "govmap:201054:202,203,204,205"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "353db4c0ec29a6516711bede1c86d67242aea5e077c948f5b6e9f67f10198780",
+      "independent": "d9ee2c07e0ec0aa9510e2f4dfb6d162cd6f5dd50da9b9890edc6793f0cb2df1f",
+      "selection_digest": "81247c09d18b512eebf0865914d580c818c000e30265c22f6b28ad1a1d4e6c24",
+      "labels": {
+        "govmap:201054:202,203,204,205": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-518#start518": {
+      "focus": [
+        "govmap:201054:172,173,174,175"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "aad317da1887543b443a94a0e99caf203e714ce7326a122397dc724821ffaa49",
+      "independent": "5a321365cbf63e51a7f812951d6723fc99c3847eaaf87423e689e272b6e0d64f",
+      "selection_digest": "7b5c534bd8ee4a99809c9f753b867268546f672533934e762cb0f590690f6486",
+      "labels": {
+        "govmap:201054:172,173,174,175": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-519#start519": {
+      "focus": [
+        "govmap:201054:190,191,192,193"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "0ece173df9506f9d0c4311a2672448900c607684722e6d217f0f0bffa35f1b6c",
+      "independent": "fc05e0856fae5e35a17bb4b2469e4f694ff724e8b7838d3d9b014edd815231b8",
+      "selection_digest": "926d941f234298dfc50aff1332fa432d1c1222d76aa87123caddc21f72f926ca",
+      "labels": {
+        "govmap:201054:190,191,192,193": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-520#start520": {
+      "focus": [
+        "govmap:201054:185,186,187,188,189"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "34855f233402629c323c96ca8a11702b96208c01b1bd33756fd00036b2c32e04",
+      "independent": "d0a5b1e726ae3fed6682c10162b5e81204ed69562e89e1bd13b6fc258dedc26e",
+      "selection_digest": "0b9ee30443677691cb9d6649c73e11eab03e9c599951056a96ee8fc937bbf544",
+      "labels": {
+        "govmap:201054:185,186,187,188,189": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-255#permit255": {
+      "focus": [
+        "govmap:201054:201"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "f384447607d0edf873e085e00a0d96b8ad71091d6189039f382d4a9d804b1fce",
+      "independent": "9e2cdf69ab542ca5576456df42f5d1665bf3b5bd851a91ba3b365a8e46203238",
+      "selection_digest": "f826ded8fcd086f2282f568968a6e1cc4209d9a30a5242f332a8ce4b4264bdb1",
+      "labels": {
+        "govmap:201054:201": "גוש 201054 · חלקה 201"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-255#start255": {
+      "focus": [
+        "govmap:201054:201"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "91fb95a50d4b754c242488e21888f865608708e779fa3ee75306a01cfa109a42",
+      "independent": "9a21acc1b13675af92bf5007be4011ce89f3c978dd0f2d0b5f302986b003d4f6",
+      "selection_digest": "85c388d38e802f4e965fa831f182a17545912feba22e21b54abe27f40944883f",
+      "labels": {
+        "govmap:201054:201": "גוש 201054 · חלקה 201"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-255#partial255": {
+      "focus": [
+        "govmap:201054:201"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "ce9fb1c3c9d0c93eb3b85a184a01c98fd5ebe5d62a83b010131d57dcd3071281",
+      "independent": "99bbfd1af0e45e8bb2c92a44a5b24a8e02a61a485444fd3e552efbfa41b43c43",
+      "selection_digest": "72a1b62fc942f54d37ade5b2ed2fee66093cd2c16c7af268562cb1754d98b6ee",
+      "labels": {
+        "govmap:201054:201": "גוש 201054 · חלקה 201"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-530#permit530": {
+      "focus": [
+        "govmap:201054:236,237"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "0d5e81f2e42f50efc75a3b47b41c184eaf23a6f16e7fe15a310d77541d3ed94a",
+      "independent": "06e0b5578de5c7924a6f183701641f8052367d592d4d128d806eb1f9622059f4",
+      "selection_digest": "432ed5b90a5603d3edae3569ed93c4f5c0b16789f01c078fd5197a15bc393910",
+      "labels": {
+        "govmap:201054:236,237": "גוש 201054 · חלקות 236, 237"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-531#permit531": {
+      "focus": [
+        "govmap:201054:238,239"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "b479d31dc0c86989efe702fae2b94e7243053ba7dce8fe2b857cf609c95da238",
+      "independent": "a276314141ce268d015f71c091b1e24c80be4a2820ed75a55c61e5c077c1b7e2",
+      "selection_digest": "3651282728c30f6dd1ab978694229eae97db7558ecff9b808c7bb9edde2a6fb4",
+      "labels": {
+        "govmap:201054:238,239": "גוש 201054 · חלקות 238, 239"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-531#start531": {
+      "focus": [
+        "govmap:201054:238,239"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "417ab7957bd36b484539ef14a8a1464d3b653286b69c06f983898d3b02dfbb74",
+      "independent": "1c956570487aa4b899af6ade9ec52dfd3c8f38fffc93cc1348fc4eeeca0f5882",
+      "selection_digest": "35bbaa21e30bfcb8e95df82a24bc9a33fb10a2aa45f35c9aa78479b989baaed3",
+      "labels": {
+        "govmap:201054:238,239": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-532#permit532": {
+      "focus": [
+        "govmap:201054:240,241"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "ee4b4855675c5f2804d32f3a875a7eda97906a4c5482a4850b434ef464086329",
+      "independent": "2b84d74b0018d23c91adef0204f4b2b83db8041159421241eb2398e23cc72582",
+      "selection_digest": "3a6d11c76b1570b39305f8c99b6ed4e1ed5c20b75728bf039039c9b05dc4b18f",
+      "labels": {
+        "govmap:201054:240,241": "גוש 201054 · חלקות 240, 241"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-225#p5843": {
+      "focus": [
+        "govmap:201054:171"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "dc751771ae3ecd8f5a1d26bcb481cffeda287b131064f88ddbb037fb3c22e7bf",
+      "independent": "15f32a0f595e5c0480917492a357730ad2feeace6d9ce57aab242e75cc43e31a",
+      "selection_digest": "39a991577bf241f0086b354dd38b939b08d718d34db0f70aa741469ec3c71108",
+      "labels": {
+        "govmap:201054:171": "גוש 201054 · חלקה 171"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-225#p5754": {
+      "focus": [
+        "govmap:201054:171"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "1c1e2f2e33d676a1ddc8ed8f6ec3230200ce1edfbd74332ee9382a0e0657227f",
+      "independent": "7c8122aa96543b3a1975f17e3d2e736bceca7ba04aa57cdff299f44e6bbc95c0",
+      "selection_digest": "6a2819eabbceb50cd739be54187c33188507ca8fb18f96be071f8a6c0cdf4759",
+      "labels": {
+        "govmap:201054:171": "גוש 201054 · חלקה 171"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-502#p5856": {
+      "focus": [
+        "govmap:201054:151,152,153,154,155"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "dd54859eefeb4a3ce28c51d33879678df6b7abd3223c6d78e7007e402326d60d",
+      "independent": "568d90d6aef27c95a628df050e6536e366d70dc46b7bfd2e72cf72f71caf3233",
+      "selection_digest": "4457ce212d7ee3b452471c420a086d31c53913bf8970ebacce898cdf86da5765",
+      "labels": {
+        "govmap:201054:151,152,153,154,155": "גוש 201054 · חלקות 151, 152, 153, 154, 155"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-508#p5857": {
+      "focus": [
+        "govmap:201054:167,168,200,210,211"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "60217a129bd37d49c3dc02cbad41375b3f5d2041595958147eb19e937e99478f",
+      "independent": "68a1e33dd55d3db6589a596b26984fe6f8a23d7102c5965864ef629deb32f56a",
+      "selection_digest": "d6eebc04f97ace9eab5fdbfe98031d8a0f09c8ce916edad40e304a5559843894",
+      "labels": {
+        "govmap:201054:167,168,200,210,211": "גוש 201054 · חלקות 167, 168, 200, 210, 211"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5683#permit": {
+      "focus": [
+        "kz-parcel-201092-51"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "9a300455afc19cdfc5943328fd261774fb7dab23effd12e756dae63ce821a17e",
+      "independent": "661578d6c5fe1ce9011ae8e031c0c07d7afe9d0c93ca3eb867e93e61f2f219cf",
+      "selection_digest": "0a72510dae3759004be603ffe8a5ed5856ec1edc7e2f1d6929b47152ba9894e5",
+      "labels": {
+        "kz-parcel-201092-51": "גוש 201092 · חלקה 51"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5690#permit": {
+      "focus": [
+        "kz-parcel-201092-46"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "4a343ff00f644755b9c9d9420cebe2d4777bd6f49ba773a672743a2bdfd408b0",
+      "independent": "0a0a6f603fe007a5372f966b1bda178d992b512f645e15b9e139bdfd30ea762c",
+      "selection_digest": "a3971c87b9ea6238f812285d8da038f6f4610da3b6e7e3c1bc764fea0577c2bb",
+      "labels": {
+        "kz-parcel-201092-46": "גוש 201092 · חלקה 46"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5684#permit": {
+      "focus": [
+        "kz-parcel-201090-94"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "3973c83af4837576bf8b2b1624d450a0d2313546561225c62e1f45311f34eb87",
+      "independent": "c47b417aadee9cedbf3ac39fd5461f29aad24819b4509ff2cfa19108e3c6bfb3",
+      "selection_digest": "304c8209702cff274b48e5ec944274ff6a54324ec86a898a8642b127141fb219",
+      "labels": {
+        "kz-parcel-201090-94": "גוש 201090 · חלקה 94"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industry-site-2478#permit": {
+      "focus": [
+        "kz-parcel-201090-38"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "e2da3656fed0fdeda8c57ace43c86c3be9210116717f8b9301d67350c97afe2b",
+      "independent": "31276dc44ad7912ea87d5d215ff2ebcc3306bcd04a3f6c0fa88ee61e3706815a",
+      "selection_digest": "7a71316e8887ce2fcaf7c57e1ca9e5b50a5bf01b06dd9d9de7293d46573f1f42",
+      "labels": {
+        "kz-parcel-201090-38": "גוש 201090 · חלקה 38"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industry-site-600#permit": {
+      "focus": [
+        "kz-parcel-201092-58"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "cde5dfb357eb95a80f790360581c940f7e130b97846a67c0ecf997a7ef144bfd",
+      "independent": "9a2aae3659e2b39012efd4a71c83d08572d97a28524cda16c049f238e7c4ab84",
+      "selection_digest": "bb191c18288bc8b122d59efa047a2f9fb0666b4c6e7a9d7871f4d8fdba3b2387",
+      "labels": {
+        "kz-parcel-201092-58": "גוש 201092 · חלקה 58"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5648#permit": {
+      "focus": [
+        "kz-parcel-201054-271"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "e02b874d8f036a549c8cba59de16b9a6a772c7c4febfcf6444b710c929787ecc",
+      "independent": "fda58752f29b757e7f75e4e769224fa07f1df5125fcb15d6990222263c8364b4",
+      "selection_digest": "0df7dc7eec82a8ac24caa4bc5cbbca352fde8c6327aa7f5a525fda29a4ec41ac",
+      "labels": {
+        "kz-parcel-201054-271": "גוש 201054 · חלקה 271"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5645#permit": {
+      "focus": [
+        "kz-parcel-201054-260"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "7a67da30009d1763ce830ba9a434d52a6234ee1a98c06bf7ded751c0715f5d25",
+      "independent": "93561bca6c12145158f04ece45ba9226097fc7f0e4c94590a6c099b42b62fff0",
+      "selection_digest": "364a4a64aede000228a185827fb2089fc20ab98fd47a85a3e75d55ebaac25d58",
+      "labels": {
+        "kz-parcel-201054-260": "גוש 201054 · חלקה 260"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5626#permit": {
+      "focus": [
+        "kz-parcel-201054-251"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "e06744dec0be331ce10bbffb79945576b3ea4e19725c1b820e42e64f3f29f748",
+      "independent": "9cc529f69a9cecbc01d0b2e6542e3bca8c7887724d3d234761376068486df021",
+      "selection_digest": "091e3950a14d79161a062d537e3784242a574622f6499c3123318cc14115e987",
+      "labels": {
+        "kz-parcel-201054-251": "גוש 201054 · חלקה 251"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5627#permit": {
+      "focus": [
+        "kz-parcel-201054-251"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "5d1348941a03ac09268124cb417f862394fb00fd746f2941167c172092a1ef11",
+      "independent": "d97ac2c4d564a11367722b09f172213aa1f2a47f62e125ebeb396d97d6c7faba",
+      "selection_digest": "723b8074e99cbbf4c88cb228998036e09d7f64d8e8702a60e2a31a84e876ec50",
+      "labels": {
+        "kz-parcel-201054-251": "גוש 201054 · חלקה 251"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5646#permit": {
+      "focus": [
+        "kz-parcel-201054-251"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "65765531d13fe01fd07f9ae311add74d0e6f9b77e0f4b8cfa963c0ac7ac28abe",
+      "independent": "6be7f75377c40367af4b0e34d721f82ccbd551e34783f4939cbac9cd01dac3b9",
+      "selection_digest": "7f66b71d6d248ea4a2ff30e06ce40f7265d4bc0210961937c59c0fca447b8b4a",
+      "labels": {
+        "kz-parcel-201054-251": "גוש 201054 · חלקה 251"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5635#permit": {
+      "focus": [
+        "kz-parcel-201054-253"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "17b7be47e66ea4b0b74543e6df18b60237370eed50b24edfb450c161bb32c72d",
+      "independent": "8669f035946706bf15f8d280bcd35646190b6254c2d985cd4b1a0dc0fd950ecf",
+      "selection_digest": "88ea6a042273da4f16b0923abce2cfb388492b06998fb1ec7508182db94f8301",
+      "labels": {
+        "kz-parcel-201054-253": "גוש 201054 · חלקה 253"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5637#permit": {
+      "focus": [
+        "kz-parcel-201054-255"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "36efe8cd4fb87e21b3a92d3ac7d8af30680dd78626369ab302a0dbf8041c538b",
+      "independent": "e6eff3c798021d213b8ad8ca62bfa8f23a520fba88aca378854ffef5592e735e",
+      "selection_digest": "4bd5db8996afc2019f91fc8a97ab41fb449f1ea29836517c96dd0329b30d171f",
+      "labels": {
+        "kz-parcel-201054-255": "גוש 201054 · חלקה 255"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5633#permit": {
+      "focus": [
+        "kz-parcel-201054-249"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "a8827107db4c4ffb2ab7effd0307706d409a7de83c956751bc9bcb4649131c51",
+      "independent": "c9776635236672cfe35a31025f48556a2307cd264dd0e74b54b0ebd5991f27e7",
+      "selection_digest": "33c2e220bbd4b1d3bf266dfb0f0fc5ab940ab54c98b8d8c48c4f8cac210b8441",
+      "labels": {
+        "kz-parcel-201054-249": "גוש 201054 · חלקה 249"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5634#permit": {
+      "focus": [
+        "kz-parcel-201054-256"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "e4f20cf4ba4b2ac84c4ca7eddd6a999220be24531b8a0f55a7f07bbbac8d8b46",
+      "independent": "0a5aa39027bffb3c957611831f4c82377e17a0321519317147ffc15c2cb54296",
+      "selection_digest": "00ed3550dc5832de0eebde666d86c9fcb784e4b43ebe85705880219c64b894d5",
+      "labels": {
+        "kz-parcel-201054-256": "גוש 201054 · חלקה 256"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/electrical-room-5636#permit": {
+      "focus": [
+        "kz-parcel-201054-252"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "16978cdf96613e6897dfd073fc936b69e4fc4927b5d4e2a91ed6a24479888076",
+      "independent": "74db330cf8ef877421ad0f7a9b2b19aa3d38a46a71d8467214723a483f6040d6",
+      "selection_digest": "0f1b68b72c2825a0e942729ca14a0f80ff53558c65ae1b3d67d195a1255ac2ff",
+      "labels": {
+        "kz-parcel-201054-252": "גוש 201054 · חלקה 252"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-165#homes-permit": {
+      "focus": [
+        "kz-parcel-201054-145"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "956cf670b402a381ab3cdc1b022eab7e0f7a0686dc5752fcb3ec01367cc1ee7d",
+      "independent": "a01243d323127311939096bec28332f48425deeb489d09dcb471deb87d95d5a2",
+      "selection_digest": "99f9e6e57c9c08e7538e874a552178c033f9ec6a30e90a0bab20e6ca066efb3f",
+      "labels": {
+        "kz-parcel-201054-145": "גוש 201054 · חלקה 145"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-165#works-permit": {
+      "focus": [
+        "kz-parcel-201054-145"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "d52aa6307ca72be87ec502f75c6046e52e37475badcd6ca3454f1d55122d3511",
+      "independent": "0fbc43648978d15b1908600ae5951a9675e26604a78d9694b320edfb2b1e7fd9",
+      "selection_digest": "ecdb9b45480c1c5d66c433a9681f93e6450909e0b8bce855f8a42464e30826f0",
+      "labels": {
+        "kz-parcel-201054-145": "גוש 201054 · חלקה 145"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-165#works-start": {
+      "focus": [
+        "kz-parcel-201054-145"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "89136146105357423404bcd3228acde8d06347bbd2bf76a0508449a88238a954",
+      "independent": "3e00fc7bd9cec71bf8519f2ca63291594449580b0b450d6e87e02507225326fd",
+      "selection_digest": "68372d15b31119e60af11d8ded3070a2567ff415414219b332b759334e9e0d73",
+      "labels": {
+        "kz-parcel-201054-145": "גוש 201054 · חלקה 145"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-167#homes-permit": {
+      "focus": [
+        "kz-parcel-201054-147"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "1f00be129ea6d64d781ebdfa0be4b8fc2bbcbf46b99786ed66d01880cb416097",
+      "independent": "d395fd85c4c67910f9d8cb372a24af8b9bd445b3f85b96db1b74222ceae8742b",
+      "selection_digest": "daf292c78bacd5b2c1a8ece736452c9b4690f58547e9853c564164328dc9e04f",
+      "labels": {
+        "kz-parcel-201054-147": "גוש 201054 · חלקה 147"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-167#homes-start": {
+      "focus": [
+        "kz-parcel-201054-147"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "b48c3fcce64d29693e86cdbd1c71da944f7ce55127be2830368b4f4a23eba058",
+      "independent": "5cddeb4013c0ca31c106319fc833508e10c1aa58efdd85c5a6bece025cb5174e",
+      "selection_digest": "f9434558a2234d0c0116329f7dc74b4626daab29e47fd845bf719a69ba0b7395",
+      "labels": {
+        "kz-parcel-201054-147": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-167#works-permit": {
+      "focus": [
+        "kz-parcel-201054-147"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "fa274ad980f91771eac64ceae1666a15f413c825b4a8dbecab6928c0e915b10e",
+      "independent": "3084ce62c007db09f057980ee7e9d5eaabadecbfcd286e4f9fcf9304d2de70dc",
+      "selection_digest": "586d96592f282b59808b1dcd5c639d33482cd3b84d9d17a9e0dc9b301ffdde94",
+      "labels": {
+        "kz-parcel-201054-147": "גוש 201054 · חלקה 147"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-167#works-start": {
+      "focus": [
+        "kz-parcel-201054-147"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "45ceff5064e49c58b1c43895ecb29ff3354300ada6b5d385cc53915cd4428f72",
+      "independent": "0e616df35c90e380000691d38029c668a63d34f44c7338758737cc8e9b4d9789",
+      "selection_digest": "cf5d80df4f1a722e70f399d0aa2f3cb821dd7ab914e937bf41cd298bfb4ae2e5",
+      "labels": {
+        "kz-parcel-201054-147": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-47#homes-permit": {
+      "focus": [
+        "kz-parcel-201054-48"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "9bdb378be0f46bd1a3bb27a8ea44437210e27f31914de0c64ed7917ee27757b5",
+      "independent": "8884d382dd5cbb367488be6c79ae97a85e6eb855fdeedae50a891c3e0df5fd0f",
+      "selection_digest": "3caaf00f7a75d5dd0b3af078ab98a00e5c1844e5f26d4e8e708d3315fc535cdc",
+      "labels": {
+        "kz-parcel-201054-48": "גוש 201054 · חלקה 48"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-1006#homes-permit": {
+      "focus": [
+        "kz-parcel-201054-280"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "3604639e5b5476dd90a707d6e0daa876907f968ebb7ce623c83a438927c4ee37",
+      "independent": "e8df4644b77b5d004a77911b09a5a599fc9d989e98a60e110ba5b7cf67d05fff",
+      "selection_digest": "12d837506f6da151c008dea74456b1709ade73d689c4c9c4ece768bf3f90e559",
+      "labels": {
+        "kz-parcel-201054-280": "גוש 201054 · חלקה 280"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industrial-714-permits#permit": {
+      "focus": [
+        "kz-parcel-201092-78"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "952dd01a6e25d931ec333d6da0caba470f682ff438a773328e53c07453ed9af2",
+      "independent": "5cda72fa79d611155bb7e69a55deb39a4d99c553f93970b34b61c538ab453950",
+      "selection_digest": "ddb1cc64533262e363c6aa657c80f755d731400e7c9ce32d8c739767ec977964",
+      "labels": {
+        "kz-parcel-201092-78": "גוש 201092 · חלקה 78"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industrial-242#permit-3": {
+      "focus": [
+        "kz-parcel-201090-54"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "020d8ef9f1f5be75a683b926554e167002e8b264b87edd31c1901f13acdfa9db",
+      "independent": "675d2fa1a24847f34c6f7b583c2fe35a01ef97c68c3759848814092add658e76",
+      "selection_digest": "f8957cb100ebe31fb590432c57afb415f49ee8cf2f0ab51c7e673bbdf3bad96e",
+      "labels": {
+        "kz-parcel-201090-54": "גוש 201090 · חלקה 54"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industrial-242#permit-4": {
+      "focus": [
+        "kz-parcel-201090-54"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "e7670ca576d3941967be274070f76592ff60ddcee583e804b8ec6a1e6e4942c2",
+      "independent": "b236ffcaa8e4c8ffcd445c7923984d6264ae74d0bd05892978b07d32b5bdab49",
+      "selection_digest": "18c177341fd2271feacd668218ebfcb2fd53966ae6ddf06fb830f3e0edae0aa8",
+      "labels": {
+        "kz-parcel-201090-54": "גוש 201090 · חלקה 54"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/yovel-447-home#permit": {
+      "focus": [
+        "kz-parcel-201031-78"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "c4ad094556a683b6e9803f43f5ef780e720217f0636513ef5ff653205f6289e9",
+      "independent": "07dc363067619950d0f35a5b614a348fc91ed8afdee2a6ce3cba50642b3916cd",
+      "selection_digest": "f42a29acef4b28706d2b502ae65b89a834168cfa5d156f4811edb5ed44e5a475",
+      "labels": {
+        "kz-parcel-201031-78": "גוש 201031 · חלקה 78"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/technology-5525#start": {
+      "focus": [
+        "kz-parcel-201092-5"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "3cd4b02667f5ace89ceb05ac4f4c132a247e06a0b06e134fd6635635348fee27",
+      "independent": "0caa2500536c0c3821fba7bb0813c74d44c1f93a1f5a10b62039281fbbb7e28a",
+      "selection_digest": "43402fce5282854e7c6dd482fe1b5a4636f15b1cbf5512296486e58ab6f8eb4a",
+      "labels": {
+        "kz-parcel-201092-5": "גוש 201092 · חלקה 5"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-503#foundation-permit": {
+      "focus": [
+        "govmap:201054:159,160"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "9797e8a71754ee7fb618a50814b2c30ea3fe442dcf377c62aee3b7cffadd771d",
+      "independent": "6aec522e4b7ebb6e18914cb914b91bb6cc3f35a6414be55054113c0db1e9daf4",
+      "selection_digest": "470e6aa9f7d196c2cd7893d3fdc70c35450558d69e6efea6f1b184b504cf64b5",
+      "labels": {
+        "govmap:201054:159,160": "גוש 201054 · חלקות 159, 160"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-503#foundation-start": {
+      "focus": [
+        "govmap:201054:159,160"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "518c888e027fd79054bda557d30ec13bcfe46e0bd77c02b42f8eb09c2acdea7c",
+      "independent": "0f77020ff493d7d4a88c7441ae93c262b1759c6a7a7a5b24c95a9b853ea644c1",
+      "selection_digest": "28a056afc00a9bf766bbc3f1992f1c3dd8dee86c15f642ce9ceb5ed3c491ab73",
+      "labels": {
+        "govmap:201054:159,160": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-501#foundation-permit": {
+      "focus": [
+        "govmap:201054:156,157,158"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "2eeae827aa138988a784fe2f5d8c51cf2e1aaa84e38bea486faa66c1f011c6c5",
+      "independent": "4184481f9e26c09ee658509dd3897b59a4cc0262ba8deee011fd6dd81018116e",
+      "selection_digest": "1c3027272640ebb79b812ddfb3040d5f8a4bfe1b8a4f398b327f964d08e682cd",
+      "labels": {
+        "govmap:201054:156,157,158": "גוש 201054 · חלקות 156, 157, 158"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-501#foundation-start": {
+      "focus": [
+        "govmap:201054:156,157,158"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "3270c5cec7d757700e0bac675a163d46230d05d182084855f8bb59c90798f494",
+      "independent": "f7e921cbe63338549af7970974c701ee05e07b7706e2eb8ecdacddd552b283c9",
+      "selection_digest": "73394f63c9c08923c42a2248b4d4dc4243e69cfc57fa395aad7e946d66dbb20c",
+      "labels": {
+        "govmap:201054:156,157,158": "גוש 201054 · חלקות 156, 157, 158"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/district12-lot-126#homes-start": {
+      "focus": [
+        "govmap:201054:127"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "3b4a5a0aa7c611d067e47597ae1ec57dfb1e1f3ff16a68e3352adf4ffc38c287",
+      "independent": "782ac75715f3cd9a97c3fdd73198112977c136d450976cb7a349c0a5069f3c80",
+      "selection_digest": "5668b9ab4749955877ae882e9d338640a059b15ce7808128d31c18729d528aca",
+      "labels": {
+        "govmap:201054:127": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-501#homes-start": {
+      "focus": [
+        "govmap:201054:156,157,158"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "1c9ff8a189622d7e82f68aad17eb89bdabd28ee9d16dec26a7a6791cefbe15b6",
+      "independent": "45e09ca414192679bafe243b93f0fa4087082853e94a45b593c7b3fa8d92800e",
+      "selection_digest": "e1c018c49c3d6eff23f4a5699c29eddd337f22a300e2d42d34c7c32c50ecca5a",
+      "labels": {
+        "govmap:201054:156,157,158": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-503#homes-start": {
+      "focus": [
+        "govmap:201054:159,160"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "56b467ceba1388fbf14c494fca5675faaa5344d262d1017f78d02607b0bebe77",
+      "independent": "419931d5bd808a44af6e11f8c1e90c37717213e55ca95ccacb91168f24719715",
+      "selection_digest": "6f0474d607b63b114dd1778622fb29f1b0f356d424a495896f5bccc716ab14ea",
+      "labels": {
+        "govmap:201054:159,160": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-504#homes-start": {
+      "focus": [
+        "govmap:201054:128,139,140"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "e90b04ec4b726b88f119909afe2e4ae6fc08b2156cbf555457e204d5f2cd6cc5",
+      "independent": "a9d309eb87008c96c105ad543bb2204f3018c27657ad3ffb5156e955736b6c96",
+      "selection_digest": "6b53de642e31a52fb1b5c701dc453b92dd538c72e1ef24702dc52a599ba3a882",
+      "labels": {
+        "govmap:201054:128,139,140": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-505#homes-start": {
+      "focus": [
+        "govmap:201054:129,137,138"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "6eba5de2723425d7bbb0dacf12774220148a2a419fb371ec33a026647d49b7a1",
+      "independent": "fe8092aee6925b365700c97e3f9d53326a0fc21f31004ae5163b583e7f6308d2",
+      "selection_digest": "83f35e46c756c3c63bc8d6becbb766585a5dde0d398c489e502c809b7141e3ce",
+      "labels": {
+        "govmap:201054:129,137,138": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-507#homes-start": {
+      "focus": [
+        "govmap:201054:130,135,136"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "64d94639552eada780b7ad4915191f5df43b1e8ae95f870766b9008c66c9e725",
+      "independent": "b2dbde935daad9814a10e120f1433290e77206d816f175d2d3523ccffd717e2a",
+      "selection_digest": "cf92b197e602232f14063b4cf88dfda56803aa95b6f858ee4cd015e68415a3fe",
+      "labels": {
+        "govmap:201054:130,135,136": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-506#homes-start": {
+      "focus": [
+        "govmap:201054:206,207,208,209"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "f599d2f5fb03d9fbb96b27f4b35e8fe4adfd5caae19345302acd5e7783dec5d4",
+      "independent": "88a536e94707df5d5009ce557dd936ceb5e9e96290dca298f7404d6cfb0c881e",
+      "selection_digest": "3e5fe8836d55b3056d5ea1293ec781851d36db19cc00ec385acf84728622c77b",
+      "labels": {
+        "govmap:201054:206,207,208,209": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/district12-lot-517#homes-start": {
+      "focus": [
+        "govmap:201054:202,203,204,205"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "494b6b72746713bc095150d9c15f631a82f63cb8fd176b9daeb5e5087e04c5e1",
+      "independent": "ff53d35d22655b05bccd81821d6a5eced820de1b602a88bab5bc505b5df7f40b",
+      "selection_digest": "c2fd28e74afe57ce23c8094349e962270ba29e7a91777cc143d2eed320b61fd6",
+      "labels": {
+        "govmap:201054:202,203,204,205": "תחום המקרקעין במסמך"
+      },
+      "note": "הגבול לפי מסמך הרישוי המקורי. פרטי החלקה מוסתרים בעותק לציבור. הסימון אינו מזהה את המבנה או הכניסה ואינו מעיד על ביצוע עבודות."
+    },
+    "stage:katzrin/industry-site-346#permit": {
+      "focus": [
+        "kz-parcel-201090-60"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "d953cfe02e9d69aa67dbd6536c42b8de98852c19cd23f3388006d1c67ec0f81b",
+      "independent": "824adec0b1fcc4d390acbd492416c5f50cbc5c90a6d3c445b0a8397cae0efe2c",
+      "selection_digest": "bbd3abca9227f99f168a85b8131acb4bae5199fe2349c3eca545de9bf6708307",
+      "labels": {
+        "kz-parcel-201090-60": "גוש 201090 · חלקה 60"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industry-site-713a#utility": {
+      "focus": [
+        "kz-parcel-201092-57"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "c47644dd5362f87584f5f79a382ad9c6925bb6683e744bb543133548daf5be45",
+      "independent": "ef80a504238d466108c3ca0f7308a50768c627abb2037a2fe51237baa2454131",
+      "selection_digest": "0657df07ed0d47ef37cfc6a0865e0caa573f6eaf90bb98a5e495fa0e0ed05fcf",
+      "labels": {
+        "kz-parcel-201092-57": "גוש 201092 · חלקה 57"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "stage:katzrin/industry-site-713a#completion": {
+      "focus": [
+        "kz-parcel-201092-57"
+      ],
+      "context": null,
+      "result": "confirmed",
+      "revision": "c977046ad7aa5a18722470d58be586a5fc3666db1f5115478c467897934cbe30",
+      "independent": "1145fc79e7d8b46736c15ce585650ed376c7a81d8e8045ccccb61e61394aa1b2",
+      "selection_digest": "87e72ff5d45e75d595214922a5152417ad630e2cd61a514ba377b34d7a1a106c",
+      "labels": {
+        "kz-parcel-201092-57": "גוש 201092 · חלקה 57"
+      },
+      "note": "הסימון מציג את החלקות המפורטות במסמך. גבולות הקרקע אינם מתארים את המבנה או הכניסה ואינם מעידים על ביצוע העבודות."
+    },
+    "question:katzrin/trade:errands": {
+      "addresses": [
+        {
+          "id": "address|ADDR|53851699",
+          "address": "דליות 6 קצרין",
+          "source": "4efcba11fdb090fb3891751ee581e96f3f972e33174ca961c98f9b28678c2bcc",
+          "document": "8cae1d998f6f0c587a0bbdb9eab74354f9d30486d5e6abcc58c3abb19e207179",
+          "x": 264807.931,
+          "y": 766563.593,
+          "name": "בנק לאומי · דליות 6",
+          "symbol": "commerce"
+        },
+        {
+          "id": "address|ADDR|72912800",
+          "address": "דליות 1 קצרין",
+          "source": "559adc6ac2f8fe1d460515e1d1989caa25c4cc7c49bab3ea19af301b0c50350c",
+          "document": "bfb7480baac85fe0adf9aa73a14fc2c2ae154914758236b4312ad90545070ea3",
+          "x": 264824.649,
+          "y": 766695.805,
+          "name": "בית מרקחת כללית · דליות 1",
+          "symbol": "health"
+        }
+      ],
+      "revision": "908218c0033cb35fc0515f08e94e2aa62c6771187b373c427c52687761f597f9",
+      "independent": true,
+      "result": "confirmed"
+    }
+  },
+  "guides": [
+    {
+      "title": "מה יהיה ליד הבית ברובע הנחלים?",
+      "items": [
+        "project:katzrin/district12",
+        "project:katzrin/district12-school",
+        "project:katzrin/district12-lot-166",
+        "insight:event-district12",
+        "insight:schools",
+        "insight:housing"
+      ],
+      "maps": [
+        "kz-houses-96",
+        "kz-d12-north-parking",
+        "kz-d12-two-carparks",
+        "kz-relief-850",
+        "future-bus",
+        "growth",
+        "kz-plans-sewer"
+      ],
+      "layers": [
+        "240870",
+        "240871",
+        "20",
+        "245863",
+        "245865",
+        "200557",
+        "200558",
+        "166"
+      ]
+    },
+    {
+      "title": "מה מיועד לתעשייה ומה לפארק?",
+      "items": [
+        "project:katzrin/motorsport",
+        "project:katzrin/industry",
+        "question:katzrin/trade:plots"
+      ],
+      "maps": [
+        "industry-plan",
+        "kz-park-overlap",
+        "kz-park-use",
+        "kz-industry-occupation",
+        "kz-industry-buildings",
+        "kz-industry-openings",
+        "quiet"
+      ],
+      "layers": [
+        "143",
+        "14",
+        "362",
+        "363",
+        "251076",
+        "239769",
+        "166",
+        "53",
+        "216477"
+      ]
+    },
+    {
+      "title": "הליכה ורכיבה בין הרחובות והטיילות",
+      "items": [
+        "project:katzrin/promenades",
+        "project:katzrin/daliyot-cycle",
+        "question:katzrin/bike-to-town"
+      ],
+      "maps": [
+        "daliyot-street-position"
+      ],
+      "layers": [
+        "60",
+        "240870",
+        "248132",
+        "53",
+        "142"
+      ]
+    },
+    {
+      "title": "מאיזה תקציב הגיע הכסף לכיתות?",
+      "items": [
+        "finance:gamla",
+        "project:katzrin/gamla-classrooms",
+        "project:katzrin/gamla"
+      ],
+      "maps": [
+        "kz-gamla-transfer",
+        "kz-friday-gamla"
+      ],
+      "layers": [
+        "17",
+        "22"
+      ]
+    },
+    {
+      "title": "לאן אפשר להגיע ומתי?",
+      "items": [
+        "service-question:katzrin/library-family-hours",
+        "service-question:katzrin/service-access-places"
+      ],
+      "maps": [
+        "clinic-library",
+        "culture-square-library"
+      ],
+      "layers": [
+        "330",
+        "253176",
+        "253177",
+        "20"
+      ]
+    },
+    {
+      "title": "מים, ביוב וניקוז",
+      "items": [
+        "service-question:katzrin/service-water",
+        "insight:water"
+      ],
+      "maps": [
+        "kz-plans-sewer"
+      ],
+      "layers": [
+        "229423",
+        "227366",
+        "125",
+        "53",
+        "142"
+      ]
+    },
+    {
+      "title": "שירותי הנדסה ותכנון",
+      "items": [
+        "service-question:katzrin/service-planning-visit"
+      ],
+      "maps": [],
+      "layers": [
+        "202",
+        "125",
+        "203",
+        "240040"
+      ]
+    },
+    {
+      "title": "איסוף ומיחזור לפי סוג החומר",
+      "items": [
+        "service-question:katzrin/service-waste",
+        "project:katzrin/cardboard-collection",
+        "project:katzrin/orange-packaging",
+        "insight:waste",
+        "finance:recycling"
+      ],
+      "maps": [
+        "cardboard-eitan-point",
+        "cardboard-habeer-point",
+        "cardboard-sapir-point"
+      ],
+      "layers": [
+        "443",
+        "444",
+        "200718"
+      ]
+    }
+  ],
+  "overlaps": {
+    "kz-park-overlap": {
+      "features": [
+        "cell-220-0511089-6759",
+        "layers-6759-50",
+        "layers-6759-51",
+        "layers-6759-52",
+        "layers-6759-53"
+      ],
+      "parts": {
+        "portions": [
+          {
+            "site": "layers-6759-50",
+            "wkt": "POLYGON ((267396.9959663 766699.70073103, 267396.03914925 766571.81843209, 267395.84154573 766545.41773231, 267230.85020166 766523.97132308, 267229.3361 766531.7139, 267225.6422 766546.717, 267221.2284 766561.5244, 267216.105 766576.1014, 267210.2839 766590.4141, 267281.2615 766618.6949, 267329.9015 766638.0751, 267319.6299639 766663.85427781, 267396.9959663 766699.70073103))",
+            "percent": 84.45
+          },
+          {
+            "site": "layers-6759-51",
+            "wkt": "POLYGON ((267395.84154573 766545.41773231, 267394.99593067 766432.38823324, 267236.16279449 766442.54917887, 267236.4125 766445.8385, 267236.8475 766460.0259, 267236.6528 766474.2187, 267235.829 766488.3888, 267234.3776 766502.5085, 267232.3015 766516.5499, 267230.85020166 766523.97132308, 267395.84154573 766545.41773231))",
+            "percent": 97.77
+          },
+          {
+            "site": "layers-6759-52",
+            "wkt": "POLYGON ((267394.99593067 766432.38823324, 267394.20351651 766326.20353412, 267223.20434133 766370.45945145, 267224.2015 766373.6261, 267227.9646 766387.8139, 267231.073 766402.1594, 267233.5204 766416.6323, 267235.3014 766431.2022, 267236.16279449 766442.54917887, 267394.99593067 766432.38823324))",
+            "percent": 98.88
+          },
+          {
+            "site": "layers-6759-53",
+            "wkt": "POLYGON ((267394.20351651 766326.20353412, 267395.90350648 766251.05693444, 267370.04442413 766215.04673947, 267325.5905 766238.3465, 267281.0785 766261.6769, 267234.6831 766285.9941, 267195.9979 766306.2703, 267197.14996163 766308.44051609, 267199.04481598 766311.67326022, 267202.98301697 766319.32845964, 267206.73961798 766327.10265908, 267208.86043225 766331.86756593, 267209.1238 766332.4237, 267209.37537804 766333.02451246, 267210.23931901 766334.96555856, 267213.54222005 766342.94755807, 267213.66152232 766343.26057659, 267214.7764 766345.9231, 267219.8058 766359.6668, 267223.20434133 766370.45945145, 267394.20351651 766326.20353412))",
+            "percent": 99.53
+          }
+        ],
+        "percent": 45.74
+      },
+      "digest": "557942ee9d5b0de46fd0b1b446d18cd7c6e46ebc88fd5fe83cd78a81bcda78ca"
+    }
+  }
+}
