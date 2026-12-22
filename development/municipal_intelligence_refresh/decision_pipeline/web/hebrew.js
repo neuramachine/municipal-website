@@ -531,7 +531,7 @@ window.hebrewDesk = (() => {
     if (!check) return ''
     const date = check.date
     return fold('Collection source · ' + (check.confirmed ? 'Confirmed' : 'Needs review') +
-      (date ? ' · ' + (date.role === 'meeting' ? 'Meeting' : 'Issued') + ' <time>' + esc(date.value) + '</time>' : ''),
+      (date ? ' · ' + (date.role === 'meeting' ? 'Meeting' : date.role === 'scheduled' ? 'Scheduled meeting' : 'Issued') + ' <time>' + esc(date.value) + '</time>' : ''),
       text(check.issuer) + text(check.reason) + proofs(date?.proof) +
       (check.confirmed ? '' : '<p>Extraction skipped for this original. Check its issuer and date in Collection Desk.</p>'),
       !check.confirmed)
@@ -626,6 +626,8 @@ window.hebrewDesk = (() => {
     const context = meeting?.kind === 'context'
     if (readable(batch) && !doc.blind) {
       const documentDates = [...new Set((meeting?.dates || []).filter(d => d.role === 'document').map(d => d.value))]
+      const scheduled = context && final.source_review?.confirmed && final.source_review.date?.role === 'scheduled'
+        ? final.source_review.date.value : null
       const date = meeting?.date ? 'Meeting ' + meeting.date :
         documentDates.length === 1 ? (context ? 'Issued ' : 'Document date ') + documentDates[0] : ''
       const held = holds.filter(([key]) => key.startsWith('items:')).length
@@ -639,7 +641,7 @@ window.hebrewDesk = (() => {
       return `<section class="hArm hReader">
         <div class="hDocHead"><div>
           <h2>${esc(doc.city)} · <span data-h-tally class="${needsReview && !records.length ? 'hPending' : ''}">${outcome}</span></h2>
-          <small>${date ? esc(date) + ' · ' : ''}${he(doc.title)}</small>
+          <small>${date ? esc(date) + ' · ' : ''}${scheduled ? 'Scheduled meeting ' + esc(scheduled) + ' · ' : ''}${he(doc.title)}</small>
         </div><a href="${original(doc)}" target="_blank" rel="noopener">Open original ${icon('open')}</a></div>
         ${needsReview && records.length ? `<div class="notice hReviewNote">${reviewLabel}
           ${firstHold ? `<button class="textButton" data-h-jump="${esc(firstHold[0])}">See why ${icon('right')}</button>` : ''}</div>` : ''}

@@ -43,6 +43,14 @@ without seeing Collection's date. A requested enlargement can add one
 focused call. A disagreement stops that original before extraction and
 leaves the reason visible. All subsequent readers still inspect the pages.
 
+Collection indexes both minutes and agendas by meeting day. A source reader
+can distinguish a scheduled meeting from a meeting that took place. A
+scheduled date must match Collection's meeting day exactly and can support
+only a background result. The other readers separately establish the issue
+date, if present. A claimed vote or an actual meeting that contradicts this
+source check stays on hold. Reporting years and archive-only data grant no
+permission to extract decisions.
+
 1. Reading document. The host checks the original, renders the pages in order
    and sends them alongside numbered source text and catalogue metadata.
    Reader A returns separate lists of meetings, participants, agenda items

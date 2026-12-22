@@ -207,7 +207,10 @@ def review_original(source, send, progress, persist, receipts):
                 and answer["reason"].strip() and answer["date"], "Issuer or governing date unconfirmed.")
         date = F.day(answer["date"], evidence.resolve)
         check.update(date=date, at=answer["date"]["at"])
-        require(all(date[k] == grant[k] for k in ("role", "value")),
+        # Compare using Collection's date vocabulary, retaining the more specific
+        # finding for final admission. A planned date is never an actual meeting.
+        basis = "meeting" if date["role"] == "scheduled" else date["role"]
+        require(basis == grant["role"] and date["value"] == grant["value"],
                 "Date or its role differs from Collection review. Check the original.")
         check["confirmed"] = True
         state.update(complete=True, findings=1)
@@ -408,7 +411,8 @@ def extract(source, send, progress, persist):
         _, rulings = run_role(source, role, send, persist, progress, receipts, proposals)
         if getattr(source, "archive_review", None):
             source.recheck_archive()
-        progress.update(F.finish(source, proposals, rulings, progress["issues"]))
+        progress.update(F.finish(source, proposals, rulings, progress["issues"],
+                                 source_review=progress.get("source_review")))
     except (KeyboardInterrupt, Exception) as exc:
         message = str(exc) if isinstance(exc, ValueError) and not isinstance(exc, json.JSONDecodeError) else type(exc).__name__
         if isinstance(exc, (TimeoutError, ConnectionError)):

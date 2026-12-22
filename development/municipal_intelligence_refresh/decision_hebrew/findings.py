@@ -62,15 +62,18 @@ FOLLOWUP = dict(inspect=array(dict(STR, pattern="^(?:" + ADDRESS.pattern + "|fin
 READING = obj(**{k:array(v) for k,v in GROUPS.items()}, questions=array(STR), **FOLLOWUP)
 JUDGMENT = obj(rulings=array(RULING), coverage=COVERAGE, **FOLLOWUP)
 IMAGE_SITE = dict(STR, pattern=r"^p[1-9]\d*\.(?:image|region[1-9])$")
-SOURCE_DAY = obj(role=enum("meeting", "document"), value=STR, at=IMAGE_SITE)
+SOURCE_DAY = obj(role=enum("meeting", "scheduled", "document"), value=STR, at=IMAGE_SITE)
 SOURCE_REVIEW = obj(matches_target=BOOL, issuer=OPT, date=dict(anyOf=[SOURCE_DAY, dict(type="null")]),
                     reason=STR, inspect=array(IMAGE_SITE))
 READING_SCHEMAS = (READING, JUDGMENT, SOURCE_REVIEW)
 CHECK_SOURCE = """
 בשלב זה בדוק רק את זהות הרשות ואת התאריך הקובע ישירות בתמונות המקור. אל תחלץ עדיין החלטות.
 זהה את הגוף המנפיק ואת הקשר לרשות היעד. אם המסמך מתעד ישיבה שהתקיימה, קבע את יום הישיבה בפועל
-בתפקיד meeting, גם אם המסמך נכתב או נחתם ביום אחר. במסמך שאינו מתעד ישיבה קבע את יום הוצאתו
-בתפקיד document. אין להסיק את היום משם הקובץ, מתאריך עתידי או מתאריך חתימה בלבד.
+בתפקיד meeting, גם אם המסמך נכתב או נחתם ביום אחר.
+בהזמנה או בסדר יום לישיבה מתוכננת בלבד, החזר את מועד הישיבה המפורש בתפקיד scheduled.
+הבחן בין המועד המתוכנן לבין תאריך ההפקה, ישיבות קודמות ואירועים אחרים. אין בכך אישור שהישיבה התקיימה.
+אם אין מועד מתוכנן חד משמעי אל תחליף אותו בתאריך ההפקה. במסמך אחר קבע את יום הוצאתו
+בתפקיד document. אין להסיק את היום משם הקובץ, ממועד יעד, משנת דיווח או מתאריך חתימה בלבד.
 החזר תאריך מלא YYYY-MM-DD עם at של התמונה המאמתת, למשל p1.image. נמק בעברית בקצרה מה ראית.
 אם צריך עמוד נוסף או הגדלה, בקש ב־inspect כתובות כגון p2.image או p1.region3 (רשת 3×3 משמאל לימין).
 אחרת החזר inspect ריק. אם אין ודאות מספקת החזר null ותאר מה חסר. אל תנחש.
@@ -593,7 +596,7 @@ def reading(entries, pages):
                 complete=not any(e["error"] or e["raw"].get("uncertainty") for e in entries.values()))
 
 
-def finish(source, entries, rulings, issues):
+def finish(source, entries, rulings, issues, *, source_review=None):
     """Rebase reader-local links to immutable Desk slots, preserving unresolved siblings."""
     log, origins, links, blocked = {}, {}, {}, {}
     rejected_topics = {}
@@ -680,9 +683,15 @@ def finish(source, entries, rulings, issues):
     grant = getattr(source, "archive_review", None)
     meeting = log["meeting"]["final"]
     if grant and meeting:
-        expected = grant["value"] if grant["role"] == "meeting" else None
-        if meeting["date"] != expected:
+        # Collection indexes both minutes and agendas by the meeting day. Only
+        # independently confirmed proceedings may pass that day on to actions.
+        checked = (source_review or {}).get("date") or {}
+        if checked.get("role") == "scheduled":
+            if meeting["kind"] != "context" or any(d["role"] == "meeting" for d in meeting["dates"]):
+                blocked["meeting"] = "A scheduled meeting cannot establish proceedings or a vote."
+        elif meeting["date"] != (grant["value"] if grant["role"] == "meeting" else None):
             blocked["meeting"] = "Meeting date conflicts with the independent source review."
+        if "meeting" in blocked:
             log["meeting"].update(result="validation_incomplete", reason=blocked["meeting"])
     if "meeting" in blocked:
         log["meeting"]["final"] = None

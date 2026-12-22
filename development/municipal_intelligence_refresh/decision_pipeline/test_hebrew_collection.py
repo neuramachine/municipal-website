@@ -189,3 +189,44 @@ def test_completed_review_links_recheck_permissions(managed, monkeypatch):
     change(f, f.grant)
     with pytest.raises(ValueError, match="not authorized"):
         results.original(m, query)
+
+
+@pytest.mark.parametrize("issued", [True, False])
+def test_scheduled_meeting_is_context_only(managed, tmp_path, issued):
+    reading = scripted.inventory()
+    entry = reading["findings"][0]
+    entry.update(document="context", dates=entry["dates"][:1] if issued else [],
+                 reason="הזמנה בלבד, ללא תיעוד החלטות")
+    reading["findings"] = [entry]
+    seq = [check("scheduled"), reading, reading, scripted.judgment(reading)]
+    api = scripted.API(deepcopy(seq))
+    with closing(managed.open()) as src:
+        result = scripted.run(src, tmp_path / "api", api)
+        with runs.responses.workspace(tmp_path / "direct") as db:
+            _, direct = runs.direct.baseline(src, runs.direct.Sessions(db, 10, scripted.actor(deepcopy(seq))))
+    for out in (result, direct):
+        assert out["status"] == "context", out["issues"]
+        assert out["source_review"]["date"]["role"] == "scheduled"
+        assert out["source_review"]["date"]["value"] == "2025-05-05"
+        assert not out["records"] and out["meeting"]["date"] is None
+        assert [d["value"] for d in out["meeting"]["dates"]] == (["2025-05-12"] if issued else [])
+    for body in api.creates[:3]:
+        assert "2025-05-05" not in json.dumps(scripted.packet(body))
+
+
+def test_scheduled_date_never_authorizes_matching_vote(managed, tmp_path):
+    with closing(managed.open()) as src:
+        api = scripted.API([check("scheduled"), *scripted.scenario()])
+        result = scripted.run(src, tmp_path / "api", api)
+    assert result["source_review"]["confirmed"]
+    assert "scheduled" in result["blocked"]["meeting"] and not result["records"]
+
+
+@pytest.mark.parametrize("basis,day", [("meeting", "2025-05-06"), ("issued", "2025-05-05")])
+def test_schedule_still_requires_correct_grant(managed, tmp_path, basis, day):
+    change(managed, permission(managed.grant["collection_evidence"]["original_sha256"], basis, day))
+    with closing(managed.open()) as src:
+        api = scripted.API([check("scheduled")])
+        result = scripted.run(src, tmp_path / "api", api)
+    assert not result["source_review"]["confirmed"] and len(api.creates) == 1
+    assert result["status"] == "needs_review" and not result["records"]

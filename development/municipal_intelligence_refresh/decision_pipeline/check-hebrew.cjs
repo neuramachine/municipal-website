@@ -32,6 +32,8 @@ async function singleOriginal(browser, width) {
     return route.fulfill({ json })
   })
   await p.goto(base + '#process')
+  // An active batch opens Activity by default.
+  await p.click('#showSetup[aria-pressed]')
   await p.click('#chooseApi')
   await p.fill('#budget', '3')
   await p.fill('[name=topics]', 'saved filter')
@@ -487,6 +489,19 @@ async function simulatedWork(browser) {
   await p.waitForSelector('.hArm')
   assert.match(await p.innerText('.hArm'), /Review in progress/)
   assert.doesNotMatch(await p.innerText('.hArm'), /temporary internal state|No verified decisions/)
+  job.state = doc.status = 'finished'
+  doc.arms.api.final = {
+    status: 'context', records: [], issues: [], review: {}, blocked: {},
+    meeting: { kind: 'context', date: null, reason: 'הזמנה בלבד', proof: [],
+      dates: [{ role: 'document', value: '2025-12-28' }] },
+    source_review: { confirmed: true, date: { role: 'scheduled', value: '2026-01-03' } },
+  }
+  await p.goto(base + '?result=' + job.id + '#results')
+  await p.reload()
+  await p.waitForSelector('.hReader')
+  assert.match(await p.innerText('.hDocHead'), /Issued 2025-12-28 · Scheduled meeting 2026-01-03/)
+  assert.match(await p.innerText('.hReader'), /No meeting decision/)
+  assert.doesNotMatch(await p.innerText('.hDocHead'), /Issued 2026-01-03|Meeting 2026-01-03/)
   assert.deepEqual(errors, [])
   await p.close()
   console.log(
