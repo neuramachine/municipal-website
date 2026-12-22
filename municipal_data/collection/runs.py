@@ -127,6 +127,25 @@ def initial_reserve(spec):
         return verification.sections.topic_cost(spec['classModel'])
     return class_reserve(spec)
 
+def claimed_reviews(control,ledger):
+    # Mirror fields.claim before selection. The claim still rechecks under lock.
+    seen={('classify',r[0]) for r in control.execute('SELECT item FROM field_work')}
+    paid={}
+    for item,revision,busy in control.execute('''SELECT item,revision,status IN ('working','queued')
+            FROM verification_jobs j WHERE status IN ('working','queued') OR EXISTS
+            (SELECT 1 FROM verification_calls c WHERE c.job=j.id)'''):
+        if busy:
+            seen.add(('classify',item))
+        else:
+            paid.setdefault(item,set()).add(revision)
+    if paid:
+        for item,revision in ledger.execute('SELECT id,revision FROM items WHERE id IN (SELECT value FROM json_each(?))',
+                                            (L.encode(list(paid)),)):
+            if revision in paid[item]:
+                seen.add(('classify',item))
+    return seen
+
+
 def pipeline_next(db,ledger,job):
     # Durable continuation across worker rotation, reloads and pauses. Already
     # attempted paid reviews are never replayed, including after a lost response.
@@ -149,6 +168,8 @@ def pipeline_next(db,ledger,job):
         return None
     item=L.get(ledger,'items',ref)
     if item['city']!=spec['city'] or item['owner'] and item['expires']>time.time():
+        return None
+    if spec.get('fieldReview') and ('classify',ref) in claimed_reviews(db,ledger):
         return None
     if item['step'] in ('done','recover') and scope.archive_work(spec):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
@@ -1197,7 +1218,7 @@ class Manager:
     def preview(self,ledger,specs):
         searches={}
         with closing(database()) as db:
-            claimed={('classify',r[0]) for r in db.execute('SELECT item FROM field_work')}
+            claimed=claimed_reviews(db,ledger)
             busy = {r[0] for r in db.execute("SELECT city FROM runs WHERE status IN ('queued','running','waiting','stopping','pausing')")}
             for spec in specs:
                 if spec.get('webProvider'):
@@ -1591,7 +1612,7 @@ class Manager:
                 if 'cities' in body:
                     return self.preview(ledger,specs)
                 with closing(database()) as control:
-                    claimed={('classify',r[0]) for r in control.execute('SELECT item FROM field_work')} if spec.get('fieldReview') else None
+                    claimed=claimed_reviews(control,ledger) if spec.get('fieldReview') else None
                 result=scope.preview(ledger,spec,seen=claimed)
                 if class_reserve(spec) or spec['provider']=='responses':
                     result['reserve']=start_reserve(spec)
@@ -2091,7 +2112,7 @@ class Manager:
                     seen.update(('classify',x[0]) for x in db.execute(
                         'SELECT item FROM verification_jobs WHERE run=?',(job['id'],)))
                 if s.get('fieldReview'):
-                    seen.update(('classify',x[0]) for x in db.execute('SELECT item FROM field_work'))
+                    seen.update(claimed_reviews(db,ledger))
                 skipped=set()
                 if s['mode']=='new' and 'file' in lanes:
                     seen.update(('file',row[0]) for row in db.execute(

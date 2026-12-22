@@ -352,7 +352,7 @@ def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsi
         approval=dict(signature=row['signature'],revision=pending['revision'],run=run,
                       simulated=L.STATE!=LIVE_STATE,method='automatic',policy=mode,
                       authorized_at=consent['at'],approved_at=time.time(),source_revision=item['revision'])
-        L.event(db,'item',ident,'storage_approved',approval)
+        record_approval(db,pending,approval)
         L.change(db,ident,pending['stage'],STORING,'Automatically approved. Awaiting archive verification.')
         L.running()
     # Never reclassify if storage alone fails. Startup and Retry storage use the same receipt.
@@ -739,7 +739,7 @@ def decide(db,body,worker,*,opinion=None):
                               source_revision=data['item']['revision'])
                 if opinion:
                     approval['opinion']=opinion
-                L.event(db,'item',i,'storage_approved',approval)
+                record_approval(db,item,approval)
                 L.change(db,i,item['stage'],STORING,'Approved, awaiting verified archive storage')
                 L.running()
         else:
@@ -761,6 +761,14 @@ def open_desk(worker):
             except (Exception,SystemExit) as exc:
                 outcomes[i]=dict(ok=False,problem=str(exc)[:300])
         yield db,outcomes
+
+
+def record_approval(db,item,approval):
+    if item['doc']:
+        stage,_=decision_stage(item)
+        L.event(db,'item',item['id'],'before_enrichment',
+                dict(signature=approval['signature'],stage=stage,doc=item['doc']))
+    L.event(db,'item',item['id'],'storage_approved',approval)
 
 
 def decision_stage(item):

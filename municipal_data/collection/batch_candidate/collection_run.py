@@ -342,7 +342,10 @@ def classify(control,ledger,job,item,key,admit):
                     L.change(ledger,i,'held','review_failed',str(exc))
             outcome=dict(id=i,stage='outside',detail=str(exc),classified=False)
         except DocumentHold as exc:
-            outcome=hold(ledger,item,exc)
+            if item['doc'] and str(exc) in UNCHANGED:
+                outcome=dict(id=i,stage='unchanged',detail=str(exc),classified=False)
+            else:
+                outcome=hold(ledger,item,exc)
         except (ValueError,TypeError,KeyError,IndexError,AttributeError) as exc:
             L.running()
             if worker.execute("SELECT 1 FROM jobs WHERE state!='received'").fetchone():
@@ -361,7 +364,7 @@ def classify(control,ledger,job,item,key,admit):
         return outcome
 
 def exclude_active(control,i):
-    L.require(not control.execute("SELECT 1 FROM field_work WHERE item=? AND status IN ('active','stopped','held','failed','outside')",(i,)).fetchone(),
+    L.require(not control.execute("SELECT 1 FROM field_work WHERE item=? AND status IN ('active','stopped','held','failed','outside','unchanged')",(i,)).fetchone(),
               'This original belongs to a managed review. Check its source run.')
 
 
@@ -430,6 +433,17 @@ def allow_undated(spec):
     return spec['undated'] and not spec.get('requireYear')
 
 
+UNCHANGED = ('Context only. Existing archive permissions and evidence preserved.',
+             'No missing fields independently confirmed. Existing archive preserved.')
+
+
+def unchanged_ids(db,run=None):
+    # Also recognize receipts from versions which reported these outcomes as holds.
+    return {r[0] for r in db.execute('''SELECT item FROM field_work WHERE
+            (status='unchanged' OR (status='held' AND message IN (?,?)))
+            AND (? IS NULL OR run=?)''',(*UNCHANGED,run,run))}
+
+
 def skipped_ids(db,run=None):
     # Historical runs stored the same scope disposition as a hold.
     skipped={r[0] for r in db.execute("""SELECT item FROM field_work WHERE
@@ -446,9 +460,10 @@ def progress(db,job):
     from runs import history_ids
     ids=history_ids(db,job['id'])
     counts=dict(discovered=job['results']['links'],downloaded=job['results']['deliveries'],
-                processed=0,waiting=0,working=0,recovering=0,skipped=0,interrupted=0,failed=0,verified=0,context=0,held=0,approval=0,storage=0,stored=0)
+                processed=0,waiting=0,working=0,recovering=0,skipped=0,unchanged=0,interrupted=0,failed=0,verified=0,context=0,held=0,approval=0,storage=0,stored=0)
     work=dict(db.execute('SELECT item,status FROM field_work WHERE run=?',(job['id'],)))
     skipped=skipped_ids(db,job['id'])
+    unchanged=unchanged_ids(db,job['id'])
     retrying={r[0] for r in db.execute("SELECT item FROM field_work WHERE run=? AND status='active' AND message=?",
                                        (job['id'],RETRY))}
     with closing(L.ledger('ro')) as ledger:
@@ -471,6 +486,8 @@ def progress(db,job):
                     except (ValueError,OSError,sqlite3.Error):
                         pass
                 counts['recovering' if recovering else 'working' if job['status']=='running' else 'interrupted' if job['status']=='paused' else 'waiting']+=1
+            elif i in unchanged:
+                counts['unchanged']+=1
             elif work.get(i)=='failed':
                 counts['failed']+=1
             elif work.get(i)=='held' or stage=='held' or step in ('repair','inspect','text_check','rejected'):

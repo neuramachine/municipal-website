@@ -51,13 +51,14 @@ def held_rows(db,control,arc,city='',members=(),*,skipped=False):
         ORDER BY i.updated DESC""",(city,city,selected))
     held=[dict(item=r['item'],title=r['title'],city=r['city'],revision=r['revision'],detail=r['detail'])
           for r in rows if reader.visible(arc,dict(r,stage='processed'))]
-    from batch_candidate.collection_run import skipped_ids
+    from batch_candidate.collection_run import skipped_ids, unchanged_ids
     outside=skipped_ids(control)
+    unchanged=unchanged_ids(control)
     # Updating an existing record must not quarantine the archived original.
     for job in control.execute("""SELECT item,run,revision,sha,message FROM field_work
         WHERE status IN ('held','failed','outside') AND (?='' OR item IN (SELECT value FROM json_each(?)))""",
         (city,selected)):
-        if (job['item'] in outside)!=skipped:
+        if job['item'] in unchanged or (job['item'] in outside)!=skipped:
             continue
         item=db.execute("""SELECT * FROM items WHERE id=? AND sha=? AND revision=?
             AND stage='stored' AND step IN ('done','recover') AND (?='' OR city=?)""",

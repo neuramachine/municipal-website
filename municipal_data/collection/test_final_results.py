@@ -282,3 +282,21 @@ class Results(unittest.TestCase):
         self.assertEqual(sealed,dict(id=item['doc'],city=CITY,sealed=True))
         with self.assertRaises(ValueError):
             self.results(999)
+
+class EnrichmentHistory(unittest.TestCase):
+    def test_snapshot_requires_matching_receipt(self):
+        item=dict(doc='a',sha='hash')
+        meta=dict(collection_field_completion=dict(approval=dict(signature='s',run=4),
+                  fields=['role'],sha256='hash',model='test',effort='low'))
+        payload=dict(item=item,update=dict(snapshot=['{"catalog_date":"2024-02-03"}'],
+                     encoded='{"catalog_date":"2024-02-03","document_type":"minutes"}'),
+                     field_review=dict(resolution=dict(claims=dict(role=dict(value='minutes',
+                     reason='Heading',evidence=dict(ref=dict(page=2)))))))
+        compare=lambda run: final_results.enrichment(payload,meta,'s',run,item)
+        self.assertIsNone(compare(3))
+        role,date=compare(4)['rows']
+        self.assertTrue(role['changed'])
+        self.assertEqual(role['evidence'][0]['pages'],[2])
+        self.assertFalse(date['changed'])
+        self.assertEqual(final_results.stage_status('extract','')[0],'Ready')
+        self.assertEqual(final_results.stage_status(None,'')[0],'Unconfirmed')

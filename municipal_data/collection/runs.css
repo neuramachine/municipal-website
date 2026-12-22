@@ -581,3 +581,13 @@ input[data-select-review]{margin:0 9px 0 0;vertical-align:middle;width:17px;heig
 .pendingUpdate{background:#f6f9f8;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:12px 0}
 .taskOptions>h2{margin-bottom:10px}
 #showDeletedResults{margin-inline-start:6px}
+
+.finalDocument .enrichment>summary{color:#006550;font-weight:700;padding:8px 0}
+.enrichment table{width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0}
+.enrichment th,.enrichment td{padding:9px;text-align:start;vertical-align:top;overflow-wrap:anywhere;white-space:normal}
+.enrichment th:first-child{width:26%}
+.enrichment .added td:last-child,.enrichment .added small{background:#e6f6ee;color:#095939;font-weight:600}
+.enrichment .kept{background:#f1f4f4;color:#536467}
+.enrichment th small{display:block;font-weight:400}
+.enrichment a{color:#006550;text-decoration:underline}
+.finalDocument .enrichment p bdi{display:inline;font:inherit}

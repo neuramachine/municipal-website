@@ -63,7 +63,7 @@ def run(p, *turns):
         assert result is None
         if p['agent_policy'] not in S.ARCHIVE_POLICIES:
             answer = {k:v for k,v in answer.items() if k!='date_observations'}
-        elif p['agent_policy'] != S.V463 and 'date_observations' in answer:
+        elif p['agent_policy'] not in S.DATE_POLICIES and 'date_observations' in answer:
             answer = dict(answer, date_observations=[{k:v for k,v in obs.items() if k!='normalized'}
                                                     for obs in answer['date_observations']])
         history[sid] = {role: answer}
@@ -311,6 +311,38 @@ class Protocol(TestCase):
             obs.update(normalized='2022-05-30')
             self.assertIn('date',R.reading(S.Source(p),a,[IMAGE,LINE])['missing'])
 
+    def test_distinct_issue_dates_only_corroborate_the_same_year(self):
+        p=packet('Cover 7.4.25','Linked quotation 01 April 2025')
+        a=reading(day='issued:2025-04-07',role='other')
+        a['findings'][-2]['printed']='7.4.25'
+        obs=a['date_observations'][0]
+        obs.update(printed='7.4.25')
+        other=dict(obs,normalized='2025-04-01',printed='01 April 2025',refs=['p2.image'],century=True,
+                   weekday='Tuesday',reason='Linked quotation for the same purchase')
+        seen=[IMAGE,LINE,'p2.image']
+        def date_missing(anchor):
+            answer=dict(a,date_observations=[obs,anchor])
+            return 'date' in R.reading(S.Source(p),answer,seen)['missing']
+        self.assertFalse(date_missing(other))
+        for change in (dict(refs=[IMAGE]),dict(weekday='Sunday'),dict(century=False),
+                       dict(normalized='2024-04-01',printed='01 April 2024')):
+            self.assertTrue(date_missing(dict(other,**change)))
+
+    def test_undated_signature_does_not_erase_the_meeting(self):
+        a=reading()
+        blank=dict(function='signature',printed='',normalized='',refs=[IMAGE],weekday='none',
+                   century=False,reason='Signature date is blank.')
+        a['date_observations'].append(blank)
+        self.assertIn('invalid',G.decode(L.encode(a),S.V463))
+        self.assertEqual(G.decode(L.encode(a)),a)
+        _,r=run(packet(),a,a,judge())
+        self.assertEqual(r['label']['dates'],{'meeting':'2025-06-12'})
+        self.assertTrue(r['date_notes'][0]['observations'][1]['undated'])
+        self.assertEqual(A.eligible(packet(),r),[])
+        for change in (dict(function='meeting'),dict(century=True),dict(refs=[]),dict(normalized='2025-06-12')):
+            bad=dict(a,date_observations=[dict(blank,**change)])
+            self.assertIn('invalid',G.decode(L.encode(bad)))
+
     def test_document_year_without_a_governing_date(self):
         p=dict(packet('Header','31 מאי 2022'),scope_years=[2022],require_year=True)
         def full(first,second):
@@ -374,10 +406,15 @@ class Protocol(TestCase):
             self.assertEqual(r['date_context']['date'],'2025-06-12')
             self.assertEqual(A.eligible(p,r),[])
             for bad in (dict(printed='12 of June year 2026'),dict(function='signature'),
-                        dict(century=True),dict(refs=['p7.image'])):
+                        dict(refs=['p7.image'])):
                 wrong=deepcopy(a)
                 wrong['date_observations'][0].update(bad)
                 self.assertIn('date',R.reading(S.Source(p),wrong,[IMAGE,LINE])['missing'])
+            corroborating=deepcopy(a)
+            corroborating['date_observations'][0]['century']=True
+            old=S.Source(dict(p,agent_policy=S.V463))
+            self.assertIn('date',R.reading(old,corroborating,[IMAGE,LINE])['missing'])
+            self.assertNotIn('date',R.reading(S.Source(p),corroborating,[IMAGE,LINE])['missing'])
         for token in ('12 of May June 2025','12 of June 25','12 of June 9 2025','11 of June 2025',
                       '12 of July 2025','12 of June end of fiscal 2025'):
             self.assertFalse(R.named_date('2025-06-12',token))
@@ -1211,12 +1248,13 @@ class ReusablePages(TestCase):
         self.assertFalse(result['gates']['decision_extraction']['eligible'])
 
     def test_choose_before_sealing_only_for_new_documents(self):
-        self.assertEqual(S.POLICY, S.V463)
+        self.assertEqual(S.POLICY, S.V464)
         self.assertIn(S.V45, S.UPGRADABLE)
         self.assertIn(S.V46, S.UPGRADABLE)
         self.assertIn(S.V461, S.UPGRADABLE)
         self.assertIn(S.V462, S.UPGRADABLE)
-        self.assertNotIn(S.V463, S.UPGRADABLE)
+        self.assertIn(S.V463, S.UPGRADABLE)
+        self.assertNotIn(S.V464, S.UPGRADABLE)
         self.assertNotIn(S.V47, S.UPGRADABLE)
         self.assertNotIn(S.V48, S.UPGRADABLE)
         self.assertNotIn(S.V49, S.UPGRADABLE)

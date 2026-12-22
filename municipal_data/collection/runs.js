@@ -21,14 +21,14 @@ const apiNames={'gpt-5.4-nano':'GPT-5.4 nano','gpt-5.4-mini':'GPT-5.4 mini','gpt
 const codexClass=name=>name==='codex'||name?.startsWith('codex:')
 const paidClass=s=>!!s.classModel&&!codexClass(s.classModel)
 // A running Desk can serve refreshed scripts before its backend is restarted.
-const supportedAgent=d=>['source-agent-4.6','source-agent-4.6.1','source-agent-4.6.2','source-agent-4.6.3'].includes(d?.sourceAgentPolicy)
-const agentVersion=d=>supportedAgent(d)?d.sourceAgentPolicy.slice('source-agent-'.length):'4.6.3'
+const supportedAgent=d=>['source-agent-4.6','source-agent-4.6.1','source-agent-4.6.2','source-agent-4.6.3','source-agent-4.6.4'].includes(d?.sourceAgentPolicy)
+const agentVersion=d=>supportedAgent(d)?d.sourceAgentPolicy.slice('source-agent-'.length):'4.6.4'
 const supervisedHelp='Source Agent checks the original for the document year first. Uncertain dates get full review. Context-only archives cannot enter decision extraction. Automatic approval applies only to new eligible results in this run.'
 const updateWarning='Update checks can download archived files again, even if the contents have not changed.'
 const sourceChecks={new:'New documents · skip saved URLs',due:'Check for updates when due',refresh:'Recheck even if recently checked'}
 const fieldChoice=(id,d=runsData)=>'<label '+(d?.fieldRuns||d?.supervisedAgent?'':'hidden')+'>Classification workflow<select id="'+id+'"><option value="legacy">Existing classifier</option>'+
  (d?.fieldRuns?'<option value="fields">Verified fields · GPT-6.2 Sol Low</option>':'')+
- (d?.supervisedAgent?(supportedAgent(d)?'<option value="agent">Source Agent '+agentVersion(d)+' · Supervised · GPT-6.2 Sol Low</option>':'<option disabled>Restart Collection Desk to load Source Agent 4.6.3</option>'):'')+'</select></label>'+
+ (d?.supervisedAgent?(supportedAgent(d)?'<option value="agent">Source Agent '+agentVersion(d)+' · Supervised · GPT-6.2 Sol Low</option>':'<option disabled>Restart Collection Desk to load Source Agent 4.6.4</option>'):'')+'</select></label>'+
  '<label hidden>Archive approval<select id="'+id+'Archive"><option value="manual">Manual · Review every document</option><option value="verified">Automatic · Verified only</option><option value="eligible">Automatic · Verified + context-only</option></select><small>Verified documents can continue to Decision Desk for source review. Context-only documents are for reference and never enter decision extraction. Choose Manual to inspect every proposal first.</small></label>'+
  '<label hidden>Classification provider<select id="'+id+'Provider">'+
  '<option value="responses">Responses API · API credits</option>'+
@@ -138,7 +138,7 @@ function showCosts(jobs){
 function fieldProgress(jobs){
  const rows=jobs.map(j=>j.fieldCounts).filter(Boolean)
  if(!rows.length)return ''
- const labels={discovered:'Discovered',downloaded:'Downloaded',processed:'Processed',waiting:'Awaiting classification',working:'Classifying',recovering:'Recovering',skipped:'Skipped',interrupted:'Interrupted',verified:'Verified',context:'Context only',held:'Held',failed:'Failed',approval:'Awaiting approval',storage:'Awaiting storage',stored:'Stored'}
+ const labels={discovered:'Discovered',downloaded:'Downloaded',processed:'Processed',waiting:'Awaiting classification',working:'Classifying',recovering:'Recovering',skipped:'Skipped',interrupted:'Interrupted',verified:'Verified',context:'Context only',unchanged:'Already archived · unchanged',held:'Held',failed:'Failed',approval:'Awaiting approval',storage:'Awaiting storage',stored:'Stored'}
  const counts=Object.entries(labels).flatMap(([k,label])=>{
   const count=rows.reduce((n,r)=>n+(r[k]||0),0)
   return count?[label+' '+fmt(count)]:[]
@@ -560,7 +560,7 @@ function runForm(d){
    <div class="scopeInputs"><div class="runGrid">${numberField('From year','start',2023,2020,currentYear+1)}${numberField('Through','end',currentYear,2020,currentYear+1)}</div>
    <label>Topics <span class="optional">Optional</span><input dir="auto" name="topics" placeholder="Comma-separated phrases" maxlength="800"></label></div>
    <label class="choice" id="yearRule" hidden><input type="checkbox" name="requireYear" checked><span>Require a verified year in this range<small>A verified document dateline can establish the year for context only. Decisions still require a governing date.</small></span></label>
-   <label class="choice" id="finishSavedOption"><input type="checkbox" name="finishSaved" checked> <span>Finish matching saved files and incomplete archive records<small>Use the selected classifier on saved files and fill gaps in archived PDFs. Keep existing data.</small></span></label>
+   <label class="choice" id="finishSavedOption"><input type="checkbox" name="finishSaved" checked> <span>Finish matching saved files and incomplete archive records<small>Fill archive gaps without replacing existing data. Source Agent builds leave topic-only updates on searchable records for Complete historical records.</small></span></label>
    <details id="categoryFilters"><summary id="categorySummary">All document types</summary>
     <label>Coverage target<select name="gap">${options({'':'All eligible years',...gaps},'')}</select></label>
     <fieldset id="families"><legend>Categories</legend>
@@ -1325,7 +1325,7 @@ function linkBreakdown(report){
   Object.entries(report.counts).sort((a,b)=>b[1]-a[1]).map(([kind,n])=>line(linkReasons[kind]||kind,fmt(n))).join('')+
   (report.reconstructed?'<small>Reconstructed from the saved settings and current source records.</small>':'')+'</section>'
 }
-const outcomeNames={archived:'Newly archived',duplicates:'Existing duplicates',updated:'Updated records',
+const outcomeNames={archived:'Newly archived',duplicates:'Existing duplicates',updated:'Enriched existing records',
  existing:'Existing records',local:'Local only',protected:'Restricted'}
 function webResults(web,provider){
  if(!web)return provider?'<small>Web search has no results yet.</small>':''
@@ -1343,6 +1343,36 @@ function webResults(web,provider){
  return '<section class="destination webResults"><b>Web search · '+esc(human(web.provider))+'</b>'+
   (!web.counts&&web.query?'<small dir="auto">'+esc(web.query)+'</small>':'')+body+'</section>'
 }
+function compareEnrichment(x){
+ if(x.group!=='updated')return ''
+ const c=x.comparison
+ if(!c)return '<small>Comparison unavailable · No matching signed history loaded.</small>'
+ const display=v=>v==null||v===''||Array.isArray(v)&&!v.length?'Missing':Array.isArray(v)?subjectNames(v):String(v)
+ const date=c.rows.find(r=>r.label==='Catalogue date')
+ const evidence=e=>{
+  const pages=e.pages.map(n=>x.pdf&&x.original?
+   '<a target="_blank" rel="noopener" href="/api/reading-original?'+new URLSearchParams(x.original)+'#page='+Number(n)+'">Page '+Number(n)+'</a>':
+   'Page '+Number(n))
+  return '<p><bdi>'+esc(e.value)+'</bdi> · '+(pages.join(', ')||esc(e.refs.join(', ')))+
+   (e.reason?'<br><bdi>'+esc(e.reason)+'</bdi>':'')+'</p>'
+ }
+ return '<details class="enrichment"><summary>Compare changes</summary>'+
+  '<small>At import · '+esc([c.policy,c.model,c.effort].filter(Boolean).join(' · '))+'</small>'+
+  '<table><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>'+
+  c.rows.map(r=>'<tr class="'+(r.changed?'added':'kept')+'"><th scope="row">'+esc(r.label)+
+   '<small>'+(r.changed?(display(r.before)==='Missing'?'Added':'Changed'):'Unchanged')+'</small></th>'+
+   '<td dir="auto">'+esc(display(r.before))+'</td><td dir="auto">'+esc(display(r.after))+'</td></tr>'+
+   (r.changed?'<tr><td colspan="3">'+(r.evidence.length?'<details><summary>'+esc(r.label)+' evidence</summary>'+
+    r.evidence.map(evidence).join('')+'</details>':'No linked evidence available for this field.')+'</td></tr>':'')).join('')+
+  '</tbody></table>'+
+  (date&&c.reviewedDate&&c.reviewedDate.split(':').pop()!==date.after?
+   '<p>Reviewer date differs from catalogue date · '+esc(c.reviewedDate)+'</p>':'')+
+  '<b>Decision extraction now · '+esc(x.eligibility)+'</b><p>'+esc(x.reason)+'</p>'+
+  (c.priorEligibility?'<small>At approval · '+esc(c.priorEligibility)+' · '+
+   ([c.priorEligibility,x.eligibility].includes('Unconfirmed')?'Change unknown':
+    c.priorEligibility===x.eligibility?'Unchanged':'Status changed since approval')+'</small>':
+   '<small>Previous eligibility was not recorded. A change cannot be confirmed.</small>')+'</details>'
+}
 function resultDocument(x,run){
  const subjects=subjectNames(x.subjects)
  const dates=Object.entries(x.dates||{}).map(([k,v])=>human(k)+' · '+v).join(', ')
@@ -1358,6 +1388,7 @@ function resultDocument(x,run){
   (accessible&&x.step==='merge'?'<div class="recordHeader">'+reviewBadges(x)+proposalLink(x)+'</div>':'')+
   (accessible?'<div class="resultFacts">'+esc(summary)+'</div>'+meetingContext(x.meeting):'')+
   (x.doc?'<div class="documentLinks"><button class="viewStored" data-stored="'+esc(x.doc)+'">View stored fields</button>'+original+'</div>':'')+
+  compareEnrichment(x)+
   '<details class="resultEvidence"'+(x.doc?'':' open')+'><summary>Decision extraction · '+esc(x.eligibility)+' <span>· Details &amp; files</span></summary>'+
   '<p class="decisionReason">'+esc(x.reason)+'</p>'+
   (x.subtype?'<small>Subtype · '+esc(x.subtype)+'</small>':'')+
@@ -1754,7 +1785,7 @@ function confirmContinue(body){
  const replaceKey=jobs.some(rejectedKey)
  if(!jobs.length||runsData.paused)throw Error('This work is no longer available to continue. Refresh Work for the latest status.')
  const spec=jobs[0].spec,kind=workKind(spec)
- if(jobs.some(j=>j.spec.agentReview)&&!supportedAgent(runsData))throw Error('Restart Collection Desk to load Source Agent 4.6.3 before continuing.')
+ if(jobs.some(j=>j.spec.agentReview)&&!supportedAgent(runsData))throw Error('Restart Collection Desk to load Source Agent 4.6.4 before continuing.')
  const single=!body.batch||runsData.groups.find(g=>g.batch===body.batch)?.total===1
  const editors=jobs.filter(j=>j.reviewRemaining!=null||single&&j.spec.agentReview&&!j.spec.reviewFile)
  const limitFields=editors.map((j,index)=>{
@@ -1837,7 +1868,7 @@ function confirmContinue(body){
   jobs.filter(j=>!target&&!j.classificationRecovery?.citation&&j.message?.startsWith('Reviewer could not resolve')).map(j=>'<p>'+esc(j.message)+'</p>').join('')+
   recoveries.filter(r=>r.citation).map(r=>'<p><b>Check PDF citations · #'+r.item+' · Pages '+esc(r.citation)+'</b><br>'+
    'The previous readings could not be verified. Continue uses PDF passages and scanned pages for a paid check. Sections citing only repeated headers on scans are also rechecked. Other completed sections stay saved.</p>').join('')+
-  (jobs.some(j=>j.spec.agentReview&&j.spec.agentPolicy!==runsData.sourceAgentPolicy)?'<section class="resumePlan"><b>Earlier Source Agent review</b><p>Version '+agentVersion(runsData)+' lets both readers interpret dates in the original layout, including written months. A document date alone can qualify a file for context. Decision extraction still requires a governing date.</p><label class="choice"><input id="upgradeAgent" type="checkbox"> Use Source Agent '+agentVersion(runsData)+' for unstarted documents in these older runs</label><small>Leave unchecked to keep the previous version. Started files keep their saved work. Held files stay in Review.</small></section>':'')+
+  (jobs.some(j=>j.spec.agentReview&&j.spec.agentPolicy!==runsData.sourceAgentPolicy)?'<section class="resumePlan"><b>Earlier Source Agent review</b><p>Version '+agentVersion(runsData)+' accepts full dates used to confirm short dates and records blank signature dates separately. Builds defer topic-only updates on searchable records to Complete historical records. Decision extraction still requires a governing date.</p><label class="choice"><input id="upgradeAgent" type="checkbox"> Use Source Agent '+agentVersion(runsData)+' for unstarted documents in these older runs</label><small>Leave unchecked to keep the previous version. Started files keep their saved work. Held files stay in Review.</small></section>':'')+
   (offer?'<label class="choice"><input id="resumeEconomy" type="checkbox" checked> Use Economy for files that haven’t started</label>':'')+
   (!target&&!limited&&(offer||spec.economy)?'<section id="economyInfo" class="resumePlan"><small>'+esc(economyText(spec.classModel))+'</small>'+
    (plan?'<p><b>'+esc(planText(plan))+'</b></p><small>Whole file estimate · $'+plan.estimate.toFixed(2)+' if readings agree · $'+plan.escalated.toFixed(2)+' if every section needs a decision</small>'+

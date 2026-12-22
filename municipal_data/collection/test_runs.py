@@ -22,6 +22,34 @@ DATA = b'<html><a href="/minutes">Council minutes</a><a href="/library-2025.pdf"
 MODEL = {'model':'fixture','effort':'low'}
 
 class Controls(unittest.TestCase):
+    def test_previous_paid_revision_is_excluded_before_claim(self):
+        import sqlite3
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.executescript('''
+                CREATE TABLE items(id,revision);
+                CREATE TABLE field_work(item);
+                CREATE TABLE verification_jobs(id,item,revision,status);
+                CREATE TABLE verification_calls(job);
+                INSERT INTO items VALUES(1,2),(2,2),(3,2),(4,2),(5,2);
+                INSERT INTO verification_jobs VALUES(11,1,2,'held'),(12,2,1,'held'),
+                    (13,3,1,'queued'),(14,4,2,'interrupted');
+                INSERT INTO verification_calls VALUES(11),(12);
+                INSERT INTO field_work VALUES(5);
+            ''')
+            self.assertEqual(runs.claimed_reviews(db,db),{('classify',i) for i in (1,3,5)})
+
+
+    def test_build_defers_only_searchable_topic_backfills(self):
+        s=dict(agentReview=True,finishSaved=True,lanes=['file','classify'])
+        meta=dict(document_type='budget',catalog_date='2025',publisher_title='Budget')
+        row=dict(text_pages=1)
+        self.assertTrue(scope.defer_topics(s,row,meta))
+        for change in (dict(history='prior'),dict(lanes=['process','classify']),dict(topics=['budget'])):
+            self.assertFalse(scope.defer_topics(dict(s,**change),row,meta))
+        self.assertFalse(scope.defer_topics(s,dict(text_pages=0),meta))
+        self.assertFalse(scope.defer_topics(s,row,dict(meta,document_type='unknown')))
+
+
     def setUp(self):
         self.fixture = fixtures.Workflow()
         self.fixture.setUp()

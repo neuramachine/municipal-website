@@ -39,6 +39,12 @@ def decision(item,record,meta,reason):
         if record['metadata_status']=='catalog_only_not_source_validated':
             note='Catalogue information only. The original and date need review. '+note
         return 'Unconfirmed',note
+    return stage_status(stage,note)
+
+
+def stage_status(stage,note):
+    if not stage or stage=='unavailable':
+        return 'Unconfirmed',note
     if stage=='extract':
         return 'Ready','Decision Desk is ready for extraction.'
     if stage in ('check_extract','resolve_extract','compare','done'):
@@ -50,6 +56,46 @@ def decision(item,record,meta,reason):
             'read':'Source reading and date verification are pending.',
             'check_read':'Independent English verification is pending.',
             'resolve_read':'Translation adjudication is pending.'}.get(stage,'Decision Desk · '+stage)
+
+
+def enrichment(payload,meta,signature,run,item):
+    """Compare the signed archive snapshot with this import, never a later review."""
+    receipt=meta.get('collection_field_completion') or {}
+    approval=receipt.get('approval') or {}
+    update=payload.get('update') or {}
+    snapshot=update.get('snapshot')
+    if (not snapshot or approval.get('signature')!=signature or approval.get('run')!=run
+            or payload['item'].get('doc')!=item['doc'] or receipt.get('sha256')!=item['sha']):
+        return None
+    before=json.loads(snapshot[0] or '{}')
+    after=json.loads(merge_queue.chosen_update(update,approval.get('opinion'))['encoded'])
+    resolution=payload['field_review']['resolution']
+    claims=resolution.get('claims',{})
+    rows=[]
+    for key,label,column in [('title','Publisher title','publisher_title'),('role','Document type','document_type'),
+                             ('date','Catalogue date','catalog_date'),('topics','Subjects','source_topics')]:
+        old,new=before.get(column),after.get(column)
+        if not old and not new:
+            continue
+        changed=old!=new
+        evidence=[]
+        if changed and not (key=='topics' and approval.get('opinion')):
+            keys=['topic/'+topic for topic in new] if key=='topics' else [key]
+            for name in keys:
+                claim=claims.get(name) or {}
+                value=claim.get('value')
+                if not value or (key!='topics' and value!=new and
+                                 not (key=='date' and value.split(':')[-1]==new)):
+                    continue
+                evidence.append(dict(value=value,reason=claim.get('reason'),refs=claim.get('sources',[]),
+                                     pages=sorted({v['page'] for v in claim.get('evidence',{}).values() if v.get('page')})))
+        rows.append(dict(label=label,before=old,after=new,changed=changed,evidence=evidence))
+    if 'text' in receipt['fields']:
+        rows.append(dict(label='Searchable text',before=None,after='Verified excerpts',changed=True,
+                         evidence=[dict(value='Verified excerpts',pages=sorted({p['page'] for p in
+                            payload['field_review']['passages'] if p.get('page')}),refs=[])]))
+    return dict(rows=rows,model=receipt['model'],effort=receipt['effort'],policy=resolution.get('agent_policy'),
+                reviewedDate=(claims.get('date') or {}).get('value'))
 
 
 def row_view(db,control,arc,run,item,group,proposal):
@@ -73,6 +119,16 @@ def row_view(db,control,arc,run,item,group,proposal):
     if proposal:
         payload=json.loads(proposal['payload'])
         valid=merge_queue.digest(payload)==proposal['signature'] and payload['item']['sha']==item['sha']
+        if group=='updated' and record and valid:
+            comparison=enrichment(payload,meta,proposal['signature'],run,item)
+            if comparison:
+                previous=db.execute("""SELECT json_extract(info,'$.stage') FROM events
+                    WHERE entity='item' AND ref=? AND action='before_enrichment'
+                    AND json_extract(info,'$.signature')=? AND json_extract(info,'$.doc')=?
+                    ORDER BY id DESC LIMIT 1""",(ident,proposal['signature'],item['doc'])).fetchone()
+                if previous:
+                    comparison['priorEligibility']=stage_status(previous[0],'')[0]
+                base['comparison']=comparison
         if record and valid and (meta.get('collection_approval') or {}).get('signature')==proposal['signature']:
             resolution=payload.get('field_review',{}).get('resolution',{})
             notes=[n['reason'] for n in resolution.get('date_notes',[]) if n.get('reason')]

@@ -34,11 +34,14 @@ def archive_schema(printed, extra=(), **fields):
 SCHEMA = archive_schema(STR)
 DATELINE_SCHEMA = archive_schema(STR, ('document_dateline',))
 AGENT_DATE_SCHEMA = archive_schema(STR, ('document_dateline','register'), normalized=EMPTY)
+OPTIONAL_SIGNATURE_SCHEMA = archive_schema(EMPTY, ('document_dateline','register'), normalized=EMPTY)
 SIGNATURE_SCHEMA = archive_schema(EMPTY)
 
 
 def response_schema(policy):
-    if policy == source.V463:
+    if policy == source.V464:
+        return OPTIONAL_SIGNATURE_SCHEMA
+    if policy in source.DATE_POLICIES:
         return AGENT_DATE_SCHEMA
     if policy == source.V462:
         return DATELINE_SCHEMA
@@ -176,11 +179,11 @@ def decode(raw, policy=source.POLICY):
     try:
         legacy = policy == source.LEGACY
         value = C.decode(raw, response_schema(policy), 'initial', isolated=True)
-        if policy in source.CACHED_POLICIES:
+        if policy in source.CACHED_POLICIES or policy==source.V464:
             for obs in value['date_observations']:
                 L.require(obs['printed'].strip() or (
                     obs['function'] == 'signature' and obs['printed'] == '' and obs['refs']
-                    and not obs['century'] and obs['weekday'] == 'none'),
+                    and not obs['century'] and not obs.get('normalized') and obs['weekday'] == 'none'),
                     'Missing literal date observation')
         for issue in value.get('_rejected', []):
             item = issue['submitted']
@@ -360,12 +363,21 @@ empty value and printed fields and a reason. Leave date_observations, notes and 
 empty. If a short date, ambiguous year, unclear ink or other possible governing date needs
 investigation, inspect it and continue full review instead."""
     if s.p['agent_policy'] in source.SCREEN_POLICIES and (not pending or 'date' in pending):
-        if s.p['agent_policy'] == source.V463:
+        if s.p['agent_policy'] in source.DATE_POLICIES:
             if 'selected_years' in data and s.pdf and s.pages==1:
                 role += """
 For a clearly dated whole sheet with no governing date, scope.outside also accepts
 a document_dateline outside selected_years. Give supported title, issuer and role,
 the absent date finding and one document_dateline observation. Otherwise review fully."""
+            if s.p['agent_policy']==source.V464:
+                role += """
+Cite a full original date directly whenever available, even if the heading repeats it
+in short form. For an abbreviated year require a separately cited full date in the
+SAME Gregorian year, linked to this business. Two separate instruments can both have
+an issue date. Explain the link and never substitute the companion's day or month.
+If no such date exists, mark the field ambiguous and continue the review.
+Keep blank signature dates unknown. For these alone both printed and
+normalized may be empty with signature function, original refs, century=false and weekday none."""
             role += AGENT_DATES + """
 Use the inspection tools to check headings, page breaks, margins, table structure and
 signatures before abstaining. For a short date normalize the separate corroborating
@@ -403,7 +415,7 @@ Never use the row to supply a missing date or resolve a contradiction. In this c
 only the ORIGINAL date refs and short token in printed and the matching date_observation.
 Mark that observation century=true to attest the match and explain both sources. Otherwise
 leave the register unused. Do not expand the printed text or use the row for scope screening."""
-                if s.p['agent_policy']==source.V463:
+                if s.p['agent_policy'] in source.DATE_POLICIES:
                     role += """
 When using this exception add one separate observation with function register,
 refs ["register_date"], printed equal to the exact full date token from the row,
@@ -523,7 +535,7 @@ def repair(s, result, pending):
 
 def can_check_absence(s):
     return s.p.get('require_year') and s.pdf and s.pages==1 and (
-        s.p['agent_policy']==source.V463 or not s.p.get('register_date'))
+        s.p['agent_policy'] in source.DATE_POLICIES or not s.p.get('register_date'))
 
 
 def outside(s, answer, *, views=(), equivalent=False):
@@ -559,7 +571,7 @@ def outside(s, answer, *, views=(), equivalent=False):
                     or 'p1.image' not in rows[k]['refs'] for k in ('title','issuer','role'))):
             return None
         return {k:v['value'] for k,v in rows.items()}
-    agent_dates = s.p['agent_policy']==source.V463
+    agent_dates = s.p['agent_policy'] in source.DATE_POLICIES
     if agent_dates and (views or s.pdf and s.pages==1):
         opening_pages = {'p1.image','p2.image'}
         if (assessment['rejected'] or set(rows)!={'title','issuer','role','date'}
@@ -584,7 +596,7 @@ def outside(s, answer, *, views=(), equivalent=False):
         return None
     obs=observations[0]
     if agent_dates:
-        if (obs.get('error') or obs['century'] or not review.explicit_year(obs, stamp[:4]) or
+        if (obs.get('error') or (obs['century'] and s.p['agent_policy']!=source.V464) or not review.explicit_year(obs, stamp[:4]) or
                 len(stamp)==10 and obs['weekday'] not in ('none', calendar_date.fromisoformat(stamp).strftime('%A'))):
             return None
         if views and not opening_pages.intersection(obs['refs'],rows['date']['evidence']):
@@ -666,7 +678,7 @@ def screen_year(s, groups, trace, render):
     for stage in (*C.READS, 'adjudicate'):
         sid=f'agent.{len(trace)+1:03}'
         views=['p1.image']
-        if s.p['agent_policy'] == source.V463 and stage=='initial':
+        if s.p['agent_policy'] in source.DATE_POLICIES and stage=='initial':
             views.append('p2.image')
         if stage!='initial':
             # The independent check can distinguish the opening section from
@@ -685,7 +697,7 @@ def screen_year(s, groups, trace, render):
             if judge:
                 data['alternatives']=sorted(readings,key=L.encode)
             request_body=body(s, stage, data, {k:s.view(k) for k in views},
-                              (AGENT_SCOPE if s.p['agent_policy']==source.V463 else SCOPE) + (EQUIVALENCE if judge else ''), render, limit=2048)
+                              (AGENT_SCOPE if s.p['agent_policy'] in source.DATE_POLICIES else SCOPE) + (EQUIVALENCE if judge else ''), render, limit=2048)
             return (sid,stage,request_body),None
         L.require(set(groups[sid])=={stage},'Unexpected scope role')
         result=outside(s,groups[sid][stage],views=views,equivalent=judge)

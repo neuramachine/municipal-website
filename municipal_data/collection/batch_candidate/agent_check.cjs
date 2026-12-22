@@ -85,7 +85,7 @@ async function check(){
   assert.equal(await p.inputValue('#classificationWorkflow'),'legacy')
   assert.equal(await p.locator('#classificationWorkflow option').count(),2)
   assert.ok(await p.isHidden('#classificationWorkflowProvider'))
-  assert.match(await p.locator('#classificationWorkflow option[value=agent]').textContent(),/Source Agent 4\.6\.3 · Supervised/)
+  assert.match(await p.locator('#classificationWorkflow option[value=agent]').textContent(),/Source Agent 4\.6\.4 · Supervised/)
   await p.selectOption('#classificationWorkflow','agent')
   assert.equal(await p.inputValue('#classificationWorkflowArchive'),'manual')
   assert.ok(await p.isVisible('#classificationWorkflowArchive'))
@@ -138,7 +138,7 @@ async function check(){
   const text=await p.innerText('.fieldReview')
   if(signed)assert.doesNotMatch(text,/Classification cost/)
   for(const t of ['2025-06-12','employment','transport','new.drill_planning','Searchable passages (1)','Purpose','Page 1',
-                  'Source Agent 4.6.3 · Supervised',...(signed?['Signed-in Codex allowance']:['Classification cost','$0.028860']),'No substantive transport issue',
+                  'Source Agent 4.6.4 · Supervised',...(signed?['Signed-in Codex allowance']:['Classification cost','$0.028860']),'No substantive transport issue',
                   'Authenticated municipal host','Issuer','Waiting for approval','verified English and a governing date'])
    assert.ok(text.includes(t),t)
   await click('.subjectEvidence summary:text("finance.debt")')

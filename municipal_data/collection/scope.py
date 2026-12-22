@@ -229,6 +229,8 @@ def file_decision(db,arc,r,s,ys,plan,now):
         if row['municipality']!=s['city'] or row['retrieval_status']=='sealed_not_opened':
             return 'protected'
         meta=json.loads(row['metadata_json'] or '{}')
+        if defer_topics(s,row,meta):
+            return 'deferred'
         year=archive_review.document_year(meta)
         if s.get('finishSaved') and year and year not in ys:
             return 'archiveYear'
@@ -309,13 +311,20 @@ def archive_work(s):
             s.get('completeArchive') and (s.get('history') or s.get('finishSaved')))
 
 
+def defer_topics(s,record,meta):
+    # Keep explicit history, saved-only and topic-targeted runs available.
+    return (s.get('agentReview') and s.get('finishSaved') and 'file' in s.get('lanes',())
+            and not s.get('history') and not s.get('topics') and record['text_pages']
+            and archive_review.gaps(meta)==['topics'])
+
+
 def archive_candidate(db,arc,item,s,ys):
     record=sections.missing(arc,item,s.get('completeArchive'))
     if not record:
         return False
     if s.get('finishSaved') or s.get('fieldReview'):
         meta=json.loads(record['metadata_json'] or '{}')
-        if 'collection_field_completion' in meta:
+        if 'collection_field_completion' in meta or defer_topics(s,record,meta):
             return False
         year=archive_review.document_year(meta)
         if year and year not in ys:
