@@ -3,6 +3,7 @@ from datetime import date, datetime
 from http.client import HTTPSConnection, HTTPException
 import json
 import re
+from contextvars import ContextVar
 from zoneinfo import ZoneInfo
 
 import codex_plan
@@ -34,7 +35,15 @@ def project_models(key):
 
 OUTPUT_LIMIT = 1200
 
+# A worker may span many API calls while its operator edits the batch.
+live_cutoff=ContextVar('live_cutoff',default=None)
+
 def check_expiry(until):
+    current=live_cutoff.get()
+    if current:
+        until=current()
+    if until=='':
+        return
     L.require(isinstance(until,str) and date.fromisoformat(until)>datetime.now(ZoneInfo('Asia/Jerusalem')).date(),
               'The grant cutoff has passed. Check the current grant before creating a new run.')
 

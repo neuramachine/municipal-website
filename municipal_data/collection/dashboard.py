@@ -461,7 +461,7 @@ def tab_key(body):
             else:
                 _sessions.pop(ref,None)
             return dict(ok=True)
-        if action=='hasKey' or (action in ('start','resume','projectModels','verify') and ref and not body.get('apiKey')):
+        if action=='hasKey' or (action in ('start','resume','projectModels','verify','budget') and ref and not body.get('apiKey')):
             key=mac_key.lookup(ref) if persistent else _sessions.get(ref,(None,))[0]
             if action=='hasKey':
                 return dict(present=bool(key))

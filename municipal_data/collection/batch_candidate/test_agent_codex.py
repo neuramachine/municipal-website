@@ -587,6 +587,54 @@ class SignedAgent(unittest.TestCase):
         args.update(apiKey=paid.KEY,allowAPI=True,availableCents=1000)
         return args
 
+    def test_live_funding_and_optional_cutoff(self):
+        args=self.hybrid(500)
+        args['spec']['grantUntil']=''
+        self.manager.command(self.db,args)
+        def change(**kw):
+            self.manager.command(self.db,dict(action='budget',batch=1,previous=500,cents=500,
+                previousSource='apiFirst',previousUntil='',source='codex',grantUntil='2099-01-01',
+                shareOriginals=True,allowCodex=True) | kw)
+        with self.assertRaises(ValueError):
+            change(allowCodex=False)
+        with self.assertRaises(ValueError):
+            change(grantUntil='2001-01-01')
+        original=self.client.script.reply
+        def switch(*a,**kw):
+            if not switched:
+                switched.append(True)
+                change()
+                runs.api_plan.check_expiry('2001-01-01')
+                with self.assertRaisesRegex(ValueError,'changed'):
+                    change()
+            return original(*a,**kw)
+        switched=[]
+        with (patch.object(F.Provider,'count',return_value=1000),
+              patch.object(F.Provider,'create_response',side_effect=switch)):
+            for _ in range(20):
+                self.manager.tick(self.control)
+                if self.control.execute('SELECT count(*) FROM field_work').fetchone()[0]>=2:
+                    break
+        rows=self.control.execute('select item,spent,calls from field_work order by rowid').fetchall()
+        self.assertEqual(len(rows),2)
+        self.assertGreater(rows[0]['spent'],0)
+        self.assertEqual(rows[1]['spent'],0)
+        self.assertGreater(rows[1]['calls'],0)
+        self.assertEqual(runs.batch_budget(self.control,1)['spent'],rows[0]['spent'])
+        for row,mode in zip(rows,('standard','codex')):
+            with closing(check.A.open_managed(row['item'])) as worker:
+                self.assertEqual(F.W.mode(worker),mode)
+        credit=runs.api_credit(self.control)
+        self.assertEqual(credit['until'],'')
+        restore=dict(previousSource='codex',source='api',previousUntil='2099-01-01',
+                     grantUntil='',allowAPI=True,availableCents=900,creditRevision=credit['revision'])
+        with self.assertRaises(ValueError):
+            change(**restore)
+        change(**restore,apiKey=args['apiKey'])
+        budget=runs.batch_budget(self.control,1)
+        self.assertEqual((budget['source'],budget['until'],budget['limit']),('api','',500))
+        self.assertEqual(runs.api_credit(self.control),credit)
+
     def test_api_first_consent_and_rebinding(self):
         args=self.hybrid()
         with self.assertRaisesRegex(ValueError,'signed-in'):
@@ -710,7 +758,12 @@ class SignedAgent(unittest.TestCase):
         self.manager.command(self.db,self.hybrid())
         with (patch.object(F.Provider,'count',return_value=1000),
               patch.object(F.Provider,'create_response',side_effect=TimeoutError('lost')) as send):
-            self.run_to_pause()
+            for _ in range(15):
+                self.manager.tick(self.control)
+                if send.called:
+                    break
+        row=self.control.execute('select item,status from field_work').fetchone()
+        self.assertEqual(row['status'],'uncertain')
         self.assertEqual((send.call_count,self.client.calls),(1,0))
         self.assertGreater(runs.batch_budget(self.control,1)['held'],0)
 

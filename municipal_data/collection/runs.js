@@ -453,7 +453,7 @@ function launchPanel(r,s){
  ${codexClass(s.spec.classModel)?'<p><b>'+esc(s.spec.agentReview?'Source Agent '+agentVersion(runsData)+' · Codex · GPT-6.2 Sol':s.spec.classModel==='codex'?'Codex · account default':s.spec.classModel)+' · '+esc(s.spec.classEffort)+'</b><br>'+(s.spec.agentReview?agentAccountNote+' Public originals and extracted text go to OpenAI.':codexNote)+'</p>':''}
  ${api&&count?`<section class="creditCheck">
  <h3>$${(s.spec.budgetCents/100).toFixed(2)} batch limit</h3>
- <small>Minimum to start $${(r.reserve/100).toFixed(2)} · Stop before ${esc(s.spec.grantUntil)}</small>
+ <small>Minimum to start $${(r.reserve/100).toFixed(2)} · ${s.spec.grantUntil?'Stop before '+esc(s.spec.grantUntil)+' (Israel time)':'No batch date cutoff'}</small>
  ${r.reserve>s.spec.budgetCents?'<strong>Over budget. Reduce the selection or raise the limit.</strong>':''}
  ${paidClass(s.spec)?`<p><b>${s.spec.agentReview?'Supervised classification':'Automatic classification'} · ${esc(s.spec.classModel)} · ${esc(s.spec.classEffort)}</b></p>
  <small>Public originals and extracted content go to OpenAI. ${s.spec.codexFallback?fallbackNote:s.spec.fieldReview?'Each request is reserved separately. A budget pause preserves completed checks.':'An incomplete check gets one automatic review within your limit.'}</small>
@@ -466,7 +466,7 @@ function launchPanel(r,s){
  <p>The batch limit caps estimated spending. Each paid step checks the remaining budget and estimated credit. A document may need more than the minimum to start. Update the balance after spending elsewhere.</p></details>
  <p><a target="_blank" rel="noopener noreferrer" href="https://platform.openai.com/settings/organization/billing/credit-grants">Check remaining grant</a> · <a target="_blank" rel="noopener noreferrer" href="https://platform.openai.com/api-keys">Project API keys</a></p>
  <label>${runsData?.credit?.revision?'Estimated API credit before reservations':'Current API credit from OpenAI Billing'} (USD)<input type="number" id="grantBalance" min="${(r.reserve/100).toFixed(2)}" step="0.01" placeholder="Enter your current balance"></label>
- ${runsData?.credit?.revision?'<button class="link" type="button" id="editPreviewCredit">Update balance</button>':runsData?.credit?'<small>Starting saves this balance and cutoff for all API work on this Desk.</small>':''}
+ ${runsData?.credit?.revision?'<button class="link" type="button" id="editPreviewCredit">Update balance</button>':runsData?.credit?'<small>Starting saves this balance for the Desk. The date applies to this batch only.</small>':''}
  <label>Linked organization’s project key<input type="password" id="grantKey" autocomplete="off" placeholder="sk-…" spellcheck="false"></label>
  <details id="keyTools"><summary>Save key for future collections</summary>
  <button type="button" class="secondary" id="saveMacKey">Save in Mac Keychain</button>
@@ -826,7 +826,7 @@ function runForm(d){
    </div>
    <div id="paidSettings" hidden>
    <div class="runGrid"><label>Batch limit (USD)<input id="apiBudget" type="number" min="0.01" step="0.01" max="100000" value="10"></label>
-   <label>Stop before<input type="date" id="grantUntil" required value="${esc(d.credit?.until||'')}"></label></div>
+   <label>Batch cutoff (optional, midnight in Israel)<input type="date" id="grantUntil"></label></div>
    <small id="apiScope">Shared by all municipalities, search and classification.</small>
    </div>
    <button type="reset" class="link" id="resetSettings">Reset settings</button>
@@ -1427,7 +1427,7 @@ function renderCredit(c){
  summary.textContent=!c.revision?'Balance unknown':c.expired?'Credit cutoff reached':
   money(c.remaining)+' estimated left · '+money(c.available)+' available after reservations'
  $('#apiCreditUsage').textContent=(c.revision?money(c.used)+' estimated spend since update':money(c.spent)+' recorded by this Desk')+
-  ' · '+money(c.held)+' reserved or unreported'+(c.revision?' · Updated '+date(c.checked)+' · Stop before '+c.until:'')
+  ' · '+money(c.held)+' reserved or unreported'+(c.revision?' · Updated '+date(c.checked)+(c.until?' · Desk cutoff '+c.until:' · No Desk cutoff'):'')
  $('#editApiCredit').textContent=c.revision?'Update balance':'Set balance'
 }
 function editCredit(){
@@ -1436,10 +1436,12 @@ function editCredit(){
   '<p>Check the organization linked to your project key in '+billingLinks+'. Enter the balance shown there before subtracting any Desk reservations.</p>'+
   '<p>This Desk assumes one API organization. It deducts new reported usage and sets aside pending amounts across all batches. Refresh after purchases or spending elsewhere.</p>'+
   '<div class="runGrid"><label>Current API credit (USD)<input type="number" id="creditAmount" min="0" max="9000000" step="0.01" required></label>'+
-  '<label>Stop before<input type="date" id="creditUntil" required value="'+esc(c.until||$('#grantUntil')?.value||'')+'"></label></div>'+
+  '<label>Desk cutoff (optional, midnight in Israel)<input type="date" id="creditUntil" value="'+esc(c.until||'')+'"></label></div>'+
+  '<button type="button" class="link" id="clearCreditUntil">Remove Desk cutoff</button>'+
   '<p>Updating the estimate leaves individual batch limits and stop dates unchanged. Paused work stays paused.</p>'+
   '<label class="choice"><input id="confirmCredit" type="checkbox" required>I checked the organization, API credit and cutoff.</label>'+
   '<p id="creditError" role="alert"></p><button class="primary" id="saveApiCredit">Save balance</button>')
+ $('#clearCreditUntil').onclick=()=>{$('#creditUntil').value=''}
  $('#saveApiCredit').onclick=async()=>{
   const amount=$('#creditAmount'),until=$('#creditUntil'),button=$('#saveApiCredit'),error=$('#creditError')
   if(!amount.reportValidity()||!until.reportValidity()||!$('#confirmCredit').reportValidity())return
@@ -1455,35 +1457,71 @@ function editCredit(){
     balance.dataset.revision=res.credit.revision
     balance.readOnly=true
     balance.oninput()
-   }else if($('#grantUntil')&&(!c.until||$('#grantUntil').value===c.until))$('#grantUntil').value=res.credit.until
+   }
    await refreshRuns()
   }catch(e){error.textContent=e.message;button.disabled=false}
  }
 }
+const fundingNames={api:'OpenAI API only',apiFirst:'API first, then signed-in Codex',codex:'Signed-in Codex only'}
 function budgetLine(batch,inGroup=false){
  const b=runsData.budgets[batch]
  if(!b)return ''
  return '<div class="liveBudget" data-budget="'+batch+'">'+(inGroup?'':'Batch #'+batch+' · ')+
-  '<strong>'+money(b.left)+' remaining</strong> of $'+(b.limit/100).toFixed(2)+' batch limit'+
+  (b.source?'<strong>'+fundingNames[b.source]+'</strong> · ':'')+
+  (b.limit?money(b.left)+' remaining of $'+(b.limit/100).toFixed(2)+' API limit · '+(b.until?'Stop before '+esc(b.until):'No batch date cutoff'):'')+
   '<small>Recorded usage estimate '+money(b.spent)+' · Reserved or unreported '+money(b.held)+'</small>'+
   (b.documents?'<small>Average API cost '+money(b.spent/b.documents)+' per document · '+fmt(b.documents)+' with reported usage, including work in progress. Includes batch search costs.</small>':'')+
-  (b.editable?'<button class="link" data-control="budget" data-batch="'+batch+'">Edit batch budget</button>':'')+'</div>'
+  (b.editable&&b.source===undefined?'<small>Restart the Desk to edit funding and cutoff settings.</small>':b.editable?'<button class="link" data-control="budget" data-batch="'+batch+'">Edit budget &amp; funding</button>':'')+'</div>'
 }
 function editBudget(batch){
- const b=runsData.budgets[batch]
- openDialog('Batch #'+batch,'<h2>Change collection budget</h2><p>Applies to every municipality in this batch. The separate OpenAI key limit stays unchanged.</p>'+
-  '<p>Estimated spend '+money(b.spent)+' · Reserved '+money(b.held)+'</p>'+
-  '<label>New batch limit (USD) <input id="newBudget" type="number" required step="0.01" min="0.01" max="100000" value="'+(b.limit/100).toFixed(2)+'"></label>'+
-  '<p>Calls already sent can still incur charges. If the next call cannot fit, that run pauses. Raising the limit leaves paused runs on hold.</p>'+
-  '<p id="budgetError" role="alert"></p><button class="primary" id="applyBudget">Save batch limit</button>')
+ const b=runsData.budgets[batch],credit=runsData.credit
+ openDialog('Batch #'+batch,`<h2>Budget and funding</h2>
+ <p>Applies to every municipality in this batch. Paused work stays paused.</p>
+ ${b.source?`<label>Classification credit source<select id="batchFunding">${Object.entries(fundingNames).map(([k,v])=>'<option value="'+k+'" '+(b.source===k?'selected':'')+'>'+v+'</option>').join('')}</select></label>
+ <small>Applies to new documents. Started documents keep their provider and any authorized fallback. Search and paid OCR keep their own settings.</small>`:''}
+ <p>API spend ${money(b.spent)} · Reserved ${money(b.held)}</p>
+ <div class="runGrid"><label>API limit (USD)<input id="newBudget" type="number" step="0.01" max="100000" value="${(b.limit/100).toFixed(2)}" required></label>
+ <label>Batch cutoff (optional)<input id="batchUntil" type="date" value="${esc(b.until||'')}"></label></div>
+ <button type="button" class="link" id="clearBatchUntil">Remove date cutoff</button>
+ <p>API requests stop at midnight in Israel as the selected date begins. Leave blank to use the spending limit alone. Requests already sent may still incur charges.</p>
+ ${credit?.until?'<p>Separate Desk cutoff '+esc(credit.until)+'. Use Update balance to change it for all batches.</p>':''}
+ <div id="switchAPI" hidden><label>${keyRef()?'Saved API key selected · Optional override':'Project API key'}<input type="password" id="switchKey" autocomplete="off"></label>
+ <small id="switchBalance"></small></div>
+ <label class="choice" id="switchConsent" hidden><input type="checkbox" id="confirmFunding"><span></span></label>
+ <p id="budgetError" role="alert"></p><button class="primary" id="applyBudget">Save settings</button>`)
+ const source=()=>$('#batchFunding')?.value||'', field=$('#newBudget'),until=$('#batchUntil')
+ function update(){
+  const changed=source()!==b.source,paid=changed&&source()!=='codex'
+  field.min=source()==='codex'&&!b.limit?'0':'0.01'
+  $('#switchAPI').hidden=!paid
+  $('#switchBalance').textContent=credit?.available>=1e7?'Estimated available '+money(credit.available):'Use Update balance to confirm available API credit first.'
+  $('#switchConsent').hidden=!changed
+  $('#confirmFunding').checked=false
+  $('#switchConsent span').textContent='I authorize sending public originals for classification using '+fundingNames[source()]+'.'
+ }
+ if(b.source)$('#batchFunding').onchange=update
+ update()
+ $('#clearBatchUntil').onclick=()=>{until.value=''}
  $('#applyBudget').onclick=async()=>{
-  const field=$('#newBudget'),error=$('#budgetError')
-  if(!field.reportValidity())return
+  const error=$('#budgetError'),button=$('#applyBudget')
+  if(!field.reportValidity()||!until.reportValidity())return
+  const args={action:'budget',batch,previous:b.limit,cents:Math.round(field.valueAsNumber*100),
+    grantUntil:until.value,previousUntil:b.until,source:source(),previousSource:b.source}
   try{
-   await postRun({action:'budget',batch,previous:b.limit,cents:Math.round(field.valueAsNumber*100)})
+   if(source()!==b.source){
+    if(!$('#confirmFunding').checked)throw Error('Confirm the new classification source.')
+    Object.assign(args,{shareOriginals:true,allowCodex:source()!=='api'})
+    if(source()!=='codex'){
+     if(!credit?.revision||credit.available<1e7)throw Error('Update the Desk balance before switching to API.')
+     Object.assign(args,{allowAPI:true,availableCents:Math.floor(credit.available/1e7),creditRevision:credit.revision,
+      tabRef:keyRef()||'',apiKey:$('#switchKey').value.trim()})
+    }
+   }
+   button.disabled=true
+   await postRun(args)
    drawer.close()
    await refreshRuns()
-  }catch(e){error.textContent=e.message}
+  }catch(e){error.textContent=e.message;button.disabled=false}
  }
 }
 // Use the publisher's filename as a display hint only. Keep the recorded title intact.
@@ -2035,7 +2073,7 @@ function confirmContinue(body){
   (unaffected.length?'<p>Separate saved-file work stays unchanged for '+esc(unaffected.map(j=>j.city).join(', '))+'.</p>':'')+
   (spec.history?'<p>'+esc(sourceLabel(jobs[0]))+' keeps its current status.</p>':'')+
   (blocked.length?'<details><summary>'+blocked.length+' will stay paused</summary>'+blocked.map(j=>'<p>'+esc(j.city)+' · '+esc(j.resumeBlocked)+'</p>').join('')+'</details>':'')+
-  (budget?'<p><b>'+money(budget.left)+' remaining</b> of the $'+(budget.limit/100).toFixed(2)+' batch limit</p>':'')+
+  (budget?.limit?'<p><b>'+money(budget.left)+' remaining</b> of the $'+(budget.limit/100).toFixed(2)+' batch limit</p>':'')+
   (spec.scanOcr?'<p>'+scanSummary(spec)+'</p>':'')+
   (pinned.length&&!target?'<p>Already started · '+esc(pinned.join(', '))+'<br>These files finish with their original settings to preserve saved checks.</p>':'')+
   (Object.keys(fields).length?'<details id="resumeModels" class="resumePlan"><summary>Change models &amp; reasoning</summary>'+
@@ -2554,7 +2592,7 @@ function reprocess(jobs,origin,defaults={}){
  <button type="button" class="link" id="finishAccess">Load Codex models</button>
  <label class="choice"><input type="checkbox" id="finishEconomy" checked> Economy · Reserve one section at a time</label>
  <div class="runGrid"><label>New batch limit (USD)<input type="number" id="finishBudget" required min="0.01" step="0.01" max="100000"></label>
- <label>Stop before<input type="date" id="finishUntil" required></label></div></details>
+ <label>Batch cutoff (optional, midnight in Israel)<input type="date" id="finishUntil"></label></div></details>
  <label class="choice"><input type="checkbox" id="finishHold" ${hold?'checked':''}> Review before database import</label>
  <button type="submit" class="secondary" id="finishRefresh">Refresh free preview</button></fieldset>
  </form><div id="finishPayment"></div></div>`

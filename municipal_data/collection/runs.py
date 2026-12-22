@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS runs(
  created REAL,updated REAL,due REAL,pass INTEGER DEFAULT 1,plan TEXT,message TEXT);
 CREATE UNIQUE INDEX IF NOT EXISTS one_active ON runs(city)
  WHERE status IN ('queued','running','waiting','pausing','stopping');
+CREATE TABLE IF NOT EXISTS classification_routes(
+ run INTEGER,item INTEGER,model TEXT,fallback INTEGER,PRIMARY KEY(run,item));
 CREATE TABLE IF NOT EXISTS batches(run INTEGER PRIMARY KEY,batch INTEGER);
 CREATE INDEX IF NOT EXISTS batch_group ON batches(batch);
 CREATE TABLE IF NOT EXISTS api_usage(run INTEGER PRIMARY KEY,input_tokens INTEGER,output_tokens INTEGER);
@@ -230,7 +232,7 @@ def class_usage(db,*,batch=None,run=None):
            LEFT JOIN batches b ON b.run=j.run WHERE """+where,params).fetchone()
     return spent+f[0],held+f[1],inputs+f[2],outputs+f[3]
 
-def batch_budget(db,batch):
+def batch_budget(db,batch,*,editing=False):
     """Account for all members, even outside the history page. Use integer nanodollars."""
     # A desk-wide read includes manual reviews and scans, and hidden/paused runs.
     all_runs=batch is None
@@ -246,9 +248,9 @@ def batch_budget(db,batch):
         ("json_extract(r.spec,'$.provider')='responses'" if all_runs else "b.batch=?"),
         () if all_runs else (batch,)):
         spec=json.loads(r['spec'])
-        if spec.get('provider')!='responses' and not class_reserve(spec):
+        if spec.get('provider')!='responses' and not class_reserve(spec) and not (spec.get('agentReview') and (editing or spec.get('budgetCents'))):
             return None
-        limit=spec.get('budgetCents')
+        limit=spec.get('budgetCents',0)
         editable |= r['status'] in ('queued','running','waiting','paused','pausing')
         if spec.get('provider')!='responses':
             continue
@@ -263,7 +265,7 @@ def batch_budget(db,batch):
                 held+=reserve*10_000_000
     if not all_runs and limit is None:
         return None
-    if all_runs or class_reserve(spec):
+    if all_runs or class_reserve(spec) or spec.get('agentReview'):
         cost,inflight,_,_=class_usage(db,batch=batch)
         held+=inflight
         spent+=cost
@@ -274,7 +276,7 @@ def batch_budget(db,batch):
     held+=scan[1]
     if all_runs:
         return dict(spent=spent,held=held)
-    return dict(limit=limit,spent=spent,held=held,left=max(0,limit*10_000_000-spent-held),editable=editable)
+    return dict(limit=limit,until=spec.get('grantUntil',''),source=source_choice(spec),spent=spent,held=held,left=max(0,limit*10_000_000-spent-held),editable=editable)
 
 
 def api_credit(db):
@@ -283,12 +285,12 @@ def api_credit(db):
     totals=batch_budget(db,None)
     if not settings:
         return dict(revision=0,**totals)
-    until=date.fromordinal(settings['credit-until'])
-    expired=until<=datetime.now(ZoneInfo('Asia/Jerusalem')).date()
+    until=date.fromordinal(settings['credit-until']) if settings['credit-until'] else None
+    expired=until is not None and until<=datetime.now(ZoneInfo('Asia/Jerusalem')).date()
     used=max(0,totals['spent']-settings['credit-spent'])
     remaining=max(0,settings['credit-cents']*10_000_000-used)
     return dict(revision=settings['credit-revision'],checked=settings['credit-at'],
-                cents=settings['credit-cents'],until=until.isoformat(),expired=expired,
+                cents=settings['credit-cents'],until=until.isoformat() if until else '',expired=expired,
                 used=used,remaining=remaining,available=0 if expired else max(0,remaining-totals['held']),**totals)
 
 
@@ -302,7 +304,7 @@ def confirm_credit(db,body,until):
     L.require(type(body.get('creditRevision')) is int and body['creditRevision']==previous['revision'],
               'The API balance changed. Refresh and check the new estimate.')
     api_plan.check_expiry(until)
-    settings={'credit-cents':cents,'credit-until':date.fromisoformat(until).toordinal(),
+    settings={'credit-cents':cents,'credit-until':date.fromisoformat(until).toordinal() if until else 0,
               'credit-at':int(time.time()),'credit-spent':previous['spent'],
               'credit-revision':previous['revision']+1}
     db.executemany('INSERT OR REPLACE INTO desk_settings VALUES(?,?)',settings.items())
@@ -335,20 +337,62 @@ def priced_documents(db,batch):
         ) JOIN batches USING(run) WHERE batch=?""",(batch,)).fetchone()[0]
 
 
+def source_choice(spec):
+    if not spec.get('agentReview'):
+        return ''
+    if codex_review.agent(spec['classModel']):
+        return 'codex'
+    return 'apiFirst' if spec.get('codexFallback') else 'api'
+
+
 def adjust_budget(db,body):
     if not db.in_transaction:
         db.execute('BEGIN IMMEDIATE')
     batch,amount=body.get('batch'),body.get('cents')
-    L.require(type(batch) is int and type(amount) is int and 1<=amount<=10000000,'Enter a valid batch limit.')
-    current=batch_budget(db,batch)
+    L.require(type(batch) is int and type(amount) is int and 0<=amount<=10000000,'Enter a valid batch limit.')
+    current=batch_budget(db,batch,editing=True)
     L.require(current and current['editable'],'No editable API batch found.')
     L.require(body.get('previous')==current['limit'],'Budget changed. Refresh before editing.')
     L.require(amount*10_000_000>=current['spent']+current['held'],'Limit below spent or reserved amount.')
-    db.execute("""UPDATE runs SET spec=json_set(spec,'$.budgetCents',?)
-                 WHERE id IN (SELECT run FROM batches WHERE batch=?)""",(amount,batch))
+    until=body.get('grantUntil',current['until'])
+    choice=body.get('source',current['source'])
+    L.require(amount or (choice=='codex' and not current['limit']),'Enter a positive API limit.')
+    if 'grantUntil' in body or 'source' in body:
+        L.require(body.get('previousUntil')==current['until'] and body.get('previousSource')==current['source'],
+                  'Settings changed. Refresh before editing.')
+    if until!=current['until']:
+        api_plan.check_expiry(until)
+    changed=choice!=current['source']
+    if changed:
+        L.require(current['source'] and choice in ('api','apiFirst','codex') and body.get('shareOriginals') is True,
+                  'Confirm the classification source.')
+        if choice!='api':
+            codex_review.resolve(scope.AGENT_CODEX_MODEL,'low',body.get('allowCodex'))
+        if choice!='codex':
+            api_plan.check_expiry(until)
+            api_plan.authorize(body,1)
+            check_balance(db,body,until,1)
+    ids=[]
+    for ident,raw in db.execute('SELECT id,spec FROM runs JOIN batches ON run=id WHERE batch=?',(batch,)).fetchall():
+        spec=json.loads(raw)
+        L.require(source_choice(spec)==current['source'] and spec.get('grantUntil','')==current['until'],
+                  'Batch settings differ. Refresh before editing.')
+        if changed:
+            # Keep the original contract for interrupted and recoverable files.
+            db.execute("""INSERT OR IGNORE INTO classification_routes
+                SELECT run,item,?,? FROM field_work WHERE run=?""",
+                (spec['classModel'],int(spec.get('codexFallback',False)),ident))
+            spec.update(classModel=scope.AGENT_CODEX_MODEL if choice=='codex' else 'gpt-6.2-sol',
+                        codexFallback=choice=='apiFirst')
+            if choice!='codex' and db.execute("SELECT 1 FROM runs WHERE id=? AND status IN ('running','queued','waiting','paused','pausing')",(ident,)).fetchone():
+                ids.append(ident)
+        spec.update(budgetCents=amount,grantUntil=until)
+        db.execute('UPDATE runs SET spec=? WHERE id=?',(L.encode(spec),ident))
     db.execute("""INSERT INTO transcript(run,at,event,body)
         SELECT run,?,'Batch limit changed',? FROM batches WHERE batch=?""",
-        (time.time(),L.encode(dict(previousCents=current['limit'],budgetCents=amount)),batch))
+        (time.time(),L.encode(dict(previousCents=current['limit'],budgetCents=amount,previousUntil=current['until'],grantUntil=until,
+                                  previousSource=current['source'],source=choice)),batch))
+    return ids
 
 def start_reserve(spec,count=1):
     # One-off reclassification is quoted as a fixed job. Collections reserve as they go.
@@ -364,7 +408,7 @@ def check_balance(db,body,until,minimum):
     L.require(type(revision) is int and revision==balance['revision'],
               'API balance changed. Reopen the preview before starting.')
     if not revision:
-        confirm_credit(db,dict(body,creditRevision=0),until)
+        confirm_credit(db,dict(body,creditRevision=0),'')
         balance=api_credit(db)
     L.require(not balance['expired'] and balance['available']>=minimum*10_000_000,CREDIT_PAUSE)
 
@@ -441,7 +485,7 @@ def resume_check(db,ident,spec,plan,*,legacy_auth=False):
                     recovered=combined_plan(plan,receipt)
             if not recovered:
                 return 'Planning was interrupted. Review usage and use settings to authorize a new run.',None
-    if needs_key(spec,recovered or plan):
+    if needs_key(spec,recovered or plan) or pinned_api(db,ident):
         try:
             api_plan.check_expiry(spec['grantUntil'])
         except ValueError as exc:
@@ -828,19 +872,19 @@ def activity(db,city='',ident=0):
                                                    (interrupted['id'],)).fetchone())
         job['budgetDeferred']=db.execute("SELECT count(*) FROM steps WHERE run=? AND status IN ('deferred','budget_retry')",
                                          (r['id'],)).fetchone()[0]
-        job['needsKey']=not issue and needs_key(job['spec'],recovered or job['plan'])
+        job['needsKey']=not issue and (needs_key(job['spec'],recovered or job['plan']) or pinned_api(db,r['id']))
         plan=job['plan'] or {}
         job['estimate']=sum(p.get('estimated_usd',0) for p in (plan,plan.get('followup',{})))
-        if job['spec'].get('agentReview') and codex_review.agent(job['spec']['classModel']):
-            job['agentTokens']=dict(db.execute("""SELECT sum(inputs) inputs,sum(outputs) outputs
-                FROM field_work WHERE run=?""",(job['id'],)).fetchone())
-        elif codex_review.agent(job['spec'].get('classModel')):
+        if not job['spec'].get('agentReview') and codex_review.agent(job['spec'].get('classModel')):
             job['agentTokens']=dict(db.execute("""SELECT sum(c.inputs) inputs,sum(c.outputs) outputs,
                 count(c.step)-count(c.inputs) pending FROM verification_jobs j
                 JOIN verification_calls c ON c.job=j.id WHERE j.run=?""",(job['id'],)).fetchone())
-        charges=class_usage(db,run=job['id']) if class_reserve(job['spec']) else (0,0,0,0)
+        charges=class_usage(db,run=job['id']) if job['spec'].get('agentReview') or class_reserve(job['spec']) else (0,0,0,0)
         job['charges']=run_costs.breakdown(db,job['id'],job['spec'],plan,charges)
-        if class_reserve(job['spec']):
+        if job['spec'].get('agentReview') and codex_review.agent(job['spec']['classModel']):
+            total=job['charges']['total']
+            job['agentTokens']=dict(inputs=total.get('inputs',0),outputs=total.get('outputs',0))
+        if class_reserve(job['spec']) or job['spec'].get('agentReview'):
             cost,_,i,o=charges
             if codex_review.agent(job['spec'].get('classModel')):
                 i=o=0  # Signed-in classification is accounted for separately.
@@ -851,9 +895,9 @@ def activity(db,city='',ident=0):
             job['estimate']+=cost/1e9
             job['input_tokens']=(job['input_tokens'] or 0)+i
             job['output_tokens']=(job['output_tokens'] or 0)+o
-        if job['batch'] and (job['spec'].get('provider')=='responses' or class_reserve(job['spec'])):
+        if job['batch'] and (job['spec'].get('agentReview') or job['spec'].get('provider')=='responses' or class_reserve(job['spec'])):
             if job['batch'] not in budgets:
-                budget=batch_budget(db,job['batch'])
+                budget=batch_budget(db,job['batch'],editing=True)
                 if budget:
                     budget['documents']=priced_documents(db,job['batch'])
                 budgets[job['batch']]=budget
@@ -1019,6 +1063,11 @@ def drained(db,ledger,job):
                 return 'waiting','Publisher retry pending.',max(time.time()+60,min(due,source['due']))
     errors=db.execute("SELECT count(*) FROM steps WHERE run=? AND status='error'",(job['id'],)).fetchone()[0]
     return 'finished','Available work exhausted.'+(' Inspect recorded errors and Issues.' if errors else ''),0
+
+def pinned_api(db,ident):
+    return db.execute("""SELECT 1 FROM classification_routes r JOIN field_work f USING(run,item)
+        WHERE r.run=? AND f.status='active' AND r.model='gpt-6.2-sol'""",(ident,)).fetchone() is not None
+
 
 def needs_key(s,plan):
     return bool(class_reserve(s)) or s.get('provider')=='responses' and (not plan or bool(s.get('investigator') and 'followup' not in plan))
@@ -1478,7 +1527,7 @@ class Manager:
                     db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(recovered),ident))
                     db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',
                                (ident,time.time(),'Plan restored','Reused completed API response. No repeat call.'))
-                if needs_key(spec,recovered or plan) and ident not in self.keys:
+                if (needs_key(spec,recovered or plan) or pinned_api(db,ident)) and ident not in self.keys:
                     L.require(body.get('apiKey'),'The temporary API key was cleared. Confirm API access to resume.')
                     if not class_reserve(spec):
                         pending+=api_plan.allowance(spec)
@@ -1747,7 +1796,11 @@ class Manager:
                 confirm_credit(db,body,body.get('grantUntil'))
                 result['credit']=api_credit(db)
             elif action=='budget':
-                adjust_budget(db,body)
+                renewed=adjust_budget(db,body)
+                for ident, in db.execute('SELECT run FROM batches WHERE batch=?',(body['batch'],)):
+                    self.deferred.pop(ident,None)
+                for ident in renewed:
+                    self.keys[ident]=body['apiKey']
             elif action=='increaseLimit':
                 increase_limit(db,body)
             elif action=='pauseAll':
@@ -1878,6 +1931,8 @@ class Manager:
         cancel=self.cancels[ident]
         token = L.cancelled.set(cancel)
         run_token = L.run_id.set(job['id'])
+        cutoff_token=api_plan.live_cutoff.set(lambda: db.execute(
+            "SELECT json_extract(spec,'$.grantUntil') FROM runs WHERE id=?",(ident,)).fetchone()[0])
         status,reason,due = 'failed','Unexpected interruption',0
         try:
             with closing(L.ledger()) as ledger:
@@ -1899,6 +1954,7 @@ class Manager:
             reason = str(exc)[:400] or 'Operation failed'
         finally:
             L.cancelled.reset(token)
+            api_plan.live_cutoff.reset(cutoff_token)
             L.run_id.reset(run_token)
             with self.lock, db:
                 current = db.execute('SELECT status FROM runs WHERE id=?',(job['id'],)).fetchone()[0]
@@ -2242,6 +2298,17 @@ class Manager:
                     return 'queued',reason,0
             with self.lock,db:
                 L.running()
+                if lane=='classify' and s.get('agentReview'):
+                    # Read under the same lock as claim, including edits during discovery.
+                    live=json.loads(db.execute('SELECT spec FROM runs WHERE id=?',(job['id'],)).fetchone()[0])
+                    pinned=db.execute('SELECT model,fallback FROM classification_routes WHERE run=? AND item=?',
+                                      (job['id'],ref)).fetchone()
+                    if pinned:
+                        live.update(classModel=pinned[0],codexFallback=bool(pinned[1]))
+                    if class_reserve(live) and job['id'] not in self.keys:
+                        return 'paused','Saved classification needs API access. Confirm the key before continuing.',0
+                    s=live
+                    job=dict(job,spec=s)
                 slot=self.slot_for(lane,s,row)
                 wait=self.waiting_for(db,slot)
                 if wait:
