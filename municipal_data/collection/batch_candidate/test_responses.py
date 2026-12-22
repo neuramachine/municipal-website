@@ -66,6 +66,22 @@ class Individual(TestCase):
         W.plan(self.db,W.models(),mode)
         W.authorize(self.db,budget)
 
+    def test_short_write_ceiling_covers_a_full_miss_and_checks_individual_overrides(self):
+        point={'mode':'explicit'}
+        body=dict(prompt_cache_options=dict(mode='explicit',ttl='30m'),
+                  input=[dict(content=[dict(prompt_cache_breakpoint=point)])])
+        self.assertTrue(pricing.explicit_short_write(body))
+        self.assertFalse(pricing.explicit_short_write({}))
+        self.assertFalse(pricing.explicit_short_write(dict(body,prompt_cache_options=dict(mode='explicit',ttl='12h'))))
+        point['ttl']='12h'
+        self.assertFalse(pricing.explicit_short_write(body))
+        for n in (1000,272000,272001):
+            for mode in ('standard','8h'):
+                cap=pricing.reserve('gpt-6.2-sol',n,8192,mode,short_write=True)
+                self.assertEqual(cap,pricing.cost('gpt-6.2-sol',n,8192,write30=n,mode=mode))
+                self.assertGreater(cap,pricing.cost('gpt-6.2-sol',n,8192,mode=mode))
+                self.assertLess(cap,pricing.reserve('gpt-6.2-sol',n,8192,mode))
+
     def test_tariffs_and_no_fallback(self):
         for mode,rate in [('batch',1),('8h',1.2),('standard',2)]:
             self.assertEqual(pricing.cost('gpt-6.2-sol',12000,10,4000,3000,4000,mode=mode),15000000*rate)

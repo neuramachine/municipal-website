@@ -53,6 +53,9 @@ def accept(db,job,reply,verify,expected=None):
               and (result.get('background_options') or {}).get('completion_window') in (
                   (None,'8h') if detail['mode']=='8h' else (None,'soonest')),
               'Unexpected response billing mode')
+    if detail.get('completion_window') and status not in ('queued','in_progress'):
+        L.require((result.get('background_options') or {}).get('completion_window')==detail['completion_window'],
+                  'Unconfirmed discounted completion window. Preserve the reservation.')
     if status in ('queued','in_progress'):
         idle=max(0,now-detail['progress_at'])
         with db:
@@ -96,11 +99,18 @@ def send(db,api,rid,body,verify):
         recovery.fresh_count(db,api,rid,body)
         L.running()
     row=db.execute('SELECT * FROM requests WHERE id=?',(rid,)).fetchone()
-    verify(S.packet(db,row['doc']))
+    packet=S.packet(db,row['doc'])
+    verify(packet)
     mode=S.setting(db,'mode')
     job='individual_'+E.digest([S.setting(db,'pilot'),rid,row['retries'],mode])[:40]
     detail=dict(mode=mode,submitted_at=int(time.time()),timeout_s=S.setting(db,'stall_minutes')*60,
                 rendered_sha256=E.digest(body))
+    if mode in ('standard','8h') and S.agent_source.ordered(packet):
+        from . import pricing
+        if mode=='8h':
+            detail['completion_window']=mode
+        if pricing.explicit_short_write(body):
+            detail['cache_write_ttl']='30m'
     L.running()
     with db:
         L.require(not S.setting(db,'paused') and row['counted'],'Paused or uncounted')

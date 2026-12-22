@@ -119,7 +119,7 @@ def date_observations(s, answer, seen):
         try:
             # An explicitly undated signature stays in the audit, never in the
             # set of observations that can corroborate a date or century.
-            if s.p['agent_policy'] in source.CACHED_POLICIES:
+            if s.p['agent_policy'] in source.CACHE_TRIALS:
                 L.require(obs['printed'].strip(), 'No date printed')
             if s.p['agent_policy'] in source.DATE_POLICIES and obs['function']=='register':
                 register = s.p.get('register_date',{})
@@ -135,7 +135,7 @@ def date_observations(s, answer, seen):
             texts = [v['text'] for k,v in evidence.items() if k.startswith('t')]
             if s.p['agent_policy'] in source.DATE_POLICIES:
                 token = obs['printed'].strip()
-                if (s.p['agent_policy']==source.V464 and obs['function']=='signature'
+                if (s.p['agent_policy'] in source.DIRECT_DATE_POLICIES and obs['function']=='signature'
                         and obs['printed']=='' and not obs['normalized'] and not obs['century']
                         and obs['weekday']=='none' and obs['reason'].strip()):
                     observations.append(dict(obs,refs=refs,undated=True))
@@ -199,7 +199,7 @@ def agent_date(row, refs, observations, *, direct=False):
 def validate_date(row, refs, legacy=False, *, extended=False, policy=None):
     observations = [v for v in row.get('observations', []) if not v.get('error') and not v.get('undated')]
     if policy in source.DATE_POLICIES:
-        return agent_date(row, refs, observations, direct=policy==source.V464)
+        return agent_date(row, refs, observations, direct=policy in source.DIRECT_DATE_POLICIES)
     return check_date(row['value'], refs, row['printed'], legacy=legacy, observations=observations, extended=extended)
 
 
@@ -234,7 +234,7 @@ def validate(s, row, seen, *, judging):
             basis, stamp = C.date_parts(v)
             if s.p.get('register_date') and any(
                     o['century'] and not o.get('error') and o['function']==basis and o.get('normalized')==stamp
-                    and o['printed']==row['printed'] and (s.p['agent_policy']!=source.V464
+                    and o['printed']==row['printed'] and (s.p['agent_policy'] not in source.DIRECT_DATE_POLICIES
                     or stamp and not explicit_year(o,stamp[:4])) for o in row['observations']):
                 refs['register_date']=s.p['register_date']
         elif (s.p['agent_policy'] in source.REGISTER_POLICIES and s.p.get('register_date')
@@ -255,6 +255,29 @@ def reading(s, answer, seen, questions=None):
     judging = questions is not None
     legacy = s.p['agent_policy'] == source.LEGACY
     rows, rejected, invalid = {}, [], set()
+    attachment = None
+    attachment_rows = [row for row in answer['findings'] if row['field']=='attachment']
+    if s.p['agent_policy']==source.V5 and attachment_rows and not judging:
+        link = attachment_rows[0]
+        available = {row['parent'] for row in s.p.get('meeting_candidates',())}
+        try:
+            L.require(len(attachment_rows)==1 and link['reason'].strip()
+                      and not any(e.get('submitted',{}).get('field')=='attachment'
+                                  for e in answer.get('_rejected',[]) if isinstance(e.get('submitted'),dict)),
+                      'Unverified meeting reference')
+            refs = s.select(link['refs'],seen)
+            evidence = s.evidence(refs,seen)
+            if link['status']=='absent':
+                # A reader can cite the missing annex on a different line from the retention decision.
+                rejected.append(dict(key='attachment',reason='Reported missing annex',
+                                     submitted=link,absence_evidence=evidence))
+            else:
+                L.require(link['status']=='supported' and
+                          (link['value'] in available or 'meeting/'+link['value'] in seen),
+                          'Unverified meeting reference')
+                attachment = dict(link,refs=refs,evidence=evidence)
+        except ValueError as exc:
+            rejected.append(dict(key='attachment',reason=str(exc),submitted=link))
 
     def assigned(row):
         # subject_checks names a question as topic/<id>, subjects names it as <id>.
@@ -268,10 +291,15 @@ def reading(s, answer, seen, questions=None):
 
     for issue in answer.get('_rejected', []):
         if issue['path'].startswith('findings['):
+            if s.p['agent_policy']==source.V5 and issue['submitted'].get('field')=='attachment':
+                rejected.append(dict(issue,key='attachment'))
+                continue
             name = key(assigned(issue['submitted']))
             invalid.add(name)
             rejected.append(dict(issue, key=name))
     for row in answer['findings']:
+        if s.p['agent_policy']==source.V5 and row['field']=='attachment':
+            continue
         row = assigned(row)
         name = key(row)
         try:
@@ -294,6 +322,10 @@ def reading(s, answer, seen, questions=None):
                 row = dict(row, value='retain', context_only=True)
             if name=='date' and s.p['agent_policy'] in source.ARCHIVE_POLICIES:
                 row = dict(row, observations=date_observations(s, answer, seen))
+                if s.p['agent_policy']==source.V5:
+                    errors = [e['reason'] for e in answer.get('_rejected', [])
+                              if e['path'].startswith('date_observations[')]
+                    L.require(not errors, 'Recheck date observations only: ' + ', '.join(errors))
             refs = validate(s, row, seen, judging=judging)
             rows[name] = dict(row, evidence=refs)
         except ValueError as exc:
@@ -318,6 +350,7 @@ def reading(s, answer, seen, questions=None):
             except ValueError as exc:
                 v['selection_error'] = str(exc)
     return dict(rows=rows, rejected=rejected, missing=missing, seen=sorted(seen),
+                **(dict(attachment=attachment) if attachment else {}),
                 coverage=[] if judging else s.missing(seen), notes=answer['notes'],
                 invalid_output=answer.get('_rejected', []), searchable=searchable)
 
@@ -368,6 +401,11 @@ def combine(previous, current, targets):
     replaced = retry & {v['ref'] for v in updates}
     retained = [dict(v, closed=True) if v['ref'] in retry else v for v in previous['searchable']
                 if v['ref'] not in replaced or not v.get('selection_error')]
+    if previous.get('attachment'):
+        if current.get('attachment', previous['attachment']) != previous['attachment'] or 'attachment' in rejected:
+            current.pop('attachment', None)
+        else:
+            current['attachment'] = previous['attachment']
     return dict(current, rows=rows, rejected=list(rejected.values()),
                 missing=sorted(missing - rows.keys()),
                 notes=previous['notes'] + current['notes'],
@@ -499,8 +537,11 @@ def finish(s, reads, pending, trace, *, reassess=False):
         claims.update(provenance(p))
         for k, c in claims.items():
             audit[k] = dict(result='authenticated', final=c['value'], reason=c['reason'])
+    optional = []
     for stage in C.READS:
         reading_ = reads[stage]
+        if reading_.get('restriction'):
+            issues.append(stage + ' requested a hold for a cited use restriction')
         if reading_.get('stopped'):
             issues.append(stage + ' ' + reading_['stopped'])
         if reading_['coverage']:
@@ -518,6 +559,15 @@ def finish(s, reads, pending, trace, *, reassess=False):
                 if (failure.get('essential') or row.get('essential') is not False) and (row['value'] in C.VOCAB or
                                                  not legacy and not row['value'].startswith('new.')):
                     issues.append('Invalid essential evidence ' + failure['key'])
+            elif p['agent_policy'] == source.V5 and row['field'] == 'attachment':
+                decision = reading_['rows'].get('decision', {})
+                limited = decision.get('context_only') and failure.get('absence_evidence')
+                if limited:
+                    optional.append('Missing annex · context only · ' + stage)
+                elif row.get('essential') is False:
+                    optional.append('Withheld meeting link · ' + stage)
+                else:
+                    issues.append('Unverified essential attachment · ' + stage)
             elif row['field'] not in REQUIRED:
                 issues.append('Unknown unscoped finding ' + row['field'])
     for name in sorted(names):
@@ -570,7 +620,7 @@ def finish(s, reads, pending, trace, *, reassess=False):
             day = ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday')[date.fromisoformat(stamp).weekday()]
             conflict |= any(obs['function']==basis and obs['weekday'] not in ('none',day)
                             for row in dates for obs in row['observations']
-                            if not (p['agent_policy']==source.V464 and obs['century']
+                            if not (p['agent_policy'] in source.DIRECT_DATE_POLICIES and obs['century']
                                     and obs.get('normalized')!=stamp and not obs.get('error')))
         if conflict:
             claims.pop('date')
@@ -610,7 +660,7 @@ def finish(s, reads, pending, trace, *, reassess=False):
     proof = transcription(s, reads)
     classification = 'held' if issues else 'verified'
     state = 'held' if issues else 'pending_approval'
-    optional = ['Withheld subject ' + t for t in sorted(withheld)]
+    optional.extend('Withheld subject ' + t for t in sorted(withheld))
     gates = dict(original=dict(state='available', sha=b['sha']),
                  attribution=dict(state='supported' if all(k in claims for k in
                       ('municipality', 'publisher', 'issuer', 'relationship')) else 'needs_review'),

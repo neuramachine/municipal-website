@@ -7,7 +7,7 @@ import process
 import reader
 import review
 import review_model as model
-import review_source
+import large_pdf
 
 WIDTH=12
 SECTION_SCOPE="""
@@ -109,7 +109,7 @@ def run(db,control,job,ask):
         pages=list(range(1+index*WIDTH,min(total,(index+1)*WIDTH)+1))
         numbers=([1]+pages if index else pages)
         doc=dict(extension=extension,sections={})
-        original=review_source.prepare(item,doc,total,numbers)
+        original=large_pdf.prepare(item,doc,total,numbers)
         packet=dict(id=item['id'],step='independent',sha256=item['sha'])
         body=model.request_body(packet,item['city'],doc,original,job['model'],job['effort'])
         if count>1:

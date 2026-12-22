@@ -1,5 +1,8 @@
 """Bind public publisher evidence to the exact bytes being classified."""
 from html.parser import HTMLParser
+from collections import Counter
+from functools import lru_cache
+from xml.etree.ElementTree import ParseError
 import json
 from pathlib import Path
 from urllib.parse import urldefrag, urljoin, urlsplit
@@ -16,6 +19,16 @@ class Anchor(HTMLParser):
 
 def public_url(url):
     return urlsplit(url)._replace(query='',fragment='').geturl()
+
+
+@lru_cache(maxsize=2)
+def _register_files(raw, kind, url, final_url, field):
+    """Replay the same public register parser once per exact captured body."""
+    import intake
+    row = dict(kind=kind, url=url, proof=L.encode(dict(field=field)))
+    return Counter((urldefrag(target).url, L.encode(pointer))
+                   for route,target,_,pointer in intake.entries(raw,row,final_url,())
+                   if route=='file')
 
 
 def publisher(db,item,*,resolve_base=False):
@@ -60,6 +73,26 @@ def publisher(db,item,*,resolve_base=False):
                 path=Path(r['path']).resolve()
                 if not path.is_relative_to(L.DATA) or not path.is_file() or L.digest(path)!=r['sha256']:
                     return None
+                if parent['kind'] in ('sitemap','table','json'):
+                    # A structured register has no HTML start tag. Authenticate its
+                    # exact URL and field/row pointer, including relative targets.
+                    if (source['kind']!='file' or not isinstance(p,dict)
+                            or not L.allowed(item['url'],[host])
+                            or not all(L.allowed(h['target'],[host]) for h in r.get('redirects',()))):
+                        return None
+                    raw=path.read_bytes()
+                    if L.sha(raw)!=r['sha256']:
+                        return None
+                    if parent['kind']=='table' and (not r.get('request_sha256')
+                            or r['request_sha256']!=json.loads(parent['proof'])['request_sha256']):
+                        return None
+                    field=json.loads(parent['proof'])['field'] if parent['kind']=='json' else None
+                    index=_register_files(raw,parent['kind'],parent['url'],r['final_url'],field)
+                    if index[item['url'],L.encode(p)]!=1:
+                        return None
+                    proof.update(listing=public_url(r['final_url']),listingSha256=r['sha256'],
+                                 registerKind=parent['kind'],pointerSha256=L.sha(L.encode(p).encode()))
+                    return proof
                 offset=p['source_byte_offset']
                 tag=p['raw_start_tag']
                 with path.open('rb') as f:
@@ -89,7 +122,7 @@ def publisher(db,item,*,resolve_base=False):
                     return None
                 proof.update(listing=public_url(r['final_url']),listingSha256=r['sha256'],offset=offset)
         return proof
-    except (OSError,ValueError,KeyError,TypeError,OverflowError,AttributeError,AssertionError):
+    except (OSError,ValueError,KeyError,TypeError,OverflowError,AttributeError,AssertionError,ParseError):
         return None
 
 

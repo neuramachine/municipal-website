@@ -80,6 +80,31 @@ class Workflow(unittest.TestCase):
         with self.db:
             return intake.poll(self.db,L.get(self.db,'sources',i),send)
 
+    def test_large_pdf_download_and_limits(self):
+        import io
+        import large_pdf
+        import pymupdf
+        with pymupdf.open() as pdf:
+            pdf.new_page()
+            data=pdf.tobytes()
+        with patch.object(intake,'MAX_BODY',64),patch.object(L,'NORMAL_BYTES',64):
+            for size in (0,len(data)):
+                with intake.read_body(io.BytesIO(data),'file',size) as raw:
+                    path=L.save_bytes(raw,'.response')
+                    self.assertEqual(path.read_bytes(),data)
+            item=dict(path=str(path),sha=path.stem)
+            doc=dict(extension='.pdf',sections={})
+            self.assertEqual(large_pdf.prepare(item,doc,-1)['pages'],1)
+            self.assertTrue(large_pdf.prepare(item,doc,1,[1],region=1)['images'])
+            for kind,raw,size in [('file',b'x'*100,0),('register',data,0),
+                                  ('file',data,len(data)+1),('file',data,L.PDF_BYTES+1)]:
+                with self.assertRaises(ValueError):
+                    intake.read_body(io.BytesIO(raw),kind,size)
+            with patch.object(L,'PDF_BYTES',128),self.assertRaises(ValueError):
+                intake.read_body(io.BytesIO(data),'file',0)
+            with patch.object(intake.shutil,'disk_usage',return_value=type('Usage',(),dict(free=0))),self.assertRaises(ValueError):
+                intake.read_body(io.BytesIO(data),'file',0)
+
     def test_public_pages_and_duplicate_editions(self):
         r = self.route('register','https://example.test/index')
         self.assertEqual(self.poll(r,REGISTER,'text/html'),{'found':3,'added':3})

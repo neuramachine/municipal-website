@@ -38,9 +38,32 @@ def cost(model,inputs,outputs,cached=0,write30=0,write12=0,*,mode='batch'):
     return (4*(a*(inputs-cached)+b*outputs+c*cached)+a*(write30+6*write12)+3)//4
 
 
-def reserve(model,n,limit,mode='batch'):
-    # Even a full 12h write, zero hits and maximum completion must fit.
+def reserve(model,n,limit,mode='batch',*,short_write=False):
+    # Always cover a complete cache miss, all writes and maximum completion.
+    if short_write and mode in ('standard','8h'):
+        return cost(model,n,limit,write30=n,mode=mode)
     return cost(model,n,limit,write12=n,mode=mode)
+
+
+def explicit_short_write(body):
+    # A breakpoint can override the request's TTL. Never assume a cache hit.
+    def compatible(node):
+        if isinstance(node,list):
+            return all(compatible(x) for x in node)
+        if isinstance(node,dict):
+            point=node.get('prompt_cache_breakpoint',{})
+            return (isinstance(point,dict) and point.get('ttl','30m')=='30m'
+                    and all(compatible(x) for x in node.values()))
+        return True
+    return body.get('prompt_cache_options')==dict(mode='explicit',ttl='30m') and compatible(body)
+
+
+def committed(db,row,mode):
+    # Job detail is frozen at submission. Previous and unmarked intents retain
+    # the original 12-hour maximum through interruptions and recovery.
+    attempt=db.execute('SELECT detail FROM jobs WHERE id=?',(row['job'],)).fetchone() if mode in ('standard','8h') else None
+    short=bool(attempt and json.loads(attempt[0] or '{}').get('cache_write_ttl')=='30m')
+    return reserve(row['model'],row['counted'],row['output_limit'],mode,short_write=short)
 
 
 def receipt(model,body,mode='batch'):
@@ -72,7 +95,7 @@ def from_line(row,mode='batch'):
         return
 
 
-def totals(rows,mode='batch'):
+def totals(rows,mode='batch',*,worker=None):
     counts=Counter()
     for r in rows:
         if not r['job']:
@@ -86,5 +109,6 @@ def totals(rows,mode='batch'):
             counts['rejected_before_inference']+=1
         else:
             counts['unknown']+=1
-            counts['reserved']+=reserve(r['model'],r['counted'],r['output_limit'],mode)
+            counts['reserved']+=(committed(worker,r,mode) if worker is not None else
+                                 reserve(r['model'],r['counted'],r['output_limit'],mode))
     return counts

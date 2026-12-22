@@ -1,7 +1,7 @@
 """Regression tests for Desk admission, interruptions and ambiguous submissions."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
-from threading import Barrier
+from threading import Barrier, Event
 import unittest
 from unittest.mock import patch
 
@@ -43,6 +43,90 @@ class ManagedReview(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.m.command(self.db,dict(self.body,**change))
         self.assertFalse(self.ctrl.execute('select 1 from runs').fetchone())
+
+    def test_parallel_review_allows_download_extraction_and_ledger_writes(self):
+        for bad in (0,True,1.5,runs.MAX_WORKERS+1):
+            with self.assertRaises(ValueError):
+                self.m.command(self.db,dict(action='classificationLimit',classificationLimit=bad))
+        def limit(n):
+            self.m.command(self.db,dict(action='classificationLimit',classificationLimit=n))
+            self.assertEqual(runs.activity(self.ctrl)['classificationLimit'],n)
+        self.assertEqual(runs.activity(self.ctrl)['classificationLimit'],4)
+        limit(1)
+        self.m.command(self.db,self.body)
+        spec=dict(self.spec,city='Ashdod',lanes=['register','file','process','classify'])
+        self.m.command(self.db,dict(self.body,cities=['Ashdod'],spec=spec))
+        entered,release=Event(),Event()
+        cities=[]
+        def review(worker,control,ledger,job,item,api,admit):
+            cities.append(item['city'])
+            if item['city']=='Karmiel':
+                entered.set()
+                if not release.wait(15):
+                    raise AssertionError('Concurrent work stalled')
+            raise F.DocumentHold('Offline response')
+        def tick():
+            with closing(runs.database()) as db:
+                return self.m.tick(db)
+        with patch.object(F,'execute',review),ThreadPoolExecutor(max_workers=1) as pool:
+            first=pool.submit(tick)
+            try:
+                self.assertTrue(entered.wait(5),self.status())
+                for _ in range(10):
+                    if not self.m.tick(self.ctrl):
+                        break
+                waiting=self.ctrl.execute('SELECT message FROM runs WHERE id=2').fetchone()[0]
+                self.assertIn('Waiting for API classification',waiting)
+                self.assertEqual(cities,['Karmiel'])
+                limit(2)
+                self.assertTrue(self.m.tick(self.ctrl))
+                self.assertEqual(cities,['Karmiel','Ashdod'])
+                self.assertEqual(self.db.execute("SELECT count(*) FROM items WHERE city='Ashdod' AND stage='held'").fetchone()[0],1)
+                self.assertFalse(first.done())
+            finally:
+                release.set()
+            self.assertTrue(first.result())
+        self.assertFalse(self.m.slots)
+        self.assertEqual(self.ctrl.execute("SELECT count(*) FROM field_work WHERE status='active'").fetchone()[0],0)
+
+    def test_four_classifications_share_capacity_and_release_it_on_pause(self):
+        cities=['Karmiel','Ashdod','Katzrin','Haifa','Tiberias']
+        with self.db:
+            for city in cities[1:]:
+                self.db.execute("""INSERT INTO items(sha,city,url,title,hints,years,priority,media,stage,step,revision)
+                    SELECT ?,?,url,title,hints,years,priority,media,stage,step,revision FROM items WHERE id=?""",
+                    (L.sha(city.encode()),city,self.i))
+        self.m.command(self.db,dict(action='workers',workers=5))
+        self.m.command(self.db,dict(self.body,cities=cities))
+        ready,release=Barrier(5),Event()
+        def review(worker,control,ledger,job,item,api,admit):
+            admit(10_000_000)
+            ready.wait(timeout=10)
+            release.wait(15)
+            L.running()
+            raise F.DocumentHold('Offline response')
+        def tick(_):
+            with closing(runs.database()) as db:
+                return self.m.tick(db)
+        with patch.object(F,'execute',review),ThreadPoolExecutor(max_workers=4) as pool:
+            tasks=[pool.submit(tick,i) for i in range(4)]
+            try:
+                ready.wait(timeout=10)
+                self.assertEqual(runs.batch_budget(self.ctrl,1)['held'],40_000_000)
+                self.assertTrue(self.m.tick(self.ctrl))
+                self.assertFalse(self.m.tick(self.ctrl))
+                self.assertEqual(len(self.m.deferred),1)
+                self.assertEqual(list(self.m.slots.values()),['api-classify']*4)
+                with closing(L.connect(L.ARCHIVE)) as arc,arc:
+                    arc.execute('BEGIN IMMEDIATE')
+                    arc.execute('CREATE TABLE parallel_write_check(i INTEGER)')
+                self.m.command(self.db,dict(action='pause',id=1,city='Karmiel'))
+            finally:
+                release.set()
+            self.assertTrue(all(t.result() for t in tasks))
+        self.assertEqual(self.status()[0],'paused')
+        self.assertFalse(self.m.slots)
+        self.assertEqual(self.ctrl.execute("SELECT count(*) FROM runs WHERE status='queued'").fetchone()[0],4)
 
     def test_one_balance_for_two_municipalities(self):
         self.spec['budgetCents']=100
@@ -163,13 +247,34 @@ class ManagedReview(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'expired'):
             self.m.command(self.db,dict(self.body,cities=['Ashdod']))
 
+    def test_lost_acknowledgement_allows_next_document(self):
+        with self.db:
+            second=self.db.execute("""INSERT INTO items(sha,city,url,title,hints,years,priority,media,stage,step,revision,extraction)
+                SELECT ?,city,url,title,hints,years,priority+5,media,stage,step,revision,extraction
+                FROM items WHERE id=?""",('a'*64,self.i)).lastrowid
+        self.m.command(self.db,self.body)
+        with patch.object(F.Provider,'create_response',side_effect=BrokenPipeError('lost reply')) as send:
+            self.m.tick(self.ctrl)
+            reserved=runs.batch_budget(self.ctrl,1)['held']
+            self.assertGreater(reserved,0,self.status())
+            with patch.object(F,'execute',side_effect=F.DocumentHold('second document reviewed')) as review:
+                self.m.tick(self.ctrl)
+                self.assertEqual(review.call_count,1,self.status())
+                self.assertEqual(review.call_args.args[4]['id'],second)
+            self.assertEqual(send.call_count,1)
+            self.assertEqual(runs.batch_budget(self.ctrl,1)['held'],reserved)
+            self.assertEqual(dict(self.ctrl.execute('select item,status from field_work')),
+                             {self.i:'uncertain',second:'held'})
+
     def test_lost_acknowledgement_and_restart(self):
         self.m.command(self.db,self.body)
         with patch.object(F.Provider,'create_response',side_effect=OSError('lost reply')) as send:
             self.m.tick(self.ctrl)
             self.assertEqual(send.call_count,1,self.status())
-            self.assertEqual(self.status()[0],'paused')
-            self.assertFalse(self.m.keys)
+            self.assertEqual(self.status()[0],'queued',self.status())
+            self.assertTrue(self.m.keys)
+            reserved=runs.batch_budget(self.ctrl,1)['held']
+            self.assertEqual(self.ctrl.execute('select status from field_work where item=?',(self.i,)).fetchone()[0],'uncertain')
             self.assertGreater(runs.batch_budget(self.ctrl,1)['held'],0)
             with self.assertRaises(ValueError):
                 F.exclude_active(self.ctrl,self.i)
@@ -183,10 +288,9 @@ class ManagedReview(unittest.TestCase):
                 m.command(self.db,dict(action='resume',id=1,city='Karmiel'))
             m.command(self.db,dict(action='resume',id=1,city='Karmiel',**self.auth))
             m.tick(self.ctrl)
-            self.assertEqual(self.status()[0],'paused',self.status())
+            self.assertEqual(self.status()[0],'finished',self.status())
             self.assertEqual(send.call_count,1)
-            m.command(self.db,dict(action='stop',id=1,city='Karmiel'))
-            self.assertEqual(self.status()[0],'stopped')
+            self.assertEqual(runs.batch_budget(self.ctrl,1)['held'],reserved)
             self.assertGreater(runs.batch_budget(self.ctrl,1)['held'],0)
             self.assertEqual(runs.batch_budget(self.ctrl,1)['spent'],0)
             self.assertEqual(L.get(self.db,'items',self.i)['step'],'initial')

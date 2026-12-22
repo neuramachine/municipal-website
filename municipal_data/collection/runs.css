@@ -271,6 +271,16 @@ body:has(#runForm) .mast .controls{flex:none}
 .historySearch input{margin-top:10px}
 .runLayout [hidden]{display:none!important}
 #modeHelp{margin-top:5px}
+#overviewTrigger,#allSchedules{margin:14px 0;padding:16px 20px;overflow-wrap:anywhere}
+#overviewTrigger summary,#allSchedules summary,#calendarPreview summary{cursor:pointer;margin-top:8px}
+#overviewTrigger form{margin-top:12px}
+#overviewTrigger form p{margin:14px 0}
+#overviewTrigger label{display:block;font-weight:600;min-width:0}
+#overviewTrigger input,#overviewTrigger select,#firstStart{display:block;width:100%;min-width:0;max-width:100%;margin-top:6px}
+#overviewTrigger small,#allSchedules small,#calendarPreview small{display:block;margin-top:6px}
+#overviewTrigger ul,#allSchedules ul,#calendarPreview ul,#runPreview .estimate ul{max-height:190px;overflow:auto;padding-left:20px}
+#overviewTrigger .runGrid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+#overviewTrigger [hidden],#calendarFields[hidden]{display:none}
 #stagePicker summary{font-weight:500}
 @media(min-width:1080px){
  .scopeInputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px}

@@ -43,6 +43,17 @@ def mode(db):
     return S.setting(db,'mode') or 'batch'
 
 
+def request_mode(db,sid):
+    """A managed original can cross from API to Codex at one unsent turn."""
+    start=S.setting(db,'codex_from')
+    if start is not None:
+        L.require(mode(db) in ('standard','8h') and sid.startswith('agent.') and type(start) is int
+                  and start>0, 'Invalid provider transition')
+        if int(sid.split('.')[1])>=start:
+            return 'codex'
+    return mode(db)
+
+
 def plan(db,config,transport='batch'):
     signed=transport=='codex'
     L.require((signed or transport in pricing.MODES) and (transport=='batch' or config==models() or
@@ -85,9 +96,13 @@ def spent(db):
     # Any missing usage keeps the entire original reservation. Never recycle
     # headroom based on projected discounts or a missing output line.
     prior=db.execute('SELECT coalesce(sum(cost),0) FROM retries').fetchone()[0]
-    return prior+sum(r['cost'] if r['cost'] is not None else
-               reserve(r['model'],r['counted'],r['output_limit'],mode(db)) for r in
-               db.execute('SELECT * FROM requests WHERE job IS NOT NULL'))
+    mixed=S.setting(db,'codex_from') is not None
+    for r in db.execute('SELECT * FROM requests WHERE job IS NOT NULL'):
+        if mixed and request_mode(db,r['section'])=='codex':
+            L.require(r['job']=='codex_'+r['id'] and r['cost'] is None,'Invalid signed-in turn')
+            continue
+        prior+=r['cost'] if r['cost'] is not None else pricing.committed(db,r,mode(db))
+    return prior
 
 
 def authorize(db,budget,queue_limit=100000,stall_minutes=monitor.DEFAULT_MINUTES):
@@ -240,7 +255,7 @@ def receive(db,job,line,verify=recheck):
         if err:
             monitor.log(db,'request error',dict(job=job,doc=row['doc'],section=row['section'],
                         stage=row['stage'],reason=err,**(issue or {})))
-        if amount is not None and amount>reserve(row['model'],row['counted'],row['output_limit'],mode(db)):
+        if amount is not None and amount>pricing.committed(db,row,mode(db)):
             S.setting(db,'paused',True)
             S.event(db,'reservation exceeded',rid)
 
@@ -405,7 +420,7 @@ def classified(db,p,*,after_proof=False):
 def message(db,i,stage,sid='s0001',*,render=False):
     p=S.packet(db,i)
     if agent_source.active(p):
-        return agent.for_transport(p,agent.message(db,p,sid,stage,render),mode(db))
+        return agent.for_transport(p,agent.message(db,p,sid,stage,render),request_mode(db,sid))
     if I.active(p) and stage=='adjudicate':
         result=classified(db,p,after_proof=C.X.feedback(p) and I.after_proof(sid))
         return I.body(p,result['questions'][sid],S.setting(db,'config'),render)
@@ -457,7 +472,7 @@ def message(db,i,stage,sid='s0001',*,render=False):
 
 def identity(db,i,stage,body,sid='s0001'):
     seal=db.execute('SELECT seal FROM docs WHERE id=?',(i,)).fetchone()[0]
-    return request_id(i,seal,sid,stage,body,mode(db))
+    return request_id(i,seal,sid,stage,body,request_mode(db,sid))
 
 
 def request_id(i,seal,sid,stage,body,transport):
@@ -473,7 +488,7 @@ def queue(db,p,sid,stage,answers):
         if 'scan' in p:
             from . import agent_ocr
             agent_ocr.attach(db,p,answers,prepare=True)
-        body=agent.for_transport(p,answers,mode(db))
+        body=agent.for_transport(p,answers,request_mode(db,sid))
     elif I.active(p) and stage=='adjudicate':
         # This group has already been derived from the authenticated answers.
         # Rebuild it independently at dispatch, receipt and approval.
@@ -595,7 +610,7 @@ def advance_document(db,i,seal):
                 db.execute("UPDATE docs SET state='held',detail=? WHERE id=?",(errors[0][2],i))
             elif not busy:
                 progress={}
-                step,result=agent.replay(p,grouped,progress=progress)
+                step,result=agent.replay(p,grouped,progress=progress,extend=True)
                 if step:
                     queue(db,p,*step)
                     if progress:
@@ -724,7 +739,7 @@ def retry_unexecuted(db):
         if not (overloaded or expired or r['error']=='rate limited before acceptance') or r['error']=='Ambiguous batch output':
             continue
         with db:
-            prior=reserve(r['model'],r['counted'],r['output_limit'],mode(db)) if r['cost'] is None else r['cost']
+            prior=pricing.committed(db,r,mode(db)) if r['cost'] is None else r['cost']
             reason='HTTP 503 server_is_overloaded' if overloaded else r['error']
             db.execute("INSERT INTO retries VALUES(?,?,?,?,?)",(r['id'],r['job'],prior,r['response'],reason))
             monitor.log(db,'retry queued',[r['doc'],r['section'],r['stage'],reason])
@@ -820,10 +835,11 @@ def validate_upload(db,job):
 
 
 def dispatch(db,api,verify=recheck,*,one=False,admit=None):
+    L.require(S.setting(db,'codex_from') is None,'Review continued with signed-in Codex')
     L.running()
     budget=S.setting(db,'limit')
     if admit:
-        L.require(one and mode(db)=='standard' and S.setting(db,'config')==models()
+        L.require(one and mode(db) in ('standard','8h') and S.setting(db,'config')==models()
                   and not S.setting(db,'recovery') and not db.execute('SELECT 1 FROM allocations').fetchone()
                   and db.execute('SELECT count(*) FROM docs').fetchone()[0]==1
                   and not db.execute("SELECT 1 FROM jobs WHERE state!='received'").fetchone()
@@ -897,7 +913,8 @@ def dispatch(db,api,verify=recheck,*,one=False,admit=None):
                 L.require(type(n) is int and 0<n<=min(cap,272000) and
                           m==actual['model'] and r['output_limit']==actual['max_output_tokens'],
                           'Invalid counted request')
-                maximum=reserve(m,n,r['output_limit'],mode(db))
+                short=agent_source.ordered(p) and pricing.explicit_short_write(actual)
+                maximum=reserve(m,n,r['output_limit'],mode(db),short_write=short)
                 if not admit:
                     L.require(n<=S.setting(db,'queue_limit') and maximum<=charge,'Dispute exceeds reserved scope')
                 if remaining[m]<n:

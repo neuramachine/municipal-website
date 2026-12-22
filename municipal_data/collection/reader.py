@@ -83,10 +83,11 @@ def review_page(db,q):
     with path.open('rb') as stream:
         pdf=stream.read(5)==b'%PDF-'
     if pdf:
+        import large_pdf
         doc=dict(extension='.pdf',sections={})
-        pages=review_source.prepare(item,doc,total=-1)['pages']
+        pages=large_pdf.prepare(item,doc,total=-1)['pages']
         L.require(1<=page<=pages,'Invalid page number.')
-        image=review_source.prepare(item,doc,pages,[page])['images'][0]
+        image=large_pdf.prepare(item,doc,pages,[page])['images'][0]
     elif item['stage']!='held':
         return dict(attachment=True)
     else:

@@ -235,6 +235,39 @@ class YearScreen(TestCase):
 
 
 class Protocol(TestCase):
+    def test_inspection_boundary_preserves_history_and_both_readers(self):
+        p=packet(*['meeting page']*17)
+        groups={f'agent.{n:03}':{'initial':submit(inspect=[f'p{n+1}.image'])} for n in range(1,17)}
+        before=deepcopy(groups)
+        step,held=G.replay(p,groups)
+        self.assertIsNone(step)
+        self.assertEqual(G.continuation_role(p,held),'initial')
+        step,_=G.replay(p,groups,extend=True)
+        self.assertEqual(step,G.replay(p,groups,retry=True)[0])
+        self.assertEqual(step[:2],('agent.017','initial'))
+        self.assertEqual(groups,before)
+        self.assertEqual([v['image_url'] for v in step[2]['input'][0]['content']
+                          if v['type']=='input_image'],['offline:{"page":17}'])
+        groups['agent.017']={'initial':reading()}
+        self.assertEqual(G.replay(p,groups)[0][:2],('agent.018','independent'))
+        groups.update({f'agent.{17+n:03}':{'independent':submit(inspect=[f'p{n+1}.image'])}
+                       for n in range(1,17)})
+        self.assertEqual(G.continuation_role(p,G.replay(p,groups)[1]),'independent')
+        self.assertEqual(G.replay(p,groups,extend=True)[0][:2],('agent.034','independent'))
+        groups['agent.034']={'independent':reading()}
+        self.assertEqual(G.replay(p,groups),G.replay(p,groups,extend=True))
+
+    def test_inspection_extension_does_not_allow_unlimited_turns(self):
+        p=packet(*['meeting page']*50)
+        groups={f'agent.{n:03}':{'initial':submit(inspect=[f'p{n+1}.image'])} for n in range(1,33)}
+        self.assertEqual(G.replay(p,groups,extend=True)[0][:2],('agent.033','initial'))
+        # Further novel crops are inspections but do not reduce uncovered pages.
+        groups.update({f'agent.{n:03}':{'initial':submit(inspect=[f'p{n-30}.region1'])} for n in range(32,49)})
+        step,held=G.replay(p,groups,extend=True)
+        self.assertIsNone(step)
+        self.assertEqual(held['readings']['initial']['stopped'],G.LIMIT_STOP)
+        self.assertIsNone(G.replay(p,groups,retry=True)[0])
+
     def test_blind_inputs_and_independent_descriptions(self):
         first = reading(search=[LINE])
         first['notes'] = ['PRIVATE INITIAL']
@@ -265,7 +298,7 @@ class Protocol(TestCase):
         for keys in (['t2:1-1','p2.region5'], ['p2.image'], ['p3.image','t2:2-2']):
             with self.assertRaises(ValueError):
                 s.evidence(keys, [*views,*result['text']])
-        self.assertEqual(s.missing([*views,*result['text']]),['p1.image','t2'])
+        self.assertEqual(s.missing([*views,*result['text']]),['p1.image','t2:1-1','t2:3-3'])
         self.assertEqual(s.missing(['p1.image','t2:1-2','t2:3-3','p3.image']),[])
 
     def test_only_disputed_catalogue_values_to_judge(self):
@@ -287,7 +320,7 @@ class Protocol(TestCase):
             a = reading(day=day)
             # Each reader can try one final original view after the same citation fails twice.
             turns = [a,a] if day in ('','issued:2025-06-12') else [a]*6
-            _,r = run(packet(),*turns,judge())
+            _,r = run(dict(packet(),agent_policy=S.V464),*turns,judge())
             self.assertFalse(r['date_gate_passed'])
             self.assertFalse(r['label']['dates'])
             # Explicit uncertainty is eligible for context. Repeated malformed responses are not.
@@ -341,7 +374,8 @@ class Protocol(TestCase):
         self.assertEqual(A.eligible(packet(),r),[])
         for change in (dict(function='meeting'),dict(century=True),dict(refs=[]),dict(normalized='2025-06-12')):
             bad=dict(a,date_observations=[dict(blank,**change)])
-            self.assertIn('invalid',G.decode(L.encode(bad)))
+            self.assertIn('invalid',G.decode(L.encode(bad), S.V464))
+            self.assertIn('_rejected',G.decode(L.encode(bad)))
 
     def test_document_year_without_a_governing_date(self):
         p=dict(packet('Header','31 מאי 2022'),scope_years=[2022],require_year=True)
@@ -532,9 +566,10 @@ class Protocol(TestCase):
         _,r = run(packet(),a,reading(),judge(row('topic','culture',status='immaterial')))
         self.assertEqual(r['state'],'pending_approval')
         a = reading(use='restricted')
-        _,r = run(packet(),a,a,judge())
+        _,r = run(packet(),a,a)
         self.assertEqual(r['state'],'held')
-        _,r = run(packet(),a,reading(use='description_only'),judge(row('use','description_only')))
+        self.assertNotIn('adjudicate',r['readings'])
+        _,r = run(packet(),a,reading(use='description_only'))
         self.assertEqual(r['state'],'held')
         a = reading(use='description_only')
         _,r = run(packet(),a,a,judge(row('use','description_only')))
@@ -548,9 +583,9 @@ class Protocol(TestCase):
         self.assertEqual(r['state'],'pending_approval')
         self.assertTrue(r['inspections'][1]['structural_correction'])
         bad = G.decode('{"inspect":[],"inspect":["p2.image"]}')
-        _,r = run(packet(),bad,bad,reading())
+        _,r = run(packet(),bad,bad)
         self.assertIn('Invalid structured output',r['readings']['initial']['stopped'])
-        self.assertIn('date',r['readings']['independent']['rows'])
+        self.assertEqual(r['readings']['independent']['validation'],'validation_not_run')
         self.assertEqual(r['state'],'held')
 
     def test_malformed_judgment_cannot_invent_a_date(self):
@@ -563,12 +598,12 @@ class Protocol(TestCase):
 
     def test_turn_cap_and_uncovered_document(self):
         with patch.object(G,'TURNS',2):
-            _, stopped = run(packet(),submit(inspect=['find:x']),submit(inspect=['find:y']),reading())
+            _, stopped = run(packet(),submit(inspect=['find:x']),submit(inspect=['find:y']))
             self.assertIn('Inspection limit',stopped['readings']['initial']['stopped'])
             self.assertEqual(stopped['state'],'held')
             p = packet(fixture.TEXT, *(['']*10))
             a = reading()
-            _,r = run(p,a,a,a,a,judge())
+            _,r = run(p,a,a)
             self.assertEqual(r['state'],'held')
             self.assertEqual(r['validation'],'validation_incomplete')
 
@@ -627,15 +662,16 @@ class Protocol(TestCase):
         self.assertEqual(partial['classification'],'context_only')
         self.assertFalse(R.source_review_allowed(partial))
         self.assertEqual(partial['label']['topics'],['employment'])
-        _, exhausted = run(p,bad,bad,bad,reading(),judge())
+        _, exhausted = run(p,bad,bad,bad)
         self.assertEqual(exhausted['state'],'held')
         self.assertEqual(exhausted['readings']['initial']['stopped'],'Unresolved evidence after correction')
-        self.assertEqual(exhausted['label']['topics'],['employment'])
+        self.assertEqual(exhausted['label']['topics'],[])
+        self.assertIn('topic/employment',exhausted['readings']['initial']['rows'])
         self.assertEqual(run(dict(p,agent_policy=S.V42),bad,bad)[0][1],'independent')
 
     def test_incomplete_blind_review_cannot_be_replaced_with_nonblind_adjudication(self):
         for blind in (submit(), submit(*reading()['findings'][1:])):
-            _,r = run(packet(),reading(),blind,blind,*([judge()] if blind['findings'] else []))
+            _,r = run(packet(),reading(),blind,blind)
             self.assertEqual(r['validation'],'validation_incomplete')
             self.assertEqual(r['state'],'held')
             self.assertNotIn('decision',r['readings'].get('adjudicate',{}).get('rows',{}))
@@ -677,7 +713,7 @@ class Protocol(TestCase):
         self.assertIn('repeated without new evidence',body['input'][0]['content'][0]['text'])
         _,result=run(packet(),step,step,reading(),reading(),judge())
         self.assertEqual(result['state'],'pending_approval')
-        _,result=run(packet(),step,step,step,reading())
+        _,result=run(packet(),step,step,step)
         self.assertEqual(result['state'],'held')
 
     def test_repeated_identical_inspection_stops(self):
@@ -766,7 +802,13 @@ class Protocol(TestCase):
         del a['findings'][-2]['reason']
         broken = G.decode(L.encode(a))
         self.assertIn('_rejected',broken)
-        _,r = run(packet(),broken,submit(),reading(title='Second heading',purpose='Second purpose'),
+        _,held = run(packet(),broken,submit())
+        self.assertEqual(held['state'],'held')
+        self.assertEqual(held['validation'],'validation_incomplete')
+        self.assertIn('title',held['readings']['initial']['rows'])
+        self.assertFalse(held['readings']['independent']['rows'])
+        # Replay the old contract with the additional paid replies it used to require.
+        _,r = run(dict(packet(),agent_policy=S.V464),broken,submit(),reading(title='Second heading',purpose='Second purpose'),
                   judge(row('title','Second heading'),row('purpose','Second purpose')))
         self.assertEqual(r['validation'],'validation_incomplete')
         self.assertEqual(r['state'],'held')
@@ -792,7 +834,12 @@ class Protocol(TestCase):
         p = packet(fixture.TEXT,'Use restriction and transport')
         correction = submit(row('use','restricted','p2'),row('topic','transport','p2'))
         other = reading(row('topic','transport','p2'),use='restricted')
-        _,r = run(p,reading(),correction,submit(inspect=['p2']),other,judge(row('topic','transport','p2')))
+        _,short = run(p,reading(),correction,submit(inspect=['p2']),other)
+        self.assertEqual(short['state'],'held')
+        self.assertEqual(short['claims']['use']['value'],'restricted')
+        self.assertFalse(short['label']['topics'])
+        self.assertIn('topic/transport',short['readings']['initial']['rows'])
+        _,r = run(dict(p,agent_policy=S.V464),reading(),correction,submit(inspect=['p2']),other,judge(row('topic','transport','p2')))
         self.assertEqual(r['state'],'held')
         self.assertEqual(r['label']['topics'],['employment','transport'])
         self.assertEqual(r['claims']['use']['value'],'restricted')
@@ -893,6 +940,26 @@ class ManagedAgent(test_collection_run.ManagedReview):
     def setUp(self):
         super().setUp()
         self.spec['agentReview'] = True
+
+    def test_short_write_hold_survives_missing_usage_and_preserves_older_reservations(self):
+        from . import collection_run as F, pricing, workflow as W
+        from contextlib import closing
+        self.m.command(self.db,self.body)
+        with patch.object(F.Provider,'create_response',side_effect=OSError('lost reply')) as send:
+            self.m.tick(self.ctrl)
+        self.assertEqual(send.call_count,1,self.status())
+        with closing(A.open_managed(self.i)) as worker:
+            req=worker.execute("SELECT * FROM requests WHERE job IS NOT NULL").fetchone()
+            cap=pricing.cost(req['model'],req['counted'],req['output_limit'],write30=req['counted'],mode='standard')
+            self.assertEqual(self.ctrl.execute('SELECT held FROM field_work WHERE item=?',(self.i,)).fetchone()[0],cap)
+            self.assertEqual(W.spent(worker),cap)
+            self.assertEqual(pricing.totals([req],'standard',worker=worker)['reserved'],cap)
+            import sqlite3
+            with closing(sqlite3.connect(':memory:')) as prior:
+                prior.row_factory=sqlite3.Row
+                worker.backup(prior)
+                prior.execute("UPDATE jobs SET detail=json_remove(detail,'$.cache_write_ttl')")
+                self.assertEqual(W.spent(prior),pricing.reserve(req['model'],req['counted'],req['output_limit'],'standard'))
 
     def test_supervised_admission(self):
         old=self.m
@@ -1153,7 +1220,202 @@ class SubjectVerification(TestCase):
         self.assertEqual(r['state'],'held')
 
 
+class SourceDelivery(TestCase):
+    def test_invalid_optional_link_preserves_an_independently_dated_document(self):
+        bad = row('attachment','unseen')
+        _,result = run(packet(),reading(bad),reading(),judge())
+        self.assertEqual(result['classification'],'verified')
+        self.assertNotIn('attachment', result['readings']['initial'])
+        self.assertEqual(result['readings']['initial']['rejected'][0]['key'],'attachment')
+        self.assertIn('Withheld meeting link · initial',result['gates']['optional_metadata']['issues'])
+        _,held = run(packet(),reading(dict(bad,essential=True)),reading(),judge())
+        self.assertFalse(held['gates']['archive']['eligible'])
+
+
+    def test_missing_annex_is_not_an_unverified_parent_link(self):
+        p=packet()
+        response=reading(row("attachment","unavailable",essential=True,status="absent"),decision="retain_context")
+        _,limited=run(p,response,response,judge())
+        self.assertEqual(limited["classification"],"context_only")
+        self.assertEqual(A.eligible(p,limited),[])
+        self.assertFalse(R.source_review_allowed(limited))
+        self.assertFalse(limited["gates"]["decision_extraction"]["eligible"])
+        self.assertNotIn("attachment",limited["readings"]["initial"])
+        for ref,expected in [(LINE,'context_only'),('t1:200-203','held'),('p2.image','held')]:
+            extra=reading(row('attachment','',ref,essential=True,status='absent'),decision='retain_context')
+            _,probe=run(p,extra,response,judge())
+            self.assertEqual(probe['classification'],expected)
+            self.assertFalse(probe['gates']['decision_extraction']['eligible'])
+        invalid=reading(decision='retain_context')
+        invalid['_rejected']=[dict(path='findings[9]',submitted={'field':'attachment','essential':True},
+                                  reason='Malformed mandatory link')]
+        _,probe=run(p,invalid,response,judge())
+        self.assertFalse(probe['gates']['archive']['eligible'])
+        self.assertNotIn("attachment",str(G.packet_schema(dict(p,meeting_index=[]))))
+        self.assertIn("attachment",str(G.packet_schema(dict(p,meeting_index=[{"parent":"a"}]))))
+        _,bad=run(p,reading(row("attachment","unavailable",essential=True,status="absent")),reading(),judge())
+        self.assertEqual(bad["state"],"held")
+
+    def test_partial_read_exactly_resumes_without_granting_unseen_text(self):
+        p = packet('ab', 'abcdefghij\n' * 3000, 'cd')
+        s = S.Source(p)
+        out, _ = s.open(['t2','t3'])
+        a = next(iter(out['text']))
+        self.assertFalse(out['errors'])
+        self.assertEqual(a,'t2:1-2181')
+        self.assertEqual(out['remaining'],['t2:2182-3000'])
+        self.assertIn('t3:1-1',out['text'])
+        self.assertIn('t2:2182-3000',s.missing([a]))
+        with self.assertRaises(ValueError):
+            s.evidence(['t2:1-3000','p2.image'],[a,'p2.image'])
+        step,_ = run(p,submit(inspect=['t2']),submit(inspect=['more']))
+        data = json.loads(step[2]['input'][0]['content'][0]['text'])
+        self.assertEqual(list(data['results']['text']),['t2:2182-3000'])
+        self.assertEqual(s.location(a)['text'] + s.location(out['remaining'][0])['text'],p['excerpts']['2'])
+        old = S.Source(dict(p,agent_policy=S.V464))
+        self.assertIn('Narrow', old.open(['t2'])[0]['errors'][0][1])
+
+    def test_page_order_inspection_and_resume_across_136_pages(self):
+        p = dict(packet(*['x' * 3100]*136), scope_years=[2025])
+        p = json.loads(L.encode(p))
+        s = S.Source(p)
+        seen = set()
+        groups = []
+        while keys := s.next_coverage(seen):
+            self.assertLessEqual(len(keys),S.MAX_VIEWS)
+            out, views = s.open(keys)
+            self.assertFalse(out['errors'])
+            self.assertLessEqual(sum(len(t) for rows in out['text'].values() for _,t in rows),S.MAX_CHARS)
+            groups.extend(views)
+            seen.update(views)
+            seen.update(out['text'])
+        self.assertEqual(groups,[f'p{n}.image' for n in range(1,137)])
+        self.assertFalse(s.missing(seen))
+        steps = [submit(inspect=['coverage.next'])]*22
+        next_step, _ = run(p,submit(),*steps)
+        self.assertEqual(next_step[1],'initial')
+        data=json.loads(next_step[2]['input'][0]['content'][0]['text'])
+        self.assertEqual(data['missing_coverage'],[])
+        self.assertIn('p136.image',data['delivered'])
+        self.assertEqual(run(p,submit(),*steps,reading())[0][1],'independent')
+        out, views=s.open(groups[:30])
+        self.assertEqual(list(views),groups[:6])
+        self.assertEqual(out['remaining'],groups[6:30])
+        self.assertFalse(out['errors'])
+
+    def test_explicit_restricted_notice_needs_its_own_evidence_for_each_reader(self):
+        p = dict(packet(*['Source']*12),scope_years=[2026])
+        a = submit(row('use','restricted','p3.image',reason='PRIVATE NOTICE'),inspect=['hold.restricted'])
+        step,_=run(p,submit(),a)
+        self.assertEqual(step[1],'independent')
+        self.assertNotIn('PRIVATE NOTICE',L.encode(step))
+        _,held=run(p,submit(),a,a)
+        self.assertEqual(held['state'],'held')
+        self.assertEqual(held['restriction_review'],'confirmed')
+        self.assertFalse(held['gates']['archive']['eligible'])
+        self.assertFalse(held['proof']['passages'])
+        self.assertEqual(len(held['inspections']),3)
+        with self.assertRaises(ValueError):
+            A.eligible(p,held)
+        _,conflict=run(p,submit(),a,submit(inspect=['coverage.next']),reading())
+        self.assertEqual(conflict['restriction_review'],'unresolved')
+        self.assertEqual(conflict['state'],'held')
+        for invalid in (submit(row('use','restricted','p10.image'),inspect=['hold.restricted']),
+                        submit(row('use','clear'),inspect=['hold.restricted']),
+                        submit(row('use','restricted'),inspect=['coverage.next'])):
+            self.assertEqual(run(p,submit(),invalid)[0][1],'initial')
+
+    def test_repair_date_observation_keeps_all_valid_siblings(self):
+        for broken in (dict(printed=''), dict(weekday='not a weekday'), dict(function='bad')):
+            a=reading()
+            a['date_observations'][0].update(broken)
+            bad=G.decode(L.encode(a))
+            step,_=run(packet(),bad)
+            data=json.loads(step[2]['input'][0]['content'][0]['text'])
+            self.assertEqual(data['required'],['date'])
+            self.assertIn('title',data['correction']['locked'])
+            self.assertIn('topic/employment',data['correction']['locked'])
+            _,r=run(packet(),bad,reading(title='forbidden edit'),reading(),judge())
+            self.assertEqual(r['classification'],'verified')
+            self.assertEqual(r['label']['title'],'Ashdod Council meeting')
+            self.assertEqual(A.eligible(packet(),r),[])
+
+
 class ReusablePages(TestCase):
+    def test_both_opening_pages_reused_and_the_reviewer_can_request_all_remaining_views(self):
+        p=dict(packet(*['Meeting 12.06.2025']*10),scope_years=[2025],review_format=2)
+        def content(p,*turns):
+            body=run(p,*turns)[0][2]
+            wire=G.for_transport(p,body,'standard')
+            self.assertLessEqual(sum('prompt_cache_breakpoint' in x for x in wire['input'][0]['content']),4)
+            return wire['input'][0]['content']
+        cover=content(p)
+        first=content(p,submit())
+        self.assertEqual(cover[:-1],first[:5])
+        self.assertIn('prompt_cache_breakpoint',cover[4])
+        self.assertNotIn('prompt_cache_breakpoint',content(dict(p,review_format=1))[4])
+        self.assertIn(G.SPECIFIC_COVERAGE,run(p,submit())[0][2]['instructions'])
+        self.assertEqual(run(p,submit())[0][2]['instructions'],run(dict(p,review_format=1),submit())[0][2]['instructions'])
+        s=S.Source(p)
+        addresses=[f'p{i}.image' for i in (1,10,5,7,8,6,4,2,3,9)]
+        tools=s.reopen(addresses)
+        out,views=s.open(tools)
+        self.assertEqual(list(views), [f'p{i}.image' for i in range(1,7)])
+        self.assertEqual(out['remaining'],[f'p{i}.image' for i in range(7,11)])
+        with self.assertRaises(ValueError):
+            s.evidence(['p7.image'],set(views))
+        out2,next_views=s.open(out['remaining'])
+        self.assertFalse(out2.get('remaining'))
+        self.assertEqual(set(views)|set(next_views),set(addresses))
+
+    def test_grouped_pages_preserve_the_blind_topic_check(self):
+        p=dict(packet(),review_format=2)
+        a=reading()
+        a['findings'][-1]['reason']='Private rationale'
+        body=run(p,a)[0][2]
+        self.assertIn(G.SPECIFIC_COVERAGE,body['instructions'])
+        self.assertNotIn('Private rationale',L.encode(body))
+        check=run(p,a,reading())[0][2]
+        self.assertIn(G.SUBJECT_EVIDENCE,check['instructions'])
+        self.assertNotIn('Private rationale', L.encode(check))
+        self.assertNotIn('employment',check['instructions'])
+
+    def test_current_policy_combines_cache_with_register_attachment_and_subject_checks(self):
+        p = dict(packet('Meeting 12.06.2025'), register_date={'cells':['12.06.2025']},
+                 meeting_candidates=[dict(parent=42,title='Meeting',number='6',date='2025-06-12')])
+        self.assertEqual(G.response_schema(S.V464)['properties']['date_observations'],
+                         G.response_schema(S.POLICY)['properties']['date_observations'])
+        self.assertNotIn('attachment',str(G.response_schema(S.V464)))
+        turns = []
+        common = None
+        for stage, answer in [('initial',reading()), ('independent',reading()), ('adjudicate',judge())]:
+            (_, actual, body), _ = run(p, *turns)
+            self.assertEqual(actual, stage)
+            wire = G.for_transport(p, body, 'standard')
+            shared = wire['input'][0]['content'][:-1]
+            private = json.loads(wire['input'][0]['content'][-1]['text'])
+            self.assertEqual(json.loads(shared[0]['text'])['policy'], S.POLICY)
+            self.assertIn('prompt_cache_breakpoint', shared[-1])
+            if common is not None:
+                self.assertEqual(shared, common)
+            common = shared
+            self.assertNotIn('register_date', L.encode(shared))
+            self.assertNotIn('meeting_candidates', L.encode(shared))
+            if stage != 'adjudicate':
+                self.assertIn(G.SPECIFIC_COVERAGE, body['instructions'])
+                self.assertIn('Keep blank signature dates unknown', body['instructions'])
+                self.assertNotIn(G.SHORT_YEAR, body['instructions'])
+                self.assertIn('register_date', private)
+                self.assertEqual(private['meeting_candidates'], p['meeting_candidates'])
+            else:
+                self.assertIn(G.SUBJECT_EVIDENCE, body['instructions'])
+            turns.append(answer)
+        prior = dict(p,agent_policy=S.V464)
+        old = run(prior)[0][2]
+        self.assertIs(G.for_transport(prior, old, 'standard'), old)
+        self.assertNotIn(G.SPECIFIC_COVERAGE, old['instructions'])
+        self.assertEqual(run(p, *turns)[1]['classification'], 'verified')
+
     def test_defining_evidence_is_requested_only_for_subject_verification(self):
         p = dict(packet('Meeting 12.06.2025'), agent_policy=S.V48)
         revised = dict(p, agent_policy=S.V49)
@@ -1248,13 +1510,14 @@ class ReusablePages(TestCase):
         self.assertFalse(result['gates']['decision_extraction']['eligible'])
 
     def test_choose_before_sealing_only_for_new_documents(self):
-        self.assertEqual(S.POLICY, S.V464)
+        self.assertEqual(S.POLICY, S.V5)
         self.assertIn(S.V45, S.UPGRADABLE)
         self.assertIn(S.V46, S.UPGRADABLE)
         self.assertIn(S.V461, S.UPGRADABLE)
         self.assertIn(S.V462, S.UPGRADABLE)
         self.assertIn(S.V463, S.UPGRADABLE)
-        self.assertNotIn(S.V464, S.UPGRADABLE)
+        self.assertIn(S.V464, S.UPGRADABLE)
+        self.assertNotIn(S.V5, S.UPGRADABLE)
         self.assertNotIn(S.V47, S.UPGRADABLE)
         self.assertNotIn(S.V48, S.UPGRADABLE)
         self.assertNotIn(S.V49, S.UPGRADABLE)

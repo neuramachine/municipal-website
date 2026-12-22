@@ -54,6 +54,7 @@ function overview(){
   const task=(i,n,v,k,text,value)=>'<button data-view="'+v+'" data-filter="'+k+'">'+tone(i,n)+text+'<strong>'+fmt(value)+'</strong><span class="arrow">'+icon('right')+'</span></button>'
   return '<div class="row scope"><h3>Collection progress</h3>'+action('archive','Browse '+fmt(s.archive)+' archive records')+'</div><div class="metrics">'+metric('download','downloaded','Downloaded','Distinct files received',1)+metric('file','processed','Processed','Text extracted or indexed',2)+metric('verified','verified','Verified','Recorded verification',0)+metric('db','stored','Stored in DB','Matched archive originals',3)+'</div>'+
     '<button class="legend" id="explain">'+icon('info')+'Downloaded files are local. Stored files have an archive record. A file can count toward both totals.</button>'+
+    overviewControls()+
     '<div class="columns"><article class="panel"><div class="panelHead"><h2>Coverage gaps</h2>'+action('gaps','View coverage')+'</div><div class="coverage">'+
     gap('council',1358,'2020–26')+gap('signed_audit',194,'2025')+gap('planning',224,'2023 onward')+gap('programme',224,'2023 onward')+'</div>'+
     '<div class="footnote">'+fmt(s.recent)+' open council years since 2023. The bars show covered years or municipalities. '+(early?'Council and audit checks use a separate grid.':'One held meeting counts for a council year.')+'</div></article>'+
@@ -449,7 +450,7 @@ async function show(){
     issues:'Open an issue to review it or add a note. Resolving it does not retry the file.'}[v]
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===(v==='missing'?'gaps':v==='registry'?'sources':v)))
   if(v==='runs'){await renderRuns(n);stamp()}
-  else if(v==='overview'){screenEl.innerHTML=overview();stamp()}
+  else if(v==='overview'){screenEl.innerHTML=overview();setupOverviewTrigger();stamp()}
   else if(v==='registry'){await renderRegistry(n);stamp()}
   else{screenEl.innerHTML=(v==='sources'?registryTabs(false):'')+toolbar();await showList()}
  }catch(e){report(e)}
@@ -702,5 +703,10 @@ show().then(()=>{
  const proposal=new URLSearchParams(location.search).get('proposal')
  if(proposal&&/^\d+$/.test(proposal))return openProposal(Number(proposal))
 }).catch(report)
-setInterval(()=>{if(!document.hidden&&!drawer.open&&state.view==='overview')show()},60000)
+setInterval(()=>{
+ if(!document.hidden&&!drawer.open&&state.view==='overview'){
+  if($('#overviewTrigger details[open]'))refreshOverviewSchedule()
+  else show()
+ }
+},60000)
 

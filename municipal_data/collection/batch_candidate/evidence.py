@@ -13,6 +13,7 @@ import process
 import reader
 import reclassify
 import review_source
+import large_pdf
 import topic_sources
 
 PILOT = (33626,33625,33624,33623,33195,33073,33459,33644,33022,33556,33527,33119,
@@ -23,6 +24,11 @@ REVISION="structure-3"
 
 def digest(value):
     return L.sha(L.encode(value).encode())
+
+
+def renderer(bound):
+    module=large_pdf if bound.get('large_pdf') else review_source
+    return digest([bound['sha'],L.digest(Path(module.__file__))])
 
 
 def completing(bound):
@@ -78,6 +84,8 @@ def origin(ident):
                        archive_info=archive_info,stage=item['stage'],step=item['step'],
                        saved=Path(item['extraction']).stem if item['extraction'] else None,
                        url=attribution.public_url(receipt['request_url'] if 'listing' in receipt else receipt['final_url']))
+        if item['size'] and item['size']>L.NORMAL_BYTES:
+            binding['large_pdf']=True
         return item, binding
 
 
@@ -323,7 +331,7 @@ def build(path,bound,doc,saved,*,selective=False,item=None):
     return dict(revision=REVISION,bound=bound,format=ext,spans=spans,images=images,coverage=coverage,
                 sections=sections,atoms=atoms,sheets=sheets,proof_images=proof_images,defects=defects,
                 proof_needed=proof_needed,excerpts=excerpts,original_text=original_text,
-                extraction=digest(extraction),render=digest([bound['sha'],L.digest(Path(review_source.__file__))]))
+                extraction=digest(extraction),render=renderer(bound))
 
 
 def _render_source(p, receipt):
@@ -337,7 +345,7 @@ def _render_source(p, receipt):
                 and b['other_archive']=='doc-'+b['sha'][:20]
                 and all(link['city']==b['city'] for link in b['links']))
     L.require((recovering or delta(p['bound'],b) in ('unchanged','additional URL'))
-              and p['render']==digest([b['sha'],L.digest(Path(review_source.__file__))]),
+              and p['render']==renderer(b),
               'Stale source or rendering contract')
     return item
 
@@ -352,12 +360,12 @@ def materialize(p,images,*,receipt=False):
             n,region=spec['page'],spec['region']
             L.require(p['format']=='.pdf' and k==f'p{n}.region{region}' and
                       type(n) is int and 1<=n<=p['coverage']['units'],'Invalid inspection page')
-            views[k]=review_source.prepare(item,dict(extension='.pdf',sections={}),
+            views[k]=large_pdf.prepare(item,dict(extension='.pdf',sections={}),
                          p['coverage']['units'],[n],region=region)['images'][0]
         return {key:views[key] for key in images}
     selected=[v['page'] for v in images.values() if isinstance(v,dict)]
     if not selected:
         return images
     item=_render_source(p,receipt)
-    views=review_source.prepare(item,dict(extension='.pdf',sections={}),p['coverage']['units'],selected)
+    views=large_pdf.prepare(item,dict(extension='.pdf',sections={}),p['coverage']['units'],selected)
     return {f'p{i}.image':v for i,v in zip(selected,views['images'],strict=True)}

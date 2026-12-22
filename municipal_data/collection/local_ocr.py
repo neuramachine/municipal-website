@@ -228,7 +228,7 @@ def read_scans(pdf, sha, wanted, *, original, check, progress=None, receive=None
         return info
     path=Path(original).resolve()
     L.require((index!=DEFAULT_INDEX or path.is_relative_to(L.DATA.resolve())) and
-              path.stat().st_size<=80_000_000 and info['pages']<=1500 and L.digest(path)==sha,
+              path.stat().st_size<=L.PDF_BYTES and info['pages']<=1500 and L.digest(path)==sha,
               'Original missing, changed or too large for local OCR')
     with L.exclusive(index.resolve().with_name('.scan-ocr.lock'),wait_check=check), \
             closing(open_index(index)) as db, ExitStack() as stack:
@@ -278,7 +278,7 @@ def recover(path, sha, *, pages=None, check=L.running, progress=None):
     """Read an authenticated PDF, preserving each completed page across interruptions."""
     import pymupdf
     path=Path(path).resolve()
-    L.require(path.is_relative_to(L.DATA.resolve()) and path.stat().st_size<=80_000_000
+    L.require(path.is_relative_to(L.DATA.resolve()) and path.stat().st_size<=L.PDF_BYTES
               and L.digest(path)==sha,'Original missing, changed or too large for local OCR')
     check()
     with pymupdf.open(path,filetype='pdf') as pdf:
@@ -484,7 +484,7 @@ def status(ledger, query):
         L.require(n in hits,'No scan match on that page.')
         page=result(db.execute('SELECT * FROM scan_pages WHERE sha=? AND version=? AND page=?',
                                (sha,worker.VERSION,n)).fetchone())
-    import review_source
+    import large_pdf as review_source
     # Always display the original pixels, never a rebuilt document or inferred table.
     item=dict(path=str(path),sha=sha)
     doc=dict(extension='.pdf',sections={})

@@ -78,6 +78,27 @@ class Controls(unittest.TestCase):
     def tick(self):
         self.manager.tick(self.control)
 
+    def test_empty_preview_reports_only_matching_future_checks(self):
+        now=int(time.time())
+        with self.db:
+            for n,(kind,year) in enumerate([('register',2021),('register',2025),('file',2021),('file',2025)]):
+                url=INDEX+str(n)
+                sid=L.add_source(self.db,OTHER,kind,url,'Minutes',[],[year],'register',{},['example.test'])
+                self.db.execute('UPDATE sources SET due=? WHERE id=?',(now+600+n,sid))
+                if n==3:
+                    L.insert_item(self.db,'test-sha','file','application/pdf',1,
+                        [dict(municipality=OTHER,url=url,year_cues=[2021])],'downloaded','process','monitor','')
+        spec=dict(lanes=['register','file','process'],mode='new',start=2023,end=2026)
+        def preview(**changes):
+            return self.command('preview',cities=[OTHER],spec=dict(spec,**changes))['rows'][0]
+        row=preview()
+        self.assertEqual(row['skip'],'No matching work')
+        self.assertEqual(row['exclusions'],dict(links=dict(year=1,known=1),saved=dict(year=1),
+                         indexes=dict(filters=1,scheduled=1),nextCheck=now+601))
+        self.assertNotIn('nextCheck',preview(lanes=['file'])['exclusions'])
+        self.assertFalse(preview(start=2020)['skip'])
+        self.assertIsNone(preview(mode='refresh')['exclusions'])
+
     def test_serper_account_only(self):
         web=runs.web_discovery
         with patch.object(web,'key',return_value='fixture'),patch.object(web,'build_opener') as build:
@@ -190,6 +211,35 @@ class Controls(unittest.TestCase):
         self.assertEqual(old['total']['unpriced'],152)
         self.assertTrue(old['total']['unknown'])
         self.assertNotIn('creditUnits',old['total'])
+
+    def test_manual_storage_does_not_own_scheduler(self):
+        other=self.start(OTHER,lanes=['file'])
+        def store(ledger,body,**kwargs):
+            with L.worker_write(ledger):
+                ledger.execute('BEGIN IMMEDIATE')
+                self.assertFalse(self.manager.lock.locked())
+                self.assertTrue(self.manager.review_lock.locked())
+                self.tick()
+                self.assertEqual(self.job(other)['status'],'finished')
+            return dict(ok=True)
+        with patch.object(runs.merge_queue,'decide',store):
+            self.assertTrue(self.command('mergeDecision',item=99,decision='merge')['ok'])
+
+    def test_busy_search_releases_worker_for_unrelated_work(self):
+        with patch.object(runs.web_discovery,'key',return_value='fixture'),patch.object(
+                runs.web_discovery,'search',return_value=[]) as search:
+            spec=dict(city=CITY,webProvider='brave',webQuery='library',lanes=['file'])
+            run=self.command('start',spec=spec,allowSearch='brave')['id']
+            other=self.start(OTHER,lanes=['file'])
+            self.manager.slots[-1]='web'
+            self.tick()
+            self.assertIn('Waiting for paid web search',self.job(run)['message'])
+            self.tick()
+            self.assertEqual(self.job(other)['status'],'finished')
+            search.assert_not_called()
+            self.manager.slots.pop(-1)
+            self.tick()
+            search.assert_called_once()
 
     def test_brave_estimate_and_explicit_search(self):
         def check(**values):
@@ -1044,6 +1094,67 @@ class Controls(unittest.TestCase):
         job=self.job(ident)
         self.assertEqual((job['status'],job['results']['deliveries'],job['pass']),('finished',1,3))
         self.assertTrue(any('temporary outage' in x['text'] for x in runs.console_log.page(self.control,ident)))
+
+    def test_future_collection_waits_and_stops_at_last_pass(self):
+        start=int(time.time())+3600
+        args=dict(workflow='calendar',startAt=start,passes=2,minutes=30,lanes=['register'])
+        for value in (0,True,'tomorrow',start-4000):
+            with self.assertRaisesRegex(ValueError,'future date'):
+                self.start(**dict(args,startAt=value))
+        self.assertFalse(self.command('preview',spec=args,cities=[CITY])['rows'][0]['skip'])
+        i=self.start(**args)
+        self.assertFalse(self.manager.tick(self.control))
+        self.command('pause',id=i,city=CITY)
+        self.command('resume',id=i,city=CITY)
+        self.assertEqual(self.job(i)['due'],start)
+        self.assertFalse(self.manager.tick(self.control))
+        with patch.object(time,'time',return_value=start+1):
+            self.tick()
+            self.assertEqual(self.job(i)['status'],'waiting')
+            self.assertEqual(self.job(i)['due'],start+1800)
+            self.command('pause',id=i,city=CITY)
+            self.command('resume',id=i,city=CITY)
+            self.assertFalse(self.manager.tick(self.control))
+        with patch.object(time,'time',return_value=start+1801):
+            self.tick()
+            self.assertEqual(self.job(i)['pass'],2)
+            self.assertEqual(self.job(i)['status'],'finished')
+            self.assertFalse(self.manager.tick(self.control))
+
+    def test_future_collection_restart_and_cancel(self):
+        start=int(time.time())+3600
+        i=self.start(workflow='calendar',startAt=start)
+        self.manager.shutdown()
+        self.manager=runs.Manager()
+        self.addCleanup(self.manager.shutdown)
+        self.assertEqual(self.job(i)['due'],start)
+        self.command('stop',id=i,city=CITY)
+        with patch.object(time,'time',return_value=start+1):
+            self.assertFalse(self.manager.tick(self.control))
+        self.assertEqual(self.job(i)['status'],'stopped')
+
+    def test_calendar_missed_start_and_overlap_do_not_catch_up(self):
+        start=int(time.time())+3600
+        i=self.start(workflow='calendar',startAt=start,passes=2,minutes=5,lanes=['register'])
+        self.manager.shutdown()
+        with patch.object(time,'time',return_value=start+600):
+            self.manager=runs.Manager()
+            self.addCleanup(self.manager.shutdown)
+            self.assertEqual(self.job(i)['status'],'paused')
+            self.assertFalse(self.manager.tick(self.control))
+            self.command('resume',id=i,city=CITY)
+            self.tick()
+            self.assertEqual(self.job(i)['status'],'paused')
+            self.assertEqual(self.job(i)['pass'],1)
+            self.assertFalse(self.manager.tick(self.control))
+
+    def test_calendar_single_run_never_repeats(self):
+        start=int(time.time())+600
+        i=self.start(workflow='calendar',startAt=start,lanes=['register'])
+        with patch.object(time,'time',return_value=start):
+            self.tick()
+            self.assertEqual(self.job(i)['status'],'finished')
+            self.assertFalse(self.manager.tick(self.control))
 
     def test_repeat_pause_and_stop(self):
         for flow in ('scheduled','continuous'):

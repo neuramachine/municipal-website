@@ -2,6 +2,8 @@
 from contextlib import closing
 from datetime import datetime, timezone
 import ipaddress
+import mmap
+import tempfile
 import json
 from pathlib import Path
 import re
@@ -19,7 +21,7 @@ from collect_2020 import DOWNLOAD_DISK_RESERVE, UA
 from document_links_2020 import extract, public_pointer
 from bootstrap import survey_tools
 
-MAX_BODY = 80_000_000
+MAX_BODY = L.NORMAL_BYTES
 DAY = 86400
 
 def check_public(url, hosts):
@@ -28,6 +30,36 @@ def check_public(url, hosts):
     infos = socket.getaddrinfo(target.hostname,target.port or 443, type=socket.SOCK_STREAM)
     L.require(infos and all(ipaddress.ip_address(a[4][0]).is_global for a in infos),
               'Destination is not a public Internet address')
+
+def read_body(response,kind,size):
+    # No large in-memory copies per parallel download. Verify the actual PDF
+    # signature before allowing any attachment to exceed the ordinary cap.
+    cap=L.PDF_BYTES if kind=='file' else MAX_BODY
+    L.require(0<=size<=cap,f'Response exceeds {cap:,} byte limit')
+    started=time.monotonic()
+    count=0
+    with tempfile.SpooledTemporaryFile(max_size=8_000_000,dir=L.STATE) as spool:
+        checked=False
+        while part:=response.read(256*1024):
+            L.running()
+            count+=len(part)
+            L.require(count<=cap and (not size or count<=size),'Response exceeds advertised size or download limit')
+            spool.write(part)
+            if not checked and max(size,count)>MAX_BODY and count>=5:
+                spool.seek(0)
+                L.require(spool.read(5)==b'%PDF-','Only PDF attachments can exceed the normal size limit')
+                spool.seek(count)
+                L.require(shutil.disk_usage(L.STATE).free>=DOWNLOAD_DISK_RESERVE+2*(size or cap),'Archive disk reserve reached')
+                checked=True
+            L.require(time.monotonic()-started<(360 if kind=='file' else 100),'Response time limit')
+        L.require(count and (not size or count==size),'Empty or truncated response')
+        if count>MAX_BODY:
+            spool.rollover()
+            spool.flush()
+            return mmap.mmap(spool.fileno(),0,access=mmap.ACCESS_READ)
+        spool.seek(0)
+        return spool.read()
+
 
 def fetch(row, hosts):
     hops=[]
@@ -79,14 +111,6 @@ def fetch(row, hosts):
     with response:
         L.require(response.status==200,'Expected a complete HTTP 200 response')
         size = int(response.headers.get('Content-Length',0))
-        L.require(0<=size<=MAX_BODY,'Response exceeds the size limit')
-        buf = bytearray()
-        started = time.monotonic()
-        while part:=response.read(256*1024):
-            L.running()
-            buf.extend(part)
-            L.require(len(buf)<=MAX_BODY and time.monotonic()-started<100,'Response size or time limit')
-        L.require(buf and (not size or len(buf)==size),'Empty or truncated response')
         final=response.geturl()
         extra={}
         if binding:
@@ -95,7 +119,7 @@ def fetch(row, hosts):
             extra=dict(redirects=hops,listing=binding)
         elif hops:
             extra=dict(redirects=hops)
-        return bytes(buf),dict(final_url=final,media=response.headers.get_content_type(),**extra,
+        return read_body(response,row['kind'],size),dict(final_url=final,media=response.headers.get_content_type(),**extra,
                   etag=response.headers.get('ETag'),modified=response.headers.get('Last-Modified'),
                   http_status=200,request_url=row['url'],authentication='none')
 
@@ -227,8 +251,12 @@ def poll(db,row,request=None):
         return dict(storage_pending=pending.details['target'])
     # Fetch outside the writer. A simultaneous identical delivery must see the
     # first committed hash and attach its provenance instead of inserting twice.
-    with L.worker_write(db):
-        return record_response(db,row,response,hosts,archive_page,interval)
+    try:
+        with L.worker_write(db):
+            return record_response(db,row,response,hosts,archive_page,interval)
+    finally:
+        if response and isinstance(response[0],mmap.mmap):
+            response[0].close()
 
 def record_response(db,row,response,hosts,archive_page,interval):
     now = time.time()

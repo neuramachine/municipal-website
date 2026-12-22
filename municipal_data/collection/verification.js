@@ -45,6 +45,7 @@ function reviewProgress(job){
  if(pausedReview(job)&&job.attempts!=null)return 'Paused · '+job.message
  if(pausedReview(job))return 'Paused · '+(job.saved?fmt(job.saved)+' saved '+(job.saved===1?'reply':'replies'):'No saved reply')+' · Run #'+job.run
  if(job.status==='failed')return 'Operational failure · '+job.message
+ if(job.status==='uncertain')return job.message
  if(job.status==='outside')return 'Skipped · '+job.message
  if(job.status==='working')return stageText(job.message)
  if(['queued','interrupted','needs review','held'].includes(job.status))return human(job.status)+' · '+(job.message==='unable_to_judge'?'Unable to confirm':job.message)
@@ -279,7 +280,7 @@ async function showClassification(button,anchor=null,previous=''){
  }
  html+=diagnosisSummary(item.reviewHistory,archived?item.reviewItem:id,last)+reviewerHistory(item.reviewHistory,archived?item.reviewItem:id)
  if(item.accessProblem)html+=line('Evidence unavailable for release',item.accessProblem)
- if(item.canRecover)html+='<section class="resumePlan"><b>Independent reader repeated the same inspection.</b><p>Keep the '+fmt(last.attempts)+' saved calls. Queue one focused recovery for run #'+last.run+'. It uses '+(codexClass(last.model)?'Codex allowance':'the API budget')+' only after you continue that run. Any eligible result waits for approval.</p><button type="button" class="primary" id="recoverAgent">Queue recovery</button><p role="status" id="recoveryStatus"></p></section>'
+ if(item.canRecover)html+='<section class="resumePlan"><b>Continue from saved inspections.</b><p>Keep the '+fmt(last.attempts)+' saved calls. Queue one focused recovery for run #'+last.run+'. It uses '+(codexClass(last.model)?'Codex allowance':'the API budget')+' only after you continue that run. Any eligible result waits for approval.</p><button type="button" class="primary" id="recoverAgent">Queue recovery</button><p role="status" id="recoveryStatus"></p></section>'
  if(item.fields||item.storage){
   const f=item.fields,s=item.storage
   html+='<h3 dir="auto">'+esc(f?.classification.title||item.title)+'</h3>'+
@@ -341,6 +342,7 @@ async function showClassification(button,anchor=null,previous=''){
  if(recover)recover.onclick=async()=>{
   if(!confirm('Queue a focused recovery of #'+item.id+' when you continue run #'+last.run+'? The run stays paused.'))return
   recover.disabled=true
+  $('#recoveryStatus').textContent='Checking the original and saved responses. Large documents may take several minutes.'
   try{
    await postRun({action:'recoverAgent',item:item.id,revision:item.revision,run:last.run,confirm:true})
    if(recover.isConnected)$('#recoveryStatus').textContent='Queued. Continue run #'+last.run+' from Current work.'

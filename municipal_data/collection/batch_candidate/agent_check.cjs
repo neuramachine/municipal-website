@@ -45,11 +45,19 @@ async function check(){
    return
   }
   await click('#showResults')
-  const signed=(await p.request.get(url+'/api/runs').then(r=>r.json())).runs[0].spec.classModel==='codex:gpt-6.2-sol'
+  const current=(await p.request.get(url+'/api/runs').then(r=>r.json())).runs.find(j=>j.spec.agentReview)
+  const signed=current.spec.classModel==='codex:gpt-6.2-sol'
+  assert.equal(current.spec._archiveScope,'new')
   await click('#runList article:has-text("Ashdod") [data-control=costs]')
   await p.locator('#drawer h3:text("Classification by document")').waitFor()
   assert.match(await p.innerText('#drawer'),signed?/Codex credits/:/API/)
-  assert.ok((await p.innerText('#drawer')).includes('#'+budget))
+  const costs=await p.innerText('#drawer')
+  assert.ok(costs.includes('#'+budget))
+  if(!signed&&current.fieldCounts.stored){
+   const rate=current.charges.total.usd/1e9/current.fieldCounts.stored
+   assert.ok(costs.includes('API cost per newly stored document ('+current.fieldCounts.stored+')'))
+   assert.ok(costs.includes('$'+rate.toFixed(4)+' including discovery, OCR and unsuccessful attempts'))
+  }else assert.doesNotMatch(costs,/API cost per/)
   assert.ok(await p.locator('#drawer').evaluate(d=>d.scrollWidth<=d.clientWidth+1))
   await p.keyboard.press('Escape')
   await click('#runList article:has-text("Ashdod") [data-control=files]')
@@ -64,6 +72,7 @@ async function check(){
   await p.reload()
   await click('nav [data-view=runs]')
   await click('#showSetup')
+  assert.match(await p.textContent('#buildHelp'),/Archive updates have their own budget/)
   await p.fill('#runCity','Karmiel')
   await p.check('[data-city-choice=Karmiel]')
   await click('#moreSettings > summary')
@@ -75,17 +84,25 @@ async function check(){
    assert.equal(await p.isChecked('[name=finishSaved]'),goal!=='maintain')
    assert.equal(await p.isChecked('[name=lanes][value=file]'),goal!=='historical')
    assert.equal(await p.inputValue('[name=mode]'),goal==='maintain'?'due':'new')
+   if(goal==='historical'){
+    assert.match(await p.textContent('#buildHelp'),/archive records only/)
+    assert.ok(await p.locator('#finishSavedOption').evaluate(el=>el.hidden))
+   }else{
+    assert.match(await p.textContent('#finishSavedLabel'),/outside the archive/)
+   }
   }
   assert.ok(await p.isChecked('[name=finishSaved]')&&await p.isChecked('[name=requireYear]'))
   if(await p.locator('#classificationWorkflowScanCoverage').count()){
-   assert.ok(await p.isChecked('#classificationWorkflowPaidOcr'))
+   assert.ok(await p.isChecked('#classificationWorkflowOcr'))
+   assert.ok(!await p.isChecked('#classificationWorkflowPaidOcr'))
+   assert.ok(await p.isHidden('#classificationWorkflowScanCoverage'))
    assert.equal(await p.inputValue('#classificationWorkflowScanCoverage'),'targeted')
   }
   await p.selectOption('#preset','all')
   assert.equal(await p.inputValue('#classificationWorkflow'),'legacy')
   assert.equal(await p.locator('#classificationWorkflow option').count(),2)
   assert.ok(await p.isHidden('#classificationWorkflowProvider'))
-  assert.match(await p.locator('#classificationWorkflow option[value=agent]').textContent(),/Source Agent 4\.6\.4 · Supervised/)
+  assert.match(await p.locator('#classificationWorkflow option[value=agent]').textContent(),/Source Agent 5 · Supervised/)
   await p.selectOption('#classificationWorkflow','agent')
   assert.equal(await p.inputValue('#classificationWorkflowArchive'),'manual')
   assert.ok(await p.isVisible('#classificationWorkflowArchive'))
@@ -109,6 +126,7 @@ async function check(){
   assert.ok(!await p.isChecked('#archiveConsent'))
   assert.equal(spec.classModel,'gpt-6.2-sol')
   assert.equal(spec.classEffort,'low')
+  assert.ok(spec.codexFallback&&!spec.paidOcr&&!spec.backgroundReview)
   await click('#mergeQueue')
   await p.locator('[data-proposal="'+budget+'"]').waitFor()
   await click('[data-review-state=skipped]')
@@ -138,7 +156,7 @@ async function check(){
   const text=await p.innerText('.fieldReview')
   if(signed)assert.doesNotMatch(text,/Classification cost/)
   for(const t of ['2025-06-12','employment','transport','new.drill_planning','Searchable passages (1)','Purpose','Page 1',
-                  'Source Agent 4.6.4 · Supervised',...(signed?['Signed-in Codex allowance']:['Classification cost','$0.028860']),'No substantive transport issue',
+                  'Source Agent 5 · Supervised',...(signed?['Signed-in Codex allowance']:['Classification cost','$0.028860']),'No substantive transport issue',
                   'Authenticated municipal host','Issuer','Waiting for approval','verified English and a governing date'])
    assert.ok(text.includes(t),t)
   await click('.subjectEvidence summary:text("finance.debt")')

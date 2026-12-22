@@ -11,6 +11,8 @@ import threading
 import time
 from urllib.parse import urlsplit
 
+NORMAL_BYTES = 80_000_000
+PDF_BYTES = 256_000_000
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent
 FINAL = DATA / 'expansion_2020/finalization'

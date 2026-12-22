@@ -447,6 +447,31 @@ class AdvancedReview(unittest.TestCase):
             self.db.execute("UPDATE links SET proof=json_set(proof,'$.capture.final_url','https://other.test/file')")
         self.assertIsNone(proof(self.db,self.item))
 
+    def test_structured_registers_require_exact_saved_pointer(self):
+        for kind,field,raw in (
+                ('sitemap',None,b'<urlset><url><loc>https://example.test/map.pdf</loc></url></urlset>'),
+                ('table',None,b'{"items":[{"Attachments":["/list.pdf"]}]}'),
+                ('json','files.*.url',b'{"files":[{"url":"/report.pdf"}]}')):
+            with self.subTest(kind=kind):
+                parent=self.f.route(kind,'https://example.test/'+kind,dict(field=field,request_sha256=L.sha(b'listing')))
+                self.f.poll(parent,raw,'text/xml' if kind=='sitemap' else 'application/json')
+                target=self.db.execute("SELECT id FROM sources WHERE json_extract(proof,'$.parent')=?",(parent,)).fetchone()[0]
+                i=self.f.poll(target,kind.encode()+b' public file')['item']
+                item=L.get(self.db,'items',i)
+                publisher=verification.attribution.publisher
+                self.assertEqual(publisher(self.db,item)['registerKind'],kind)
+                original=self.db.execute('SELECT proof FROM sources WHERE id=?',(target,)).fetchone()[0]
+                if kind=='table':
+                    with self.db:
+                        self.db.execute("UPDATE sources SET proof=json_set(proof,'$.receipt.request_sha256','other') WHERE id=?",(target,))
+                    self.assertIsNone(publisher(self.db,item))
+                for path,value in [('pointer.literal_value','/different.pdf'),('pointer.record',99),
+                                   ('receipt.sha256','bad'),('receipt.final_url','https://elsewhere.test/')]:
+                    with self.db:
+                        self.db.execute("UPDATE sources SET proof=json_set(?,?,?) WHERE id=?",
+                                        (original,'$.'+path,value,target))
+                    self.assertIsNone(publisher(self.db,item))
+
     def test_register_link_bound_to_saved_attachment(self):
         url='https://example.test/statistics'
         page=self.f.route('register',url)

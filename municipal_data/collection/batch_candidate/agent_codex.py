@@ -17,7 +17,11 @@ def usage(tokens):
 
 def totals(db):
     stats=Counter()
-    for row in db.execute('SELECT response FROM requests WHERE job IS NOT NULL'):
+    for row in db.execute("SELECT response,section,job,id FROM requests WHERE job IS NOT NULL"):
+        if W.request_mode(db,row['section'])!='codex':
+            L.require(not row['job'].startswith('codex_'),'Unexpected signed-in turn')
+            continue
+        L.require(row['job']=='codex_'+row['id'],'Invalid signed-in turn identity')
         stats['requests']+=1
         counts=usage(json.loads(row[0]).get('tokens')) if row[0] else None
         if counts:
@@ -56,7 +60,7 @@ def dispatch(db,control,p):
     """One fresh, tool-disabled thread per question. Never repeat an uncertain submission."""
     i=p['bound']['id']
     row=db.execute("SELECT * FROM requests WHERE doc=? AND state='queued' AND job IS NULL",(i,)).fetchone()
-    L.require(row and W.mode(db)=='codex' and S.setting(db,'config')==W.models()
+    L.require(row and W.request_mode(db,row['section'])=='codex' and S.setting(db,'config')==W.models()
               and S.setting(db,'contract')==C.REVISION and p.get('agent_policy') in agent_source.SUBJECT_CHECKS
               and not db.execute("SELECT 1 FROM jobs WHERE state!='received'").fetchone(),
               'Missing or incompatible Codex review')

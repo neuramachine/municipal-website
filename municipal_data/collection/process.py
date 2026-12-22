@@ -123,7 +123,7 @@ def pdf_pages(path, ocr):
     return pages,ocr
 
 def extract(path, media, ocr):
-    L.require(path.stat().st_size<=80_000_000,'Original needs a larger-file review')
+    L.require(path.stat().st_size<=L.PDF_BYTES,'Original needs a larger-file review')
     info = {}
     try:
         mime,ext = detect_format(path)
@@ -132,6 +132,7 @@ def extract(path, media, ocr):
             mime,ext = media,{'text/html':'.html','text/plain':'.txt','text/csv':'.csv'}[media]
         else:
             mime,ext = identify_extra(path)
+    L.require(ext=='.pdf' or path.stat().st_size<=L.NORMAL_BYTES,'Oversized non-PDF')
     L.require(not ocr or ext=='.pdf','OCR is for selected PDF pages only')
     if ext=='.pdf':
         pages,ocr = pdf_pages(path,ocr)

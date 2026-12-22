@@ -19,19 +19,25 @@ GAPS = {'council':['protocols'],'signed_audit':['finance','audit'],'budget_book'
 FAMILIES = {'protocols','finance','planning','audit','procurement','work_plans','other'}
 LANES = ('process','classify','register','file','store')
 AGENT_CODEX_MODEL='codex:gpt-6.2-sol'
-DEFAULT = dict(archiveMode='manual',finishSaved=False,webProvider='',webQuery='',reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
-               fieldReview=False,agentReview=False,scanOcr=False,paidOcr=False,ocrMode="after",economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
+DEFAULT = dict(archiveMode='manual',archiveOnly=False,finishSaved=False,webProvider='',webQuery='',reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
+               fieldReview=False,agentReview=False,codexFallback=False,backgroundReview=False,scanOcr=False,paidOcr=False,ocrMode="after",economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
                start=2023,end=date.today().year,undated=False,requireYear=False,gap='',mode='due',seed='',webCacheDays=7,
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
 
 def validate(db, args):
-    L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city'},'Unknown collection setting')
+    L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city','startAt'},'Unknown collection setting')
     s = {**DEFAULT,**args}
     if (s['webProvider'] or s['workflow'] in ('complete','quick')) and 'mode' not in args:
         s['mode']='new'
     L.require(type(s['fieldReview']) is bool,'Unknown classification workflow')
     L.require(type(s['agentReview']) is bool and (not s['agentReview'] or s['fieldReview']),
               'Source agent requires verified fields and operator approval')
+    L.require(type(s['codexFallback']) is bool and (not s['codexFallback'] or
+              s['agentReview'] and s['classModel']=='gpt-6.2-sol'),
+              'API first requires Source Agent with API classification.')
+    L.require(type(s['backgroundReview']) is bool and (not s['backgroundReview'] or
+              s['agentReview'] and s['classModel']=='gpt-6.2-sol'),
+              'Discounted background review requires API classification with Source Agent.')
     L.require(type(s['scanOcr']) is bool and (not s['scanOcr'] or s['agentReview']),
               'Automatic local scan search requires Source Agent.')
     L.require(type(s['paidOcr']) is bool and (not s['paidOcr'] or s['scanOcr']
@@ -42,7 +48,7 @@ def validate(db, args):
               (s['ocrMode']=='local' and not s['paidOcr'] or
                s['ocrMode'] in ('targeted','full') and s['paidOcr']),
               'Choose local OCR or authorize paid scan checks.')
-    L.require(not s['agentReview'] or s['workflow'] in ('complete','quick','advanced'),
+    L.require(not s['agentReview'] or s['workflow'] in ('complete','quick','advanced','calendar'),
               'Supervised Source Agent requires a finite run. Turn off repeating collection.')
     L.require(s['archiveMode'] in ('manual','verified','eligible') and
               (s['archiveMode']=='manual' or s['agentReview']), 'Unknown automatic archive policy')
@@ -69,7 +75,12 @@ def validate(db, args):
     L.require(type(s['sectional']) is bool,'Invalid sectional review setting')
     L.require(type(s['economy']) is bool and (not s['economy'] or s['completeArchive']),
               'Economy mode requires automatic classification with archive checks.')
-    L.require(s['workflow'] in ('complete','quick','scheduled','persistent','continuous','advanced'),'Invalid mode')
+    L.require(s['workflow'] in ('complete','quick','scheduled','persistent','continuous','advanced','calendar'),'Invalid mode')
+    if s['workflow']=='calendar':
+        L.require(type(s.get('startAt')) is int and time.time()<s['startAt']<253000000000,
+                  'Choose a future date and time, then preview again.')
+    else:
+        L.require('startAt' not in args,'Select a future start to use this date.')
     L.require(type(s['excerpt']) is bool and isinstance(s['investigator'],str),'Invalid investigation settings')
     L.require(not s['excerpt'] or s['investigator'],'Select an investigation model before sharing text')
     L.require(not s['investigator'] or s['provider']=='responses','Investigation requires API planning')
@@ -91,6 +102,13 @@ def validate(db, args):
         L.require(isinstance(s[key],str) and len(s[key])<=2200,'Invalid '+key)
     L.require(all(type(s[k]) is bool for k in ('articles','undated','fresh','broad','onlySeed')),'Invalid option')
     L.require(s['lanes'] and set(s['lanes'])<=set(LANES),'Select at least one collection stage')
+    # Pin the expenditure purpose once. Older saved runs have no such field and
+    # retain their original selection, including in-progress paid continuations.
+    L.require(type(s['archiveOnly']) is bool and (not s['archiveOnly'] or
+              s['agentReview'] and s['history']), 'Archive-only selection requires a saved-file Source Agent run.')
+    if s['agentReview']:
+        historical = s['archiveOnly'] or s['finishSaved'] and 'file' not in s['lanes']
+        s['_archiveScope'] = 'enrich' if historical else 'new'
     if 'requireYear' not in args and s['agentReview'] and 'file' in s['lanes']:
         s['requireYear']=True
     L.require(type(s['requireYear']) is bool and (not s['requireYear'] or s['agentReview']),
@@ -229,7 +247,7 @@ def file_decision(db,arc,r,s,ys,plan,now):
         if row['municipality']!=s['city'] or row['retrieval_status']=='sealed_not_opened':
             return 'protected'
         meta=json.loads(row['metadata_json'] or '{}')
-        if defer_topics(s,row,meta):
+        if s.get('_archiveScope') == 'new' or defer_topics(s,row,meta):
             return 'deferred'
         year=archive_review.document_year(meta)
         if s.get('finishSaved') and year and year not in ys:
@@ -244,7 +262,16 @@ def file_decision(db,arc,r,s,ys,plan,now):
     return 'fetch'
 
 
-def candidates(db,s,plan,seen,planning=False,*,dispatch=False,skipped=None):
+def excluded(report,group,reason,due=None):
+    if report is None:
+        return
+    counts=report.setdefault(group,{})
+    counts[reason]=counts.get(reason,0)+1
+    if due:
+        report['nextCheck']=min(due,report.get('nextCheck',due))
+
+
+def candidates(db,s,plan,seen,planning=False,*,dispatch=False,skipped=None,report=None):
     """Rotate stages after each unit so new register links and originals enter this pass."""
     ys = years(db,s)
     selected=set(s['_items']) if s.get('history') else None
@@ -253,13 +280,13 @@ def candidates(db,s,plan,seen,planning=False,*,dispatch=False,skipped=None):
     now = time.time()
     if {'register','file'}.intersection(s['lanes']):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
-            yield from source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped)
+            yield from source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped,report)
     if planning:
         return
-    yield from saved_candidates(db,s,ys,plan,seen,selected,now,dispatch)
+    yield from saved_candidates(db,s,ys,plan,seen,selected,now,dispatch,report)
 
 
-def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None):
+def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,report=None):
     # The scheduler needs one candidate per lane, except ranked registers.
     # Avoid reopening archive metadata for every link after finding a file.
     found_file=False
@@ -294,18 +321,44 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None):
             if decision=='fetch' and (r['due']<=now or s['mode']=='refresh' or s.get('finishSaved')):
                 found_file=dispatch
                 yield lane,r
+            elif report is not None:
+                reason='scheduled' if decision=='fetch' else decision
+                timed=reason in ('scheduled','retry')
+                if timed and s['mode']=='new' and known_url(db,arc,city,r['url']):
+                    reason,timed='known',False
+                excluded(report,'links',reason,r['due'] if timed else None)
             continue
         if s['mode']=='untried' and r['last'] is not None:
+            excluded(report,'indexes','tried')
             continue
         if r['due']>now and (s['mode']!='refresh' or r['attempts']):
+            if report is not None:
+                if eligible(r,s,ys,plan,lane):
+                    excluded(report,'indexes','retry' if r['attempts'] else 'scheduled',r['due'])
+                else:
+                    excluded(report,'indexes','filters')
             continue
         if eligible(r,s,ys,plan,lane):
             yield lane,r
         elif planning and lane=='register' and eligible(r,s,ys,plan,lane,True):
             yield lane,r
+        else:
+            excluded(report,'indexes','filters')
+
+
+def selected_original(s, item):
+    purpose = s.get('_archiveScope')
+    return purpose is None or purpose == ('enrich' if item['doc'] else 'new')
+
+
+def archived_hash(arc,item):
+    # A matching original can arrive through a different link before its item is linked.
+    return arc.execute('SELECT 1 FROM documents WHERE sha256=? LIMIT 1',(item['sha'],)).fetchone() is not None
 
 
 def archive_work(s):
+    if s.get('_archiveScope') == 'new':
+        return False
     # Verified workflows only gain access to historical records on explicit opt-in.
     return s.get('sectional') and (not s.get('fieldReview') or
             s.get('completeArchive') and (s.get('history') or s.get('finishSaved')))
@@ -319,6 +372,8 @@ def defer_topics(s,record,meta):
 
 
 def archive_candidate(db,arc,item,s,ys):
+    if not selected_original(s,item):
+        return False
     record=sections.missing(arc,item,s.get('completeArchive'))
     if not record:
         return False
@@ -337,7 +392,7 @@ def archive_candidate(db,arc,item,s,ys):
     return True
 
 
-def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch):
+def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch,report=None):
     city=s['city']
     for lane in ('process','classify','store'):
         if lane not in s['lanes']:
@@ -349,7 +404,8 @@ def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch):
         backfill=lane=='classify' and archive_work(s)
         if lane=='store' and s.get('fieldReview'):
             continue
-        with closing(L.connect(L.ARCHIVE,'ro')) if backfill else nullcontext() as arc:
+        new_only=s.get('_archiveScope')=='new'
+        with closing(L.connect(L.ARCHIVE,'ro')) if backfill or new_only else nullcontext() as arc:
             for found in db.execute("""SELECT id,url,title,hints,years,media,step,stage,doc,sha,city FROM items WHERE city=? AND step IN (?,?,?)
                 AND (owner IS NULL OR expires<=?) AND NOT EXISTS (SELECT 1 FROM issues
                 WHERE entity='item' AND ref=items.id AND category='Storage' AND resolved IS NULL)
@@ -357,13 +413,14 @@ def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch):
                         'recover' if backfill and s.get('completeArchive') else
                         'text_check' if lane=='process' and s.get('completeArchive') else step,now)):
                 r = dict(found)
-                if selected is not None and r['id'] not in selected:
+                if not selected_original(s, r) or selected is not None and r['id'] not in selected:
                     continue
                 if r['step']=='text_check' and not (r['media'] or '').startswith('application/pdf'):
                     continue
                 if not s['articles'] and (r['media'] or '').split(';')[0] in ('text/html','application/xhtml+xml'):
                     continue
                 if (lane,r['id']) in seen:
+                    excluded(report,'saved','claimed')
                     continue
                 if s['fresh'] and (not L.run_id.get() or not db.execute(
                         "SELECT 1 FROM links WHERE item=? AND city=? AND url=? AND json_extract(proof,'$.run')=?",
@@ -375,13 +432,20 @@ def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch):
                     r.update(title=label['title'],reviewed_topics=' '.join(label['topics']),
                              years=L.encode([label['dates'][label['year_field']][:4]]))
                 if eligible(r,s,ys,plan,lane):
+                    if new_only and archived_hash(arc,r):
+                        excluded(report,'saved','archived')
+                        continue
                     if r['step'] in ('done','recover') and not archive_candidate(db,arc,r,s,ys):
+                        excluded(report,'saved','archiveScope')
                         continue
                     yield lane,r
                     if dispatch:
                         break
+                elif report is not None:
+                    dates={int(y) for y in json.loads(r['years']) if str(y).isdigit()}
+                    excluded(report,'saved','year' if dates and not dates & ys else 'filters')
 
-def seed_row(db,s,seen):
+def seed_row(db,s,seen,report=None):
     if not s['seed'] or not years(db,s):
         return None
     route = db.execute("SELECT * FROM sources WHERE city=? AND kind='register' AND url=?",(s['city'],s['seed'])).fetchone()
@@ -392,6 +456,8 @@ def seed_row(db,s,seen):
     if s['mode']=='untried' and route['last'] is not None:
         return None
     if route['due']>time.time() and (s['mode']!='refresh' or route['attempts']):
+        if s['onlySeed']:
+            excluded(report,'indexes','retry' if route['attempts'] else 'scheduled',route['due'])
         return None
     return dict(route)
 
@@ -401,11 +467,12 @@ def preview(db,s,*,seen=None):
     topicEstimate=0
     counts = {k:0 for k in s['lanes']}
     sample = []
-    seed = seed_row(db,s,set())
+    report={}
+    seed = seed_row(db,s,set(),report)
     if seed:
         counts['register']+=1
         sample.append(dict(lane='register',title='Starting index',url=seed['url'],id=seed['id']))
-    for lane,r in candidates(db,s,{},seen or set()):
+    for lane,r in candidates(db,s,{},seen or set(),report=report):
         if lane=='register' and seed and r['id']==seed['id']:
             continue
         counts[lane]+=1
@@ -425,7 +492,7 @@ def preview(db,s,*,seen=None):
                 unreadable+=1
         if len(sample)<6:
             sample.append(dict(lane=lane,title=r['title'],url=r['url'],id=r['id']))
-    return dict(counts=counts,archiveUpdates=updates,sample=sample,largest=largest,unreadable=unreadable,topicCount=topicCount,
+    return dict(counts=counts,exclusions=report,archiveScope=s.get("_archiveScope"),archiveUpdates=updates,sample=sample,largest=largest,unreadable=unreadable,topicCount=topicCount,
                 topicEstimate=topicEstimate,years=sorted(years(db,s)),turns=int(bool(s['model']))+int(bool(s.get('investigator'))),
                 maximum=s['limit']*s['passes'])
 

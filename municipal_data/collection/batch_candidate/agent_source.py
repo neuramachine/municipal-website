@@ -24,15 +24,20 @@ V461 = 'source-agent-4.6.1'
 V462 = 'source-agent-4.6.2'
 V463 = 'source-agent-4.6.3'
 V464 = 'source-agent-4.6.4'
-DATE_POLICIES = (V463, V464)
+V5 = 'source-agent-5'
+DIRECT_DATE_POLICIES = (V464, V5)
+DATE_POLICIES = (V463, *DIRECT_DATE_POLICIES)
 REGISTER_POLICIES = (V461, V462, *DATE_POLICIES)
 V47 = 'source-agent-4.7'
 V48 = 'source-agent-4.8'
 V49 = 'source-agent-4.9'
-POLICY = V464  # The cached contract is for isolated evaluation only.
-SHARED_EVIDENCE_POLICIES = (V48, V49)
+POLICY = V5
+# The isolated cache trials have different date contracts. Keep their sealed inputs intact.
+CACHE_TRIALS = (V47, V48, V49)
+SPECIFIC_SUBJECT_POLICIES = (V49, V5)
+SHARED_EVIDENCE_POLICIES = (V48, *SPECIFIC_SUBJECT_POLICIES)
 CACHED_POLICIES = (V47, *SHARED_EVIDENCE_POLICIES)
-SCREEN_POLICIES = (V46, *REGISTER_POLICIES, *CACHED_POLICIES)
+SCREEN_POLICIES = (V46, *REGISTER_POLICIES, *CACHE_TRIALS)
 SCOPE_POLICIES = (V45, *SCREEN_POLICIES)
 OMISSION_POLICIES = (V43, V44, *SCOPE_POLICIES)
 DEFINITION_POLICIES = (V42, *OMISSION_POLICIES)
@@ -50,6 +55,11 @@ def active(p):
     return p.get('agent_policy') in POLICIES
 
 
+def ordered(p):
+    """Pin the delivery order and cache marks used by previously paid requests."""
+    return p.get('agent_policy') == V5 and p.get('review_format') == 2
+
+
 def authenticated(b):
     """E.origin has already replayed capture and the chain of official links."""
     record = b.get('published')
@@ -63,13 +73,20 @@ def authenticated(b):
 def prepare(i, *, policy=POLICY, ocr_mode="after"):
     item, bound = E.origin(i)
     packet = build(item, bound, policy=policy, ocr_mode=ocr_mode)
-    if policy==V464 and not item.get('doc'):
+    if policy == V5:
+        # An empty index explicitly disables relationship claims on this source.
+        packet['meeting_index'] = []
+        packet['review_format'] = 2
+    if policy in DIRECT_DATE_POLICIES and not item.get('doc'):
         import meetings
-        options=meetings.candidates(item)
+        index = meetings.catalogue(item) if policy == V5 else None
+        if index:
+            packet['meeting_index'] = index
+        options=meetings.candidates(item,catalogue_rows=index)
         if not options:
             # The register may simply call it "Appendix". Use heading numbers as hints only.
             heading=packet['excerpts'].get('1','')[:240]
-            options=meetings.candidates(item,' '.join(re.findall(r'(?<!\d)\d{2,6}(?!\d)',heading)))
+            options=meetings.candidates(item,' '.join(re.findall(r'(?<!\d)\d{2,6}(?!\d)',heading)),catalogue_rows=index)
         if options:
             packet['meeting_candidates']=options
     # 4.7 was limited to PDFs the readers could inspect in one group.
@@ -111,7 +128,7 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after"):
                 format=ext, extraction=bound['saved'], excerpts=texts, images=images,
                 coverage=dict(units=len(texts), pages=pages, ocr=doc['ocr'], headings=headings,
                               flags={str(k): v for k, v in flags.items()}),
-                render=E.digest([bound['sha'], L.digest(Path(review_source.__file__))]))
+                render=E.renderer(bound))
     if ocr_mode != 'after' and ext == '.pdf':
         import local_ocr
         import pymupdf
@@ -135,6 +152,10 @@ def rebuild(item, packet):
         original['scope_years']=packet['scope_years']
         if packet.get('require_year') and packet['agent_policy'] in REGISTER_POLICIES:
             original['require_year']=True
+    if ordered(packet):
+        original['review_format'] = 2
+    if packet['agent_policy']==V5 and 'meeting_index' in packet:
+        original['meeting_index']=packet['meeting_index']
     if 'meeting_candidates' in packet:
         # Frozen hints are part of the authenticated request. Recheck the chosen parent at storage.
         original['meeting_candidates']=packet['meeting_candidates']
@@ -147,7 +168,7 @@ def current(p):
             and authenticated(p['bound']) and p['extraction'] == p['bound']['saved']
             and p['coverage']['units'] == len(p['excerpts'])
             and not {'resolution_policy', 'investigation_policy', 'read_policy'}.intersection(p)
-            and p['render'] == E.digest([p['bound']['sha'], L.digest(Path(review_source.__file__))]))
+            and p['render'] == E.renderer(p['bound']))
 
 
 class Source:
@@ -217,10 +238,14 @@ class Source:
                 if self.pdf and hint and hint[1] in self.lines:
                     commands[f'p{hint[1]}.image'] = None
                 continue
-        # The remaining addresses stay on the request for selection on the next turn.
-        views = [k for k in commands if k.startswith('p')][:MAX_VIEWS]
+        views = [k for k in commands if k.startswith('p')]
         text = [k for k in commands if k.startswith('t')]
-        return (views + text)[:MAX_TOOLS]
+        if ordered(self.p):
+            # Match the public page order across readers. open() returns any overflow
+            # for explicit inspection. Reopening never grants an unserved address.
+            views.sort(key=lambda k: (int(k[1:k.index('.')]), not k.endswith('.image')))
+            return views + text
+        return (views[:MAX_VIEWS] + text)[:MAX_TOOLS]
 
     def location(self, key):
         match = re.fullmatch(r't([1-9]\d*):([1-9]\d*)-([1-9]\d*)', key)
@@ -239,21 +264,39 @@ class Source:
             return self.p['images'][key]
         return dict(page=int(m[1]), **(dict(region=int(m[2])) if m[2] else {}))
 
+    def next_coverage(self, seen):
+        """Choose the next bounded delivery only when the agent asks for coverage."""
+        missing = self.missing(seen)
+        if self.pdf:
+            pages = (re.match(r'[pt]([0-9]+)', key)[1] for key in missing)
+            return list(dict.fromkeys(f'p{page}.image' for page in pages))[:MAX_VIEWS]
+        return missing[:MAX_VIEWS if self.pages else MAX_TOOLS]
+
     def open(self, commands):
         """Only results included in the next receipted input grant citation rights."""
         texts, views, searches, errors = {}, {}, {}, []
         left = MAX_CHARS
+        paginate = self.p['agent_policy'] == V5
+        remaining = []
+        meetings = {}
 
         def read(key):
             nonlocal left
             if key in texts:
                 return
             loc = self.location(key)
-            L.require(len(loc['text']) <= left, 'Narrow the requested line range')
-            left -= len(loc['text'])
             unit = loc['source']
             start,end = map(int,key.split(':')[1].split('-'))
             offsets,text = self.lines[unit],self.p['excerpts'][unit]
+            if len(loc['text']) > left:
+                L.require(paginate, 'Narrow the requested line range')
+                last = bisect_right(offsets, offsets[start-1] + left) - 1
+                remaining.append(f't{unit}:{last+1}-{end}')
+                if last < start:
+                    return
+                end = last
+                key = f't{unit}:{start}-{end}'
+            left -= offsets[end] - offsets[start-1]
             texts[key] = [[n if self.p['agent_policy']==LEGACY else f't{unit}:{n}',
                            text[offsets[n-1]:offsets[n]]] for n in range(start,end+1)]
 
@@ -261,6 +304,14 @@ class Source:
             try:
                 if self.p['agent_policy'] != LEGACY:
                     key = self.address(key)
+                if paginate and key.startswith('meeting:'):
+                    term = key[8:].strip().casefold()
+                    L.require(1 <= len(term) <= 80 and any(ch.isalnum() for ch in term),
+                              'Supply a literal title fragment or session identifier')
+                    hits = [r for r in self.p.get('meeting_index',[]) if term in r['title'].casefold()]
+                    meetings[key] = dict(total=len(hits), rows=[
+                        {k:r[k] for k in ('title','date','parent')} for r in hits[:12]])
+                    continue
                 if key.startswith('find:'):
                     q = key[5:].strip().casefold()
                     L.require(0 < len(q) <= 120, 'Supply a short literal search')
@@ -279,6 +330,10 @@ class Source:
                     searches[key] = hits
                     continue
                 if key.startswith('p'):
+                    if paginate and len(views) >= MAX_VIEWS:
+                        self.view(key)
+                        remaining.append(key)
+                        continue
                     L.require(len(views) < MAX_VIEWS, 'Request remaining views next turn')
                     views[key] = self.view(key)
                     if not self.pdf or not key.endswith('.image'):
@@ -292,21 +347,43 @@ class Source:
                 read(key)
             except ValueError as exc:
                 errors.append([key, str(exc)])
-        if len(commands) > MAX_TOOLS:
+        out = dict(text=texts, matches=searches, errors=errors)
+        if meetings:
+            out['meetings'] = meetings
+        if paginate:
+            remaining.extend(commands[MAX_TOOLS:])
+            if remaining:
+                out['remaining'] = list(dict.fromkeys(remaining))
+        elif len(commands) > MAX_TOOLS:
             errors.append(['limit', 'Some commands omitted'])
-        return dict(text=texts, matches=searches, errors=errors), views
+        return out, views
 
     def missing(self, seen):
         if self.pages and not self.pdf:
             return [f'p{n}.image' for n in range(1, self.pages+1) if f'p{n}.image' not in seen]
         missing = []
-        for u, size in self.sizes.items():
+        units = self.sizes.items()
+        if self.p['agent_policy'] == V5:
+            units = sorted(units, key=lambda pair: int(pair[0]))
+        for u, size in units:
             if f'p{u}.image' in seen:
                 continue
             if self.pdf and (int(u) in (1, self.pages) or u in self.p['coverage']['flags']
                              or int(u) in self.p.get('scan', {}).get('pages', ())
                              or not self.p['excerpts'][u].strip()):
                 missing.append(f'p{u}.image')
+            elif self.p['agent_policy'] == V5:
+                # Only missing intervals are returned. Adjacent paid deliveries
+                # count as one continuous interval, never as unseen text.
+                offsets = self.lines[u]
+                start = 0
+                for a,b in sorted(tuple(map(int, k.split(':')[1].split('-'))) for k in seen
+                                  if k.startswith(f't{u}:')) + [(size+1,size)]:
+                    while start < a-1:
+                        end = min(a-1,bisect_right(offsets,offsets[start]+MAX_CHARS)-1)
+                        missing.append('t'+u if not start and end==size else f't{u}:{start+1}-{end}')
+                        start = end
+                    start = max(start,b)
             elif self.p['agent_policy'] != LEGACY and self.lines[u][-1]>MAX_CHARS:
                 offsets = self.lines[u]
                 start = 0

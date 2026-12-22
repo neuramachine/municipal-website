@@ -5,8 +5,9 @@ const families={protocols:'Council & committees',finance:'Budget & finance',plan
 const activeRuns=['queued','running','waiting','pausing','stopping']
 const agendas={all:'Collect and classify documents',discover:'Find links only',fetch:'Download only',local:'Extract saved files',classify:'Classify saved text',store:'Retry pending imports'}
 const stageSets={all:['register','file','process','classify'],classify:['classify'],local:['process'],discover:['register'],fetch:['file'],store:['store']}
-const modes={complete:'Run once',quick:'Limit documents',persistent:'Until success',scheduled:'On a schedule',continuous:'Monitor continuously',advanced:'Set steps and passes'}
+const modes={complete:'Run once',calendar:'Start on a future date',quick:'Limit documents',persistent:'Until success',scheduled:'On a schedule',continuous:'Monitor continuously',advanced:'Set steps and passes'}
 const helpModes={
+ calendar:'Each run checks for eligible work at the selected time. Starts may be delayed by sleep or busy workers. If the previous run overlaps the next start, the schedule pauses.',
  complete:'Run once until no matching work is available now.',
  quick:'Collect up to the selected number of distinct documents per municipality. Index checks do not count.',
  persistent:'Repeat until a matching result reaches the last selected stage. For a coverage target, wait for verified evidence to close all selected years.',
@@ -21,19 +22,22 @@ const apiNames={'gpt-5.4-nano':'GPT-5.4 nano','gpt-5.4-mini':'GPT-5.4 mini','gpt
 const codexClass=name=>name==='codex'||name?.startsWith('codex:')
 const paidClass=s=>!!s.classModel&&!codexClass(s.classModel)
 // A running Desk can serve refreshed scripts before its backend is restarted.
-const supportedAgent=d=>['source-agent-4.6','source-agent-4.6.1','source-agent-4.6.2','source-agent-4.6.3','source-agent-4.6.4'].includes(d?.sourceAgentPolicy)
-const agentVersion=d=>supportedAgent(d)?d.sourceAgentPolicy.slice('source-agent-'.length):'4.6.4'
+const supportedAgent=d=>['source-agent-4.6','source-agent-4.6.1','source-agent-4.6.2','source-agent-4.6.3','source-agent-4.6.4','source-agent-5'].includes(d?.sourceAgentPolicy)
+const agentVersion=d=>supportedAgent(d)?d.sourceAgentPolicy.slice('source-agent-'.length):'5'
+const separateArchive=()=>runsData?.sourceAgentPolicy==='source-agent-5'
 const supervisedHelp='Source Agent checks the original for the document year first. Uncertain dates get full review. Context-only archives cannot enter decision extraction. Automatic approval applies only to new eligible results in this run.'
 const updateWarning='Update checks can download archived files again, even if the contents have not changed.'
 const sourceChecks={new:'New documents · skip saved URLs',due:'Check for updates when due',refresh:'Recheck even if recently checked'}
 const fieldChoice=(id,d=runsData)=>'<label '+(d?.fieldRuns||d?.supervisedAgent?'':'hidden')+'>Classification workflow<select id="'+id+'"><option value="legacy">Existing classifier</option>'+
  (d?.fieldRuns?'<option value="fields">Verified fields · GPT-6.2 Sol Low</option>':'')+
- (d?.supervisedAgent?(supportedAgent(d)?'<option value="agent">Source Agent '+agentVersion(d)+' · Supervised · GPT-6.2 Sol Low</option>':'<option disabled>Restart Collection Desk to load Source Agent 4.6.4</option>'):'')+'</select></label>'+
+ (d?.supervisedAgent?(supportedAgent(d)?'<option value="agent">Source Agent '+agentVersion(d)+' · Supervised · GPT-6.2 Sol Low</option>':'<option disabled>Restart Collection Desk to load Source Agent 5</option>'):'')+'</select></label>'+
  '<label hidden>Archive approval<select id="'+id+'Archive"><option value="manual">Manual · Review every document</option><option value="verified">Automatic · Verified only</option><option value="eligible">Automatic · Verified + context-only</option></select><small>Verified documents can continue to Decision Desk for source review. Context-only documents are for reference and never enter decision extraction. Choose Manual to inspect every proposal first.</small></label>'+
  '<label hidden>Classification provider<select id="'+id+'Provider">'+
- '<option value="responses">Responses API · API credits</option>'+
+ (d?.codexFallback?'<option value="apiFirst">API credit first, then signed-in Codex</option>':'')+
+ '<option value="responses">Responses API only · API credits</option>'+
  (d?.agentCodex?'<option value="codex">Signed-in Codex · Account allowance</option>':
   '<option value="codex" disabled>Signed-in Codex · Restart Collection Desk to enable</option>')+'</select></label>'+
+ (d?.codexFallback?'<label class="choice" hidden><input type="checkbox" id="'+id+'Background"><span>Discounted background review<small>40% lower API token rates. Each request targets 8 hours. OpenAI temporarily stores responses and cache savings can vary. Keep the Desk running.</small></span></label>':'')+
  (d?.localOcr?'<label class="choice" hidden><input type="checkbox" id="'+id+'Ocr"><span>Read PDF scans locally for search'+
   (d.agentOcr?' and classification<small>Source Agent receives OCR hints with the scans. Findings still require original evidence.':'<small>Hebrew OCR runs after classification. Check matches on the original page.')+'</small></span></label>':'')+
  (d?.paidScan?'<label class="choice" hidden><input type="checkbox" id="'+id+'PaidOcr"><span>Check difficult scans with Terra Low · Paid API<small>'+
@@ -51,6 +55,11 @@ const hybridScan=select=>select.value==='agent'&&!!$('#'+select.id+'Ocr')?.check
 const archivePolicy=s=>s.archiveMode==='eligible'?'Automatically archive verified and context-only documents. Context stays out of decision extraction.':
  s.archiveMode==='verified'?'Automatically archive verified documents. Context-only documents wait in Review.':''
 const agentProvider=select=>$('#'+select.id+'Provider')
+function defaultAgentProvider(d){
+ if(!d?.codexFallback)return 'responses'
+ const c=d.credit
+ return c?.revision&&(c.expired||c.available<1e7)?'codex':'apiFirst'
+}
 function signedWorkflow(select){
  $('#'+select.id+'Archive').closest('label').hidden=select.value!=='agent'
  const ocr=$('#'+select.id+'Ocr')
@@ -65,6 +74,8 @@ function signedWorkflow(select){
  }
  const provider=agentProvider(select)
  provider.closest('label').hidden=select.value!=='agent'
+ const background=$('#'+select.id+'Background')
+ if(background)background.closest('label').hidden=select.value!=='agent'||provider.value==='codex'
  return select.value==='agent'&&provider.value==='codex'
 }
 const fieldMode=spec=>spec.agentReview?'agent':spec.fieldReview?'fields':'legacy'
@@ -75,7 +86,9 @@ function restoreWorkflow(select,spec){
  const paid=$('#'+select.id+'PaidOcr')
  if(paid)paid.checked=false
  $('#'+select.id+'Archive').value='manual'
- agentProvider(select).value=spec.agentReview&&codexClass(spec.classModel)?'codex':'responses'
+ agentProvider(select).value=spec.codexFallback?'apiFirst':spec.agentReview&&codexClass(spec.classModel)?'codex':'responses'
+ const background=$('#'+select.id+'Background')
+ if(background)background.checked=!!spec.backgroundReview
  if(!select.value){
   select.closest('label').hidden=false
   select.add(new Option('Saved workflow disabled · choose another','',true,true))
@@ -89,6 +102,8 @@ function applyFields(s,select){
  if(mode==='agent'&&agentProvider(select).selectedOptions[0]?.disabled)throw Error('Restart Collection Desk to use signed-in Codex with Source Agent.')
  if(mode==='agent'){
   s.agentReview=true;s.archiveMode=$('#'+select.id+'Archive').value
+  if(agentProvider(select).value==='apiFirst')s.codexFallback=true
+  if(agentProvider(select).value!=='codex'&&$('#'+select.id+'Background')?.checked)s.backgroundReview=true
   s.scanOcr=!!$('#'+select.id+'Ocr')?.checked
   if(hybridScan(select))s.paidOcr=true
   const coverage=$('#'+select.id+'ScanCoverage')
@@ -120,11 +135,14 @@ function costSummary(jobs,button){
 function showCosts(jobs){
  const html=jobs.map(j=>{
   const c=j.charges,t=c.total,ready=(j.fieldCounts?.verified||0)+(j.fieldCounts?.context||0)
+  const stored=j.fieldCounts?.stored||0
+  const unit=j.spec?._archiveScope==='enrich'?'enriched record':j.spec?._archiveScope==='new'?'newly stored document':'archive write'
   const amount=c.documents.reduce((a,x)=>({creditUnits:a.creditUnits+(x.creditUnits||0),equivalent:a.equivalent+(x.equivalent||0),usd:a.usd+(x.usd||0),unknown:a.unknown||x.unknown}),{creditUnits:0,equivalent:0,usd:0})
   const line=(label,value)=>'<p><b>'+esc(label)+'</b><br>'+esc(value)+'</p>'
   const byStage={initial:'First reading',independent:'Independent reading',adjudicate:'Adjudication',search:'Web search',discovery:'Search assistance',ocr:'Scan OCR · Terra Low'}
   return '<section class="resumePlan"><h3>'+esc(j.city)+' · #'+j.id+' · '+esc(human(j.status))+'</h3>'+
    line('Estimated cost so far',costParts(t,c.reserved))+
+   (j.spec?.agentReview&&stored&&!c.reserved&&!t.unknown&&t.usd?line('API cost per '+unit+' ('+fmt(stored)+')','$'+(t.usd/1e9/stored).toFixed(4)+' including discovery, OCR and unsuccessful attempts'):'')+
    (t.unknown?'<p>Partial estimate. Some calls have missing or incomplete usage records.</p>':'')+
    (t.equivalent?line('Sol comparison only','$'+(t.equivalent/1e9).toFixed(4)+' at Standard API rates for the priced Codex tokens. No API charge for these tokens.'):'')+
    (t.inputs?line('Priced Codex usage',fmt(t.inputs)+' input including '+fmt(t.cached)+' cached · '+fmt(t.outputs)+' output'):'')+
@@ -138,7 +156,7 @@ function showCosts(jobs){
 function fieldProgress(jobs){
  const rows=jobs.map(j=>j.fieldCounts).filter(Boolean)
  if(!rows.length)return ''
- const labels={discovered:'Discovered',downloaded:'Downloaded',processed:'Processed',waiting:'Awaiting classification',working:'Classifying',recovering:'Recovering',skipped:'Skipped',interrupted:'Interrupted',verified:'Verified',context:'Context only',unchanged:'Already archived · unchanged',held:'Held',failed:'Failed',approval:'Awaiting approval',storage:'Awaiting storage',stored:'Stored'}
+ const labels={discovered:'Discovered',downloaded:'Downloaded',processed:'Processed',waiting:'Awaiting classification',working:'Classifying',recovering:'Recovering',skipped:'Skipped',uncertain:'Unconfirmed API submissions',interrupted:'Interrupted',verified:'Verified',context:'Context only',unchanged:'Already archived · unchanged',held:'Held',failed:'Failed',approval:'Awaiting approval',storage:'Awaiting storage',stored:'Stored'}
  const counts=Object.entries(labels).flatMap(([k,label])=>{
   const count=rows.reduce((n,r)=>n+(r[k]||0),0)
   return count?[label+' '+fmt(count)]:[]
@@ -147,6 +165,8 @@ function fieldProgress(jobs){
   jobs.filter(j=>j.reviewRemaining!=null).map(j=>'<small>#'+j.id+' · '+(j.reviewRemaining?fmt(j.reviewRemaining)+' classifications left before automatic pause':'Classification limit reached')+'</small>').join('')
 }
 const usesAPI=s=>s.provider==='responses'||paidClass(s)||!!s.paidOcr
+const fallbackNote='Use the API while the next classification request fits the batch limit and estimated grant. Otherwise finish that document with signed-in Codex using its allowance and eligible credits. Each new document checks the API budget again. Unconfirmed requests pause the run. Separate search and paid OCR settings still apply.'
+const backgroundNote='Discounted API review targets eight hours per request. OpenAI temporarily stores responses. Keep the Desk running to retrieve them.'
 const codexNote='Signed-in Codex uses your account allowance. Public originals and extracted text go to OpenAI. A separate agent checks the classification. No API key fallback.'
 const agentAccountNote='Both classification readers and the adjudicator use your signed-in Codex allowance and eligible credits for this research run. Classification never switches to the paid API. API limits do not cap Codex usage.'
 function classifierOptions(rates,current){
@@ -412,7 +432,7 @@ function attachCredit(scopeKey,reserve){
 }
 let followup=null
 function startCaption(){
- return followup?'Start processing':'Start collection ('+readyCities.length+')'
+ return followup?'Start processing':($('#runForm').elements.workflow.value==='calendar'?'Schedule collection (':'Start collection (')+readyCities.length+')'
 }
 function economyText(model){
  return 'Reserve one section at a time. '+(model==='gpt-5.4'?
@@ -436,10 +456,11 @@ function launchPanel(r,s){
  <small>Minimum to start $${(r.reserve/100).toFixed(2)} · Stop before ${esc(s.spec.grantUntil)}</small>
  ${r.reserve>s.spec.budgetCents?'<strong>Over budget. Reduce the selection or raise the limit.</strong>':''}
  ${paidClass(s.spec)?`<p><b>${s.spec.agentReview?'Supervised classification':'Automatic classification'} · ${esc(s.spec.classModel)} · ${esc(s.spec.classEffort)}</b></p>
- <small>Public originals and extracted content go to OpenAI. ${s.spec.fieldReview?'Each request is reserved separately. A budget pause preserves completed checks.':'An incomplete check gets one automatic review within your limit.'}</small>
+ <small>Public originals and extracted content go to OpenAI. ${s.spec.codexFallback?fallbackNote:s.spec.fieldReview?'Each request is reserved separately. A budget pause preserves completed checks.':'An incomplete check gets one automatic review within your limit.'}</small>
  <small>${esc(diagnosisTerms(s.spec))}</small>
  ${s.spec.economy?'<small>Economy · '+esc(economyText(s.spec.classModel))+'</small>':''}`:s.spec.paidOcr?'<p>The API limit covers scan checks'+(s.spec.provider==='responses'?' and search assistance':' only')+'.</p>':'<p>Up to '+r.turns+' search calls.</p>'}
  <small>Purchased credits may be used if the grant runs out.</small>
+ ${s.spec.backgroundReview?'<small>'+backgroundNote+'</small>':''}
  <details><summary>How the estimate works</summary>
  ${paidClass(s.spec)&&!s.spec.fieldReview?`<p>${s.spec.lanes.includes('file')?'New downloads and incomplete archived PDFs.':'Eligible local documents.'} Up to four regular calls per section, plus one replacement per failed check. Long files can require several sections.</p>`:''}
  <p>The batch limit caps estimated spending. Each paid step checks the remaining budget and estimated credit. A document may need more than the minimum to start. Update the balance after spending elsewhere.</p></details>
@@ -469,21 +490,142 @@ function editCollection(){
 window.addEventListener('popstate',e=>{
  if(e.state?.collectionSetup&&$('#setupDesk')&&!$('#setupDesk').hidden)editCollection()
 })
+function exclusionDetails(row){
+ const x=row.exclusions
+ if(!x)return ''
+ const reasons={...linkReasons,claimed:'Already assigned or previously reviewed',archived:'Identical file already archived',
+  archiveScope:'No eligible archive update',scheduled:'Waiting for the next check',known:'Already known'}
+ const groups=[['links','File links'],['indexes','Publisher indexes'],['saved','Saved files']]
+ const lines=groups.filter(([key])=>x[key]).map(([key,label])=>{
+  const counts=Object.entries(x[key]).sort((a,b)=>b[1]-a[1]).map(([k,n])=>fmt(n)+' '+(reasons[k]||k).toLowerCase())
+  return '<div><b>'+label+'</b> · '+esc(counts.join(' · '))+'</div>'
+ })
+ const next=x.nextCheck?'Next eligible check · '+new Date(x.nextCheck*1000).toLocaleString('en-GB',{
+  day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'
+ }):'No upcoming source check matches these settings.'
+ const hint=x.saved?.year?'Widen the year range to include more saved files.':
+  x.nextCheck?'Preview again then to check for updates.':'Check the filters or review saved documents and issues.'
+ return '<div class="estimate"><b>'+esc(next)+'</b>'+lines.join('')+'<small>'+hint+'</small></div>'
+}
+function repeatPolicy(s){
+ if(s.workflow==='calendar')return {start:s.startAt,minutes:s.minutes,total:s.passes,end:s.passes===1?'Once only':'Stops after '+s.passes+' passes'}
+ const recurring=['scheduled','persistent','continuous'].includes(s.workflow)
+ const fixed=(!s.workflow||s.workflow==='advanced')&&s.passes>1
+ if(!recurring&&!fixed)return null
+ return {minutes:fixed?s.minutes:s.interval,total:fixed?s.passes:null,
+  end:fixed?'Stops after '+s.passes+' passes':s.workflow==='persistent'?'Until success or stopped':'Until stopped'}
+}
+const scheduleDate=seconds=>new Date(seconds*1000).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'long'})
+const scheduledTime=(rule,n)=>rule.start+(n-1)*rule.minutes*60
+function localInput(epoch){
+ const d=new Date(epoch*1000)
+ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+}
+function repeatSummary(s){
+ const rule=repeatPolicy(s)
+ if(rule?.start)return 'First run · '+scheduleDate(rule.start)+(rule.total>1?' · '+rule.total+' runs every '+fmt(rule.minutes)+' minutes · Last run '+scheduleDate(scheduledTime(rule,rule.total)):' · Once only')
+ if(!rule)return 'One run only. No automatic repeat.'
+ return 'First pass on start. Each municipality repeats '+fmt(rule.minutes)+' minutes after its previous pass ends. '+rule.end+'.'
+}
+function passList(rule,pass){
+ if(rule.start){
+  const times=[]
+  for(let n=Math.max(1,pass);n<=rule.total;n++)times.push('<li>Run '+n+' · '+esc(scheduleDate(scheduledTime(rule,n)))+'</li>')
+  return times.length?'<details '+(times.length<=4?'open':'')+'><summary>Planned starts per municipality ('+times.length+')</summary><ul>'+times.join('')+'</ul></details>':''
+ }
+ if(!rule.total||pass>=rule.total)return ''
+ const entries=[]
+ for(let n=pass+1;n<=rule.total;n++)entries.push('<li>Pass '+n+' · '+fmt(rule.minutes)+' min after pass '+(n-1)+' ends</li>')
+ return '<details><summary>All '+entries.length+' follow-up passes per municipality</summary><ul>'+entries.join('')+'</ul></details>'
+}
+function schedulePanel(d,controls=false){
+ const rows=[]
+ for(const j of d.runs){
+  const rule=repeatPolicy(j.spec)
+  if(!rule||!['queued','running','waiting','paused','pausing'].includes(j.status))continue
+  const paused=d.paused||['paused','pausing'].includes(j.status)
+  const waiting=j.status==='waiting'
+  const last=rule.total&&j.pass>=rule.total
+  const planned=rule.start&&(waiting||j.status==='queued'&&j.due===scheduledTime(rule,j.pass))
+  const next=paused?'Paused · no automatic start':planned?'Next eligible start · '+scheduleDate(j.due):waiting?'Next eligible start · '+new Date(j.due*1000).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'long'}):
+   last?'Final pass · no more repeats':'Next check follows completion of the current pass'
+  const s=j.spec
+  const usage=[s.budgetCents?'Shared API limit $'+(s.budgetCents/100).toFixed(2):'',
+   s.codexFallback||codexClass(s.classModel)||s.model&&s.provider!=='responses'?'Uses signed-in Codex allowance':'',
+   s.paidOcr?'Paid OCR':'',s.webProvider?'External search':'',archivePolicy(s)].filter(Boolean)
+  rows.push('<div class="estimate"><b>'+esc(j.city)+' · #'+j.id+'</b> · '+esc(j.status)+' · Pass '+j.pass+
+   '<div>'+esc(next)+'</div><small>'+esc(rule.end)+(rule.total===1?'':' · '+fmt(rule.minutes)+' min between passes')+
+   (s.lanes.includes('file')?' · '+esc(sourceChecks[s.mode]||s.mode):'')+'</small>'+
+   (usage.length?'<small>'+esc(usage.join(' · '))+'</small>':'')+
+   passList(rule,rule.start?((planned&&!waiting)||(paused&&j.due>=0)?j.pass:j.pass+1):j.pass)+
+   (controls?'<div class="flex">'+(!paused?'<button class="secondary" data-control="pause" data-job="'+j.id+'">Pause</button>':'')+
+    '<button class="link" data-control="stop" data-job="'+j.id+'">Cancel schedule</button></div>':'')+'</div>')
+ }
+ return '<b>Automatic collections · All municipalities</b><div>'+(rows.length?rows.join(''):'No automatic collections scheduled.')+'</div>'+
+  (rows.length&&!controls?'<button class="link" data-view="runs">Manage schedules</button>':'')+
+  '<small>Source check dates only tell you when a page can be checked again. They never start a collection.</small>'
+}
+function triggerPreview(s){
+ const rule=repeatPolicy(s)
+ const cutoff=rule?.start&&s.grantUntil?'<small>API cutoff · '+esc(s.grantUntil)+' at midnight in Israel. '+(s.codexFallback?'Classification switches to signed-in Codex after the cutoff.':'API work may pause at the cutoff.')+'</small>':''
+ return '<div class="estimate"><b>Collection trigger</b><div>'+esc(repeatSummary(s))+'</div>'+cutoff+
+  (rule?passList(rule,1)+'<small>Keep the Desk running. A restart pauses jobs that need an API key. Scheduled work can spend within your permissions without asking again. Pause or stop the run in Work.</small>':'')+'</div>'
+}
+let overviewTrigger=null
+function overviewControls(){
+ return `<section class="panel runBlock" id="overviewTrigger">
+ <div id="overviewSchedule">Checking automatic collections…</div>
+ <details><summary>Schedule a collection</summary>
+ <form><div class="runGrid">
+ <label>Source checks<select name="mode">${options(sourceChecks,'new')}</select></label>
+ <label>First start · local time<input name="first" type="datetime-local" required></label>
+ ${numberField('Total runs','passes',1,1,90)}${numberField('Minutes between starts','minutes',1440,5,43200)}</div>
+ <p></p><button type="submit" class="secondary">Continue to collection settings</button>
+ <small>Nothing starts until you preview and confirm.</small></form></details></section>`
+}
+async function refreshOverviewSchedule(){
+ const box=$('#overviewSchedule')
+ if(!box)return
+ try{
+  const d=await api('runs')
+  box.innerHTML=schedulePanel(d)
+ }catch{box.textContent='Cannot verify automatic collections. Refresh to check the Desk connection.'}
+}
+function setupOverviewTrigger(){
+ const f=$('#overviewTrigger form')
+ const settings=()=>({mode:f.elements.mode.value,workflow:'calendar',startAt:new Date(f.elements.first.value).getTime()/1000,
+  passes:f.elements.passes.valueAsNumber,minutes:f.elements.minutes.valueAsNumber})
+ f.oninput=()=>{
+  f.elements.first.min=localInput(Date.now()/1000+60)
+  f.elements.minutes.disabled=f.elements.passes.valueAsNumber===1
+  f.querySelector('p').textContent=f.checkValidity()?repeatSummary(settings()):'Choose a future start time.'
+ }
+ f.oninput()
+ f.onsubmit=e=>{
+  e.preventDefault()
+  overviewTrigger=settings()
+  go('runs','trigger')
+ }
+ refreshOverviewSchedule()
+}
+
 function previewResult(r,s){
  readyCities=r.rows.filter(t=>!t.skip).map(t=>t.city)
  const api=usesAPI(s.spec), count=readyCities.length
  overBudget=api&&r.reserve>s.spec.budgetCents
  const list=r.rows.map(t=>`<div class="estimate row"><b>${esc(t.city)}${s.spec.gap&&t.years.length?' · '+t.years.join(', '):''}</b>
- <small>${esc(t.skip||Object.entries(t.counts).map(([k,v])=>fmt(v)+' '+({file:'files',register:'indexes',process:'to process',classify:'saved to classify',store:'to import'})[k]).join(' · '))}</small></div>`).join('')
+ <small>${esc(t.skip||Object.entries(t.counts).map(([k,v])=>fmt(v)+' '+({file:'files',register:'indexes',process:'to process',classify:'saved to classify',store:'to import'})[k]).join(' · '))}</small></div>${exclusionDetails(t)}`).join('')
  const types=s.spec.gap?[kinds[s.spec.gap]]:[...s.spec.families.map(k=>families[k]),...s.spec.types]
  $('#runPreview').innerHTML=`<div class="panel runBlock">
  <div class="row"><h2>Check your collection</h2><button type="button" class="secondary" id="editSettings">← Back to settings</button></div>
- <div class="previewHeading"><h2>${count} of ${r.rows.length} ready</h2>${pill('Free preview')}</div>
+ ${triggerPreview(s.spec)}
+ <div class="previewHeading"><h2>${count} of ${r.rows.length} ready${s.spec.workflow==='calendar'?' to schedule':''}</h2>${pill('Free preview')}</div>
+ ${s.spec.workflow==='calendar'?'<p>Counts reflect current records. Eligibility is checked again at each start. A schedule reserves the selected municipalities until it finishes or you pause or cancel it.</p>':''}
  <p class="citySummary">${esc(readyCities.slice(0,5).join(', '))}${count>5?' + '+fmt(count-5)+' more':''}</p>
  <p>${s.spec.start}–${s.spec.end} · <b>${esc(modeLabel(s.spec))}</b></p>
  <p dir="auto">${esc(types.join(' · ')||'All document types')} · ${esc(s.spec.topics.join(', ')||'All topics')}</p>
  <p>${esc(workKind(s.spec).steps)}</p>
- ${s.spec.finishSaved||s.spec.history&&r.archiveUpdates?'<p class="destination"><b>'+fmt((r.counts.process||0)+(r.counts.classify||0)-(r.archiveUpdates||0))+' saved files to process · '+fmt(r.archiveUpdates||0)+' archive records to check</b>'+(s.spec.finishSaved?' · '+fmt(r.counts.file)+' download candidates':'')+'<br>The selected classifier checks missing fields and text. Existing values stay unchanged. These checks count toward your limits.</p>':''}
+ ${r.archiveScope==='enrich'?'<p class="destination"><b>'+fmt(r.archiveUpdates)+' archive records to check</b><br>This budget covers missing fields on existing records only. Existing values and permissions stay unchanged.</p>':r.archiveScope==='new'?'<p class="destination"><b>New originals only</b> · '+fmt((r.counts.process||0)+(r.counts.classify||0))+' saved files to process · '+fmt(r.counts.file||0)+' download candidates<br>Archive updates have a separate budget under Complete historical records.</p>':s.spec.finishSaved||s.spec.history&&r.archiveUpdates?'<p class="destination"><b>'+fmt((r.counts.process||0)+(r.counts.classify||0)-(r.archiveUpdates||0))+' saved files to process · '+fmt(r.archiveUpdates||0)+' archive records to check</b>'+(s.spec.finishSaved?' · '+fmt(r.counts.file)+' download candidates':'')+'<br>The selected classifier checks missing fields and text. Existing values stay unchanged. These checks count toward your limits.</p>':''}
  ${s.spec.lanes.includes('file')&&s.spec.mode!=='new'?'<p class="flagged">'+updateWarning+'</p>':''}
  ${s.spec.classModel&&s.spec.lanes.includes('file')?'<small>'+(s.spec.undated?'Undated links included.':'Links without a year are excluded.')+(s.spec.requireYear?' Only documents with a verified year in range can enter the archive.':s.spec.agentReview&&s.spec.undated?' Documents without a verified year may enter the archive as context.':' Confirmed dates outside this range stay out of the database.')+'</small>':''}
  ${s.spec.finishSaved?'<button type="button" class="link" id="toggleUndated">'+(s.spec.undated?'Exclude undated links':'Include undated links')+' and preview again</button>':''}
@@ -520,7 +662,7 @@ function previewResult(r,s){
  if(!$('#setupDesk').hidden)window.scrollTo(0,0)
 }
 const goals={build:'Build the database',maintain:'Maintain the database',historical:'Complete historical records'}
-function databaseDefaults(f,goal='build'){
+function databaseDefaults(f,goal='build',d=runsData){
  const picker=$('#preset')
  if(!picker.querySelector('option[value="build"]'))return
  picker.value=goal
@@ -530,7 +672,7 @@ function databaseDefaults(f,goal='build'){
  $('#eachHome').checked=false
  f.elements.seed.value=''
  paintCities()
- f.elements.workflow.value='complete'
+ if(f.elements.workflow.value!=='calendar')f.elements.workflow.value='complete'
  f.elements.mode.value=goal==='maintain'?'due':'new'
  f.elements.finishSaved.checked=goal!=='maintain'
  for(const name of ['requireYear','undated'])f.elements[name].checked=true
@@ -538,10 +680,12 @@ function databaseDefaults(f,goal='build'){
  $('#planner').value=$('#investigator').value=''
  $('#shareExcerpt').checked=$('#useWeb').checked=false
  $('#classificationWorkflow').value='agent'
- $('#classificationWorkflowProvider').value='responses'
+ $('#classificationWorkflowProvider').value=defaultAgentProvider(d)
+ if($('#classificationWorkflowBackground'))$('#classificationWorkflowBackground').checked=false
  $('#classificationWorkflowArchive').value='manual'
  if($('#classificationWorkflowScanCoverage')){
-  $('#classificationWorkflowOcr').checked=$('#classificationWorkflowPaidOcr').checked=true
+  $('#classificationWorkflowOcr').checked=true
+  $('#classificationWorkflowPaidOcr').checked=false
   $('#classificationWorkflowScanCoverage').value='targeted'
  }
 }
@@ -560,7 +704,7 @@ function runForm(d){
    <div class="scopeInputs"><div class="runGrid">${numberField('From year','start',2023,2020,currentYear+1)}${numberField('Through','end',currentYear,2020,currentYear+1)}</div>
    <label>Topics <span class="optional">Optional</span><input dir="auto" name="topics" placeholder="Comma-separated phrases" maxlength="800"></label></div>
    <label class="choice" id="yearRule" hidden><input type="checkbox" name="requireYear" checked><span>Require a verified year in this range<small>A verified document dateline can establish the year for context only. Decisions still require a governing date.</small></span></label>
-   <label class="choice" id="finishSavedOption"><input type="checkbox" name="finishSaved" checked> <span>Finish matching saved files and incomplete archive records<small>Fill archive gaps without replacing existing data. Source Agent builds leave topic-only updates on searchable records for Complete historical records.</small></span></label>
+   <label class="choice" id="finishSavedOption"><input type="checkbox" name="finishSaved" checked> <span id="finishSavedLabel">Finish matching saved files and incomplete archive records<small>Fill archive gaps without replacing existing data.</small></span></label>
    <details id="categoryFilters"><summary id="categorySummary">All document types</summary>
     <label>Coverage target<select name="gap">${options({'':'All eligible years',...gaps},'')}</select></label>
     <fieldset id="families"><legend>Categories</legend>
@@ -568,11 +712,11 @@ function runForm(d){
     <label>Other document types<input name="types" dir="auto" maxlength="800" placeholder="e.g. public hearing notice, הודעה לציבור"></label>
     <small>Types and topics match titles or URLs. Use the publisher’s language and separate phrases with commas. Leave categories and types blank for all documents.</small>
    </details>
+    <label>Source checks<select name="mode">${data.finalResults?'<option value="new">New documents · skip saved URLs</option>':''}<option value="due">Check for updates when due</option><option value="untried">Untried only</option><option value="refresh">Recheck even if recently checked</option></select>
+    <small>${data.finalResults?'The default skips URLs already captured locally or archived. Choose an update check to catch a replacement at the same URL.':'Restart Collection Desk to load new URL filters.'}</small></label>
    <details id="advancedScope"><summary>Sources, dates and exclusions<span id="filterCount"></span></summary>
     <label class="choice"><input type="checkbox" name="undated" checked> Include undated links and check dates during classification</label>
     <label>Exclude phrases<input name="exclude" dir="auto" placeholder="Comma-separated phrases" maxlength="800"></label>
-    <label>Source checks<select name="mode">${data.finalResults?'<option value="new">New documents · skip saved URLs</option>':''}<option value="due">Check for updates when due</option><option value="untried">Untried only</option><option value="refresh">Recheck even if recently checked</option></select>
-    <small>${data.finalResults?'The default skips URLs already captured locally or archived. Choose an update check to catch a replacement at the same URL.':'Restart Collection Desk to load new URL filters.'}</small></label>
     <label class="choice"><input type="checkbox" name="broad"> Check general indexes for topic-specific documents</label>
     <small>General indexes may skip the topic and custom type match. Document filters still apply.</small>
     <label class="choice"><input type="checkbox" name="fresh"> Only download and process links discovered in this run</label>
@@ -588,12 +732,23 @@ function runForm(d){
    ${presets===goals?'<div class="deskViews databaseGoals" role="group" aria-label="Database defaults">'+Object.entries(goals).map(([key,label])=>'<button type="button" class="link" data-goal="'+key+'">'+label+'</button>').join('')+'</div>':''}
    <label>Collection task<select id="preset">${options({...presets,...agendas,custom:'Custom stages'},'all')}</select></label>
    <small id="buildHelp" hidden></small>
-   <details id="moreSettings"><summary>Schedule, models &amp; budget</summary>
-   <div id="stageSettings">
     <div>
-     <label>Run mode<select name="workflow">${options(modes,'complete')}</select></label>
+     <label>Collection trigger<select name="workflow">${options(modes,'complete')}</select></label>
     </div>
     <small id="modeHelp"></small>
+   <div id="calendarFields" hidden>
+    <label>First start · local time<input id="firstStart" type="datetime-local" required></label>
+    <div class="runGrid">${numberField('Total runs','runCount',1,1,90)}${numberField('Minutes between starts','spacing',1440,5,43200)}</div>
+    <div id="calendarPreview"></div>
+   </div>
+   <div id="quickFields" hidden>${numberField('Documents per municipality','documents',10,1,10000)}</div>
+   <div id="intervalFields" hidden>${numberField('Minutes between checks','interval',60,5,43200)}</div>
+   <label id="scheduleFields" hidden>Repeat<select id="schedule"><option value="1440">Daily</option><option value="10080">Weekly</option><option value="43200">Every 30 days</option></select></label>
+   <small id="repeatNote" hidden>Keep the desk server running. Closing the browser is fine. A restart restores schedules at safe checkpoints. Interrupted operations and missing keys require attention.</small>
+   <div id="advancedWork" hidden><div class="runGrid">${numberField('Steps per city per pass','limit',10,1,500)}${numberField('Passes','passes',1,1,90)}</div>
+   <div id="repeat" hidden>${numberField('Minutes between passes','minutes',1440,5,43200)}<small>Repeats while this desk server is running. Restarting pauses advanced runs.</small></div></div>
+   <details id="moreSettings"><summary>Schedule, models &amp; budget</summary>
+   <div id="stageSettings">
     <details id="stagePicker"><summary>Steps · <span id="stageSummary"></span></summary>
      <div class="choices stages">${checkbox('lanes',stages,stageSets.all)}</div>
    <details id="workHelp"><summary>What does each stage do?</summary>
@@ -605,12 +760,6 @@ function runForm(d){
     <p>The full collection finishes the last download’s extraction and classification even if it reaches the advanced step limit. A pass is one round per municipality. With 10 steps and 2 passes, each municipality gets up to 20 operations across all stages. One file may take several operations.</p>
    </details>
     </details>
-   <div id="quickFields" hidden>${numberField('Documents per municipality','documents',10,1,10000)}</div>
-   <div id="intervalFields" hidden>${numberField('Minutes between checks','interval',60,5,43200)}</div>
-   <label id="scheduleFields" hidden>Repeat<select id="schedule"><option value="1440">Daily</option><option value="10080">Weekly</option><option value="43200">Every 30 days</option></select></label>
-   <small id="repeatNote" hidden>Keep the desk server running. Closing the browser is fine. A restart restores schedules at safe checkpoints. Interrupted operations and missing keys require attention.</small>
-   <div id="advancedWork" hidden><div class="runGrid">${numberField('Steps per city per pass','limit',10,1,500)}${numberField('Passes','passes',1,1,90)}</div>
-   <div id="repeat" hidden>${numberField('Minutes between passes','minutes',1440,5,43200)}<small>Repeats while this desk server is running. Restarting pauses advanced runs.</small></div></div>
    </div>
    <div id="discoveryOptions">
    <label>Search assistance<select id="planner"><option value="">Local search only</option>
@@ -761,6 +910,11 @@ function runSpec(){
  s.documents=Number(fields.get('documents'))||10
  s.interval=s.workflow==='scheduled'?Number($('#schedule').value):Number(fields.get('interval'))||60
  if(s.workflow!=='advanced')Object.assign(s,{limit:10,passes:1,minutes:1440})
+ if(s.workflow==='calendar'){
+  const local=$('#firstStart').value,startAt=new Date(local).getTime()/1000
+  if(!Number.isFinite(startAt)||localInput(startAt)!==local||startAt<=Date.now()/1000)throw Error('Choose a valid future date and time.')
+  Object.assign(s,{startAt,passes:Number(fields.get('runCount')),minutes:Number(fields.get('spacing'))||1440})
+ }
  for(const k of ['topics','types','exclude'])s[k]=runText(fields.get(k))
  for(const k of ['articles','undated','broad','fresh','onlySeed'])s[k]=fields.has(k)
  for(const k of ['families','lanes'])s[k]=fields.getAll(k)
@@ -772,7 +926,7 @@ function runSpec(){
  }
  if(s.lanes.includes('classify')||s.lanes.includes('store'))s.reviewBeforeMerge=$('#reviewBeforeMerge').checked
  if(s.lanes.includes('classify')){
-  s.finishSaved=fields.has('finishSaved')&&(s.lanes.includes('file')||$('#preset').value==='historical'&&$('#classificationWorkflow').value==='agent')&&!s.onlySeed&&!s.fresh&&s.mode!=='untried'
+  s.finishSaved=(fields.has('finishSaved')||separateArchive()&&$('#preset').value==='historical')&&(s.lanes.includes('file')||$('#preset').value==='historical'&&$('#classificationWorkflow').value==='agent')&&!s.onlySeed&&!s.fresh&&s.mode!=='untried'
   Object.assign(s,{sectional:true,completeArchive:true,economy:$('#economy').checked,classModel:$('#classModel').value,classEffort:$('#classEffort').value,
    budgetCents:Math.round($('#apiBudget').valueAsNumber*100),grantUntil:$('#grantUntil').value})
  }
@@ -827,15 +981,28 @@ function formState(save=true){
  $('#filterCount').textContent=filters?' ('+filters+')':''
  const mode=f.elements.workflow.value
  $('#modeHelp').textContent=helpModes[mode]
- for(const [id,shown] of Object.entries({advancedWork:mode==='advanced',quickFields:mode==='quick',
+ for(const [id,shown] of Object.entries({calendarFields:mode==='calendar',advancedWork:mode==='advanced',quickFields:mode==='quick',
   intervalFields:['persistent','continuous'].includes(mode),scheduleFields:mode==='scheduled'})){
   $('#'+id).hidden=!shown
   for(const el of $('#'+id).querySelectorAll('input,select'))el.disabled=!shown
+ }
+ if(mode==='calendar'){
+  const start=$('#firstStart')
+  start.min=localInput(Date.now()/1000+60)
+  const passes=f.elements.runCount.valueAsNumber
+  f.elements.spacing.disabled=passes===1
+  const startAt=new Date(start.value).getTime()/1000
+  $('#calendarPreview').innerHTML=start.validity.valid&&f.elements.runCount.validity.valid&&f.elements.spacing.validity.valid?
+   triggerPreview({workflow:mode,startAt,passes,minutes:f.elements.spacing.valueAsNumber||1440}):''
  }
  $('#repeatNote').hidden=!['persistent','scheduled','continuous'].includes(mode)
  const classify=f.querySelector('[name=lanes][value=classify]').checked
  const verified=classify&&$('#classificationWorkflow').value!=='legacy'
  const supervised=classify&&$('#classificationWorkflow').value==='agent'
+ if(separateArchive()){
+  if(historical&&supervised)$('#finishSavedOption').hidden=true
+  $('#finishSavedLabel').innerHTML=supervised?'Finish matching saved files outside the archive<small>Use Complete historical records for archive updates with a separate budget.</small>':'Finish matching saved files and incomplete archive records<small>Fill archive gaps without replacing existing data.</small>'
+ }
  $('#yearRule').hidden=!data.collectionFilters||!supervised||(!historical&&!lanes.includes('file'))
  for(const option of f.elements.workflow.options){
   option.disabled=supervised&&['scheduled','persistent','continuous'].includes(option.value)
@@ -852,7 +1019,7 @@ function formState(save=true){
  $('#mergeExplanation').textContent=$('#reviewBeforeMerge').checked?'Review each proposal before approval adds or updates an archive record.':'Passing results can create or update archive records automatically.'
  const help=$('#buildHelp')
  help.hidden=!Object.hasOwn(goals,goal)
- help.textContent=[historical?'Saved files only. No discovery or downloads.':goal==='maintain'?'Find new documents and check for updates when due.':'Find new documents and finish matching saved files.',supervised?'Source Agent · Sol Low.':'',supervised&&$('#classificationWorkflowArchive').value==='manual'?'Review before merge.':'',hybridScan($('#classificationWorkflow'))&&$('#classificationWorkflowScanCoverage')?.value==='targeted'?'Paid OCR only on request.':''].filter(Boolean).join(' ')
+ help.textContent=[historical&&supervised&&separateArchive()?'Update incomplete archive records only. No new files or downloads.':historical?'Saved files only. No discovery or downloads.':goal==='maintain'?'Find new documents and check for updates when due.':supervised&&separateArchive()?'Collect new originals. Archive updates have their own budget.':'Find new documents and finish matching saved files.',supervised?'Source Agent · Sol Low.':'',supervised&&$('#classificationWorkflowArchive').value==='manual'?'Review before merge.':'',hybridScan($('#classificationWorkflow'))&&$('#classificationWorkflowScanCoverage')?.value==='targeted'?'Paid OCR only on request.':''].filter(Boolean).join(' ')
  const signed=signedWorkflow($('#classificationWorkflow'))||!verified&&codexClass($('#classModel').value)
  classReasoning($('#classModel'),$('#classEffort'))
  $('#classAgent').textContent=supervised?agentAccountNote:codexNote
@@ -912,6 +1079,11 @@ function useSettings(spec,homepages=false,restoreDraft=false){
   return
  }
  f.elements.workflow.value=spec.workflow||'advanced'
+ if(spec.workflow==='calendar'){
+  $('#firstStart').value=localInput(spec.startAt)
+  f.elements.runCount.value=spec.passes
+  f.elements.spacing.value=spec.minutes
+ }
  if(spec.workflow==='scheduled')$('#schedule').value=String(spec.interval)
  $('#preset').value=spec.agentReview&&spec.finishSaved&&!spec.lanes?.includes('file')&&$('#preset option[value="historical"]')?'historical':spec.lanes?Object.keys(stageSets).find(k=>stageSets[k].length===spec.lanes.length&&stageSets[k].every(l=>spec.lanes.includes(l)))||'custom':'all'
  $('#stagePicker').open=$('#preset').value==='custom'
@@ -959,17 +1131,20 @@ function tokenText(input,output){
  return fmt(input+output)+' tokens · '+fmt(input)+' input · '+fmt(output)+' output'
 }
 function workerControls(d){
- const select=$('#workerLimit')
- select.innerHTML=Array.from({length:d.maxWorkers},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('')
- select.value=d.workers
- select.onchange=async()=>{
-  const workers=Number(select.value)
-  select.disabled=true
-  try{
-   await postRun({action:'workers',workers})
-   await refreshRuns()
-  }catch(e){select.value=runsData.workers;report(e)}
-  finally{select.disabled=false}
+ for(const [id,action] of [['workerLimit','workers'],['classificationLimit','classificationLimit']]){
+  const select=$('#'+id)
+  select.parentElement.hidden=d[action]==null
+  if(d[action]==null)continue
+  select.innerHTML=Array.from({length:d.maxWorkers},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('')
+  select.value=d[action]
+  select.onchange=async()=>{
+   select.disabled=true
+   try{
+    await postRun({action,[action]:Number(select.value)})
+    await refreshRuns()
+   }catch(e){select.value=runsData[action];report(e)}
+   finally{select.disabled=false}
+  }
  }
 }
 function batchRows(batch){
@@ -1101,6 +1276,8 @@ function workCard(jobs,group,expanded){
   !batch&&j.topicPlan?(spec.economy?'':'Economy available · ')+planText(j.topicPlan):
   !batch&&paused.length&&!pending?j.message:
   pending?(pending.unavailable?'Review service unavailable (HTTP 503) · ':'Paused on ')+'#'+pending.item+' · '+(pending.retry?'A paid retry needs confirmation':pending.saved?fmt(pending.saved)+' saved '+(pending.saved===1?'reply':'replies'):'Preparing original'):'')
+ const queued=jobs.filter(x=>x.status==='queued')
+ const waits=[...new Set(queued.map(x=>x.message?.startsWith('Waiting for ')?x.message:'Waiting for a municipality worker.'))]
  const stop=jobs.some(openJob)?button('stop',batch?'Stop this group':'Stop permanently'):''
  const limits=running.filter(row=>row.reviewRemaining!=null).map(row=>
    '<small>'+(batch?esc(row.city)+' · ':'')+fmt(row.reviewRemaining)+(row.reviewRemaining===1?' classification':' classifications')+' left · '+
@@ -1111,11 +1288,13 @@ function workCard(jobs,group,expanded){
     <small>${esc(scope)} · #${id}${esc(source)}${!batch&&j.status==='paused'?' · Paused since '+date(j.updated):''}</small>
    </div>
    <div class="workSteps">${state?'<small>'+esc(state)+'</small>':progress?'<small>'+esc(progress)+'</small>':''}
+    ${queued.length?'<small>'+(batch?fmt(queued.length)+' queued · ':'')+esc(waits.slice(0,2).join(' · '))+'</small>':''}
     ${costSummary(group?[...jobs,...(group.extraCosts||[])]:jobs,button)}
     ${!batch&&j.fieldCounts?'<small>'+[
      j.fieldCounts.approval&&button('mergeQueue','Review pending ('+fmt(j.fieldCounts.approval)+')'),
      j.fieldCounts.skipped&&button('skippedReviews','View skipped ('+fmt(j.fieldCounts.skipped)+')'),
      j.fieldCounts.recovering&&('Recovering '+fmt(j.fieldCounts.recovering)),
+     j.fieldCounts.uncertain&&(fmt(j.fieldCounts.uncertain)+' unconfirmed API submission'+(j.fieldCounts.uncertain===1?'':'s')+' · budget reserved · no automatic retry'),
      j.fieldCounts.interrupted&&(fmt(j.fieldCounts.interrupted)+' interrupted')
     ].filter(Boolean).join(' · ')+'</small>':''}
     ${limits}${deferred?'<small>'+fmt(deferred)+' deferred for budget</small>':''}</div>
@@ -1192,19 +1371,25 @@ function updateRunStatus(d){
  const u=d.usage
  $('#usageTotals').textContent=tokenText(u.inputs,u.outputs)+' · '+fmt(u.calls)+' reported calls'+(d.usageCosts?' · '+costParts(d.usageCosts):'')
  runsData=d
+ const schedules=$('#allSchedules'),markup=schedulePanel(d,true)
+ if(schedules.dataset.rendered!==markup){
+  schedules.innerHTML=markup
+  schedules.dataset.rendered=markup
+ }
  if(d.credit)renderCredit(d.credit)
  const paused=d.paused
  const counts={}
  for(const j of d.runs)counts[j.status]=(counts[j.status]||0)+1
  const running=counts.running||0
- const heading=paused?'Collection paused':running?running+' running':counts.queued?'Queued':counts.waiting?'Scheduled':
+ const heading=paused?'Collection paused':running?running+' running':d.runs.some(j=>j.status==='queued'&&j.due<=Date.now()/1000)?'Queued':counts.waiting||counts.queued?'Scheduled':
   d.active?'Finishing steps':counts.paused?'No active workers':'Ready to collect'
  $('#liveCount').textContent=d.active?' ('+fmt(d.active)+')':''
  $('#status').textContent=heading
  $('#status').className='badge '+(paused?'warn':'')
  $('#switches').className='panel runStrip '+(paused?'suspended':'')
- const limit=$('#workerLimit')
- if(!limit.disabled&&limit!==document.activeElement)limit.value=d.workers
+ for(const [limit,value] of [[$('#workerLimit'),d.workers],[$('#classificationLimit'),d.classificationLimit]]){
+  if(value!=null&&!limit.disabled&&limit!==document.activeElement)limit.value=value
+ }
  $('#deskStatus').textContent=paused?'Collection is disabled. Enable it to continue.':''
  $('#deskSpace').textContent=fmt(d.free)+' GiB free · '+d.reserve+' GiB reserved · Checked '+clockTime(Date.now()/1000)
  $('#queueCounts').textContent=['running','queued','waiting','paused','pausing','stopping'].filter(k=>counts[k]).map(k=>counts[k]+' '+k).join(' · ')||'No active jobs'
@@ -1569,6 +1754,7 @@ function renderHistory(){
   const progress=[
    j.localFiles!=null?fmt(j.localFiles)+(origin?(j.localFiles===1?' file in this run':' files in this run'):(j.localFiles===1?' local file':' local files')):fmt(j.counts.process)+' processed',
    j.fieldCounts?.stored&&fmt(j.fieldCounts.stored)+' stored',
+   j.fieldCounts?.uncertain&&fmt(j.fieldCounts.uncertain)+' unconfirmed API submission'+(j.fieldCounts.uncertain===1?'':'s')+' · budget reserved',
    j.fieldCounts?.interrupted&&fmt(j.fieldCounts.interrupted)+' interrupted',
    !j.fieldCounts&&j.incomplete&&fmt(j.incomplete)+' incomplete',
    j.waitingMerge&&fmt(j.waitingMerge)+' awaiting review'
@@ -1785,7 +1971,7 @@ function confirmContinue(body){
  const replaceKey=jobs.some(rejectedKey)
  if(!jobs.length||runsData.paused)throw Error('This work is no longer available to continue. Refresh Work for the latest status.')
  const spec=jobs[0].spec,kind=workKind(spec)
- if(jobs.some(j=>j.spec.agentReview)&&!supportedAgent(runsData))throw Error('Restart Collection Desk to load Source Agent 4.6.4 before continuing.')
+ if(jobs.some(j=>j.spec.agentReview)&&!supportedAgent(runsData))throw Error('Restart Collection Desk to load Source Agent 5 before continuing.')
  const single=!body.batch||runsData.groups.find(g=>g.batch===body.batch)?.total===1
  const editors=jobs.filter(j=>j.reviewRemaining!=null||single&&j.spec.agentReview&&!j.spec.reviewFile)
  const limitFields=editors.map((j,index)=>{
@@ -1868,7 +2054,7 @@ function confirmContinue(body){
   jobs.filter(j=>!target&&!j.classificationRecovery?.citation&&j.message?.startsWith('Reviewer could not resolve')).map(j=>'<p>'+esc(j.message)+'</p>').join('')+
   recoveries.filter(r=>r.citation).map(r=>'<p><b>Check PDF citations · #'+r.item+' · Pages '+esc(r.citation)+'</b><br>'+
    'The previous readings could not be verified. Continue uses PDF passages and scanned pages for a paid check. Sections citing only repeated headers on scans are also rechecked. Other completed sections stay saved.</p>').join('')+
-  (jobs.some(j=>j.spec.agentReview&&j.spec.agentPolicy!==runsData.sourceAgentPolicy)?'<section class="resumePlan"><b>Earlier Source Agent review</b><p>Version '+agentVersion(runsData)+' accepts full dates used to confirm short dates and records blank signature dates separately. Builds defer topic-only updates on searchable records to Complete historical records. Decision extraction still requires a governing date.</p><label class="choice"><input id="upgradeAgent" type="checkbox"> Use Source Agent '+agentVersion(runsData)+' for unstarted documents in these older runs</label><small>Leave unchecked to keep the previous version. Started files keep their saved work. Held files stay in Review.</small></section>':'')+
+  (jobs.some(j=>j.spec.agentReview&&j.spec.agentPolicy!==runsData.sourceAgentPolicy)?'<section class="resumePlan"><b>Earlier Source Agent review</b><p>Version '+agentVersion(runsData)+' uses the latest review tools. Continuing keeps this run’s original spending scope. Decision extraction still requires a governing date.</p><label class="choice"><input id="upgradeAgent" type="checkbox"> Use Source Agent '+agentVersion(runsData)+' for unstarted documents in these older runs</label><small>Leave unchecked to keep the previous version. Started files keep their saved work. Held files stay in Review.</small></section>':'')+
   (offer?'<label class="choice"><input id="resumeEconomy" type="checkbox" checked> Use Economy for files that haven’t started</label>':'')+
   (!target&&!limited&&(offer||spec.economy)?'<section id="economyInfo" class="resumePlan"><small>'+esc(economyText(spec.classModel))+'</small>'+
    (plan?'<p><b>'+esc(planText(plan))+'</b></p><small>Whole file estimate · $'+plan.estimate.toFixed(2)+' if readings agree · $'+plan.escalated.toFixed(2)+' if every section needs a decision</small>'+
@@ -2030,6 +2216,7 @@ async function renderRuns(n){
  <details><summary>OpenAI API <b id="apiCreditSummary"></b></summary><small id="apiCreditUsage"></small>
  <small>One organization · Excludes Codex, web search providers and spending elsewhere. ${billingLinks}</small></details>
  <button type="button" class="link" id="editApiCredit">Set balance</button></section>`:''}
+ <section class="panel runBlock" id="allSchedules"></section>
  <section id="setupDesk">${runForm(d)}
  <section id="finishDesk" hidden></section>
  <div class="runLayout" id="runPreview" hidden></div>
@@ -2044,7 +2231,8 @@ async function renderRuns(n){
  <div><strong id="queueCounts"></strong><small id="deskSpace"></small></div>
  <div><h3>Recorded usage</h3><p id="usageTotals" class="runTotals"></p>
  <small>All batches · Reported calls only. API equivalent compares priced Codex tokens at Standard rates. It is not an extra charge. · <a href="https://platform.openai.com/usage" target="_blank" rel="noopener noreferrer">OpenAI usage</a></small></div>
- <label class="workerSetting">Parallel municipalities<select id="workerLimit"></select><small>Shared by all batches</small></label>
+ <div><label class="workerSetting">Parallel municipalities<select id="workerLimit"></select><small>Shared by all batches</small></label>
+ <label class="workerSetting" hidden>Parallel API classifications<select id="classificationLimit"></select><small>Verified fields and Source Agent API · One per active municipality</small></label></div>
  </section>
  <button class="link" data-control="pauseAll" id="disableCollection">Disable collection</button></details>
  </section>
@@ -2132,9 +2320,9 @@ async function renderRuns(n){
   databaseDefaults(f,button.dataset.goal)
   formState()
  }
- databaseDefaults(f)
- formState(false)
+ databaseDefaults(f,'build',d)
  updateRunStatus(d)
+ formState(false)
  $('#resetSettings').onclick=e=>{
   e.preventDefault()
   f.reset()
@@ -2198,7 +2386,18 @@ async function renderRuns(n){
    if(f.isConnected){$('#runError').textContent=e.message;$('#runError').scrollIntoView({block:'nearest'})}
   }finally{if(f.isConnected)paintCities()}
  }
- if(draft&&draft.city===state.city){
+ if(state.filter==='trigger'&&overviewTrigger){
+  const spec=overviewTrigger
+  overviewTrigger=null
+  state.filter=''
+  collectionView('setup',false)
+  f.elements.mode.value=spec.mode
+  f.elements.workflow.value='calendar'
+  $('#firstStart').value=localInput(spec.startAt)
+  f.elements.runCount.value=spec.passes
+  f.elements.spacing.value=spec.minutes
+  formState(false)
+ }else if(draft&&draft.city===state.city){
   const preview=draft.previewRemaining
   useSettings(draft);draft=null
   if(preview)queueMicrotask(()=>{if(f.isConnected)f.requestSubmit()})
@@ -2250,6 +2449,7 @@ function followupSpec(){
   reviewBeforeMerge:$('#finishHold').checked,budgetCents:Math.round($('#finishBudget').valueAsNumber*100),
   grantUntil:$('#finishUntil').value}
  applyFields(spec,$('#finishWorkflow'))
+ if(spec.agentReview&&$('#finishArchiveOnly')?.checked)spec.archiveOnly=true
  if(codexClass(spec.classModel)&&!spec.paidOcr)Object.assign(spec,{economy:false,budgetCents:0,grantUntil:''})
  return {spec,cities,homepages:false}
 }
@@ -2296,7 +2496,7 @@ async function checkFollowup(){
    <details><summary>See processing steps</summary><div class="nextSteps">${[['process','Extract text & tables'],['classify','Classify or fill missing fields'],['store','Retry database import']].map(([k,label])=>'<div class="row estimate"><span>'+label+'</span><b>'+fmt(counts[k])+'</b></div>').join('')}</div>
    <small>Each file appears once, under its next step. Later steps run automatically for eligible files.</small></details>
    ${missing?'<p class="finishWarning">'+fmt(missing)+(missing===1?' incomplete file has':' incomplete files have')+' no automatic step available. Check Documents or Issues for the cause.</p>':''}
-   ${skipped.map(x=>'<p>'+esc(x.city)+' · '+esc(x.skip)+'</p>').join('')}
+   ${skipped.map(x=>'<p>'+esc(x.city)+' · '+esc(x.skip)+'</p>'+exclusionDetails(x)).join('')}
    ${topicCount?'<small>Topics only · '+fmt(topicCount)+' files · ~$'+topicEstimate.toFixed(2)+' if readings agree. Other files and extra checks cost more.</small>':''}
    ${largest>selection.spec.budgetCents?'<p class="finishWarning">Some work may pause. The largest starting reservation is $'+(largest/100).toFixed(2)+'. Your limit is $'+(selection.spec.budgetCents/100).toFixed(2)+'. Only token usage is charged.</p>':''}
    ${rows.some(x=>x.unreadable)?'<p>Some originals need inspection before the desk can calculate their reservation.</p>':''}
@@ -2345,6 +2545,7 @@ function reprocess(jobs,origin,defaults={}){
  <div id="finishEstimate" role="status"></div>
  <details id="finishOptions"><summary>Advanced · File limit, model &amp; budget</summary>
  ${fieldChoice('finishWorkflow')}
+ ${separateArchive()?'<label class="choice" hidden><input type="checkbox" id="finishArchiveOnly"> Update incomplete archive records only<small>Leave unchecked to process only files outside the archive.</small></label>':''}
  <small id="finishAgentHelp" hidden>${supervisedHelp}</small>
  <label>Documents per municipality<input id="finishDocuments" type="number" min="1" max="10000" step="1" placeholder="All eligible files"></label>
  <small>Leave blank for all. Each file counts once through all processing steps.</small>
@@ -2361,6 +2562,11 @@ function reprocess(jobs,origin,defaults={}){
  followup={form,origin,jobs:targets,version:0}
  if(defaults.workflow==='quick')$('#finishDocuments').value=defaults.documents
  restoreWorkflow($('#finishWorkflow'),defaults)
+ if(!defaults.workflow&&runsData?.codexFallback&&supportedAgent(runsData)){
+  $('#finishWorkflow').value='agent'
+  $('#finishWorkflowProvider').value=defaultAgentProvider(runsData)
+  if($('#finishWorkflowOcr'))$('#finishWorkflowOcr').checked=true
+ }
  $('#finishModel').innerHTML=classifierOptions(classificationRates,defaults.fieldReview?$('#classModel').value:defaults.classModel||$('#classModel').value)
  agentPicker($('#finishAccess'),$('#finishModel'),classificationRates)
  $('#finishEconomy').checked=defaults.economy??$('#economy').checked
@@ -2370,6 +2576,7 @@ function reprocess(jobs,origin,defaults={}){
  const updateCount=()=>{
   const verified=$('#finishWorkflow').value!=='legacy'
   $('#finishAgentHelp').hidden=$('#finishWorkflow').value!=='agent'
+  if($('#finishArchiveOnly'))$('#finishArchiveOnly').closest('label').hidden=$('#finishAgentHelp').hidden
   const signed=signedWorkflow($('#finishWorkflow'))||!verified&&codexClass($('#finishModel').value)
   $('#finishAgentHelp').textContent=supervisedHelp+(signed?' '+agentAccountNote:'')
   $('#finishModel').closest('.runGrid').hidden=$('#finishAccess').hidden=verified
@@ -2515,7 +2722,7 @@ async function commandRun(action,id,batch){
    const selection=followup?followupSpec():runSpec(),s=selection.spec,count=readyCities.length
    if(!count||previewKey!==JSON.stringify(selection))throw Error('Preview the current settings first.')
    const store=s.lanes.includes('store')||!!s.classModel,api=usesAPI(s)
-   Object.assign(body,{...selection,cities:readyCities,allowStore:store&&!s.reviewBeforeMerge,shareOriginals:!!s.classModel,allowCodex:!!codexClass(s.classModel)||!!s.model&&s.provider!=='responses'})
+   Object.assign(body,{...selection,cities:readyCities,allowStore:store&&!s.reviewBeforeMerge,shareOriginals:!!s.classModel,allowCodex:!!s.codexFallback||!!codexClass(s.classModel)||!!s.model&&s.provider!=='responses'})
    if(archivePolicy(s)){
     if(!$('#archiveConsent')?.checked)throw Error('Confirm automatic archive approval or choose Manual.')
     body.authorizeArchive=s.archiveMode
@@ -2552,9 +2759,14 @@ async function commandRun(action,id,batch){
    }
    // Keep the final cost and write decision explicit, even for a saved configuration.
    const confirmation=[
+    s.workflow==='calendar'?'Schedule '+count+' municipalities? '+repeatSummary(s):
     followup?'Start processing saved files for '+count+' '+(count===1?'municipality':'municipalities')+' from '+sourceName(s.history)+'? Saved files only.':'Start '+count+' of '+selection.cities.length+' municipalities? '+modeLabel(s)+'.',
+    s.workflow!=='calendar'&&repeatPolicy(s)?repeatSummary(s):'',
+    repeatPolicy(s)?'Future runs use these permissions without another confirmation. Pause or stop them in Work.':'',
     api?'API limit $'+(s.budgetCents/100).toFixed(2)+'. Purchased credits may be used if the grant runs out.':'',
     s.paidOcr?scanSummary(s):'',
+    s.codexFallback?fallbackNote:'',
+    s.backgroundReview?backgroundNote:'',
     s.webProvider?webNotice(s,count):'',
     s.classModel?'Send public originals and extracted text to '+s.classModel+' ('+s.classEffort+').':'',
     s.economy?economyText(s.classModel):'',
@@ -2569,7 +2781,7 @@ async function commandRun(action,id,batch){
    launch.disabled=true
    if(followup)followup.form.querySelector('fieldset').disabled=true
    else $('#editSettings').disabled=$('#backToSettings').disabled=true
-   launch.textContent=followup?'Starting processing…':'Starting collection…'
+   launch.textContent=s.workflow==='calendar'?'Saving schedule…':followup?'Starting processing…':'Starting collection…'
    if(api)$('#grantKey').value=''
   }
   const result=await postRun(body)
@@ -2586,7 +2798,8 @@ async function commandRun(action,id,batch){
    $('#historyBatch').value=String(result.batch)
    filterHistory()
    if(!batchRows(result.batch).some(openJob))collectionView('results')
-   else $('#workNotice').textContent='Started '+(body.spec.history?'processing saved files':'collection')+' for '+cityCount(body.cities.length)+'.'
+   else $('#workNotice').textContent=body.spec.workflow==='calendar'?'Scheduled for '+scheduleDate(body.spec.startAt)+'.':
+    'Started '+(body.spec.history?'processing saved files':'collection')+' for '+cityCount(body.cities.length)+'.'
   }
  }catch(e){
   report(e)

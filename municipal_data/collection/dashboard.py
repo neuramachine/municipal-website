@@ -473,11 +473,11 @@ def classification_job(control,item,run=0):
         field=control.execute("""SELECT f.run,f.status,f.message,f.calls,f.spent,f.held,r.status runStatus,r.message progress,
             json_extract(r.spec,'$.classModel') model
             FROM field_work f JOIN runs r ON r.id=f.run WHERE f.item=? AND f.sha=?
-            AND ((f.status='active' AND f.revision=?) OR (f.status in ('held','failed','outside','active') AND f.revision+1=?))""",
+            AND ((f.status IN ('active','uncertain') AND f.revision=?) OR (f.status in ('held','failed','outside','active') AND f.revision+1=?))""",
             (item['id'],item['sha'],item['revision'],item['revision'])).fetchone()
         if field:
             state=field['runStatus']
-            status='outside' if item['id'] in runs.fields.skipped_ids(control,field['run']) else field['status'] if field['status'] in ('held','failed') else 'interrupted' if state=='paused' else 'working'
+            status='outside' if item['id'] in runs.fields.skipped_ids(control,field['run']) else field['status'] if field['status'] in ('held','failed','uncertain') else 'interrupted' if state=='paused' else 'working'
             return dict(run=field['run'],runStatus=state,status=status,model=field['model'],effort='low',
                         message=field['message'] or field['progress'],attempts=field['calls'],
                         cost=None if runs.codex_review.agent(field['model']) else field['spent'],reserved=field['held'])
@@ -756,6 +756,7 @@ class Handler(BaseHTTPRequestHandler):
                 data['agentOcr']=data['localOcr']
                 data['sourceAgentPolicy']=runs.approval.agent_source.POLICY if data['supervisedAgent'] else None
                 data['agentCodex']=self.server.manager.supervised_agent
+                data['codexFallback']=self.server.manager.supervised_agent
                 for job in data['runs']:
                     job['keyMissing']=job['needsKey'] and job['id'] not in self.server.manager.keys
                 if q.get('catalog'):
@@ -801,11 +802,11 @@ class Handler(BaseHTTPRequestHandler):
                                 data.pop('accessProblem')
                         if (self.server.manager.supervised_agent and job.get('status')=='held'
                                 and job.get('runStatus')=='paused' and not job.get('reserved')
-                                and 'Repeated inspection without progress' in (job.get('message') or '')):
+                                and any(reason in (job.get('message') or '') for reason in
+                                        ('Repeated inspection without progress',runs.approval.agent.LIMIT_STOP))):
                             try:
                                 with closing(runs.approval.open_managed(data['id'])) as worker:
-                                    runs.fields.recovery_step(db,L.get(db,'items',data['id']),worker)
-                                data['canRecover']=True
+                                    data['canRecover']=runs.fields.recovery_available(worker,data['id'])
                             except (ValueError,TypeError,KeyError,OSError,sqlite3.Error):
                                 pass
                         if data.get('reading') or data.get('reclassifiable') or data.get('verifiable'):

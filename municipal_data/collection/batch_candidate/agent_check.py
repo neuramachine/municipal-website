@@ -66,6 +66,15 @@ def fetch(row, hosts):
     return raw, receipt
 
 
+def request_data(body):
+    # The API can place the shared source before the private question.
+    data = {}
+    for part in body['input'][0]['content']:
+        if part['type']=='input_text' and part['text'].startswith('{'):
+            data.update(json.loads(part['text']))
+    return data
+
+
 class Script:
     def __init__(self):
         self.sent = []
@@ -74,7 +83,7 @@ class Script:
 
     def count(self, body):
         # Local simulated count only. Stop once at each boundary, then require exact replay.
-        data = json.loads(body['input'][0]['content'][0]['text'])
+        data = request_data(body)
         if data.get('correction'):
             assert data['required']==['date'] and 'p1.region2' in data['delivered']
             if 'p1.region3' in data['delivered']:
@@ -83,13 +92,13 @@ class Script:
                     raise F.Pause('Offline interruption before recovery close-up')
             else:
                 self.limited.append(G.C.digest(body))
-                return 210000
+                return 210000  # A full short-cache write plus 8,192 output tokens exceeds $0.60.
         return 1000
 
     def reply(self, job, rid, body, mode):
-        assert mode == 'standard' and rid not in self.sent
+        assert mode in ('standard','8h') and rid not in self.sent
         self.sent.append(rid)
-        data = json.loads(body['input'][0]['content'][0]['text'])
+        data = request_data(body)
         assert all(v['image_url'].startswith('data:image/jpeg;base64,') for v in
                    body['input'][0]['content'] if v['type']=='input_image')
         blind = data['role']=='independent'
@@ -182,17 +191,19 @@ class Script:
         result = {k:body[k] for k in ('model','instructions','text','reasoning','max_output_tokens',
                                       'store','prompt_cache_options')}
         result.update(id='resp_simulated_'+str(len(self.sent)),status='completed',
-                      metadata=dict(desk_candidate=job,request=rid),background=False,service_tier='default',
+                      metadata=dict(desk_candidate=job,request=rid),background=mode=='8h',service_tier='default',
                       output=[dict(type='message',content=[dict(type='output_text',text=L.encode(answer))])],
                       usage=dict(input_tokens=1000,output_tokens=300,
                       input_tokens_details=dict(cached_tokens=100,cache_write_tokens=0)))
+        if mode=='8h':
+            result['background_options']=dict(completion_window=mode)
         return result,'req_simulated_'+str(len(self.sent))
 
 
 def drive(db, control, script, ui):
     spec=dict(city='Ashdod',lanes=['process','classify','register','file','store'],
               fieldReview=True,agentReview=True,reviewBeforeMerge=True,completeArchive=True,sectional=True,
-              classModel='gpt-6.2-sol',classEffort='low',budgetCents=100,workflow='complete',
+              classModel='gpt-6.2-sol',classEffort='low',budgetCents=60,workflow='complete',
               grantUntil='2099-01-01',start=2020,end=2027,undated=True,requireYear=False)
     auth=dict(apiKey='sk-'+'offline'*4,allowAPI=True,availableCents=1000)
     stops=[]
@@ -220,7 +231,7 @@ def drive(db, control, script, ui):
                 if len(stops)==1:
                     assert 'Insufficient' in message, message
                     with control:
-                        runs.adjust_budget(control,dict(batch=1,cents=200,previous=100))
+                        runs.adjust_budget(control,dict(batch=1,cents=200,previous=60))
                 else:
                     assert len(stops)==2 and 'close-up' in message, message
                     manager.shutdown()
@@ -331,7 +342,7 @@ def integration(*,ui=False,drive_run=drive):
         assert A.status(db,budget['id'])['archive_class']=='verified'
         assert A.status(db,context['id'])['archive_class']=='context_only'
         counts=next(j for j in runs.activity(control)['runs'] if j['spec'].get('agentReview'))['fieldCounts']
-        assert (counts['verified'],counts['context'],counts['held'],counts['approval'])==(4,1,1,5),counts
+        assert (counts['verified'],counts['context'],counts['held'],counts['approval'],counts['stored'])==(4,1,1,5,0),counts
         with closing(L.connect(A.managed_path(budget['id']),'ro')) as worker:
             _,observed=G.E.origin(budget['id'])
             _,_,_,private=V.completed(worker,budget['id'],verified_bound=observed)
@@ -372,6 +383,9 @@ def integration(*,ui=False,drive_run=drive):
                     A.decide(db,sel,worker)
                 except InterruptedError:
                     assert L.get(db,'items',i)['step']==A.STORING
+        def stored():
+            return next(j for j in runs.activity(control)['runs'] if j['spec'].get('agentReview'))['fieldCounts']['stored']
+        assert stored()==(3 if ui else 0)  # Approval alone does not finish storage.
         did=recover_storage(db,arc,sel)
         with closing(A.open_managed(i)) as worker:
             with A.open_desk(worker) as (_,outcomes):
@@ -417,6 +431,14 @@ def integration(*,ui=False,drive_run=drive):
             assert L.digest(L.original(L.get(db,'items',item['id'])))==item['sha']
         assert not arc.execute('SELECT 1 FROM documents WHERE sha256=?',(bad['sha'],)).fetchone()
         assert not arc.execute('SELECT 1 FROM documents WHERE sha256=?',(budget['sha'],)).fetchone()
+        assert stored()==4  # Repeated acknowledgement did not create another result.
+        event=db.execute("SELECT id,info FROM events WHERE entity='item' AND ref=? AND action='operator_merge'",(i,)).fetchone()
+        with db:
+            db.execute("UPDATE events SET info=json_set(info,'$.run',-1) WHERE id=?",(event['id'],))
+        assert stored()==3
+        with db:
+            db.execute('UPDATE events SET info=? WHERE id=?',(event['info'],event['id']))
+        assert stored()==4
         billing=[dict(v) for v in control.execute('SELECT item,status,calls,held,spent FROM field_work ORDER BY item')]
         assert sum(v['calls'] for v in billing)==len(script.sent) and not any(v['held'] for v in billing)
         fourth=L.get(db,'items',context['id'])['doc']

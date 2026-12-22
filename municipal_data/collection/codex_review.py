@@ -9,6 +9,7 @@ import ledger as L
 import review
 import review_model as M
 import review_source
+import large_pdf
 
 ZOOM="""For small or ambiguous print use read_source with one physical page and query zoom:1
 through zoom:9 (overlapping regions in three rows from top left to bottom right, centre 5).
@@ -158,7 +159,7 @@ class Source:
         if self.zoom and pages and re.fullmatch(r'zoom:[1-9]',query):
             L.require(len(pages)==1 and len(self.crops)<8,'Invalid close-up or close-up limit reached.')
             region=int(query[-1])
-            original=review_source.prepare(self.item,dict(extension='.pdf',sections={}),self.total,pages,region=region)
+            original=large_pdf.prepare(self.item,dict(extension='.pdf',sections={}),self.total,pages,region=region)
             self.crops.append(dict(page=pages[0],region=region))
             return [dict(type='inputText',text=f'Physical page {pages[0]}, region {region}'),
                     dict(type='inputImage',imageUrl='data:image/jpeg;base64,'+original['images'][0])]
@@ -185,7 +186,7 @@ class Source:
         size=0
         for start in range(0,len(pages),4):
             group=pages[start:start+4]
-            original=review_source.prepare(self.item,dict(extension='.pdf',sections={}),self.total,group)
+            original=large_pdf.prepare(self.item,dict(extension='.pdf',sections={}),self.total,group)
             size+=sum(map(len,original['images']))
             if size>review_source.MAX_IMAGES:
                 content.append(dict(type='inputText',text='Size limit. Request remaining pages separately: '+L.encode(group)))
@@ -435,7 +436,7 @@ Return certain false on any unresolved material issue. Never invent new claims.'
         if compact:
             attached=direct_pages(total,competing)
             if tuple(attached) not in rendered:
-                original=review_source.prepare(item,dict(extension='.pdf',sections={}),total,attached)
+                original=large_pdf.prepare(item,dict(extension='.pdf',sections={}),total,attached)
                 rendered[tuple(attached)]=original['images']
             for n,img in zip(attached,rendered[tuple(attached)],strict=True):
                 content.extend([dict(type='input_text',text=f'Original physical page {n}'),

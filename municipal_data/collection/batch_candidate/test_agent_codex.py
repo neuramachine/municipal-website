@@ -35,7 +35,19 @@ class OfflineCodex:
                 assert params['config']['web_search']=='disabled' and 'dynamicTools' not in params
                 return dict(thread=dict(id=thread),model=params['model'])
             assert method=='turn/start' and params['effort']=='low' and params['threadId']==thread
-            assert params['outputSchema']==check.G.response_schema(self.policy)
+            # A preceding auto-approval can supply an eligible parent for the
+            # next file. Assert the exact schema of the sealed original.
+            expected=check.G.response_schema(self.policy)
+            if self.policy==check.G.source.V5:
+                publication=json.loads(params['input'][0]['text'])['source']['publication']
+                with closing(L.ledger('ro')) as local:
+                    i,=local.execute('SELECT id FROM items WHERE url=?',(publication['file'],)).fetchone()
+                with closing(check.A.open_managed(i)) as worker:
+                    packet=check.S.packet(worker,i)
+                assert packet['agent_policy']==self.policy
+                if not packet['meeting_index'] and not packet.get('meeting_candidates'):
+                    expected=check.G.OPTIONAL_SIGNATURE_SCHEMA
+            assert params['outputSchema']==expected
             self.calls+=1
             if self.fail=='lost':
                 raise TimeoutError('Lost turn')
@@ -54,9 +66,14 @@ class OfflineCodex:
             else:
                 result,_=self.script.reply(thread,turn,body,'standard')
                 text=result['output'][0]['content'][0]['text']
-                if self.policy==check.G.source.V3:
+                # Replay fixtures must emit the schema of the interrupted reader.
+                if self.policy not in check.G.source.DATE_POLICIES:
                     reply=json.loads(text)
-                    del reply['date_observations']
+                    if self.policy==check.G.source.V3:
+                        del reply['date_observations']
+                    else:
+                        for obs in reply['date_observations']:
+                            obs.pop('normalized',None)
                     text=L.encode(reply)
             def event(method,**fields):
                 client.pending.append(dict(method=method,params=dict(threadId=thread,turnId=turn,**fields)))
@@ -155,7 +172,7 @@ class SignedAgent(unittest.TestCase):
         self.enterContext(patch.object(F.transport,'API',return_value=provider))
         reply=self.client.script.reply
         def inspect(job,rid,body,transport):
-            data=json.loads(body['input'][0]['content'][0]['text'])
+            data=check.request_data(body)
             response,request=reply(job,rid,body,transport)
             if data['source']['publication']['file'].endswith('c.pdf'):
                 seen.append(data)
@@ -268,6 +285,8 @@ class SignedAgent(unittest.TestCase):
         with patch.object(check.intake,'fetch',side_effect=AssertionError('No network for saved files')):
             preview=self.manager.command(self.db,dict(body,action='preview'))
             self.assertEqual(preview['archiveUpdates'],2)
+            self.assertEqual(preview['counts']['process'],0)
+            self.assertEqual(preview['archiveScope'],'enrich')
             self.manager.command(self.db,body)
             for _ in range(25):
                 if not self.manager.tick(self.control):
@@ -287,6 +306,18 @@ class SignedAgent(unittest.TestCase):
         preview=lambda: self.manager.command(self.db,dict(body,action='preview'))
         self.assertEqual(preview()['archiveUpdates'],0)
         body['spec']['finishSaved']=True
+        self.assertEqual(preview()['archiveUpdates'],0)
+        self.assertEqual(preview()['archiveScope'],'new')
+        self.manager.command(self.db,body)
+        with patch.object(check.intake,'fetch',side_effect=AssertionError('No repeat fetch')):
+            for _ in range(25):
+                if not self.manager.tick(self.control):
+                    break
+        new_run = runs.activity(self.control)['runs'][0]
+        self.assertEqual(new_run['status'],'finished')
+        self.assertEqual({r[0] for r in self.control.execute('SELECT item FROM field_work')},{ids['e'],ids['f']})
+        body['spec'].update(lanes=['process','classify'])
+        self.assertEqual(preview()['archiveScope'],'enrich')
         self.assertEqual(preview()['archiveUpdates'],2)
         self.manager.command(self.db,body)
         with patch.object(check.intake,'fetch',side_effect=AssertionError('No repeat fetch')):
@@ -295,6 +326,9 @@ class SignedAgent(unittest.TestCase):
                     break
         status=runs.activity(self.control)['runs'][0]
         self.assertEqual(status['status'],'finished',status['message'])
+        self.assertNotEqual(status['batch'],new_run['batch'])
+        self.assertEqual({r[0] for r in self.control.execute('SELECT item FROM field_work WHERE run=?',(status['id'],))},
+                         {ids['b'],ids['d']})
         self.assertEqual(set(r[0] for r in self.control.execute('SELECT item FROM field_work')),
                          {ids[k] for k in 'bdef'})
         for k in 'bdef':
@@ -350,7 +384,7 @@ class SignedAgent(unittest.TestCase):
         body.update(apiKey='sk-'+'offline'*4,allowAPI=True,availableCents=1000,authorizeArchive='verified')
         spec=body['spec']
         spec.update(classModel='gpt-6.2-sol',grantUntil='2099-01-01',budgetCents=500,
-                    history='run:1',lanes=['process','classify','store'],archiveMode='verified',exclude=['scholarship','tender'])
+                    history='run:1',archiveOnly=True,lanes=['process','classify','store'],archiveMode='verified',exclude=['scholarship','tender'])
         spec.pop('requireYear')
         # Historical work uses only the original run's matching files.
         with self.db:
@@ -384,7 +418,7 @@ class SignedAgent(unittest.TestCase):
         # A previous policy stopped on a repeated independent inspection.
         original=self.client.script.reply
         def loop(job,rid,body,mode):
-            data=json.loads(body['input'][0]['content'][0]['text'])
+            data=check.request_data(body)
             if data['role']=='independent' and data['source']['publication']['file'].endswith('d.pdf'):
                 reply,_=original(job,rid,body,mode)
                 reply['output'][0]['content'][0]['text']=L.encode(check.T.submit(inspect=['p1.image']))
@@ -419,7 +453,7 @@ class SignedAgent(unittest.TestCase):
         self.addCleanup(self.manager.shutdown)
         self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
         def finish(job,rid,body,mode):
-            data=json.loads(body['input'][0]['content'][0]['text'])
+            data=check.request_data(body)
             if data['role']=='independent':
                 self.assertIn('repeated',data['correction'])
                 data['correction']=None
@@ -439,13 +473,13 @@ class SignedAgent(unittest.TestCase):
     def test_scope_skip_and_run_costs(self):
         original=self.client.script.reply
         def old(job,rid,body,mode):
-            data=json.loads(body['input'][0]['content'][0]['text'])
+            data=check.request_data(body)
             result,key=original(job,rid,body,mode)
             if data['source']['publication']['file'].endswith('c.pdf'):
                 T=check.T
                 self.assertTrue(data['scope_check'])
                 self.assertNotIn('selected_years',data)
-                date=dict(function='meeting',printed='10.03.2019',refs=[T.IMAGE],
+                date=dict(function='meeting',printed='10.03.2019',normalized='2019-03-10',refs=[T.IMAGE],
                           weekday='none',century=False,reason='Meeting date')
                 answer=T.submit(T.row('title','Council meeting'),T.row('issuer','Council'),
                     T.row('role','council_minutes'),T.row('date','meeting:2019-03-10',printed='10.03.2019'),
@@ -489,7 +523,7 @@ class SignedAgent(unittest.TestCase):
         body['spec']['broad']=True
         original=self.client.script.reply
         def absent(job,rid,body,mode):
-            data=json.loads(body['input'][0]['content'][0]['text'])
+            data=check.request_data(body)
             self.assertTrue(data['source']['publication']['file'].endswith('f.pdf'))
             self.assertIn('selected_years',data)
             result,key=original(job,rid,body,mode)
@@ -545,6 +579,154 @@ class SignedAgent(unittest.TestCase):
             self.assertEqual((audit['run'],audit['method'],audit['policy']),(1,'automatic','verified'))
         self.assertEqual(self.db.execute("SELECT step FROM items WHERE url LIKE '%f.pdf' and city='Ashdod'").fetchone()[0],'merge')
 
+    def hybrid(self,budget=10):
+        import test_paid_ocr as paid
+        args=start()
+        args['spec'].update(codexFallback=True,classModel='gpt-6.2-sol',grantUntil=paid.UNTIL,
+                            budgetCents=budget)
+        args.update(apiKey=paid.KEY,allowAPI=True,availableCents=1000)
+        return args
+
+    def test_api_first_consent_and_rebinding(self):
+        args=self.hybrid()
+        with self.assertRaisesRegex(ValueError,'signed-in'):
+            self.manager.command(self.db,dict(args,allowCodex=False))
+        self.manager.command(self.db,args)
+        with (patch.object(F.Provider,'count',side_effect=[1000,100000]) as count,
+              patch.object(F.Provider,'create_response',side_effect=self.client.script.reply) as send):
+            for _ in range(15):
+                self.manager.tick(self.control)
+                row=self.control.execute('select * from field_work').fetchone()
+                if row:
+                    break
+        self.assertEqual(row['status'],'staged',row['message'])
+        self.assertEqual((count.call_count,send.call_count),(2,1))
+        self.assertGreater(self.client.calls,0)
+        self.assertEqual(row['calls'],1+self.client.calls)
+        self.assertEqual(row['held'],0)
+        self.assertEqual(row['spent'],4810000)
+        self.assertEqual(runs.batch_budget(self.control,1)['spent'],row['spent'])
+        with closing(check.A.open_managed(row['item'])) as w:
+            self.assertEqual(check.S.setting(w,'codex_from'),2)
+            self.assertEqual(F.W.spent(w),row['spent'])
+            *_,sources,_=check.A.worker_result.completed(w,row['item'])
+            self.assertEqual({v['mode'] for v in sources.values()},{'standard','codex'})
+        costs=runs.activity(self.control)['runs'][0]['charges']['total']
+        self.assertEqual(costs['usd'],row['spent'])
+        self.assertGreater(costs['creditUnits'],0)
+
+    def test_discounted_response_wait_resume_and_signed_continuation(self):
+        args=self.hybrid(6)
+        args['spec']['backgroundReview']=True
+        self.manager.command(self.db,args)
+        replies={}
+        def submit(job,rid,body,mode):
+            self.assertEqual(mode,'8h')
+            result,_=self.client.script.reply(job,rid,body,mode)
+            replies[result['id']]=result
+            return dict(result,status='queued',output=[]),'req_start'
+        with (patch.object(F.Provider,'count',side_effect=[1000,100000]),
+              patch.object(F.Provider,'create_response',side_effect=submit) as send,
+              patch.object(F.Provider,'retrieve_response',side_effect=lambda remote:(replies[remote],'req_done')) as get):
+            for _ in range(15):
+                self.manager.tick(self.control)
+                if replies:
+                    break
+            row=self.control.execute('select * from field_work').fetchone()
+            self.assertEqual(row['status'],'active')
+            self.assertGreater(row['held'],0)
+            self.assertEqual(self.client.calls,0)
+            state,message=self.control.execute("select status,message from runs where id=1").fetchone()
+            self.assertEqual(state,'queued',message)
+            self.assertIsNone(self.manager.claim(self.control))
+            with self.control:
+                self.control.execute('update runs set due=0 where id=1')
+            self.manager.tick(self.control)
+            self.assertEqual((send.call_count,get.call_count),(1,1))
+            get.assert_called_with(next(iter(replies)))
+        row=self.control.execute('select * from field_work').fetchone()
+        self.assertEqual(row['status'],'staged',row['message'])
+        self.assertEqual((row['spent'],row['held']),(2886000,0))
+        with closing(check.A.open_managed(row['item'])) as w:
+            *_,sources,_=check.A.worker_result.completed(w,row['item'])
+            self.assertEqual({v['mode'] for v in sources.values()},{'8h','codex'})
+
+    def test_api_first_credit_binds_before_batch_limit(self):
+        args=self.hybrid(500)
+        args['availableCents']=5
+        self.manager.command(self.db,args)
+        with (patch.object(F.Provider,'count',return_value=1000) as count,
+              patch.object(F.Provider,'create_response',side_effect=self.client.script.reply) as send):
+            for _ in range(20):
+                self.manager.tick(self.control)
+                rows=self.control.execute('select * from field_work order by item').fetchall()
+                if len(rows)>=2:
+                    break
+        self.assertEqual(len(rows),2)
+        # The 7-page file starts with a small date check. The single-page
+        # original starts with a full reading and cannot fit even its first turn.
+        self.assertEqual((count.call_count,send.call_count),(3,1))
+        self.assertGreater(runs.batch_budget(self.control,1)['left'],4_000_000_000)
+        self.assertEqual(runs.credit_left(self.control),50_000_000-sum(v['spent'] for v in rows))
+        for row,first_signed in zip(rows,(2,1)):
+            self.assertEqual(row['held'],0)
+            with closing(check.A.open_managed(row['item'])) as w:
+                self.assertEqual(check.S.setting(w,'codex_from'),first_signed)
+                self.assertGreater(row['calls'],1)
+
+    def test_background_unconfirmed_discount_keeps_reservation(self):
+        args=self.hybrid(6)
+        args['spec']['backgroundReview']=True
+        self.manager.command(self.db,args)
+        def unconfirmed(*args):
+            result,req=self.client.script.reply(*args)
+            del result['background_options']
+            return result,req
+        with (patch.object(F.Provider,'count',return_value=1000),
+              patch.object(F.Provider,'create_response',side_effect=unconfirmed) as send):
+            for _ in range(15):
+                self.manager.tick(self.control)
+                if send.call_count:
+                    break
+        row=self.control.execute('select * from field_work').fetchone()
+        self.assertEqual((send.call_count,self.client.calls,row['spent']),(1,0,0))
+        self.assertGreater(row['held'],0)
+        self.assertEqual(self.control.execute('select status from runs').fetchone()[0],'paused')
+
+    def test_unlinked_archive_copy_never_claimed(self):
+        item=L.get(self.db,'items',U.T.NEW)
+        self.assertFalse(item['doc'])
+        with self.arc:
+            self.arc.execute("update documents set sha256=? where id=(select id from documents limit 1)",(item['sha'],))
+        spec=dict(self.hybrid()['spec'],_archiveScope='new',finishSaved=True,articles=True,
+                  fresh=False,topics=[],exclude=[],families=[],city=item['city'])
+        rows=F.scope.saved_candidates(self.db,spec,set(range(1900,2101)),{},set(),{item['id']},0,False)
+        self.assertEqual(list(rows),[])
+        with self.assertRaisesRegex(ValueError,'Identical original'):
+            F.claim(self.control,1,item,spec=spec)
+        self.assertFalse(self.control.execute('select item from field_work').fetchone())
+
+    def test_api_first_unknown_submission_never_switches(self):
+        self.manager.command(self.db,self.hybrid())
+        with (patch.object(F.Provider,'count',return_value=1000),
+              patch.object(F.Provider,'create_response',side_effect=TimeoutError('lost')) as send):
+            self.run_to_pause()
+        self.assertEqual((send.call_count,self.client.calls),(1,0))
+        self.assertGreater(runs.batch_budget(self.control,1)['held'],0)
+
+    def test_api_first_lost_signed_turn_never_restarts_api(self):
+        args=self.hybrid(1)
+        self.manager.command(self.db,args)
+        self.client.fail='lost'
+        with (patch.object(F.Provider,'count',return_value=1000) as count,
+              patch.object(F.Provider,'create_response') as send):
+            self.run_to_pause()
+            self.client.fail=None
+            self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod',
+                    apiKey=args['apiKey'],allowAPI=True,availableCents=1000))
+            self.run_to_pause()
+        self.assertEqual((count.call_count,send.call_count,self.client.calls),(1,0,1))
+
     def test_consent_and_model(self):
         body=start()
         for change in [dict(allowCodex=False),dict(shareOriginals=False),dict(allowStore=True)]:
@@ -589,8 +771,11 @@ class SignedAgent(unittest.TestCase):
             self.manager.tick(self.control)
             if self.client.calls:
                 break
-        # The screen cannot retry or cause a skip. Each full reader gets one correction.
-        self.assertEqual(self.client.turns,['screen','initial','initial','independent','independent'])
+        # The screen cannot skip. A failed first reading gets one correction.
+        # No later agent can validate an absent first reading.
+        self.assertEqual(self.client.turns,['screen','initial','initial'])
+        item = self.control.execute("SELECT item FROM field_work").fetchone()[0]
+        self.assertFalse(self.db.execute('select 1 from merge_proposals where item=?',(item,)).fetchone())
         self.assertEqual(self.control.execute("SELECT status FROM field_work").fetchone()[0],'failed')
 
     def test_expired_sign_in(self):

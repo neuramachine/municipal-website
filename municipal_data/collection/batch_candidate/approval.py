@@ -262,13 +262,12 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
         continuation=S.setting(worker,'loop_recovery')
         if continuation:
             sid=continuation['section']
-            prefix={k:v for k,v in groups.items() if k<sid}
+            prefix={k:v for k,v in groups.items() if (len(k),k)<(len(sid),sid)}
             step,prior=agent.replay(p,prefix)
             L.require(not step and prior['state']=='held' and C.digest(prior)==continuation['result']
-                      and continuation['revision']==item['revision'] and 'independent' in groups.get(sid,{})
-                      and prior['readings']['independent'].get('stopped')=='Repeated inspection without progress',
+                      and continuation['revision']==item['revision'] and agent.continuation_role(p,prior) in groups.get(sid,{}),
                       'Invalid continuation history')
-        L.require(p.get('agent_policy')==agent_source.V44 and continuation or
+        L.require(p.get('agent_policy') in (agent_source.V44,agent_source.V5) and continuation or
                   p.get('agent_policy')==agent_source.V3 or
                   p.get('agent_policy')==agent_source.V4 and saved['state']=='held' or
                   attachment or inspect_hold and agent_source.active(p), 'Ineligible historical review')
@@ -871,6 +870,12 @@ def held_review(db,item):
               'Not a completed source hold')
     with closing(open_managed(i)) as worker:
         authorize_desk(db,worker,i)
+        # Fail closed before expensive image replay if no use judgment exists.
+        # This shortcut can only deny a preview. Any release still requires proposal().
+        if worker.execute('''SELECT 1 FROM docs WHERE id=? AND state='held'
+                          AND json_extract(packet,'$.agent_policy')=?
+                          AND json_extract(result,'$.claims.use.value') IS NULL''',(i,agent_source.V5)).fetchone():
+            raise ValueError('The permitted use of this original is restricted or unresolved.')
         p,r,sources=proposal(db,item,worker,index=False,reassess=True,inspect_hold=True)
     L.require(p['agent_policy'] in agent_source.SUBJECT_CHECKS and r['state']!='skipped' and
               r['claims'].get('use',{}).get('value') in ('clear','description_only')

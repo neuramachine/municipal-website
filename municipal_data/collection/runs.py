@@ -1,5 +1,5 @@
 """Local, persistent run controls. Bounded parallel work with one active run per municipality."""
-from contextlib import closing
+from contextlib import closing, nullcontext
 import json
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
@@ -169,6 +169,12 @@ def pipeline_next(db,ledger,job):
     item=L.get(ledger,'items',ref)
     if item['city']!=spec['city'] or item['owner'] and item['expires']>time.time():
         return None
+    if not scope.selected_original(spec, item):
+        return None
+    if spec.get('_archiveScope')=='new':
+        with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            if scope.archived_hash(arc,item):
+                return None
     if spec.get('fieldReview') and ('classify',ref) in claimed_reviews(db,ledger):
         return None
     if item['step'] in ('done','recover') and scope.archive_work(spec):
@@ -363,8 +369,8 @@ def check_balance(db,body,until,minimum):
     L.require(not balance['expired'] and balance['available']>=minimum*10_000_000,CREDIT_PAUSE)
 
 
-def worker_limit(db):
-    row=db.execute("SELECT value FROM desk_settings WHERE name='workers'").fetchone()
+def worker_limit(db, name="workers"):
+    row=db.execute("SELECT value FROM desk_settings WHERE name=?",(name,)).fetchone()
     return min(MAX_WORKERS,max(1,row[0])) if row else DEFAULT_WORKERS
 
 def combined_plan(previous,plan):
@@ -904,7 +910,7 @@ def activity(db,city='',ident=0):
         LEFT JOIN batches b ON b.run=r.id WHERE r.status IN ('stopped','finished','failed')
         AND (?='' OR r.city=?) AND (?=0 OR r.id=?)
         ORDER BY s.value DESC,r.id DESC""",(city,city,ident,ident))]
-    return dict(usage=usage,usageCosts=run_costs.reported(db),credit=api_credit(db),budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
+    return dict(usage=usage,usageCosts=run_costs.reported(db),credit=api_credit(db),budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),classificationLimit=worker_limit(db,"classificationLimit"),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
                 key=pause_key() if paused else '',free=shutil.disk_usage(L.STATE).free//2**30,
                 reserve=intake.DOWNLOAD_DISK_RESERVE//2**30,
                 active=db.execute("SELECT count(*) FROM runs WHERE status IN ('queued','waiting','running','pausing','stopping')").fetchone()[0])
@@ -986,9 +992,18 @@ def successful_work(db,job,ledger):
             return True
     return False
 
+def calendar_time(spec,number):
+    return spec['startAt']+(number-1)*spec['minutes']*60
+
+
 def drained(db,ledger,job):
     s=job['spec']
     workflow=s['workflow']
+    if workflow=='calendar' and job['pass']<s['passes']:
+        due=calendar_time(s,job['pass']+1)
+        if due<=time.time():
+            return 'paused','Next scheduled time passed while busy. Review before continuing.',-1
+        return 'waiting','Waiting for the next scheduled collection.',due
     if workflow in REPEAT:
         due=time.time()+s['interval']*60
         if workflow!='persistent':
@@ -1020,6 +1035,9 @@ class Manager:
         self.worker_errors={}
         self.recovery_needed=True
         self.next_worker_check=0
+        # Serialize operator approvals with conflicting review commands, never
+        # hold the scheduler lock across archive validation, copying or commit.
+        self.review_lock = threading.Lock()
         self.lock = threading.Lock()
         self.changed = threading.Condition(self.lock)
         self.closed = False
@@ -1041,12 +1059,17 @@ class Manager:
             for row in db.execute("SELECT * FROM runs WHERE status IN ('running','queued','waiting','pausing','stopping')").fetchall():
                 spec,plan=json.loads(row['spec']),json.loads(row['plan'] or '{}')
                 safe=row['status'] in ('queued','waiting') and not L.paused()
+                if (safe and spec.get('workflow')=='calendar' and row['due']>time.time()
+                        and row['due']==calendar_time(spec,row['pass']+int(row['status']=='waiting'))
+                        and not needs_key(spec,plan)):
+                    continue
                 if safe and spec.get('workflow') in REPEAT and not needs_key(spec,plan):
                     continue
                 reason='Desk restarted. Inspect the last step before resuming.'
                 if needs_key(spec,plan):
                     reason='Desk restarted. Confirm API access on resume.'
-                set_state(db,row['id'],'stopped' if row['status']=='stopping' else 'paused',reason)
+                set_state(db,row['id'],'stopped' if row['status']=='stopping' else 'paused',reason,
+                          -1 if spec.get('workflow')=='calendar' and row['status']=='waiting' else 0)
             db.execute("UPDATE steps SET status='interrupted' WHERE status='active'")
         with closing(database()) as db,db:
             for run,state in db.execute("""SELECT DISTINCT f.run,r.status FROM field_work f
@@ -1067,9 +1090,16 @@ class Manager:
         if L.paused():
             return
         self.next_worker_check=time.monotonic()+10
-        with self.lock,closing(database()) as control,closing(L.ledger()) as ledger:
+        with self.review_lock,closing(database()) as control,closing(L.ledger()) as ledger:
             if startup or self.recovery_needed:
-                for i, in ledger.execute('SELECT id FROM items WHERE step=?',(approval.STORING,)).fetchall():
+                # Clear before reading so a concurrent storage failure schedules another scan.
+                self.recovery_needed=False
+                try:
+                    pending=ledger.execute('SELECT id FROM items WHERE step=?',(approval.STORING,)).fetchall()
+                except sqlite3.Error:
+                    self.recovery_needed=True
+                    raise
+                for i, in pending:
                     path=self.worker_for(control,i)
                     if path:
                         try:
@@ -1077,10 +1107,9 @@ class Manager:
                                 self.storage_outcomes[i]=approval._finish(ledger,i,source)
                         except (Exception,SystemExit) as exc:
                             self.storage_outcomes[i]=dict(ok=False,problem=str(exc)[:300])
-                self.recovery_needed=False
             if not self.field_worker:
                 return
-            with closing(L.connect(self.field_worker,'ro')) as worker:
+            with self.lock,closing(L.connect(self.field_worker,'ro')) as worker:
                 ready=worker.execute("""select id,case
                     when not json_valid(packet) or not json_valid(result) then 'invalid'
                     when json_extract(packet,'$.source_review')=1
@@ -1231,7 +1260,7 @@ class Manager:
         for s in specs:
             r = scope.preview(ledger,s,seen=claimed if s.get('fieldReview') else None)
             reason = 'Already active' if s['city'] in busy else 'No open years' if not r['years'] else ''
-            if not reason and not s.get('webProvider') and not sum(r['counts'].values()) and s.get('workflow') not in REPEAT and s['passes']==1 and not (s['model'] and (s['topics'] or s.get('investigator'))):
+            if not reason and not s.get('webProvider') and not sum(r['counts'].values()) and s.get('workflow') not in (*REPEAT,'calendar') and s['passes']==1 and not (s['model'] and (s['topics'] or s.get('investigator'))):
                 reason = 'No matching work'
             if not reason:
                 for k,v in r['counts'].items():
@@ -1241,6 +1270,7 @@ class Manager:
                 if len(sample)<6:
                     sample.extend(dict(t,city=s['city']) for t in r['sample'][:6-len(sample)])
             rows.append(dict(city=s['city'],years=r['years'],counts=r['counts'],skip=reason,archiveUpdates=r['archiveUpdates'],
+                             exclusions=r['exclusions'] if reason=='No matching work' or s['workflow']=='calendar' and not sum(r['counts'].values()) else None,
                              search=searches.get(s['city']),
                              deferred=s.get('_deferred',0),
                              topicCount=r.get('topicCount',0),topicEstimate=r.get('topicEstimate',0),
@@ -1250,7 +1280,7 @@ class Manager:
         reserve=start_reserve(specs[0],count)
         if specs[0]['workflow']!='advanced':
             maximum=None
-        return dict(rows=rows,counts=counts,archiveUpdates=sum(r['archiveUpdates'] for r in rows if not r['skip']),turns=turns,maximum=maximum,sample=sample,reserve=reserve)
+        return dict(rows=rows,counts=counts,archiveScope=specs[0].get('_archiveScope'),archiveUpdates=sum(r['archiveUpdates'] for r in rows if not r['skip']),turns=turns,maximum=maximum,sample=sample,reserve=reserve)
 
     def change_jobs(self,db,body):
         action = body['action']
@@ -1465,7 +1495,10 @@ class Manager:
                     # A paused waiting job starts a fresh pass on explicit resume.
                     if job['due']<0:
                         db.execute('UPDATE runs SET pass=pass+1 WHERE id=?',(ident,))
-                    set_state(db,ident,'queued','Resuming saved settings')
+                    due=0
+                    if spec.get('workflow')=='calendar':
+                        due=calendar_time(spec,job['pass']+int(job['due']<0))
+                    set_state(db,ident,'queued','Scheduled' if due>time.time() else 'Resuming saved settings',due)
                 except sqlite3.IntegrityError:
                     raise ValueError('Another run for this municipality is active') from None
             elif action in ('pause','stop') and (state in ('queued','waiting','running','pausing') or
@@ -1536,13 +1569,16 @@ class Manager:
                 return change_results(control,body)
         if action in ('reassessAgent','recoverAgent'):
             L.require(self.supervised_agent,'Supervised Source Agent is disabled on this Desk.')
-            with self.lock,closing(database()) as control:
+            # Authenticating hundreds of original views can take minutes.
+            # Resume shares review_lock. The final UPDATE rechecks paused state.
+            guard=nullcontext() if action=='recoverAgent' else self.lock
+            with self.review_lock,guard,closing(database()) as control:
                 ensure_no_reclassification(control,body.get('item'))
                 if action=='recoverAgent':
                     return fields.request_recovery(control,ledger,body)
                 return fields.reassess(control,ledger,body)
         if action=='mergeDecision':
-            with self.lock,closing(database()) as control:
+            with self.review_lock,closing(database()) as control:
                 ensure_no_reclassification(control,body.get('item'))
                 verification.second_read.guard(control,body)
                 opinion=verification.second_read.selection(ledger,control,body)
@@ -1561,7 +1597,7 @@ class Manager:
                         raise ValueError(str(exc)) from exc
                 return merge_queue.decide(ledger,body,opinion=opinion)
         if action=='retryStorage':
-            with self.lock,closing(database()) as control:
+            with self.review_lock,closing(database()) as control:
                 i=body.get('item')
                 path=self.worker_for(control,i)
                 L.require(path and type(i) is int,'Reconnect the classification worker.')
@@ -1626,6 +1662,8 @@ class Manager:
             if spec.get('webProvider'):
                 L.require(body.get('allowSearch')==spec['webProvider'],'Confirm the external search provider.')
                 web_discovery.key(spec['webProvider'])
+            if spec.get('codexFallback'):
+                codex_review.resolve(scope.AGENT_CODEX_MODEL,'low',body.get('allowCodex'))
             if codex_review.agent(spec['classModel']):
                 L.require(body.get('shareOriginals') is True and body.get('allowStore') is (not spec['reviewBeforeMerge']),
                           'Confirm sending originals to Codex and the selected merge mode.')
@@ -1649,12 +1687,15 @@ class Manager:
                     'Check Codex access and confirm the selected model first.')
             if 'store' in spec['lanes']:
                 L.require(body.get('allowStore') is (not spec['reviewBeforeMerge']),'Confirm the selected merge mode')
-        with self.lock, closing(database()) as db, db:
+        guard=self.review_lock if action in ('start','resume','verify') else nullcontext()
+        with guard,self.lock,closing(database()) as db,db:
             L.require(not self.closed,'Desk is shutting down')
             now = time.time()
             result = {'ok':True}
             if action=='start':
                 L.running()
+                if spec['workflow']=='calendar':
+                    L.require(spec['startAt']>now,'The scheduled time passed. Preview a new start time.')
                 if spec.get('reviewFile'):
                     blocked=file_blocker(db,spec['reviewFile'])
                     L.require(not blocked,blocked)
@@ -1675,8 +1716,9 @@ class Manager:
                         if s.get('agentReview'):
                             s['agentPolicy']=approval.agent_source.POLICY
                         ids.append(db.execute("""INSERT INTO runs(city,spec,status,created,updated,due,message)
-                            VALUES(?,?,'queued',?,?,0,'Waiting for worker')""",
-                            (s['city'],L.encode(s),now,now)).lastrowid)
+                            VALUES(?,?,'queued',?,?,?,?)""",
+                            (s['city'],L.encode(s),now,now,s.get('startAt',0),
+                             'Scheduled' if s.get('startAt') else 'Waiting for worker')).lastrowid)
                     except sqlite3.IntegrityError:
                         raise ValueError(s['city']+' is active. Preview again before starting.') from None
                 db.executemany('INSERT INTO batches(run,batch) VALUES(?,?)',[(i,ids[0]) for i in ids])
@@ -1695,11 +1737,11 @@ class Manager:
                 return self.verifier.start(ledger,db,body,self.pending(db),file_blocker)
             elif action=='stopVerification':
                 self.verifier.cancel.set()
-            elif action=='workers':
-                limit=body.get('workers')
+            elif action in ('workers','classificationLimit'):
+                limit=body.get(action)
                 L.require(type(limit) is int and 1<=limit<=MAX_WORKERS,f'Choose 1 to {MAX_WORKERS} workers.')
-                db.execute("INSERT OR REPLACE INTO desk_settings VALUES('workers',?)",(limit,))
-                result['workers']=limit
+                db.execute("INSERT OR REPLACE INTO desk_settings VALUES(?,?)",(action,limit))
+                result[action]=limit
             elif action=='updateCredit':
                 L.require(body.get('confirmed') is True,'Confirm the API balance and cutoff.')
                 confirm_credit(db,body,body.get('grantUntil'))
@@ -1729,10 +1771,25 @@ class Manager:
         db.execute("""UPDATE runs SET status=CASE WHEN status='running' THEN 'pausing' ELSE 'paused' END,
             message='Collection paused',due=CASE WHEN status='waiting' THEN -1 ELSE 0 END,updated=? WHERE status IN ('queued','running','waiting')""",(time.time(),))
 
-    def full(self,slot):
-        # Called only under the same lock as job claims. Give the worker back to
-        # the queue while a reader or a shared publisher is occupied.
-        return list(self.slots.values()).count(slot)>=(2 if slot=='process' else 1)
+    @staticmethod
+    def slot_for(lane,s,row):
+        if lane in ('file','register'):
+            return 'host:'+L.domain(row['url'])
+        if lane=='classify' and s.get('fieldReview') and s['classModel']!=scope.AGENT_CODEX_MODEL:
+            return 'api-classify'
+        return lane
+
+    def waiting_for(self,db,slot):
+        # Check and claim under the manager lock. Lower limits drain existing work.
+        busy=list(self.slots.values()).count(slot)
+        if not busy:
+            return ''
+        limit=worker_limit(db,'classificationLimit') if slot=='api-classify' else (2 if slot=='process' else 1)
+        if busy<limit:
+            return ''
+        label={'api-classify':'API classification','classify':'legacy or Codex classification',
+               'process':'text extraction','store':'archive storage','web':'paid web search'}.get(slot,slot.removeprefix('host:'))
+        return f'Waiting for {label} capacity.'
 
     def claim(self,db):
         with self.lock, db:
@@ -1748,7 +1805,7 @@ class Manager:
                 AND due<=? ORDER BY updated,id""",(time.time(),))
             try:
                 ident=next((r[0] for r in candidates if r[0] not in self.deferred
-                            or not self.full(self.deferred[r[0]])),None)
+                            or not self.waiting_for(db,self.deferred[r[0]])),None)
             finally:
                 candidates.close()
             if ident is None:
@@ -1914,6 +1971,13 @@ class Manager:
         if not scope.years(ledger,s):
             return 'finished','No open target years in this range.',0
         if s.get('webProvider') and not db.execute("SELECT 1 FROM steps WHERE run=? AND lane='web'",(job['id'],)).fetchone():
+            # A second paid search must not occupy a worker waiting on the provider lock.
+            with self.lock:
+                wait=self.waiting_for(db,'web')
+                if wait:
+                    self.deferred[job['id']]='web'
+                    return 'queued',wait,0
+                self.slots[job['id']]='web'
             return self.web_search(db,ledger,job)
         followup=job['plan'].get('followup',{})
         if 'pending_routes' in followup:
@@ -2117,13 +2181,22 @@ class Manager:
                 if s['mode']=='new' and 'file' in lanes:
                     seen.update(('file',row[0]) for row in db.execute(
                         'SELECT source FROM skipped_urls WHERE run=?',(job['id'],)))
+                # Snapshot before opening candidate cursors. Never wait for the
+                # manager lock while a SQLite reader could be delaying a writer.
+                with self.lock:
+                    busy={slot for slot in set(self.slots.values()) if self.waiting_for(db,slot)}
+                available=set()
                 for k,r in scope.candidates(ledger,s,job['plan'],seen,dispatch=not limited,skipped=skipped if not limited else None):
                     if limited and (k in ('file','register') or r['id'] not in picked):
                         continue
                     if k not in best or (k=='register' and r['id'] in rank and
                          (best[k] not in rank or rank.index(r['id'])<rank.index(best[k]))):
                         best[k] = r['id']
-                    if order[0] in best and (order[0]!='register' or not rank or best[order[0]]==rank[0]):
+                        if self.slot_for(k,s,r) in busy:
+                            available.discard(k)
+                        else:
+                            available.add(k)
+                    if order[0] in available and (order[0]!='register' or not rank or best[order[0]]==rank[0]):
                         break
                 if skipped:
                     with db:
@@ -2143,7 +2216,7 @@ class Manager:
                     if flow=='advanced':
                         return self.complete(job,'No more eligible work for these filters.')
                     return drained(db,ledger,job)
-                lane = next(k for k in order if k in best)
+                lane = next(k for k in order if k in (available or best))
                 ref = best[lane]
             row = L.get(ledger,'sources' if lane in ('file','register') else 'items',ref)
             L.require(row['city']==s['city'],'Work belongs to a different municipality')
@@ -2159,6 +2232,9 @@ class Manager:
                     and not db.execute("SELECT 1 FROM field_work WHERE item=?",(ref,)).fetchone()):
                 with L.worker_write(ledger):
                     related=meetings.refresh(ledger,row)
+                if (s.get('agentPolicy') == approval.agent_source.V5
+                        and (related or {}).get('relationship') != 'attachment'):
+                    related = None  # Only an independently supported link can exclude a new original.
                 if meetings.outside(related,scope.years(ledger,s)):
                     reason=f"Related meeting {related['number']} on {related['date']} outside selected years. Classification skipped."
                     with db:
@@ -2166,14 +2242,15 @@ class Manager:
                     return 'queued',reason,0
             with self.lock,db:
                 L.running()
-                slot='host:'+L.domain(row['url']) if lane in ('file','register') else lane
-                if self.full(slot):
+                slot=self.slot_for(lane,s,row)
+                wait=self.waiting_for(db,slot)
+                if wait:
                     self.deferred[job['id']]=slot
-                    return 'queued','Waiting for a reader, publisher or archive slot.',0
+                    return 'queued',wait,0
                 if lane=='classify':
                     try:
                         if s.get('fieldReview'):
-                            fields.claim(db,job['id'],row,complete=scope.archive_work(s))
+                            fields.claim(db,job['id'],row,complete=scope.archive_work(s),spec=s)
                             key=self.keys[job['id']] if class_reserve(s) else None
                         else:
                             fields.exclude_active(db,ref)
@@ -2227,8 +2304,15 @@ class Manager:
                         if rolling:
                             db.execute('INSERT INTO review_windows VALUES(?,?,?)',(classification['id'],amount,int(bool(plan))))
                 self.slots[job['id']]=slot
-                step = log(db,job,lane,ref,label,'active',dict(id=ref,title=label,url=row['url'],
-                             sha=row.get('sha'),pass_number=job['pass']))
+                pending_step = lane=='classify' and s.get('backgroundReview') and db.execute(
+                    "SELECT id FROM steps WHERE run=? AND lane='classify' AND ref=? AND status='background'",
+                    (job['id'],ref)).fetchone()
+                if pending_step:
+                    step=pending_step[0]
+                    db.execute("UPDATE steps SET status='active' WHERE id=?",(step,))
+                else:
+                    step = log(db,job,lane,ref,label,'active',dict(id=ref,title=label,url=row['url'],
+                                 sha=row.get('sha'),pass_number=job['pass']))
                 set_state(db,job['id'],'running',f'{lane.capitalize()} #{ref} · {label}')
             try:
                 if lane=='classify' and s.get('fieldReview'):
@@ -2270,8 +2354,12 @@ class Manager:
                         outcome['same_bytes']=prior
                 if lane=='process':
                     outcome['needs_text']=L.get(ledger,'items',ref)['step']=='text_check'
-                with db:
-                    db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(outcome),step))
+                uncertain=lane=='classify' and outcome.get('stage')=='uncertain'
+                if uncertain:
+                    self.failed_step(db,step,outcome['detail'])
+                else:
+                    with db:
+                        db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(outcome),step))
                 # A completed review, including an abstention, ends this file's
                 # chain. Only an explicit stop or an execution failure pauses work.
                 if lane=='classify' and review_remaining(db,job)==0:
@@ -2279,10 +2367,16 @@ class Manager:
                 if lane=='classify' and s.get('_pauseAfterReview'):
                     result='Waiting in Review.' if outcome.get('stage')=='staged' else str(outcome['detail'])
                     return 'paused',f'Paused after #{ref} as requested. {result} Continue for the next document.',0
+                if uncertain:
+                    return 'queued',outcome['detail']+' Checking the next eligible document.',0
                 if lane=='classify' and outcome['stage']=='failed':
                     return 'queued',f'#{ref} review failed. Checking the next eligible document.',0
                 if lane=='classify' and outcome['stage']=='held':
                     return 'queued',f'#{ref} held for review. Checking the next eligible document.',0
+            except fields.AwaitingResponse as exc:
+                with db:
+                    db.execute("UPDATE steps SET status='background' WHERE id=?",(step,))
+                return 'queued',str(exc),time.time()+30
             except fields.SharedFailure as exc:
                 self.failed_step(db,step,exc)
                 with self.lock,db:

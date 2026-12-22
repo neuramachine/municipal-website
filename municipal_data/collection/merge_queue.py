@@ -104,7 +104,9 @@ def review_reasons(control,rows,skipped):
             continue
         row['run']=job['run']
         if not skipped:
-            if 'Repeated inspection without progress' in row['detail']:
+            if approval.agent.LIMIT_STOP in row['detail']:
+                row['reason']='Inspection limit reached. Pause the source run and open the title to check saved progress.'
+            elif 'Repeated inspection without progress' in row['detail']:
                 row['reason']='A reviewer repeated the same inspection. Open the title to check recovery options.'
             elif 'Use restriction or unresolved' in row['detail']:
                 row['reason']='Use restricted or unclear. Open the title for review details.'

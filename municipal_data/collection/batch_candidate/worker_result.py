@@ -24,7 +24,7 @@ def receipt(db,p,row,*,verified_bound=None):
     """Verify the original provider response against the exact question used today."""
     i,sid,stage=row['doc'],row['section'],row['stage']
     rid,model=row['id'],row['model']
-    mode=W.mode(db)
+    mode=W.request_mode(db,sid)
     job=db.execute('select * from jobs where id=?',(row['job'],)).fetchone()
     L.require(job and job['state']=='received' and job['remote'] and row['response']
               and i==p['bound']['id'] and model==W.models()['initial'][0]
@@ -56,8 +56,13 @@ def receipt(db,p,row,*,verified_bound=None):
     line=json.loads(row['response'])
     result=line['response']['body']
     detail=json.loads(job['detail'])
+    if detail.get('cache_write_ttl')=='30m':
+        L.require(S.agent_source.ordered(p) and W.pricing.explicit_short_write(body)
+                  and not (W.receipt(model,result,mode) or {}).get('write12'),'Cache write setting changed')
     if R.active(p) or agent:
-        L.require(origin==C.digest(p) and row['seal']==origin and mode=='standard' and
+        L.require(origin==C.digest(p) and row['seal']==origin and
+                  (mode=='standard' or mode=='8h' and agent and S.agent_source.ordered(p)
+                   and (result.get('background_options') or {}).get('completion_window')=='8h') and
                   detail.get('rendered_sha256') and result.get('store') is False and
                   result.get('prompt_cache_options')==body['prompt_cache_options'] and
                   not result.get('previous_response_id') and not result.get('tools') and
@@ -84,7 +89,7 @@ def receipt(db,p,row,*,verified_bound=None):
               and (not (C.X.new_reads(p) and stage in C.READS or W.I.active(p) or agent) or
                    result['usage']['output_tokens']<=row['output_limit'])
               and W.usage(model,result,mode)==row['cost'] is not None
-              and row['cost']<=W.reserve(model,row['counted'],row['output_limit'],mode)
+              and row['cost']<=W.pricing.committed(db,row,mode)
               and len(parts)==1 and parts[0]['type']=='output_text','Invalid worker response')
     if agent:
         answer=W.agent.decode(parts[0]['text'],p['agent_policy'])
@@ -99,7 +104,7 @@ def receipt(db,p,row,*,verified_bound=None):
     if agent:
         source.update(usage=W.receipt(model,result,mode),stage=stage,
                       images=sum(c['type']=='input_image' for c in body['input'][0]['content']),
-                      counted=row['counted'],reserved=W.reserve(model,row['counted'],row['output_limit'],mode))
+                      counted=row['counted'],reserved=W.pricing.committed(db,row,mode))
     return answer,source
 
 

@@ -173,6 +173,10 @@ def reconcile(db,item,evidence):
     if not row or not row['run'] or item['doc'] or item['owner']:
         return
     data=json.loads(row['payload'])
+    from batch_candidate import agent_source
+    if (data.get('field_review',{}).get('resolution',{}).get('agent_policy')==agent_source.V5
+            and (evidence or {}).get('relationship')!='attachment'):
+        return  # A local similarity hint cannot exclude an agent-reviewed record.
     if (data.get('dates') or data.get('field_review',{}).get('resolution',{}).get('classification')!='context_only'
             or data['item']['sha']!=item['sha'] or merge_queue.digest(data)!=row['signature']):
         return
@@ -266,12 +270,9 @@ def parent_arrived(db,city,doc):
             refresh(db,L.get(db,'items',i))
 
 
-def candidates(item, title=None):
-    """Index hints only. A number never proves a relationship."""
-    hints=set(re.findall(r'\d+', (item.get('title') or '') if title is None else title))
-    if not hints:
-        return []
-    choices=[]
+def catalogue(item):
+    """Freeze eligible local parent titles for a reader's optional lookup."""
+    rows=[]
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
         for did,sha,raw in arc.execute("""SELECT id,sha256,metadata_json FROM documents
                 WHERE municipality=? AND sha256<>? AND retrieval_status!='sealed_not_opened'
@@ -292,10 +293,22 @@ def candidates(item, title=None):
                     continue
             except (ValueError,TypeError):
                 continue
-            for ref in sorted(hints.intersection(re.findall(r'\d+',name))):
-                if len(ref)>6 or 1900<=int(ref)<=2100:
-                    continue
-                choices.append(dict(parent=did,sha256=sha,title=name,number=ref,date=stamp))
+            if name.strip():
+                rows.append(dict(parent=did,sha256=sha,title=name,date=stamp))
+    return rows
+
+
+def candidates(item, title=None, *, catalogue_rows=None):
+    """Index hints only. A number never proves a relationship."""
+    hints=set(re.findall(r'\d+', (item.get('title') or '') if title is None else title))
+    if not hints:
+        return []
+    choices=[]
+    for row in catalogue_rows if catalogue_rows is not None else catalogue(item):
+        for ref in sorted(hints.intersection(re.findall(r'\d+',row['title']))):
+            if len(ref)>6 or 1900<=int(ref)<=2100:
+                continue
+            choices.append(dict(row,number=ref))
     return choices if len(choices)<=12 else []
 
 
@@ -304,18 +317,40 @@ def confirmed(item,choices,parent):
     if len(selected)!=1:
         return
     pick=selected[0]
-    current=candidates(item,pick['number'])
+    if pick['number']:
+        current=candidates(item,pick['number'])
+    else:
+        current=[dict(row,number='') for row in catalogue(item) if row['title']==pick['title']]
     if (not any(all(pick.get(k)==v for k,v in c.items()) for c in current)
             or any(c['date']!=pick['date'] for c in current)):
         return
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
-        path=Path(arc.execute('SELECT source_path FROM documents WHERE id=?',(parent,)).fetchone()[0]).resolve()
+        row=arc.execute("""SELECT source_path FROM documents WHERE id=? AND municipality=? AND sha256=?
+                        AND retrieval_status!='sealed_not_opened'""",(parent,item['city'],pick['sha256'])).fetchone()
+        if not row:
+            return
+        path=Path(row[0]).resolve()
         if path.is_relative_to(L.DATA) and path.is_file() and L.digest(path)==pick['sha256']:
             return dict(pick,page=1,possibleYears=[],relationship='attachment',original=item['sha'])
 
 
 def reader_link(item,packet,result):
+    from batch_candidate import agent_source
     choices=packet.get('meeting_candidates')
+    if packet.get('agent_policy') == agent_source.V5 and undated_context(result):
+        readings=[result['readings'][stage].get('attachment') for stage in ('initial','independent')]
+        if not all(readings) or readings[0]['value'] != readings[1]['value']:
+            return
+        parent=readings[0]['value']
+        picked=[c for c in packet.get('meeting_index',[]) if c['parent']==parent]
+        if len(picked)!=1:
+            return
+        choice=picked[0]
+        # A reused number with conflicting dates remains unresolved.
+        refs={c['number'] for c in choices or () if c['parent']==parent}
+        if len(refs)>1:
+            return
+        return confirmed(item,[dict(choice,number=next(iter(refs),number(choice['title']) or ''))],parent)
     if not choices or not undated_context(result):
         return
     votes=[]
