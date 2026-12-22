@@ -9,6 +9,7 @@ import sqlite3
 import time
 
 import ledger as L
+import meetings
 import collect_2020
 import intake
 import merge_queue as queue
@@ -254,6 +255,9 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
     doc=E.original_extraction(item)
     L.require(doc['extension']==p['format'] and len(doc['sections'])==p['coverage']['units'],
               'Changed extraction or page count')
+    attachment=None
+    if agent_source.active(p) and meetings.undated_context(saved):
+        attachment=meetings.reader_link(item,p,saved) or meetings.reviewed_link(db,item)
     if reassess:
         continuation=S.setting(worker,'loop_recovery')
         if continuation:
@@ -267,7 +271,7 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
         L.require(p.get('agent_policy')==agent_source.V44 and continuation or
                   p.get('agent_policy')==agent_source.V3 or
                   p.get('agent_policy')==agent_source.V4 and saved['state']=='held' or
-                  inspect_hold and agent_source.active(p), 'Ineligible historical review')
+                  attachment or inspect_hold and agent_source.active(p), 'Ineligible historical review')
         L.require(len({v['request'] for v in sources.values()})==len(sources)
                   and len({v['response'] for v in sources.values()})==len(sources),
                   'Repeated review receipt')
@@ -299,6 +303,8 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
                                                   else p.get('passage_plan',{}).get('parts',{})),
                judgments=groups,requests=sources,resolution=r,index=index,
                passages=passages if index else [])
+    if attachment:
+        proof['meeting_attachment']=attachment
     if reassess:
         proof['reassessment']=dict(policy=r['archive_policy'],original_result_sha256=continuation['result'] if continuation else C.digest(saved),
                                    prior_state='held' if continuation else saved['state'],prior_detail=item['detail'])
@@ -334,10 +340,15 @@ def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsi
             elif r.get('context_year'):
                 if r['context_year'] not in years:
                     raise ScopeHold('Verified year outside selected scope')
+            elif attachment:=data['field_review'].get('meeting_attachment'):
+                if int(attachment['date'][:4]) not in years:
+                    raise ScopeHold('Verified year outside selected scope')
             elif not undated or r['classification']!='context_only':
                 raise ScopeHold('Undated documents excluded by run settings')
         if reconsider is not None:
             L.event(db,'item',ident,'archive_reassessment',data['field_review']['reassessment'])
+        if attachment:=data['field_review'].get('meeting_attachment'):
+            meetings.remember(db,item,attachment)
         result=queue.stage(db,item,run=run,update=data)
         if not consent or reconsider is not None:
             return result
@@ -517,7 +528,12 @@ def _store(arc,item,proof,approval,*,done):
                                  if not v.startswith('Withheld subject ')])
         if not years:
             meta['date_validation']='unresolved'
-            if r.get('context_year'):
+            if attachment:=proof.get('meeting_attachment'):
+                years=[attachment['date'][:4]]
+                meta.update(catalog_year_strings=years,catalogue_year_basis='related_meeting',
+                            meeting_attachment=attachment)
+                meta['collection_evidence']['context_year']=int(years[0])
+            elif r.get('context_year'):
                 years=[str(r['context_year'])]
                 meta.update(catalog_year_strings=years,
                             catalogue_year_basis='document_dateline')
@@ -572,7 +588,7 @@ def _store(arc,item,proof,approval,*,done):
         arc.execute('insert into source_urls values(?,?,?)',(url,did,payload))
         arc.execute('insert into provenance values(?,?,?,?)',(did,'official_reviewed_resident_document',url,payload))
         arc.execute('insert into collection_2020_sources values(?,?,?,?,?,?)',
-                   (did,city,url,'document_dateline_context' if r.get('context_year') else
+                   (did,city,url,'related_meeting' if proof.get('meeting_attachment') else 'document_dateline_context' if r.get('context_year') else
                     'source_reviewed_year_in_range_2020' if years else 'undated_context',L.encode(years),payload))
         arc.execute('insert into expansion_scope values(?,?,?,?)',
                    (did,L.encode(years),'undated_context' if not years else 'catalog_year_in_range' if years[0]>='2023' else 'catalog_year_in_range_2020',payload))

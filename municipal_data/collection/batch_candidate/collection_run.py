@@ -410,11 +410,13 @@ def reassess(control,ledger,body):
               'Select and confirm one held original')
     item=L.get(ledger,'items',i)
     record=control.execute("""select f.*,r.spec,r.status run_status from field_work f join runs r on r.id=f.run
-        where item=? and f.status='held' and f.sha=? and f.revision+1=? and f.held=0""",
+        where item=? and f.status in ('held','outside') and f.sha=? and f.revision+1=? and f.held=0""",
         (i,item['sha'],item['revision'])).fetchone()
     L.require(record and record['run_status'] in ('paused','finished','stopped','failed')
               and item['revision']==body['revision'],'Pause the original run or refresh the held item')
     spec=json.loads(record['spec'])
+    if record['status']=='outside':
+        L.require(A.meetings.reviewed_link(ledger,item),'Missing independently verified meeting link')
     L.require(spec.get('agentReview') and spec['reviewBeforeMerge'] and spec['city']==item['city'],
               'Not an operator-reviewed Source Agent document')
     with closing(A.open_managed(i)) as source:

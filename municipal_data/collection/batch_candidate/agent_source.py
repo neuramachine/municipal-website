@@ -63,6 +63,15 @@ def authenticated(b):
 def prepare(i, *, policy=POLICY, ocr_mode="after"):
     item, bound = E.origin(i)
     packet = build(item, bound, policy=policy, ocr_mode=ocr_mode)
+    if policy==V464 and not item.get('doc'):
+        import meetings
+        options=meetings.candidates(item)
+        if not options:
+            # The register may simply call it "Appendix". Use heading numbers as hints only.
+            heading=packet['excerpts'].get('1','')[:240]
+            options=meetings.candidates(item,' '.join(re.findall(r'(?<!\d)\d{2,6}(?!\d)',heading)))
+        if options:
+            packet['meeting_candidates']=options
     # 4.7 was limited to PDFs the readers could inspect in one group.
     # Choose before sealing. Rebuild and resume always honor the saved policy.
     if policy == V47 and packet['format'] == '.pdf' and packet['coverage']['pages'] > MAX_VIEWS:
@@ -126,6 +135,9 @@ def rebuild(item, packet):
         original['scope_years']=packet['scope_years']
         if packet.get('require_year') and packet['agent_policy'] in REGISTER_POLICIES:
             original['require_year']=True
+    if 'meeting_candidates' in packet:
+        # Frozen hints are part of the authenticated request. Recheck the chosen parent at storage.
+        original['meeting_candidates']=packet['meeting_candidates']
     return original
 
 

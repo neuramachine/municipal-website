@@ -216,6 +216,9 @@ def restore(db,body):
 
 def _refresh(db,item):
     """Run in a ledger write transaction. Never change a proposal, receipt or item revision."""
+    prior=related(db,item)
+    if prior and prior.get('relationship')=='attachment':
+        return prior
     if not item['extraction'] or item['step'] in ('inspect','prior_review') or item['years']!='[]':
         return
     link=db.execute('SELECT proof FROM links WHERE item=? AND city=? AND url=?',
@@ -244,6 +247,8 @@ def related(db,item):
     if row and row[0]:
         e=json.loads(row[0])
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            if e.get('relationship')=='attachment' and not confirmed(item,[e],e['parent']):
+                return
             if arc.execute("""SELECT 1 FROM documents WHERE id=? AND sha256=? AND municipality=?
                     AND retrieval_status!='sealed_not_opened'""",(e['parent'],e['sha256'],item['city'])).fetchone():
                 return e
@@ -259,3 +264,102 @@ def parent_arrived(db,city,doc):
         ref=number(meta.get('publisher_title') or meta.get('catalog_title'))
         for i, in db.execute('SELECT item FROM meeting_links WHERE city=? AND number=?',(city,ref)).fetchall():
             refresh(db,L.get(db,'items',i))
+
+
+def candidates(item, title=None):
+    """Index hints only. A number never proves a relationship."""
+    hints=set(re.findall(r'\d+', (item.get('title') or '') if title is None else title))
+    if not hints:
+        return []
+    choices=[]
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        for did,sha,raw in arc.execute("""SELECT id,sha256,metadata_json FROM documents
+                WHERE municipality=? AND sha256<>? AND retrieval_status!='sealed_not_opened'
+                AND metadata_json LIKE '%verified_source_dates%' ORDER BY id""",(item['city'],item['sha'])):
+            try:
+                meta=json.loads(raw)
+            except (ValueError,TypeError):
+                continue
+            if not isinstance(meta,dict) or not isinstance(meta.get('verified_source_dates'),dict):
+                continue
+            stamp=meta['verified_source_dates'].get('meeting')
+            name=meta.get('publisher_title') or ''
+            if (not stamp or not isinstance(name,str) or not isinstance(meta.get('collection_evidence'),dict)
+                    or meta['collection_evidence'].get('archive_class')!='verified'):
+                continue
+            try:
+                if date.fromisoformat(stamp).isoformat()!=stamp:
+                    continue
+            except (ValueError,TypeError):
+                continue
+            for ref in sorted(hints.intersection(re.findall(r'\d+',name))):
+                if len(ref)>6 or 1900<=int(ref)<=2100:
+                    continue
+                choices.append(dict(parent=did,sha256=sha,title=name,number=ref,date=stamp))
+    return choices if len(choices)<=12 else []
+
+
+def confirmed(item,choices,parent):
+    selected=[c for c in choices if c['parent']==parent]
+    if len(selected)!=1:
+        return
+    pick=selected[0]
+    current=candidates(item,pick['number'])
+    if (not any(all(pick.get(k)==v for k,v in c.items()) for c in current)
+            or any(c['date']!=pick['date'] for c in current)):
+        return
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        path=Path(arc.execute('SELECT source_path FROM documents WHERE id=?',(parent,)).fetchone()[0]).resolve()
+        if path.is_relative_to(L.DATA) and path.is_file() and L.digest(path)==pick['sha256']:
+            return dict(pick,page=1,possibleYears=[],relationship='attachment',original=item['sha'])
+
+
+def reader_link(item,packet,result):
+    choices=packet.get('meeting_candidates')
+    if not choices or not undated_context(result):
+        return
+    votes=[]
+    for stage in ('initial','independent'):
+        reading=result['readings'][stage]
+        notes=[s for s in reading['notes'] if s.startswith('attachment/')]
+        title=reading['rows'].get('title',{})
+        if len(notes)!=1 or not title.get('refs') or title.get('status')!='supported':
+            return
+        votes.append(notes[0].split('/',1)[1])
+    if votes[0]==votes[1]:
+        return confirmed(item,choices,votes[0])
+
+
+def undated_context(result):
+    return (result.get('classification')=='context_only' and not result.get('context_year')
+            and not result['label']['dates'] and not result['label']['year_field']
+            and not any(n['status'] in ('supported','conflict') for n in result['date_notes']))
+
+
+def remember(db,item,link):
+    init(db)
+    db.execute('INSERT OR REPLACE INTO meeting_links VALUES(?,?,?,?,?,?)',
+        (item['id'],item['city'],link['number'],item['sha'],link['parent'],L.encode(link)))
+
+
+def reviewed_link(db,item):
+    """Local, independently reviewed backfills. Never infer consent to store."""
+    row=db.execute("""SELECT info FROM events WHERE entity='item' AND ref=?
+        AND action='attachment_review' ORDER BY id DESC LIMIT 1""",(item['id'],)).fetchone()
+    if row:
+        link=json.loads(row[0])['link']
+        if link['original']==item['sha'] and confirmed(item,[link],link['parent'])==link:
+            return link
+
+
+def record_review(db,item,first,second):
+    """Record two independent original-page readings, without altering classification."""
+    keys=('original','parent','sha256','date','number')
+    L.require(first['reviewer']!=second['reviewer'] and first['reason'] and second['reason']
+              and all(first[k]==second[k] for k in keys),'Unresolved relationship')
+    link=confirmed(item,candidates(item,first['number']),first['parent'])
+    L.require(link and all(link[k]==first[k] for k in keys),'Unverified parent or conflicting meeting')
+    L.original(item)
+    remember(db,item,link)
+    L.event(db,'item',item['id'],'attachment_review',dict(link=link,initial=first,independent=second))
+    return link

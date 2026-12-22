@@ -458,3 +458,19 @@ NODE_PATH="$(npm root -g)" node "$root/collection/test_ui.cjs"
 
 The Python checks use a fabricated PDF, mocked public responses and a temporary archive with the real table definitions. The browser checks use a disposable ledger copy. These checks do not validate live publisher availability, production imports, real source judgments or ongoing coverage.
 
+
+### Meeting attachments and collection years
+
+New Source Agent 4.6.4 packets can include a short list of same-municipality archive
+records with a verified meeting date. Numbers in the listing or opening text select
+candidates only. Both readers must independently identify the same parent. Conflicting
+dates, a changed parent original or an unresolved child date conflict prevent reliance
+on that link. The archive stores the link as `meeting_attachment` and records
+`related_meeting` as the catalogue year basis. This permits context-only storage
+within the selected years. The child receives no governing date or decision permission.
+
+Previously sealed packets keep their original inputs. For a historical skip with a
+completed context-only review, a trusted local review can record two independent
+source assessments via `meetings.record_review`. With the run paused, use
+`batch_candidate.collection_run.reassess` to authenticate the worker and stage the
+item for operator review. A date-screen-only result still requires full classification.

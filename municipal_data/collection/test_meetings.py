@@ -134,3 +134,50 @@ class Related(unittest.TestCase):
         self.case.command('returnMeeting',item=i,signature=before['signature'])
         refresh()
         self.assertEqual(merge_queue.detail(self.db,i),before)
+
+    def test_independent_agent_choices_preserve_context_only(self):
+        from batch_candidate import test_agent as fixture, agent, agent_source
+        self.child('Agenda motion attached to session 48')
+        self.parent(shared=False)
+        with self.arc:
+            self.arc.execute("""UPDATE documents SET metadata_json=json_set(metadata_json,
+                '$.collection_evidence.archive_class','verified') WHERE id='parent'""")
+        choices=meetings.candidates(self.item)
+        self.assertEqual(len(choices),1)
+        p=dict(fixture.packet(),meeting_candidates=choices,require_year=True,scope_years=[2021])
+        self.assertFalse(agent.can_check_absence(agent_source.Source(p)))
+        response=dict(fixture.reading(day='',title='Attachment to session 48'),notes=['attachment/parent'])
+        step,_=fixture.run(p)
+        self.assertIn('meeting_candidates',L.encode(step))
+        step,result=fixture.run(p,response,response,fixture.judge())
+        self.assertIsNone(step)
+        link=meetings.reader_link(self.item,p,result)
+        self.assertEqual(link['date'],'2021-05-12')
+        with self.db:
+            meetings.remember(self.db,self.item,link)
+        self.assertEqual(meetings.related(self.db,dict(self.item,doc='stored-child')),link)
+        self.assertFalse(result['label']['dates'])
+        self.assertFalse(agent.review.source_review_allowed(result))
+        self.assertTrue(meetings.outside(link,{2024}))
+        self.assertFalse(meetings.outside(link,{2021}))
+        result['readings']['independent']['notes']=[]
+        self.assertIsNone(meetings.reader_link(self.item,p,result))
+        with self.arc:
+            self.arc.execute("UPDATE documents SET metadata_json='{}' WHERE id='parent'")
+        self.assertIsNone(meetings.confirmed(self.item,choices,'parent'))
+
+    def test_reviewed_relationship_cannot_override_conflicting_year_or_changed_bytes(self):
+        self.child('Supporting attachment to meeting 48')
+        self.parent(doc='a',shared=False)
+        self.parent(doc='b',year=2024,shared=False)
+        with self.arc:
+            self.arc.execute("""UPDATE documents SET metadata_json=json_set(metadata_json,
+                '$.collection_evidence.archive_class','verified')""")
+        choices=meetings.candidates(self.item)
+        self.assertEqual(len(choices),2)
+        self.assertIsNone(meetings.confirmed(self.item,choices,'a'))
+        with self.arc:
+            self.arc.execute("UPDATE documents SET retrieval_status='sealed_not_opened' WHERE id='b'")
+        self.assertEqual(meetings.confirmed(self.item,choices,'a')['number'],'48')
+        (self.f.root/'a.pdf').write_bytes(b'new edition')
+        self.assertIsNone(meetings.confirmed(self.item,choices,'a'))
