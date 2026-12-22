@@ -116,6 +116,8 @@ def review_reasons(control,rows,skipped):
             basis=label.get('year_field')
             if basis:
                 date=label['dates'][basis]
+            elif result.get('context_year'):
+                basis,date='context',str(result['context_year'])
             elif result.get('scope',{}).get('date'):
                 basis,date=result['scope']['date'].split(':',1)
             elif spec.get('requireYear'):

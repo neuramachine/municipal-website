@@ -187,6 +187,7 @@ function agentDetails(f){
   (held&&!f.can_reassess&&!f.hold_reason?line('Further review','Saved evidence cannot establish safe archive eligibility. No automatic retry.'):'')+
   (f.reassessment?line('Reassessment','Saved readings checked locally. No new model calls.'):'')+
   line('Municipality',f.classification.municipality)+
+  (f.context_year?line('Collection year',f.context_year+' · Document dateline only. Governing date unverified. Excluded from decisions.'):'')+
   (f.classification.relationship==='hosted_only'?line('Attribution','Municipal hosting verified. The author and affiliation are unknown.'):'')+
   (f.source_limits||[]).map(reason=>line('Source limitation',reason)).join('')+
   (f.unresolved?.length?line('Unresolved',f.unresolved.map(human).join(', ')):'')+

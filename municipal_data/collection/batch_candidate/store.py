@@ -159,7 +159,7 @@ def prepare(db,ids=E.PILOT,*,mode='primary',selective=False,agent=False,agent_po
                 p=agent_source.prepare(i,policy=agent_policy,ocr_mode=ocr_mode)
                 if agent_policy in agent_source.SCOPE_POLICIES and scope_years:
                     p['scope_years']=sorted(scope_years)
-                    if require_year and agent_policy==agent_source.V461:
+                    if require_year and agent_policy in agent_source.REGISTER_POLICIES:
                         p['require_year']=True
             else:
                 p=source_packet(i,mode,selective=True) if selective else source_packet(i,mode)

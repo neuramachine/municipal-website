@@ -331,9 +331,11 @@ def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsi
             if basis:
                 if int(data['dates'][basis][:4]) not in years:
                     raise ScopeHold('Verified year outside selected scope')
-            else:
-                if not undated or r['classification']!='context_only':
-                    raise ScopeHold('Undated documents excluded by run settings')
+            elif r.get('context_year'):
+                if r['context_year'] not in years:
+                    raise ScopeHold('Verified year outside selected scope')
+            elif not undated or r['classification']!='context_only':
+                raise ScopeHold('Undated documents excluded by run settings')
         if reconsider is not None:
             L.event(db,'item',ident,'archive_reassessment',data['field_review']['reassessment'])
         result=queue.stage(db,item,run=run,update=data)
@@ -515,6 +517,11 @@ def _store(arc,item,proof,approval,*,done):
                                  if not v.startswith('Withheld subject ')])
         if not years:
             meta['date_validation']='unresolved'
+            if r.get('context_year'):
+                years=[str(r['context_year'])]
+                meta.update(catalog_year_strings=years,
+                            catalogue_year_basis='document_dateline')
+                meta['collection_evidence']['context_year']=r['context_year']
         # Raw judgments, withheld claims, unsuccessful transcriptions and notes
         # stay in the private Desk. Bind that record without publishing its text.
         proof=dict(format=FORMAT,original_sha256=h,packet_sha256=proof['packet_sha256'],
@@ -565,7 +572,8 @@ def _store(arc,item,proof,approval,*,done):
         arc.execute('insert into source_urls values(?,?,?)',(url,did,payload))
         arc.execute('insert into provenance values(?,?,?,?)',(did,'official_reviewed_resident_document',url,payload))
         arc.execute('insert into collection_2020_sources values(?,?,?,?,?,?)',
-                   (did,city,url,'source_reviewed_year_in_range_2020' if years else 'undated_context',L.encode(years),payload))
+                   (did,city,url,'document_dateline_context' if r.get('context_year') else
+                    'source_reviewed_year_in_range_2020' if years else 'undated_context',L.encode(years),payload))
         arc.execute('insert into expansion_scope values(?,?,?,?)',
                    (did,L.encode(years),'undated_context' if not years else 'catalog_year_in_range' if years[0]>='2023' else 'catalog_year_in_range_2020',payload))
     _original(arc,item,did)
@@ -891,7 +899,7 @@ def evidence_view(item,data,signature,error):
                 cost=sum(costs) if costs and all(type(c) is int for c in costs) else None,
                 withheld_reasons={k:r.get('judgments',{}).get('topic/'+k,{}).get('reason')
                                   for k in r.get('withheld_topics',[])},
-                coordinates=proof.get('coordinates',{}),date_notes=r['date_notes'],
+                coordinates=proof.get('coordinates',{}),date_notes=r['date_notes'],context_year=r.get('context_year'),
                 observations=r.get('observations',[]),resolution_issues=r.get('resolution_issues',[]),
                 signature=signature,revision=item['revision'],
                 verified_topics=data['topics'],proposed_topics=r.get('excluded_proposals',r['proposals']),

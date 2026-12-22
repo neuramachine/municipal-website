@@ -22,19 +22,22 @@ LEGACY_SCHEMA = schema(review.REQUIRED)
 V3_SCHEMA = schema(review.INTERPRETED)
 
 
-def archive_schema(printed):
+def archive_schema(printed, extra=()):
     return obj(**V3_SCHEMA['properties'], date_observations=array(obj(
         function=C.enum(['meeting','issued','publication','reporting','signature','effective',
-                         'deadline','referenced_event','administrative','unknown']),
+                         'deadline','referenced_event','administrative','unknown',*extra]),
         printed=printed, refs=array(STR), reason=STR, century=BOOL,
         weekday=C.enum(['none','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']))))
 
 
 SCHEMA = archive_schema(STR)
+DATELINE_SCHEMA = archive_schema(STR, ('document_dateline',))
 SIGNATURE_SCHEMA = archive_schema(EMPTY)
 
 
 def response_schema(policy):
+    if policy == source.V462:
+        return DATELINE_SCHEMA
     if policy in source.CACHED_POLICIES:
         return SIGNATURE_SCHEMA
     return SCHEMA if policy in source.ARCHIVE_POLICIES else LEGACY_SCHEMA if policy == source.LEGACY else V3_SCHEMA
@@ -340,7 +343,18 @@ empty. If a short date, ambiguous year, unclear ink or other possible governing 
 investigation, inspect it and continue full review instead."""
     if s.p['agent_policy'] in source.SCREEN_POLICIES and (not pending or 'date' in pending):
         role += DATE_OWNERSHIP
-        if s.p['agent_policy'] == source.V461:
+        if s.p['agent_policy'] == source.V462 and not pending:
+            role += """
+Separately check for a document dateline even if the governing date is missing. Inspect the
+original layout, especially the space ABOVE and OUTSIDE tables. An unlabeled, standalone
+full date in the document header can date the sheet for collection without establishing a
+reporting period, issue or meeting date. If clearly document-wide, record it in date_observations
+as document_dateline, with its exact full Gregorian date token, original page image and reason
+explaining ownership. Record any repeated date in a table separately by its own function.
+Keep the governing date finding absent or ambiguous if unproven. Never use a row, transaction,
+deadline, referenced event, print timestamp, attachment date or conflicting or uncertain header
+for this purpose. Continue full review for any possible document dateline."""
+        if s.p['agent_policy'] in source.REGISTER_POLICIES:
             role += """
 If the governing year is abbreviated, investigate the original headers, annexes and
 signed regions for a separate relevant full date. Enlarge uncertain ink as needed.

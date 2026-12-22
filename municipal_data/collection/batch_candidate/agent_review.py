@@ -164,7 +164,7 @@ def validate(s, row, seen, *, judging):
               'Hosting cannot establish this field')
     refs = s.evidence(row['refs'], seen)
     if k == 'date':
-        if (s.p['agent_policy']==source.V461 and s.p.get('register_date')
+        if (s.p['agent_policy'] in source.REGISTER_POLICIES and s.p.get('register_date')
                 and any(o['century'] and o['printed']==row['printed'] and not o.get('error')
                         and o['function']==C.date_parts(v)[0] for o in row.get('observations',[]))
                 and re.fullmatch(r'\d{1,2}[-./]\d{1,2}[-./]\d{2}',row['printed'])):
@@ -594,6 +594,47 @@ def hosting_claim(publisher):
                 reason='Verified municipal hosting only. Authorship and affiliation are unknown.')
 
 
+def context_year(r):
+    """Verify two independent document-level observations without creating a date claim."""
+    if (r.get('agent_policy') != source.V462 or r.get('classification') != 'context_only'
+            or r.get('date_gate_passed') or r['label']['year_field'] or r['label']['dates']
+            or 'Conflicting date or printed weekday' in r['issues']):
+        return None
+    if any(note['status'] in ('conflict','supported') for note in r['date_notes']):
+        return None
+    confirmed = []
+    for stage in C.READS:
+        row = r['readings'][stage]['rows'].get('date', {})
+        if row.get('status') not in ('absent', 'ambiguous') or row.get('value'):
+            return None
+        dates = [o for o in row.get('observations',[]) if o['function']=='document_dateline']
+        if len(dates)!=1:
+            return None
+        obs = dates[0]
+        if obs.get('error') or not obs['reason'].strip() or obs['century']:
+            return None
+        pages = {k for k in obs['refs'] if re.fullmatch(r'p[1-9]\d*\.image', k)}
+        if len(pages)!=1:
+            return None
+        token = obs['printed'].strip()
+        match = re.fullmatch(r'(\d{1,4})[-./](\d{1,2})[-./](\d{1,4})', token)
+        if not match:
+            return None
+        a,m,b = match.groups()
+        y,d = (a,b) if len(a)==4 else (b,a)
+        if len(y)!=4 or len(d)>2:
+            return None
+        try:
+            stamp = date(int(y),int(m),int(d))
+        except ValueError:
+            return None
+        if obs['weekday'] not in ('none',stamp.strftime('%A')):
+            return None
+        confirmed.append((stamp,pages.pop()))
+    if confirmed[0]==confirmed[1]:
+        return confirmed[0][0].year
+
+
 def archive_result(original, *, reassess=False):
     """Apply only preservation rules. Never infer fields or edit a sealed reading."""
     from copy import deepcopy
@@ -640,6 +681,8 @@ def archive_result(original, *, reassess=False):
     label['uncertainty'] = ' | '.join(blocks + limits)
     r.update(archive_policy=ARCHIVE_POLICY, classification=kind, state=state, issues=blocks,
              resolution_issues=[dict(id=x,outcome='blocked',reason=x) for x in blocks])
+    if year := context_year(r):
+        r['context_year'] = year
     gates['classification'].update(state=kind,issues=blocks)
     gates['classification_evidence'].update(supported=sorted(claims),unresolved=sorted(set(REQUIRED)-claims.keys()))
     gates['archive'].update(state=state,eligible=not blocks)
@@ -670,6 +713,7 @@ def authorize(p, r):
               and not set(label['topics']).intersection(r['withheld_topics'])
               and all(not s.missing(r['readings'][role]['seen']) for role in C.READS),
               'Incomplete independent classification or unresolved restriction')
+    L.require(r.get('context_year')==context_year(r), 'Changed context year')
     if r['date_gate_passed']:
         L.require(label['year_field'] == (C.required_basis(label['role']) or 'issued')
                   and claims['date']['value'] == label['year_field'] + ':' + label['dates'][label['year_field']],

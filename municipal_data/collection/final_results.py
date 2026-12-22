@@ -100,6 +100,9 @@ def row_view(db,control,arc,run,item,group,proposal):
     role=(role.get('role') if isinstance(role,dict) else None) or meta.get('original_document_role') or meta.get('document_type')
     dates=meta.get('verified_source_dates') or meta.get('reviewed_source_dates') or {}
     dates={k:v for k,v in dates.items() if v and k!='catalogue_year'}
+    year=evidence.get('context_year') or proposed.get('field_review',{}).get('resolution',{}).get('context_year')
+    if not dates and year:
+        dates={'context_year_only':str(year)}
     if not dates and meta.get('catalog_date'):
         dates={'catalogue_only':meta['catalog_date']}
     path=L.Path(item['path'] or '').resolve()

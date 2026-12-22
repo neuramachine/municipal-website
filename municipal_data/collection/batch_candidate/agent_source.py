@@ -21,13 +21,15 @@ V44 = 'source-agent-4.4'
 V45 = 'source-agent-4.5'
 V46 = 'source-agent-4.6'
 V461 = 'source-agent-4.6.1'
+V462 = 'source-agent-4.6.2'
+REGISTER_POLICIES = (V461, V462)
 V47 = 'source-agent-4.7'
 V48 = 'source-agent-4.8'
 V49 = 'source-agent-4.9'
-POLICY = V461  # The cached contract is for isolated evaluation only.
+POLICY = V462  # The cached contract is for isolated evaluation only.
 SHARED_EVIDENCE_POLICIES = (V48, V49)
 CACHED_POLICIES = (V47, *SHARED_EVIDENCE_POLICIES)
-SCREEN_POLICIES = (V46, V461, *CACHED_POLICIES)
+SCREEN_POLICIES = (V46, *REGISTER_POLICIES, *CACHED_POLICIES)
 SCOPE_POLICIES = (V45, *SCREEN_POLICIES)
 OMISSION_POLICIES = (V43, V44, *SCOPE_POLICIES)
 DEFINITION_POLICIES = (V42, *OMISSION_POLICIES)
@@ -106,7 +108,7 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after"):
             pages = list(local_ocr.scans(pdf))
         if pages:
             packet['scan'] = dict(mode=ocr_mode, pages=pages)
-    if policy == V461 and ext == '.pdf':
+    if policy in REGISTER_POLICIES and ext == '.pdf':
         with closing(L.ledger('ro')) as db:
             register = attribution.register_date(db, item)
         if register:
@@ -119,7 +121,7 @@ def rebuild(item, packet):
                      ocr_mode=packet.get('scan', {}).get('mode', 'after'))
     if packet['agent_policy'] in SCOPE_POLICIES and 'scope_years' in packet:
         original['scope_years']=packet['scope_years']
-        if packet.get('require_year') and packet['agent_policy']==V461:
+        if packet.get('require_year') and packet['agent_policy'] in REGISTER_POLICIES:
             original['require_year']=True
     return original
 

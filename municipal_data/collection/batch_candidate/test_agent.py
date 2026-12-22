@@ -261,6 +261,33 @@ class Protocol(TestCase):
                 with self.assertRaises(ValueError):
                     R.check_date('meeting:2021-04-25', refs, text)
 
+    def test_dateline_qualifies_only_for_context(self):
+        p=dict(packet('26/01/2023\nAccount row 26/01/2023'),scope_years=[2023],require_year=True)
+        a=reading(day='',role='budget_summary')
+        header=dict(function='document_dateline',printed='26/01/2023',refs=[IMAGE,LINE],
+                    weekday='Thursday',century=False,reason='Standalone date above the table')
+        entry=dict(header,function='administrative',refs=[IMAGE,'t1:2'],reason='Account row')
+        a['date_observations']=[header,entry]
+        a=G.decode(json.dumps(a))
+        _,r=run(p,a,a,judge())
+        self.assertEqual(r['context_year'],2023)
+        self.assertEqual(r['classification'],'context_only')
+        self.assertFalse(r['label']['dates'])
+        self.assertFalse(r['date_gate_passed'])
+        self.assertFalse(R.source_review_allowed(r))
+        self.assertEqual(A.eligible(p,r),[])
+        self.assertNotIn('document_dateline',json.dumps(G.response_schema(S.V461)))
+        for change in (dict(function='unknown'),dict(function='deadline'),dict(function='administrative'),
+                       dict(printed='26/01/23'),dict(refs=['p2.image']),dict(weekday='Friday'),
+                       dict(printed='31/02/2023',refs=[IMAGE]),dict(printed='26/01/2017',refs=[IMAGE])):
+            b=dict(a,date_observations=[dict(header,**change),entry])
+            _,result=run(p,a,b,judge())
+            self.assertNotIn('context_year',result,change)
+        for observations in ([entry],[header,header],[dict(header,function='unknown'),entry]):
+            b=dict(a,date_observations=observations)
+            self.assertNotIn('context_year',run(p,b,b,judge())[1])
+        self.assertNotIn('context_year',run(packet(),reading(),reading(),judge())[1])
+
     def test_named_date_requires_one_observed_literal_and_calendar(self):
         for literal in ('12 לחודש יוני שנת 2025','12 of June 2025','12 من يونيو عام 2025'):
             p = packet(literal)
@@ -1094,10 +1121,11 @@ class ReusablePages(TestCase):
         self.assertFalse(result['gates']['decision_extraction']['eligible'])
 
     def test_choose_before_sealing_only_for_new_documents(self):
-        self.assertEqual(S.POLICY, S.V461)
+        self.assertEqual(S.POLICY, S.V462)
         self.assertIn(S.V45, S.UPGRADABLE)
         self.assertIn(S.V46, S.UPGRADABLE)
-        self.assertNotIn(S.V461, S.UPGRADABLE)
+        self.assertIn(S.V461, S.UPGRADABLE)
+        self.assertNotIn(S.V462, S.UPGRADABLE)
         self.assertNotIn(S.V47, S.UPGRADABLE)
         self.assertNotIn(S.V48, S.UPGRADABLE)
         self.assertNotIn(S.V49, S.UPGRADABLE)
