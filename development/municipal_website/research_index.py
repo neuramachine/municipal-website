@@ -31,7 +31,7 @@ def resolution(hits):
     if hits is None or (len(hits)==1 and hits[0]['unit']=='service_result' and hits[0].get('topic_only')):
         return Resolution.SEARCH
     if hits and all(h['unit'] in ('official_pdf','official_contact','official_tender',
-                                  'official_service','official_excerpt') for h in hits):
+                                  'official_service','official_excerpt','public_line') for h in hits):
         return Resolution.DIRECT
     # Conflicts ([]) and evidence-only cards must never invite generation.
     return Resolution.ABSTAIN
@@ -123,6 +123,17 @@ class ResearchIndex:
             if not np.isfinite(self.matrix).all() or not self.split or not self.documents:
                 raise ValueError('Incomplete research index')
 
+        self.public = None
+        self.reader = None
+        if self.context is not None:
+            from public_search import PublicSearch
+            self.public = PublicSearch(root,self)
+            import archive_pages
+            path = archive_pages.destination(catalog, self.settings['signature'])
+            if path.is_file() and not path.is_symlink():
+                from source_reader import Reader
+                self.withheld_ordinals = archive_pages.withheld_ordinals(self)
+                self.reader = Reader(root,self)
         self.answers = None
         if answer_path := os.getenv('MUNICIPAL_ANSWER_INDEX'):
             from answer_records import AnswerRecords
@@ -131,6 +142,9 @@ class ResearchIndex:
             self.answers = AnswerRecords(answer_path, os.getenv('MUNICIPAL_ANSWER_SHA256'), self)
 
     def embed(self, query):
+        return self.embed_many([query])[0]
+
+    def embed_many(self, queries):
         # Never persist a query. Compare the installed encoder to the one that
         # built the offline matrix before mixing embedding spaces.
         with urlopen(retrieval_vectors.API + 'tags', timeout=answer_deadline.remaining(3)) as response:
@@ -138,12 +152,15 @@ class ResearchIndex:
         if not any(m['name'] == retrieval_vectors.MODEL and m['digest'] == self.settings['encoder']
                    for m in models):
             raise ValueError('Wrong research encoder')
-        return retrieval_vectors.Store._embed([query])[0]
+        return retrieval_vectors.Store._embed(queries)
 
     def scores(self, db, query, scope_words, *, vector=None):
         if vector is None:
             vector = self.embed(query)
         dense = self.matrix @ vector
+        reader=getattr(self,'reader',None)
+        if reader:
+            reader.semantic.linked_scores(dense[:self.split],vector)
         scope = sp.vocabulary(' '.join(scope_words))
         lexical = np.zeros(len(self.rows))
         total = 0
@@ -169,7 +186,14 @@ class ResearchIndex:
         # multiple copies of the same citation cannot multiply their influence.
         scores = dense + .22 * lexical
         boosts = np.zeros(len(self.rows))
-        for i in np.argsort(-scores[:self.split], kind='stable')[:32]:
+        hidden=getattr(getattr(self,'web',None),'hidden',())
+        promoted=0
+        for i in np.argsort(-scores[:self.split], kind='stable'):
+            if not self.links[i] or any(d in hidden for d,_ in self.links[i]):
+                continue
+            if promoted>=32:
+                break
+            promoted+=1
             strength = max(0, scores[i] - .48) / math.sqrt(max(1,len(self.links[i])))
             for doc, pages in self.links[i]:
                 for j in self.documents.get(doc, ()):
@@ -186,19 +210,95 @@ class ResearchIndex:
             matched=sum(w for variants,w in forms if not variants.isdisjoint(vocab))
             if matched:
                 boosts[self.documents[doc]]+=.19*matched/(total or 1)
-        return dense, lexical, scores + boosts, terms
+        ranked = scores + boosts
+        if blocked := getattr(self,'withheld_ordinals',()):
+            ranked[list(blocked)] = -np.inf
+        return dense, lexical, ranked, terms
 
     def query(self, query, scope_words, select_sources=None):
         web = getattr(self,'web',None)
         if web:
             web.reload()
+        facts = getattr(select_sources, 'facts', None)
+        public = getattr(select_sources, 'public', None)
+        if getattr(select_sources, 'scope', '') == 'context':
+            if not self.context:
+                return []
+            from decision_claims import within
+            selection = select_sources.selection
+            if selection.get('contact') and hasattr(select_sources,'cited_contact'):
+                return select_sources.cited_contact(self)
+            result = self.structured(query, scope_words, supplement_tenders=False, selection=selection, public=public)
+            # A citywide PDF navigation card for one year cannot answer
+            # a comparison of the two decisions in view. Preserve vetoes.
+            if ((result is None or result and all(r['unit']=='pdf_result' for r in result))
+                    and len(selection.get('records',()))==2 and
+                    callable(compare:=getattr(getattr(self.context,'claims',None),'budget_pair',None))):
+                if pair:=compare(self,query,selection):
+                    return pair
+            directory = selection.get('directory')
+            if directory and result and len(result) == 1 and result[0]['unit'] == 'official_contact':
+                if directory == 'map' or directory in self.directory.publications.get(result[0]['ident'], ()):
+                    result = [dict(result[0], directory=directory)]
+            # If the city service selected a different publication, it
+            # cannot answer this page. Read only the selected page. Keep
+            # conflict vetoes, contacts, decisions and same-source blocks.
+            pages=set(map(tuple,selection.get('pages') or selection.get('links') or ()))
+            if selection.get('doc') and not selection.get('records'):
+                pages.add((selection['doc'],selection['page']))
+            opened={d for d,_ in pages}
+            def outside(hit):
+                doc=hit.get('ident')
+                if doc not in opened:
+                    return True
+                # A verified direct answer on a different page isn't a veto.
+                # Navigation-only results and overlapping citations still are.
+                return (hit.get('unit') in ('official_pdf','official_excerpt')
+                        and bool(hit.get('pages')) and
+                        all((doc,n) not in pages for n in hit['pages']))
+            if (pages and not selection.get('contact') and not selection.get('parent')
+                    and public and getattr(self,'public',None)
+                    and result and all(outside(h) for h in result)
+                    and all(h.get('unit') in ('official_contact','official_pdf','official_service',
+                                               'official_excerpt','service_result','pdf_result') for h in result)):
+                local=public(self.public)
+                if local and all(within(selection,h) for h in local):
+                    return local
+                return []
+            if resolution(result) is Resolution.ABSTAIN:
+                return []
+            if resolution(result) is Resolution.DIRECT and all(within(selection, h) for h in result):
+                return result
+            if (selection.get('doc') and not selection['records'] and selection.get('page') == 1
+                    and not selection.get('contact') and getattr(self, 'services', None)
+                    and sp.eligible(self.catalog, selection['doc'], [1])):
+                service = self.services.page_link(query, self.catalog, selection['doc'])
+                if service:
+                    return service
+            if resolution(result) is Resolution.DIRECT:
+                return []
+            if facts and (answer := facts(self)) is not None:
+                return answer
+            return select_sources.claims(self, None) or []
         if getattr(select_sources, 'scope', '') == 'decision':
             # An explicit decision scope never widens to a specialist answer
             # or an ordinary city search. Respect specialist vetoes as well.
             if not self.context or resolution(self.structured(
-                    query, scope_words, supplement_tenders=False)) is not Resolution.SEARCH:
+                    query, scope_words, supplement_tenders=False,
+                    selection=dict(records=[getattr(select_sources, 'record', '')], scoped_vote=True))) is not Resolution.SEARCH:
                 return []
+            if facts and (answer := facts(self)) is not None:
+                return answer
             return select_sources.claims(self, None) or []
+        assembled = public and getattr(self,'public',None)
+        if assembled:
+            # Try to cover independent records together before splitting a
+            # shared subject. Existing specialist vetoes stay in force.
+            result=self.structured(query,scope_words,selection={},public=public)
+            if result and result[0]['unit']=='public_line':
+                return result
+            if public.blocked:
+                return []
         # Split only independent questions with their own interrogative. Shared
         # subjects or identifiers must be resolved as a unit by a single provider.
         if getattr(self,'context',None):
@@ -227,7 +327,8 @@ class ResearchIndex:
                     return [dict(hit,unit='official_partial',focus=hit.get('focus',hit['body'])+
                                  ' לשאלה הנוספת לא נמצא מענה מאומת.')]
                 return []
-        result = self.structured(query,scope_words)
+        if not assembled:
+            result = self.structured(query,scope_words,selection={} if getattr(select_sources,'scope','') == 'city' else None)
         recovery = getattr(select_sources,'recovery',None)
         if evidence_selection.trace.get() is not None:
             evidence_selection.trace.get()['specialist']=dict(route=resolution(result).name,
@@ -240,19 +341,34 @@ class ResearchIndex:
             return result
         if resolution(result) is not Resolution.SEARCH:
             return result
+        if facts and getattr(self, 'context', None) and (answer := facts(self)) is not None:
+            return answer
         return self.ranked_pages(query, scope_words, select_sources) or result or []
 
-    def structured(self, query, scope_words, *, supplement_tenders=True):
-        result=self._structured(query,scope_words,supplement_tenders=supplement_tenders)
+    def structured(self, query, scope_words, *, supplement_tenders=True, selection=None, public=None):
+        result=self._structured(query,scope_words,supplement_tenders=supplement_tenders,selection=selection,public=public)
         if result and any('ident' in r and not sp.eligible(self.catalog,r['ident'],r.get('pages',[1])) for r in result):
             return []
         if getattr(self,'web',None) and result and any(r['ident'] in self.web.hidden for r in result):
             return [] if resolution(result) is Resolution.ABSTAIN else None
         return result
 
-    def _structured(self, query, scope_words, *, supplement_tenders=True):
+    def _structured(self, query, scope_words, *, supplement_tenders=True, selection=None, public=None):
         if self.enrichment is not None:
             from official_pages import lookup
+            def additional(result,kind):
+                # Only an independently supported answer can replace a
+                # navigation card. Preserve the specialist's scope.
+                candidates = [r['ident'] for r in result]
+                answer = public(self.public,candidates,kind)
+                return result if answer is None else answer
+            available=public and getattr(self,'public',None)
+            claims = getattr(getattr(self,'context',None),'claims',None)
+            # A selected vote is a specific source. Only that vote may be
+            # considered, and it must still pass the identity and page checks
+            # in DecisionClaims.bind. A citywide directory is not its scope.
+            vote = (selection and selection.get('scoped_vote') and claims and
+                    claims.candidates(query,selection['records'][0],None))
             directory = getattr(self, 'directory', None)
             # Keep the full approved Hebrew name together, even for multi-word towns.
             names = {directory.municipality} if directory and directory.municipality else set()
@@ -272,19 +388,71 @@ class ResearchIndex:
                         candidates=list(self.web.candidates(query,scope_words))
                         if len(candidates)==1 and keys==identifiers(candidates[0]['body']):
                             return candidates
+                    if (available and getattr(self,'reader',None) and keys
+                            and all(k not in tenders.by_key for k in keys)):
+                        # Unregistered publications may still exist as signed
+                        # originals. Only an exact printed key may identify one.
+                        from municipal_tenders import ORIGINAL, STATUS
+                        if not ORIGINAL.search(query) and not STATUS.search(query):
+                            found=public(self.public,(), 'unregistered')
+                            if found is not None:
+                                return found
                 if resolution(result) is not Resolution.SEARCH:
+                    if (available or vote) and result and all(r['unit']=='tender_result' for r in result):
+                        from municipal_tenders import identifiers, intent, ORIGINAL, STATUS
+                        keys=identifiers(query)
+                        if available and selection=={} and callable(notices:=getattr(tenders,'dated_notices',None)):
+                            if dated:=notices(query,self.catalog):
+                                return dated
+                        versions=[tenders.by_key.get(k,()) for k in keys]
+                        if (vote and len(keys)==1 and len(versions[0])==1
+                                and not ORIGINAL.search(query) and not STATUS.search(query)):
+                            entry=versions[0][0]
+                            if (entry['valid'] and not entry.get('listing_conflict')
+                                    and intent(query) not in (entry.get('blocked') or ())):
+                                return None
+                        if (available and keys and not ORIGINAL.search(query) and not STATUS.search(query)
+                                and all(len({v['doc'] for v in group})<=1 for group in versions)
+                                and all(v['valid'] and not v.get('blocked') and not v.get('listing_conflict')
+                                        for group in versions for v in group)):
+                            return additional(result,'tender')
                     return result
             pdfs = getattr(self, 'pdfs', None)
             if pdfs:
-                recovered = pdfs.lookup(query,self.catalog)
+                project = vote or (selection is not None and claims and (not selection or selection.get('records'))
+                           and claims.project(query,selection.get('records',())))
+                if project:
+                    recovered = pdfs.lookup(query,self.catalog,project=True)
+                else:
+                    recovered = pdfs.lookup(query,self.catalog)
                 if resolution(recovered) is not Resolution.SEARCH:
+                    if vote and recovered and all(r['unit']=='pdf_result' for r in recovered):
+                        return None
+                    if available and all(r['unit']=='pdf_result' for r in recovered):
+                        # A project appropriation or protocol can be distinct
+                        # from the annual report or administrative form.
+                        if self.public.project_evidence(query,selection):
+                            return additional(recovered,'project')
                     return recovered
             services = getattr(self, 'services', None)
             procedure = services.lookup(query,self.catalog) if services else None
             if resolution(procedure) is not Resolution.SEARCH:
+                if available and procedure and all(h['unit']=='service_result' for h in procedure):
+                    return additional(procedure,'procedure')
                 return procedure
             if directory:
-                contact = directory.lookup(query,self.catalog)
+                page = (selection and selection.get('doc') and selection.get('page') == 1
+                        and not selection.get('contact') and not selection.get('records'))
+                row = self.catalog.rows.get(selection['doc'],{}) if page else {}
+                if row.get('media_type') == 'text/html':
+                    contact = directory.lookup(query,self.catalog,page_title=row['title'])
+                else:
+                    contact = directory.lookup(query,self.catalog)
+                if public and getattr(self,'public',None) and not contact:
+                    preferred = [hit['ident'] for hit in procedure or [] if hit.get('topic_only')]
+                    assembled=public(self.public,preferred)
+                    if assembled is not None:
+                        return assembled
                 if resolution(contact) is not Resolution.SEARCH:
                     return contact
             return procedure

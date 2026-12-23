@@ -9,7 +9,7 @@ import {$,load,esc,displayValue,ic,mark,button,keyOf,one,watchSourceLinks} from 
 import {nearby} from "./nearby.js";
 import {geography,makeMap} from "./map.js";
 import {sources,cite,external,documentId} from "./sources.js";
-import {controls,connectQuestions,reply} from "./questions.js";
+import {controls,connectQuestions,reply,answerSelection} from "./questions.js";
 import {dateLabel} from "/progress-timeline/question-header.js";
 
 let c, refs, views, desk, map, local, tabs=[], active, returnFocus, requests;
@@ -33,7 +33,104 @@ const rowOf=t=>c.items.get(t.key);
 const infoOf=t=>c.describe(rowOf(t));
 const zoneOf=t=>c.zones.get(t.zone);
 const isArticle=t=>!!rowOf(t)||!!t.ask;
-const context=t=>t.ask?t.ask.record:infoOf(t).insight?"":one(infoOf(t).ids);
+// Resolve the current selection at focus and submit, including navigation inside the Reader frame.
+// Only public identifiers cross the API. Drafts, map coordinates and captions stay here.
+// Two map layers can print the same full set of area names in reverse
+// order. Use those aliases for text search only, never for map geometry.
+function zoneRecords(zone) {
+  const ids=[...zone.records.keys()];
+  const aliases=name=>name.split(/\s+[–—-]\s+|[()]/).map(s=>s.trim()).filter(Boolean).sort();
+  const labels=aliases(zone.label);
+  if(labels.length>1)for(const [id,places] of Object.entries(c.geo?.decision_places?.records||{})){
+    if(places.some(p=>!p.context_for&&!p.fallback&&["neighborhood","district","zone"].includes(p.kind)&&
+        p.name&&JSON.stringify(aliases(p.name))===JSON.stringify(labels)))ids.push(id);
+  }
+  return ids;
+}
+function searchSelection(t,modal=false){
+  if(modal&&popup?.tracking)return;
+  const info=infoOf(t), level=layerOf(t);
+  const group=modal&&popup?.selection||isHome(t)&&local.selection(t.mapView);
+  if(group){
+    const records=[...new Set(group)].sort();
+    return {records,directory:records.length>1?"map":undefined,entries:group.length,
+      ...(modal&&popup?.nearby?{mapPanel:"nearby",nearby:popup.nearby}:{}),
+      label:popup?.title||"הסביבה שנבחרה",kind:"הבחירה במפה"};
+  }
+  const check=info.row&&level===3&&views.currentCheck(info,t);
+  const file=modal&&t.doc||level===3&&!t.big&&t.preview;
+  if(file){
+    const unpaged=file.meta?.kind==="text";
+    const page=unpaged?1:file.page;
+    const ids=info.row?views.documents(info,t.moment).filter(l=>l.doc===file.id&&(l.page||1)===page).map(l=>l.record):[];
+    const records=[...new Set([file.record,...ids].filter(id=>{
+      const e=id&&c.event(id);
+      return e&&c.data.source_copies[e.source?.sha]===file.id&&e.pages?.includes(page);
+    }))];
+    const label=[file.title||check?.title||info.title,!unpaged&&"עמוד "+page].filter(Boolean).join(" · ");
+    const cited=t.ask&&answerSelection(t.ask,c);
+    const contact=cited?.doc===file.id&&cited.page===page?cited.contact:undefined;
+    const parent=!records.length&&!contact&&[file.record,info.record?.id].find(id=>{
+      const event=id&&c.event(id);
+      return event&&c.data.source_copies[event.source?.sha]===file.id;
+    })||undefined;
+    return {doc:file.id,page,records,contact,parent,topic:info.mapped?.id,label,kind:"המקור הזה"};
+  }
+  if(t.ask)return answerSelection(t.ask,c);
+  if(check){
+    const links=check.docs.filter(l=>l.doc);
+    const pages=links.map(l=>[l.doc,l.page||1]);
+    const records=info.ids.filter(id=>{
+      const e=c.event(id);
+      return pages.some(([doc,p])=>c.data.source_copies[e?.source?.sha]===doc&&e?.pages?.includes(p));
+    });
+    if(pages.length)return {records,pages,label:check.title,kind:"הבדיקה הזו"};
+  }
+  const stage=info.row&&(level===2||level===3&&!info.record)&&!t.embedded&&!t.big&&views.currentStage(info,t.moment);
+  const zone=zoneOf(t);
+  let records=zone?zoneRecords(zone):info.ids||[];
+  const focus=stage?.record;
+  if(focus&&c.records.has(focus))records=milestones(c,info).map(e=>e.record);
+  records=[...new Set(records.filter(id=>c.records.has(id)))];
+  // Keep a published question distinct from its underlying decisions. A
+  // selected page, timeline event or map feature still has priority.
+  // The full-text dialog also keeps references for the return from a file.
+  // Only the bibliography itself should restrict a question to sources.
+  const references=modal&&popup?.references&&!popup.brief||undefined;
+  // On initial entry the whole project remains available for comparisons.
+  // After a click even stop zero has its own source and displayed text.
+  if(stage?.id&&!focus&&!references&&(!modal||popup?.brief)&&Number.isInteger(t.moment)){
+    const pages=refs.forEvent(stage).filter(l=>documentId(l.doc)).map(l=>[l.doc,l.page||1]);
+    if(pages.length)return {records:[],card:"event:"+stage.id,links:pages,label:stage.heading,kind:"השלב הזה"};
+  }
+  const panelText=info.insight||info.row?.fund||info.row?.actions;
+  const selected=focus&&Number.isInteger(t.moment);
+  const card=(!modal||references||popup?.brief)&&(!focus||info.mapped&&!selected)&&(panelText||info.row?.kind.endsWith("question"))&&
+    !info.row.detail?.awaiting_source_review&&keyOf(info.row);
+  const linked=card||info.insight||info.mapped&&!selected?refs.all(info).filter(l=>documentId(l.doc)):[];
+  const links=[...new Map(linked.map(l=>[l.doc+":"+(l.page||1),[l.doc,l.page||1]])).values()];
+  const description=modal&&popup?.description;
+  if(description||modal&&popup?.marker&&records.length===1)
+    return {records,mapPanel:description?"about":"marker",description,marker:popup.marker,
+      label:popup.title,kind:"המפה הזו"};
+  // A choice has its own published card. Its parent's observation belongs
+  // to a different scope and cannot be sent with that choice.
+  if(card)return {records,card,references,topic:info.mapped?.id===info.row.id?info.mapped.id:undefined,links:links.length?links:undefined,
+    label:info.title,kind:references?"רשימת המקורות":"השאלה הזו"};
+  if(!records.length&&!description&&!links.length){
+    // A research card can point to a dated dataset without citing a PDF.
+    // Send only the published identity. Other scopes still take precedence.
+    if(info.mapped&&c.geo.observation_topics?.includes(info.mapped.id))
+      return {records,topic:info.mapped.id,label:info.title,kind:"הבדיקה הזו"};
+    return;
+  }
+  const id=focus||one(records);
+  return {records,focus:records.includes(focus)?focus:undefined,description,topic:selected?undefined:info.mapped?.id,
+    links:links.length?links:undefined,directoryUrl:info.insight?.contact?.[1],
+    label:description?popup.title:id?contextName(id):zone?.label||info.title,
+    kind:description?"המפה הזו":focus?"ציר הזמן":id?"ההחלטה הזו":"הנושא הזה"};
+}
+const context=t=>{const selection=searchSelection(t);return selection?.focus||one(selection?.records)||"";};
 const contextName=id=>[c.issues.get(c.records.get(id)?.issue)?.title,c.event(id)?.display_date]
   .filter(Boolean).join(" · ");
 const caption=t=>t.ask?.query||infoOf(t).title||zoneOf(t)?.label||c.topics.labels.get(t.topic)||
@@ -588,8 +685,7 @@ function showTracking(token){
 }
 
 function toolbar(t,modal) {
-  const scope=modal&&popup?.tracking?null:modal&&t.doc?t.doc.record:context(t);
-  const search=controls(t,scope&&{label:contextName(scope)},modal);
+  const search=controls(t,searchSelection(t,modal),modal);
   if(modal) {
     const label="סגירה";
     return `${button("close",ic("close"),"close",`autofocus aria-label="${label}" title="${label}"`)}<div class="bar">${search}</div>`;
@@ -923,10 +1019,6 @@ function save() {
 }
 function capture() {
   if(!$("#desk").hidden)desk.snapshot();
-  if(active.ask||active.near||active.listQuery){
-    privateViews.set(active.slot||active.uid,active);
-    if(privateViews.size>50)privateViews.delete(privateViews.keys().next().value);
-  }
   active.y=readingPane().scrollTop;
   if(rowOf(active)&&!active.big){
     active.views??={};
@@ -935,6 +1027,12 @@ function capture() {
   if(active.doc&&panel.open) {
     active.doc.y=panel.scrollTop;
     active.doc.left=panel.querySelector(".page-image")?.scrollLeft||0;
+  }
+  if(active.ask||active.near||active.listQuery){
+    // Opening a citation mutates the current tab. Keep its source step
+    // separate from the answer snapshot, both in memory only.
+    privateViews.set(active.doc?.step||active.slot||active.uid,active.ask?{...active}:active);
+    if(privateViews.size>50)privateViews.delete(privateViews.keys().next().value);
   }
 }
 function remember() {
@@ -949,7 +1047,7 @@ function display(push=true) {
   const previous=history.state;
   if(push&&previous?.uid!==active.uid)snapshot.previousTab=previous?.uid;
   if(!push&&previous?.uid===active.uid)snapshot.previousTab=previous.previousTab;
-  if(!push&&active.doc&&history.state?.sourceStep)snapshot.sourceStep=true;
+  if(!push&&active.doc&&history.state?.sourceStep)snapshot.sourceStep=history.state.sourceStep;
   history[push?"pushState":"replaceState"](snapshot,"",route(active));
   render();
   if(!panel.open)page.focus({preventScroll:true});
@@ -1026,8 +1124,9 @@ function openDoc(source,opener) {
   returnFocus=opener||document.activeElement;
   const record=source.record??context(active);
   active.doc={id:source.doc,page:Number(source.page)||1,title:source.title,wide:active.wide,
+    step:active.ask?(active.doc?.step||uid()):undefined,
     record:c.records.has(record)?record:""};
-  if(!alreadyOpen)history.pushState({...publicState(active),sourceStep:true},"",route(active));
+  if(!alreadyOpen)history.pushState({...publicState(active),sourceStep:active.doc.step||true},"",route(active));
   renderModal();
   remember();
 }
@@ -1138,7 +1237,7 @@ function action(target) {
     case "references":{
       const info=infoOf(t),body=document.createElement("div");
       body.innerHTML=sourceList(target.dataset.support?brief(info).more.documents:brief(info).references,true);
-      return openInfo({opener:target,title:info.title,label:target.textContent,icon:"book",body,references:!!target.dataset.support});
+      return openInfo({opener:target,title:info.title,label:target.textContent,icon:"book",body,references:true});
     }
     case "source":{
       return openDoc(target.dataset,target);
@@ -1169,7 +1268,10 @@ function action(target) {
 }
 async function loadMap() {
   c.mapFailed=false;
-  try{await geography(c);}catch{c.mapFailed=true;}
+  // This same request supplies the dated source directory used by
+  // saved extracts. An answer may arrive before the map is ready.
+  c.sourcesReady=geography(c).catch(()=>{c.mapFailed=true;});
+  await c.sourcesReady;
   if(!active)return;
   requests?.mapReady();
   if(isHome(active))return showNearby(active);
@@ -1254,9 +1356,12 @@ async function start() {
     tabs=[active];
   }
   requests=connectQuestions({
-    c,choice,visit,openDoc,context:()=>popup?.tracking?null:active.doc?.record??context(active),
+    c,choice,visit,openDoc,context:()=>searchSelection(desk.inspected(active),panel.open),
+    scopeOwner:()=>active.doc||popup||active,
     current:()=>active,home:()=>isHome(active)&&!panel.open,local,
-    source:()=>{const info=infoOf(active);return info.row&&primarySource(info,brief(info));},
+    source:()=>{const t=desk.inspected(active),info=infoOf(t);
+      const stage=info.row&&layerOf(t)>1&&views.currentStage(info,t.moment);
+      return info.row&&(stage&&refs.forEvent(stage)[0]||primarySource(info,brief(info)));},
     selectPlace:place=>{
       if(!isHome(active)||panel.open)navigate({layer:1});
       local.select(place);
@@ -1266,7 +1371,12 @@ async function start() {
       if(panel.open){active.doc=null;clearPopup();renderModal();}
       action({dataset:{do:a}});
     },
-    submit:ask=>navigate({ask,layer:layerOf(active)}),
+    submit:ask=>{
+      // Keep a pointer to an open research card without sending its prose
+      // to the model or using it as evidence for another page.
+      if(!panel.open&&!ask.selection&&!ask.wide)ask.card=infoOf(active).mapped?.id;
+      navigate({ask,layer:layerOf(active),wide:ask.wide});
+    },
     update:t=>{
       if(active!==t)return;
       story.innerHTML=reply(t,c,tile);
@@ -1307,8 +1417,10 @@ async function start() {
   window.addEventListener("popstate",e=>{
     capture();
     const prior=tabs.find(t=>t.uid===e.state?.uid);
-    const restoredTab=privateViews.get(e.state?.slot||e.state?.uid)||restored(e.state)||fromURL();
-    if(prior===active&&active.doc&&!e.state?.sourceStep&&!restoredTab.doc&&route(active)===route(restoredTab)) {
+    const restoredTab=privateViews.get(e.state?.sourceStep)||privateViews.get(e.state?.slot||e.state?.uid)||
+      restored(e.state)||fromURL();
+    if(prior===active&&active.slot===restoredTab.slot&&active.doc&&!e.state?.sourceStep&&
+        !restoredTab.doc&&route(active)===route(restoredTab)) {
       dismissSource();save();return;
     }
     if(prior) {

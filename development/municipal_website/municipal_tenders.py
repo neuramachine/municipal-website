@@ -118,7 +118,7 @@ def compatible(terms, vocab):
     return all(forms(t) & vocab for t in terms)
 
 
-def checked(record, catalog):
+def checked(record, catalog, *, detail=False):
     doc=record['doc']
     path,kind,current=catalog.source(doc)
     raw=path.read_bytes()
@@ -141,7 +141,36 @@ def checked(record, catalog):
               [cells[k] for k in (TITLE,PUBLISHED,CLOSING)]==[f['title'],f['published'],f['closing']]
               and identifiers(f['title'])==[f['number']] and
               all(text in main for key,text in f.items() if key!='number'),'Unverified tender field')
-    return table,main
+    return (table,main,cells) if detail else (table,main)
+
+
+def date_warning(cells):
+    """Do not turn a contradictory published interval into an operative deadline."""
+    from datetime import datetime
+    dates=[]
+    for key in (PUBLISHED,CLOSING):
+        stamp=re.sub(r'[.-]','/',cells.get(key,'')).strip()
+        try:
+            dates.append(datetime.strptime(stamp,'%d/%m/%Y %H:%M' if ' ' in stamp else '%d/%m/%Y'))
+        except ValueError:
+            return None
+    if dates[1]<dates[0]:
+        return 'מועד הסיום הרשום קודם לפרסום. מהמודעה אי אפשר לאמת את המועד התקף להגשה.'
+    if (dates[1]-dates[0]).days>=732:
+        return 'טווח התאריכים בפרסום חריג ודורש בדיקה מול הרשות.'
+    return ''
+
+
+def notice_text(text):
+    """Check one literal detail table. Never join fields across notices."""
+    pairs=[cell.split(' = ',1) for cell in text.split(' | ') if ' = ' in cell]
+    cells=dict(pairs)
+    if len(cells)!=len(pairs) or not cells.get(TITLE):
+        return text
+    note=date_warning(cells)
+    if not note:
+        return text
+    return text+' · '+note
 
 
 def render(record,field,q):
@@ -202,6 +231,70 @@ class Tenders:
             self.items.append(r)
             for key in identifiers(r['title']):
                 self.by_key[key].append(r)
+
+    def dated_notices(self,query,catalog):
+        """Show the headed dates of each verified publication without choosing a winner.
+
+        Only full detail pages for a single number qualify. A blocked version,
+        amendment, cancellation, request for live status or ambiguous header
+        retains the specialist's refusal. Never infer a date from a filename.
+        """
+        keys=identifiers(query)
+        if (len(keys)!=1 or not TENDER.search(query) or STATUS.search(query) or OUTCOME.search(query)
+                or ORIGINAL.search(query) or TOUR.search(query) or QUESTIONS.search(query)
+                or not (WHEN.search(query) or DEADLINE.search(query))):
+            return
+        records=self.by_key.get(keys[0],())
+        purchase=PURCHASE.search(query) and (PRICE.search(query) or DEADLINE.search(query))
+        if not 1<=len(records)<=4 or len(records)==1 and not purchase:
+            return
+        if purchase and (len(records)!=1 or not DEADLINE.search(query)):
+            return
+        if intent(query) in ('contact','meeting','cancellation','amendment','clarification'):
+            return
+        # Treat punctuation inside abbreviations as optional. Preserve
+        # every number and keep the original spelling in each quotation.
+        def joined(text):
+            return re.sub(r'''(?<=[א-ת])["'׳״](?=[א-ת])''','',text)
+        facts=[]
+        subject={t for t in subject_terms(joined(query),self.city) if len(t)>2}
+        for record in records:
+            f=record.get('fields',{})
+            if (not record['valid'] or record['layout']!='detail' or record.get('listing_conflict')
+                    or record.get('blocked') or {'cancellation','amendment'}&f.keys()
+                    or identifiers(record['title'])!=keys):
+                return
+            table,main,cells=checked(record,catalog,detail=True)
+            # Keep the exact source values, even when two detail pages
+            # have the same title but different publication cycles.
+            warning=date_warning(cells)
+            if warning is None:
+                return
+            words=vocabulary(cells[TITLE])|vocabulary(joined(cells[TITLE]))
+            if subject and sum(bool(forms(t)&words) for t in subject)<min(2,len(subject)):
+                return
+            text=' · '.join((cells[TITLE],PUBLISHED+' '+cells[PUBLISHED],CLOSING+' '+cells[CLOSING]))
+            if warning:
+                text+=' · '+warning
+            if purchase:
+                cost=render(record,'price',query) if f else None
+                deadline=render(record,'closing',query) if f else None
+                if not cost or not deadline or 'extension' in f:
+                    return
+                text+=' · '+f[cost[0]]
+                table=main
+            if len(table)>1500 or len(text)>620:
+                return
+            facts.append((record,table,text,(cells[PUBLISHED],cells[CLOSING])))
+        if len(facts)>1 and len({entry[-1]for entry in facts})==1:
+            return
+        result=[]
+        for record,table,text,_ in facts:
+            if len(facts)>1 and not result:
+                text='לאותו מספר מכרז פורסמו מועדים שונים. אלה התאריכים בכל מודעה בנפרד. '+text
+            result.append(dict(ident=record['doc'],title=record['title'],body=table,
+                unit='public_line',page=1,pages=[1],score=1.0,focus=dict(kind='notice',text=text)))
+        return result
 
     def lookup(self,query,catalog,related=None):
         if not self.items:

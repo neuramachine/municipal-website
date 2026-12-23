@@ -77,7 +77,7 @@ class Document(HTMLParser):
         self.stack[-1].children.append(text)
 
 
-def read(html, *, origin="", clean=False):
+def read(html, *, origin="", clean=False, catalog_fields=False, excerpt_title=''):
     document = Document()
     document.feed(html)
     if clean:
@@ -101,7 +101,21 @@ def read(html, *, origin="", clean=False):
     root = next((node for node in nodes if node.tag == 'main' or node.attrs.get('role') == 'main'), None)
     root = root or next((node for node in nodes if node.tag == 'article'), None)
     if root is None and clean:
-        root=next((n for n in nodes if n.attrs.get('id') in ('content','main-content')),None)
+        root=next((n for n in nodes if n.attrs.get('id') in ('content','main-content')
+                   and (not catalog_fields or n.tag not in ('h1','h2','a'))),None)
+        if root is None and catalog_fields:
+            bodies=[n for n in nodes if {'page-content-body','entry-content','article-body'} &
+                    set((n.attrs.get('class') or '').split())]
+            if len(bodies)==1:
+                root=bodies[0]
+        if root is None and catalog_fields and excerpt_title:
+            # Small signed HTML excerpts can consist solely of a heading,
+            # the publisher's paragraph(s) and the origin URL.
+            tags=[n for n in nodes if n.tag not in ('','html','head','body','meta','title')]
+            if (len(tags)>=2 and tags[0].tag=='h1' and tags[0].text(base)==compact(excerpt_title)
+                    and all(n.tag=='p' for n in tags[1:])):
+                root=Node('div')
+                root.children=[p for p in tags[1:] if not re.search(r'https?://',p.text(base))]
     if root is None:
         # Without a content boundary, keep the already admitted indexed text.
         # Guessing from the whole DOM would index navigation as source evidence.

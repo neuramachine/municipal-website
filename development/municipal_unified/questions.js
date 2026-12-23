@@ -1,9 +1,97 @@
 import {refresh} from "./account.js";
-import {esc,button,ic,keyOf} from "./catalog.js";
+import {esc,button,ic,keyOf,panelFields} from "./catalog.js";
 import {localSearch} from "/local-geography.js";
 import {normalize} from "/progress-timeline/menu-search.js?v=5";
 import {readerQuestion} from "/progress-timeline/question-header.js";
-import {cite,external,resultSource} from "./sources.js";
+import {cite,external,resultSource,sources} from "./sources.js";
+import {decisionBrief} from "./context.js";
+
+// Reuse only cited public references, never generated prose or a previous query.
+export function answerSelection(ask,c){
+  const current=ask.selection;
+  if(ask.state!=="answered"||current?.doc||current?.pages||current?.mapPanel||current?.entries!==undefined)return current;
+  const topic=ask.data.observation?.topic;
+  if(topic&&c.geo?.observation_topics?.includes(topic)&&!current)
+    return {records:[],topic,label:c.maps.get(topic)?.title,kind:"הבדיקה הזו"};
+  // A primary document in a comparison cannot speak for the saved sample.
+  if(ask.data.extracts?.length)return current;
+  const rows=(ask.data.statements||[]).map(s=>ask.data.results[s.reference-1]).filter(Boolean);
+  if(!rows.length)return current;
+  const records=[...new Set(rows.map(row=>row.record))];
+  if(current){
+    const focus=records.length===1&&records[0];
+    return focus&&current.records.includes(focus)&&current.records.length>1?
+      {...current,focus,label:[c.event(focus)?.heading,c.event(focus)?.display_date].filter(Boolean).join(" · ")}:current;
+  }
+  if(records.every(id=>c.records.has(id)))
+    return {records,label:rows.length===1?c.event(records[0])?.heading:"ההחלטות בתשובה",kind:"התשובה הזו"};
+  const first=rows[0],scope={records:[],label:"המקורות שצוטטו בתשובה",kind:"מקורות התשובה"};
+  // Bind a follow-up to every cited page. Never infer a range between
+  // citations or send text from the previous answer as evidence.
+  const pages=new Map();
+  for(const row of rows){
+    const source=resultSource(row);
+    // An empty local selection asks the reader to narrow the search.
+    // A contact is only scoped to its own entry, never its entire directory.
+    if(!source?.doc||row.source_only||row.contact&&(rows.length>1||row.sources?.length))return scope;
+    for(const ref of [row,...(row.sources||[])]){
+      const link=resultSource(ref),number=link?.page||ref.page||1;
+      if(link?.doc!==source.doc||!Number.isInteger(number)||number<1||number>100000||
+          ref.page!==undefined&&ref.page!==number)return scope;
+      pages.set(source.doc+":"+number,[source.doc,number]);
+    }
+  }
+  if(pages.size===1&&!rows.some(r=>r.sources?.length)){
+    const [doc,page]=pages.values().next().value;
+    return {records:[],doc,page,contact:first.contact,label:first.title,kind:"מקור התשובה"};
+  }
+  return {...scope,records:records.filter(id=>c.records.has(id)),pages:[...pages.values()]};
+}
+function includesRow(selection,row){
+  return !selection||selection.records.some(id=>row.id===id||row.records?.includes(id));
+}
+function inScope(selection,row){
+  if(!selection)return true;
+  if(selection.doc&&row.page_evidence)return !selection.contact&&row.ident===selection.doc&&
+    row.page===selection.page&&!row.sources;
+  if(selection.parent&&row.record===selection.parent&&row.ident===selection.doc)return true;
+  if(row.contact&&(selection.directory||selection.directoryUrl))return true;
+  if(!row.record&&selection.links?.some(([doc,p])=>doc===row.ident&&p===row.page))
+    return !row.sources||row.sources.every(s=>selection.links.some(([d,p])=>d===row.ident&&p===s.page));
+  if(selection.pages)return (!row.record||selection.records.includes(row.record))&&selection.pages.some(
+    ([doc,page])=>row.ident===doc&&row.page===page)&&(!row.sources||row.sources.every(s=>
+      selection.pages.some(([doc,page])=>row.ident===doc&&s.page===page)));
+  if(selection.doc&&(row.ident!==selection.doc||
+    row.page!==selection.page&&!row.sources?.some(s=>s.page===selection.page)))return false;
+  return selection.records.length?selection.records.includes(row.record):!!selection.doc;
+}
+function scopeFields(selection,c){
+  if(!selection)return {record:"",scope:"city"};
+  const {records,doc,page,focus,contact,pages,parent,links,directory,topic,card,references}=selection;
+  if(selection.mapPanel)return {record:"",scope:"context",context:{records,map_panel:selection.mapPanel}};
+  if(pages)return {record:"",scope:"context",context:{records,pages}};
+  if(card){
+    // A long reference list can repeat all pages of the selected records.
+    // Represent those pages once only when every one is already present.
+    // The full selection stays local for checking each returned citation.
+    if(links?.length>96&&records.length){
+      const rest=new Map(links.map(pair=>[JSON.stringify(pair),pair]));
+      const pages=new Set();
+      const complete=records.every(id=>{
+        const event=c.event(id),doc=c.data.source_copies[event?.source?.sha];
+        if(!doc||!event?.pages?.length)return false;
+        for(const page of event.pages)pages.add(JSON.stringify([doc,page]));
+        return pages.size<=96;
+      });
+      if(complete&&[...pages].every(key=>rest.delete(key))&&rest.size+records.length<=96)
+        return {record:"",scope:"context",context:{records,card,references,topic,record_pages:true,
+          links:rest.size?[...rest.values()]:undefined}};
+    }
+    return {record:"",scope:"context",context:{records,card,references,links,topic}};
+  }
+  if(records.length===1&&!doc&&!links&&!directory&&!selection.directoryUrl)return {record:records[0],scope:"decision"};
+  return {record:"",scope:"context",context:{records,doc,page,focus,contact,parent,links,directory,topic}};
+}
 
 const chatIcon=`<svg viewBox="0 0 38 38" aria-hidden="true">
      <path fill="#dcd7ff" d="M26 12c5 0 9 4 9 10 0 3-1 5-3 7l1 6-7-3h-4c-4 0-8-3-9-7Z"/>
@@ -25,7 +113,7 @@ export function controls(t,selection,modal) {
     <section class="suggestions" hidden></section></form>`;
 }
 
-export function connectQuestions({c,choice,visit,openDoc,context,current,home,local,selectPlace,source,command,openDirectory,submit,update}) {
+export function connectQuestions({c,choice,visit,openDoc,context,scopeOwner,current,home,local,selectPlace,source,command,openDirectory,submit,update}) {
   let open, selected=-1, timer, lookup, exactPlace;
   function dismiss() {
     clearTimeout(timer);
@@ -37,7 +125,7 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     }
     selected=-1;
   }
-  const here=context;
+  const here=()=>scopeOwner().wide===true?undefined:context();
   // Keep explicit typed shortcuts. Search suggestions are actual results only.
   function typedAction(form,query) {
     const t=current();
@@ -152,6 +240,9 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     const form=input.form;
     if(!form)return;
     dismiss();
+    const selection=context();
+    if(selection)form.dataset.decision=selection.label;
+    else delete form.dataset.decision;
     const query=input.value.trim();
     if(!query)return;
     open=form.querySelector(".suggestions");
@@ -200,7 +291,7 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     }
     const direct=!askOnly&&typedAction(form,query);
     const exact=matches(query).filter(r=>[r.title,...(r.aliases||[])].some(label=>normalize(label)===normalize(query)));
-    const record=here();
+    const selection=here(),wide=scopeOwner().wide;
     if(!askOnly&&!exact.length&&!here()&&exactPlace?.query===query)return setPlace(input,exactPlace);
     current()[form.dataset.field]="";
     input.value="";
@@ -209,9 +300,14 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     if(!askOnly&&exact.length===1)return visit(keyOf(exact[0]));
     const options=directory(query).filter(([, ,name])=>normalize(name)===normalize(query));
     if(!askOnly&&!exact.length&&options.length===1)return openDirectory(options[0][0],options[0][1]);
-    const ask={query,record,id:crypto.randomUUID(),state:"loading"};
+    const fields=scopeFields(selection,c);
+    const ask={query,selection,wide,record:fields.record,id:crypto.randomUUID(),state:"loading"};
+    // Do not truncate a large selection or silently broaden an empty one.
+    if(selection&&(!selection.doc&&!selection.pages&&!selection.links&&!selection.records.length&&!selection.topic&&!selection.card&&!selection.mapPanel||
+        selection.pages?.length>12||fields.context?.links?.length>96||selection.records.length>96||
+        new TextEncoder().encode(JSON.stringify(fields)).length>6800))ask.state="narrow";
     submit(ask);
-    request(current());
+    if(ask.state==="loading")request(current());
   }
 
   async function request(t) {
@@ -222,14 +318,29 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     const timer=setTimeout(()=>ask.controller?.abort(),24000);
     try {
       await refresh();
+      // Match the department's published page locally. Do not send a URL,
+      // phone number or free-form label from the screen to retrieval.
+      if(ask.selection?.directoryUrl&&!ask.selection.directory){
+        const url=new URL(ask.selection.directoryUrl,location.href);
+        if(url.protocol==="https:"){
+          const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(url.href));
+          ask.selection.directory=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
+        }
+      }
       ask.controller.signal.throwIfAborted();
       const res=await fetch("/context-api/ask",{
         method:"POST",headers:{"Content-Type":"application/json","X-Reader-Search":ask.id},
-        body:JSON.stringify({query:ask.query,municipality:c.city,record:ask.record||"",
-          scope:ask.record?"decision":"city"}),
+        body:JSON.stringify({query:ask.query,municipality:c.city,...scopeFields(ask.selection,c)}),
         signal:ask.controller.signal
       });
       const data=await res.json().catch(()=>({}));
+      if(res.ok&&data.status==="answered"&&!c.geo&&
+          (data.extracts?.length||data.observation||data.map_reading)){
+        await c.sourcesReady;
+        ask.controller.signal.throwIfAborted();
+        // A failed directory load does not mean there is no evidence.
+        if(!c.geo)throw Error("Source directory unavailable");
+      }
       ask.data=data;
       if(data.access||[401,403].includes(res.status))ask.state="access";
       else if(res.status===429)ask.state="rate_limited";
@@ -262,6 +373,17 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
   document.addEventListener("click",e=>{if(!e.target.closest(".search"))dismiss();});
   document.addEventListener("click",e=>{
     const b=e.target.closest("button");
+    if(b?.hasAttribute("data-edit-search")){
+      const input=document.querySelector("#top .search textarea");
+      if(input&&current().ask){
+        scopeOwner().wide=true;
+        input.value=current().ask.query;
+        current()[input.form.dataset.field]=input.value;
+        input.focus();
+        input.select();
+      }
+      return;
+    }
     // send clears the suggestions. Dismissing first detaches the button from its form.
     if(b?.hasAttribute("data-submit"))return send(b.form,true);
     if(b?.hasAttribute("data-do"))dismiss();
@@ -310,8 +432,10 @@ function actions(links) {
   return (links||[]).filter(a=>a.label&&/^(?:https:\/\/|mailto:|tel:)/i.test(a.href))
     .map(a=>`<a href="${esc(a.href)}" target="_blank" rel="noopener noreferrer" aria-description="נפתח בלשונית חדשה">${esc(a.label)}</a>`).join(" ");
 }
-function cited(row) {
-  const entries=row.sources?.length?row.sources:[row];
+function cited(row,selection) {
+  const entries=row.sources?.length?[...row.sources]:[row];
+  if(selection?.doc&&resultSource(row)?.doc===selection.doc)
+    entries.sort((a,b)=>Number(b.page===selection.page)-Number(a.page===selection.page));
   return entries.map(link=>{
     const source=resultSource({...row,...link});
     if(source?.doc&&row.record)source.record=row.record;
@@ -320,28 +444,352 @@ function cited(row) {
 }
 // A published follow-up can explain a discrepancy missing from a short
 // decision summary. Do not borrow context from another vote on the page.
-function decisionContext(c,row) {
+function decisionContext(c,row,text,ask) {
   const event=row.record&&c.event(row.record);
   const doc=resultSource(row)?.doc;
   if(!event||!doc||event.record!==row.record||c.data.source_copies[event.source?.sha]!==doc)return "";
   const pages=(row.sources?.length?row.sources:[row]).map(s=>s.page);
   const samePages=pp=>pp?.length===pages.length&&pages.every(p=>pp.includes(p));
   if(!samePages(event.pages))return "";
+  // The card may explain what was still unknown at the time of a
+  // decision. Show the same qualification, with its own attribution,
+  // only for a question about that record in the original screen.
+  let note="";
+  const card=c.items.get("record:"+row.record);
+  if(card&&ask?.record===row.record&&ask.selection?.records?.length===1){
+    const b=decisionBrief(c,sources(c),c.describe(card));
+    const limit=b.evidence?.find(n=>n.tone==="sand"&&n.text===b.why);
+    if(limit?.text&&!text?.includes(limit.text)){
+      const words=normalize(ask.query).split(" ").filter(w=>w.length>2);
+      const tokens=normalize(limit.text).split(" ");
+      if(new Set(words.filter(w=>tokens.includes(w))).size>=2){
+        const link=button("go",ic("doc")+"לכרטיס ההחלטה","outline tiny",'data-key="'+esc(keyOf(card))+'"');
+        note='<div class="decision-context"><strong>לפי ההסבר בכרטיס ההחלטה</strong>'+
+          '<p dir="auto">'+passage(limit.text)+'</p>'+link+'</div>';
+      }
+    }
+  }
   const matches=c.questions.filter(q=>q.kind==="question"&&q.audience==="decision"&&
     !q.detail?.awaiting_source_review&&q.records?.length===1&&q.records[0]===row.record)
     .map(q=>c.answers.get(q.id)).filter(a=>a?.records?.length===1&&a.records[0]===row.record&&
       a.parts.length>1&&a.parts.every(p=>p.kind==="source_update"&&p.review?.length&&
         p.refs?.length===1&&p.refs[0]===event.id&&p.sources?.length===1&&
         p.sources[0].sha===event.source.sha&&samePages(p.sources[0].pages)));
-  if(matches.length!==1)return "";
-  return matches[0].parts.slice(1).map(part=>
+  if(matches.length!==1)return note;
+  return note+matches[0].parts.slice(1).filter(part=>!text?.includes(part.text)).map(part=>
     `<details open class="decision-context"><summary>${esc(part.basis)}</summary><p dir="auto">${passage(part.text)}</p></details>`
   ).join("");
 }
+// When the original isn't indexed, distinguish a dated quotation on
+// the open research card from a verified answer in the source archive.
+function cardQuote(ask,c){
+  // Keep an unavailable original distinct from the wording already
+  // published on the selected decision. This excerpt has no PDF
+  // citation and cannot become a source for a follow-up answer.
+  if(ask.state==="insufficient_evidence"&&ask.data?.reason==="source_verification"&&ask.record&&
+      ask.selection?.records?.length===1&&ask.selection.records[0]===ask.record&&!ask.selection.doc&&!ask.selection.pages){
+    const card=c.items.get("record:"+ask.record);
+    if(!card)return "";
+    const info=c.describe(card);
+    if(info.entry?.record!==ask.record||info.step?.step?.warning)return "";
+    const b=decisionBrief(c,sources(c),info);
+    if(!b.what)return "";
+    const content=normalize([b.headline||info.entry.heading,b.what].join(" ")).split(" ");
+    const hits=normalize(ask.query).split(" ").filter(w=>w.length>=4&&content.includes(w));
+    if(new Set(hits).size<2)return "";
+    return '<section class="answer-part card-quote"><h2>נוסח הכרטיס הפתוח באתר</h2>'+
+      '<p class="note">זהו תקציר שפורסם באתר. הוא לא אומת כאן מול הפרוטוקול המקורי.</p>'+
+      '<blockquote dir="auto">'+passage(b.what)+'</blockquote><div class="row">'+
+      button("go",ic("doc")+"לכרטיס ההחלטה","outline",'data-key="'+esc(keyOf(card))+'"')+'</div></section>';
+  }
+  if(!ask.card||ask.state!=="insufficient_evidence"||ask.data?.reason||c.geo?.observation_topics?.includes(ask.card))return "";
+  const card=c.maps.get(ask.card);
+  if(!card?.answer||!card.limit)return "";
+  const origins=(card.sources||[]).map(k=>c.geo.sources[k]).filter(s=>s?.as_of&&s.url);
+  const tokens=normalize(ask.query).split(" ");
+  if(!origins.some(s=>{
+    const name=normalize(s.origin?.split("·")[0]);
+    return name.length>=3&&tokens.some(w=>w===name||/^[ובכלמשה]/.test(w)&&w.slice(1)===name);
+  }))return "";
+  const links=origins.map(s=>external(s.url,s.title+" · "+s.as_of)).join(" ");
+  return `<section class="answer-part card-quote"><h2>מתוך הכרטיס הפתוח</h2>
+    <p class="note">זהו ציטוט מהבדיקה במועד שצוין. הקישורים מובילים לאתרים שעשויים להשתנות.</p>
+    <blockquote dir="auto">${passage(card.answer)}</blockquote>
+    <p dir="auto">${passage(card.limit)}</p><div class="row">${links}</div></section>`;
+}
+function arithmetic(rows){
+  const labels={gap:"הפרש",sum:"סכום",share_percent:"חלק מהסך הכולל",change_percent:"שיעור השינוי",
+    annual:"שטח במ״ר כפול תעריף שנתי למ״ר",hourly:"שעות כפול תעריף בסיס לשעה",balance:"בדיקת החישוב",
+    product:"סך הכול",end_time:"שעת הסיום לפי משך הטיפול בשעות ובדקות",annual_split:"בחלוקה שווה בין השנים",
+    dates:"מספר התאריכים בלוח",last_date:"התאריך האחרון בלוח",remaining:"נותרו",
+    votes:"בעד ונגד יחד",vote_ratio:"יחס התומכים למתנגדים",voted_for:"הצביעו בעד",not_voting:"לא השתתפו בהצבעה",
+    oral_abstentions:"מספר הנמנעים לפי הסיכום בעל פה",
+    clock_gap:"הפרש בין שעות ההתחלה בלבד, בשעות ובדקות",ratio:"יחס בין הערכים",
+    hypothetical_month:"בהנחה של דייר משלם אחד בכל מיטה במשך חודש אחד, לפי התעריף המצוטט. אין כאן נתוני תפוסה או הכנסה בפועל",
+    application_area:"שטח עיקרי ושירות לפי הבקשה. להשוואה מול השטח הכולל בהיתר המצוטט",
+    shared_funding:"סך חלקו של המשרד בשני הסעיפים",
+    local_share:"חלק המימון המקומי מתוך התקציב שאושר",
+    straight_line:"הפרש המרחקים בקו אווירי מאותה נקודה",
+    population_gap:"הפרש מקורב בין נתון המפקד לאומדן. הנתונים אינם מסבירים את הסיבה לפער",
+    estimate_gap:"הפרש מעוגל בין אומדן לבין ספירה ממקור אחר. אי אפשר להסיק ממנו כמה תושבים נוספו ביום אחד",
+    period_change:"השינוי במספר התושבים לפי שתי הטבלאות",
+    rent_share:"מחיר מבוקש ביחס לשכר ממוצע של שכיר. המחיר והשכר נמדדו בנפרד ואין כאן נתוני שכר דירה ששולם והכנסה של אותו משק בית",
+    rent_gap:"הפרש חודשי בין מחיר מבוקש לנכס לתעריף לדייר. התעריף לבדו אינו קובע זכאות",
+    rent_split:"חלוקה שווה של המחיר המבוקש, לפני הוצאות נוספות",
+    unit_before:"תקציב ליחידה לפני השינוי",unit_after:"תקציב ליחידה אחרי השינוי"};
+  return (rows||[]).map(({operation,formula,unit})=>Object.hasOwn(labels,operation)?
+    '<p>'+labels[operation]+' · <bdi dir="ltr">'+esc(formula)+'</bdi>'+(unit?" "+esc(unit):"")+'</p>':"").join("");
+}
+// Only quote text that belongs to the actual open card. Even the links
+// are resolved here, from its own sources in this edition.
+function editInCity(c){
+  return '<button type="button" class="outline" data-edit-search>עריכת השאלה לחיפוש בכל '+esc(c.name)+'</button>';
+}
+function publishedAnswer(c,selection,reading,query){
+  if(reading.timeline?.length){
+    if(!selection||selection.doc||selection.pages||selection.links||selection.card||selection.mapPanel||
+      selection.directory||selection.records?.length<2||new Set(reading.timeline.map(e=>e.issue)).size!==1)return "";
+    const parts=[];
+    for(const row of reading.timeline){
+      const event=c.event(row.record),card=c.items.get("record:"+row.record);
+      if(!card||!event||!selection.records?.includes(row.record)||!row.body||
+        ["body","heading","issue","observed"].some(k=>(row[k]||"")!==(event[k]||"")))return "";
+      const link=button("go",ic("doc")+"לכרטיס ההחלטה","outline tiny",'data-key="'+esc(keyOf(card))+'"');
+      // The browser adds reviewed context to an undated event. Compare the
+      // source date above and display the exact label on this timeline.
+      parts.push('<div class="answer-finding"><strong>'+esc([event.display_date,row.heading].filter(Boolean).join(" · "))+
+        '</strong><p dir="auto">'+passage(row.body)+'</p><div class="row">'+link+'</div></div>');
+    }
+    return '<section class="answer-part"><h2>לפי ציר הזמן באתר</h2>'+
+      '<p class="note">אלה תקצירי השלבים שפורסמו באתר. אימות הנוסח המקורי דורש עיון במסמכים המצורפים להחלטות.</p>'+
+      parts.join("")+'</section>';
+  }
+  if(!selection?.card||selection.card!==reading.card||!!selection.references!==reading.references||
+     !reading.fields?.length)return "";
+  if(reading.card.startsWith("event:")){
+    const id=reading.card.slice(6),event=c.data.events[id];
+    if(!event||event.id!==id||event.record||event.awaiting_source_review||!c.issues.has(event.issue)||
+       selection.records.length||reading.references)return "";
+    const links=sources(c).forEvent(event);
+    if(!links.length||links.some(l=>!l.doc)||
+       JSON.stringify(links.map(l=>[l.doc,l.page||1]))!==JSON.stringify(selection.links))return "";
+    for(const {name,text} of reading.fields){
+      if(!["heading","display_date","body"].includes(name)||!text||text!==event[name]||
+         name==="display_date"&&!event.observed)return "";
+    }
+    const body=reading.fields.some(f=>f.name==="body")?'<p dir="auto">'+passage(event.body)+'</p>':"";
+    const note=reading.partial?'<p class="note">ייתכן שהמענה חלקי. אפשר לבדוק פרטים נוספים במקור המצורף.</p>':"";
+    const title=[event.display_date,event.heading].filter(Boolean).join(" · ");
+    const heading=links.length>1&&links[0].title?'<p class="note">'+esc(links[0].title)+'</p>':"";
+    return '<section class="answer-part"><h2>לפי ציר הזמן באתר</h2><div class="answer-finding"><strong>'+
+      esc(title)+'</strong>'+body+note+arithmetic(reading.derived)+heading+'<div class="row">'+
+      links.map(l=>cite(l,"outline",heading?"":l.title||"מקור")).join("")+'</div></div></section>';
+  }
+  const row=c.items.get(selection.card);
+  if(!row)return "";
+  const info=c.describe(row),refs=sources(c),mapped=info.mapped;
+  const origin=mapped?mapped.sources.map(id=>c.geo.sources[id]):row.detail?.sources||[];
+  const groups=new Map(),links=new Map(),headings=new Map();
+  const panel=panelFields(c,row);
+  for(const {name,text,heading} of reading.fields){
+    const [field,n]=name.split(":");
+    const part=field==="part"&&info.answer?.parts[n];
+    let original,at=[];
+    if(field==="source"){
+      const s=origin[n];
+      if(!s||!reading.references)return "";
+      original=[...new Set([s.title,s.publisher||s.origin,s.date||s.as_of].filter(Boolean))].join(" · ");
+      at=refs.fromSource(s);
+    }else if(reading.references)return "";
+    else if(field==="panel"){
+      const item=panel[n];
+      if(!item)return "";
+      original=item.text;
+      at=item.sources.flatMap(s=>s.href?[resultSource(s)].filter(Boolean):refs.fromSource(s));
+    }else if(part){
+      original=part.text;
+      if(heading&&heading===part.basis)headings.set(name,heading);
+      at=refs.part(part);
+    }else if(field==="open"||field==="request")original=info.request?.[field==="open"?"title":"request"];
+    else if(field==="row"){
+      const table=mapped?.table,values=table?.rows[n];
+      if(!values)return "";
+      original=table.columns.map((k,i)=>k+" "+values[i]).join(" · ");
+    }else original=(mapped||row.detail)?.[field];
+    if(typeof original!=="string"||!text||!original.includes(text))return "";
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(text);
+    if(!at.length&&!part&&!info.request)at=refs.all(info);
+    for(const l of at)links.set((l.doc||l.url)+":"+(l.page||0),l);
+  }
+  const terms=new Set(normalize(query).split(" "));
+  const open=info.request?"השאלה עדיין פתוחה. אין בכרטיס תשובה מאומתת."+
+    (terms.has("בפועל")&&/מתי|מועד|תאריך/.test(info.request.title)?
+      " כדי לקבוע מתי הדבר קרה בפועל דרוש דיווח מתוארך על הביצוע. גם אישור בתנאים לבדו לא קובע את יום הביצוע.":""):"";
+  const panelDate=reading.fields.every(f=>f.name.startsWith("panel:"))&&
+    /(?:באיזה|מהו|מה) ה?תאריך/.test(query)&&/מרשם|היתר|בקשה/.test(query)&&!reading.fields.some(f=>/\d{1,2}[./-]\d{1,2}[./-]\d{2}|\d{4}-\d\d-\d\d|\d\d? [בל]?[א-ת]+ \d{4}/.test(f.text));
+  const label=reading.references?"לפי רשימת המקורות":"לפי הכרטיס באתר";
+  const note=open||panelDate&&"בקטעים האלה לא מופיע יום מדויק. אפשר לחפש את תאריך ההפקה ואת שלב הביצוע במרשם לפי מספר הבקשה."||
+    reading.partial&&"ייתכן שהמענה חלקי. אפשר לבדוק פרטים נוספים במקורות הכרטיס.";
+  const lines=[...groups].map(([name,parts])=>
+    (headings.has(name)?'<strong dir="auto">'+esc(headings.get(name))+"</strong>":"")+
+    '<p dir="auto">'+(name==="request"?"מה כדאי לבקש? ":"")+passage(parts.join(" "))+"</p>").join("");
+  const back=button("go",ic("talk")+"לכרטיס","outline",'data-key="'+esc(selection.card)+'"');
+  return '<section class="answer-part"><span class="kicker">'+label+'</span><div class="answer-finding">'+
+    (note?'<p class="note">'+note+'</p>':"")+lines+arithmetic(reading.derived)+'<div class="row">'+back+
+    (panelDate||open&&terms.has("בפועל")?editInCity(c):"")+
+    [...links.values()].map(l=>cite(l,"outline",l.title||"מקור")).join("")+'</div></div></section>';
+}
+function sampleAnswer(c,selection,observation){
+  const o=observation;
+  if(!o||!c.geo?.observation_topics?.includes(o.topic)||!o.sources?.length||
+     selection&&(selection.topic!==o.topic||selection.records.length||selection.doc||selection.pages||selection.links))return "";
+  const card=c.maps.get(o.topic);
+  const rows=[];
+  for(const item of o.sources){
+    const source=c.geo.sources[item.source];
+    if(!source||!card?.sources.includes(item.source)||source.as_of!==o.date)return "";
+    const values=item.amounts, count=values.length;
+    if(count&&count!==item.count)return "";
+    const money=n=>Number(n).toLocaleString("he-IL");
+    const mid=Math.floor(count/2),start=Math.floor((count-1)/2);
+    const list=values.map((n,i)=>i>=start&&i<=mid?"<strong>"+money(n)+"</strong>":money(n)).join(" · ");
+    const why=mid===start?"המחיר האמצעי הוא המחיר במקום "+(mid+1):
+      "החציון הוא הממוצע של המחירים במקומות "+(start+1)+" ו־"+(mid+1);
+    rows.push(`<details><summary>${esc(item.publisher)} · ${count?"איך חושב החציון?":"מה פורסם?"}</summary>
+      ${count?`<p>סידרנו ${count} מחירים מהנמוך לגבוה. מודעות שונות יכולות להציג מחיר זהה.</p>
+        <p dir="ltr">${list}</p><p>${why}. החציון הוא ${money(item.median)} ש״ח לחודש.</p>`:
+        `<p>האתר דיווח על ${item.count} הצעות ועל חציון של ${money(item.median)} ש״ח לחודש. מחירי המודעות הבודדות אינם בתמצית הזו.</p>`}
+      <p>הקישור פותח את הלוח כפי שהוא כעת.</p>
+      <div class="row">${external(source.url,source.title)}</div></details>`);
+  }
+  return `<section class="answer-part sample-answer"><span class="kicker">לפי תמצית המודעות · ${esc(c.name)}</span>
+    <div class="answer-finding"><p>${esc(o.text)}</p><p class="note">התמצית נשמרה. עמוד הלוח המקורי מאותו יום אינו זמין.</p>${rows.join("")}</div></section>`;
+}
+
+function savedFields(c,selection,items){
+  if(!items?.length)return [];
+  if(selection&&(!c.geo?.observation_topics?.includes(selection.topic)||selection.records.length||
+     selection.doc||selection.pages||selection.links||selection.references||
+     (selection.card&&selection.card!=="renter-question:"+selection.topic)||
+     !items.some(i=>c.maps.get(selection.topic)?.sources?.includes(i.source))))return null;
+  const groups=new Map();
+  for(const field of items){
+    const entry=c.geo?.sources[field.source];
+    if(!entry?.url||!entry.as_of||entry.as_of!==field.as_of||!field.text)return null;
+    if(!groups.has(entry))groups.set(entry,[]);
+    groups.get(entry).push(field.text);
+  }
+  return [...groups].map(([s,fields])=>`<div class="answer-finding">
+    <strong>לפי תמצית שמורה · ${esc(s.origin)} · <bdi>${esc(s.as_of)}</bdi></strong>
+    ${fields.map(t=>`<p dir="auto">${passage(t)}</p>`).join("")}
+    <div class="row">${external(s.url,s.title)}</div></div>`);
+}
+
+function mapAnswer(c,selection,reading){
+  if(!selection?.mapPanel||reading.panel!==selection.mapPanel)return "";
+  const nearby=selection.nearby,marker=selection.marker;
+  let lines=[],links=[];
+  if(reading.part==="about"&&selection.description)lines.push(selection.description);
+  if(reading.part==="count"&&nearby)lines.push((nearby.rows.length===1?"החלטה אחת":nearby.rows.length+" החלטות")+
+    (nearby.places===1?" במקום אחד":" ב־"+nearby.places+" מקומות")+" במפה. כל החלטה נספרת פעם אחת בכל מקום שקשור אליה.");
+  if(reading.part==="place"&&selection.records.includes(reading.record)){
+    const event=c.event(reading.record);
+    if(marker){
+      lines=[marker.name,marker.note,...marker.labels];
+    }else if(nearby){
+      for(const p of nearby.rows.filter(r=>r.record===reading.record)){
+        lines.push(p.name+" · "+p.distance,p.note);
+      }
+    }
+    if(event)links=sources(c).forEvent(event).slice(0,1);
+  }
+  if(!lines.length)return "";
+  return '<section class="answer-part"><span class="kicker">לפי המפה המוצגת</span><div class="answer-finding">'+
+    [...new Set(lines.filter(Boolean))].map(t=>'<p>'+esc(t)+'</p>').join("")+
+    links.map(l=>cite(l,"outline","מקור ההחלטה")).join("")+'</div></section>';
+}
+
+function evidenceHelp(data,selection){
+  const day=/^\d{4}-\d{2}-\d{2}$/.test(data?.observed)?data.observed.split("-").reverse().join("."):"";
+  const reasons={
+    external_frame:"בעותק השמור מופיעה הפניה לתוכן שמוצג מדף אחר. התוכן עצמו לא נשמר כאן. כדאי לפתוח את האתר של הגוף שפרסם את הדף ולבדוק שם.",
+    empty_collection:"קובץ המפה השמור אינו מכיל פריטים. כדי לבדוק אם המקום מופיע במפה, כדאי לפתוח שכבה אחרת או לבדוק במפה העדכנית של המפרסם.",
+    blank_page:"העמוד שנבחר נראה ריק. כדאי לעבור לעמוד הסמוך שבו מופיע הטקסט ולשאול עליו.",
+    navigation_only:"אפשר למצוא את המקור בחיפוש, אבל אין בעמוד שנבחר קטע שאפשר לצטט בביטחון. כדאי לפתוח את הפרסום המלא או לבחור עמוד אחר.",
+    page_unreadable:"אי אפשר לקרוא בביטחון את הפרט המבוקש בעמוד הזה. כדאי להגדיל את המקור ולבדוק את השורה עצמה, או לפתוח עמוד קריא יותר ולשאול עליו.",
+    page_verification:"לא ניתן לאמת אילו פרטים גלויים בעמוד הזה. אפשר לעיין במקור המצורף או לבחור עמוד אחר שבו מופיע המידע.",
+    which_item:"לאיזה פריט התכוונתם? ציינו את השם או את המספר שמופיע לידו כדי להבחין בינו לבין פריטים אחרים.",
+    which_period:"לאיזו תקופה התכוונתם? ציינו את השנה או את תאריך הפרסום הרצוי.",
+    missing_date:"לא מצאתי תאריך שמאמת את המועד המבוקש. כדאי לבדוק מסמך מתוארך שמתייחס לאותו שלב.",
+    missing_value:"לא מצאתי ערך מאומת לנתון המבוקש. כדי לאמת אותו דרושים הערך, יחידת המידה והתקופה שאליה הוא מתייחס.",
+    missing_place:"לא מצאתי מיקום מאומת לפריט הזה. כדאי לבדוק כתובת או סימון במפה שמקושרים אליו ישירות.",
+    missing_party:"לא הצלחתי לאמת מי הגורם שאליו מתייחסת השאלה. חפשו מסמך שמציין את שמו ואת תפקידו במפורש.",
+    missing_outcome:"לא מצאתי תיעוד שמאמת את התוצאה בפועל. כדי לברר מה קרה דרוש דיווח על הביצוע או על התוצאה הסופית.",
+    missing_terms:"לא הצלחתי לאמת את התנאים המבוקשים. כדאי לעיין בסעיף המלא ובנספחים של אותה גרסה.",
+    unrelated_sources:"לא הצלחתי לקשור את הפרטים שנמצאו לאותו נושא בביטחון. ציינו שם מלא ומספר מסמך או תאריך כדי לבדוק אם הם שייכים לאותו מקרה.",
+    missing_subject:"לא ברור לאיזה מקום, שירות או בקשה הכוונה. כתבו את השם והוסיפו תאריך אם השאלה נוגעת למועד מסוים.",
+    response_period:"לא נמצא במקורות שנבדקו מספר ימים מחייב למענה. כדאי לברר עם המחלקה המטפלת מה זמן הטיפול בסוג הפנייה שלכם ומאיזה יום סופרים אותו.",
+    source_verification:"לא ניתן לאמת את התשובה מול כל עמודי המקור של ההחלטה. אפשר לעיין בתקציר המוצג ובמסמך המצורף או לחפש מקור נוסף לפי התאריך והנושא.",
+    application_limit:"מאישור הבקשה לבדו אי אפשר להסיק שהעבודות בוצעו או לקבוע מועד מסירה. חפשו עדכון ביצוע מתוארך או לוח מסירה עדכני של הפרויקט.",
+    date_range:"הטבלה מתארת רק את התקופה הרשומה בה. אי אפשר להסיק ממנה נתון לשנה אחרת. לשנה עתידית דרושה תחזית נפרדת, ולהשוואה בין שנים דרוש נתון מקביל לכל שנה.",
+    period_scope:"הקטע בעמוד שנבחר לא מתעד את שני המועדים. להשוואה כדאי לחפש בכל היישוב לפי מספר הבקשה, שם הפרויקט ושני המועדים.",
+    role_spelling:"אחד התפקידים זוהה לפי כתיב קרוב בלבד. בדקו את שם התפקיד במדריך לפני שתתקשרו.",
+    conflict:"המקורות אינם מסכימים על הפרט הזה. כדאי לציין איזו גרסה או תקופה לבדוק, או לפנות למחלקה שפרסמה את המידע.",
+    private:"המקורות הציבוריים אינם כוללים את מצב הפנייה האישית שלכם. לבירור פנו למחלקה המטפלת עם מספר הפנייה, בלי לפרסם כאן פרטים אישיים.",
+    observation_paid:"התמצית כוללת מחירים מבוקשים במודעות בלבד. לחישוב שכר דירה ששולם בפועל דרושים נתוני חוזים חתומים או תשלומים.",
+    observation_live:`המחירים נבדקו ב־${day}. כדי לברר את המחיר כיום, פתחו את הלוח ובדקו את המודעות הפעילות.`,
+    observation_date:`תמצית המחירים שבידינו היא מ־${day} בלבד. לחישוב לתאריך אחר דרוש תיעוד של המודעות מאותו יום.`,
+    observation_scope:"הנתונים מתארים מחירים מבוקשים בכל היישוב ביום הבדיקה. אפשר לשאול מה היה החציון בכל לוח או כמה מודעות נכללו בו.",
+    card:"לא נמצא תיעוד שאפשר לאמת בכרטיס הזה. פתחו את מקורות הכרטיס או חפשו בכל היישוב לפי נושא ותאריך.",
+    spending:"החלטת תקציב מתעדת מה אושר. היא לא מאמתת למי שולם, מתי או כמה. בדקו את דוח הביצוע ואת אישורי התשלום של הפרויקט.",
+    fee:"הסעיף מציין מי יקבע את סכום האגרה. לתעריף המדויק בדקו את לוח האגרות התקף למועד הבקשה.",
+    ballot:"לזיהוי המצביעים הסתמכו על רשימת השמות. הספירה בעל פה מובאת בנפרד כדי לא לערבב בין מי שנמנעו למי שלא השתתפו.",
+    public_form:"זהו טופס ציבורי למילוי. הוא לא מציג את הפניות הקודמות שלכם או את המספר שלהן. כדי לאתר פנייה קודמת בדקו את אישור השליחה או פנו למוקד.",
+    separate_forms:"שליחת פנייה למוקד אינה אישור שהונפקה תעודה. ההנפקה נעשית בשירות הנפרד שמופיע כאן. הטופס הציבורי לא מראה מה מצב הפנייה האישית שלכם.",
+    aggregate:"טבלה של נתונים מסכמים אינה מראה אם אדם מסוים קיבל קצבה. לבירור אישי בדקו את הודעת הזכאות או את האזור האישי אצל הגוף המשלם.",
+    registration:"דף רישום ציבורי אינו מציג אישור קבלה או שיבוץ אישי. בדקו את ההודעה שנשלחה אליכם או פנו למדור הרישום.",
+    area_field:"בטקסט הקריא בעמוד הזה לא נמצאה מידת שטח. בדקו את תיאור הבקשה או את טבלת השטחים בעמודים האחרים.",
+    parcel_field:"בטקסט הקריא בעמוד הזה לא נמצא מספר מגרש. מספר הישיבה אינו מספר מגרש. חפשו את פרטי המקרקעין בעמוד הבקשה.",
+    measure_field:"ברשימה נמצאו שמות אתרים, ללא מידות בסנטימטרים. לבירור המידה המדויקת דרוש מפרט נגישות או אישור של מפעיל האתר.",
+    funding_source:"השתתפות בקבלת ההחלטות על השימוש בכסף אינה מעידה על מקור המימון. בקטע הזה לא מצוין מי מממן. בדקו את הסעיף התקציבי בפרוטוקול.",
+    budget_label:"החישוב תקף אם הכוונה לשני הסעיפים בשמות המודפסים כאן. חלקי המימון כלולים בסעיף הראשון. אם שם ההגדלה שונה בשאלה, יש לבדוק את ייעודה בנספח התקציב.",
+    occupancy:"היעד והתעריף אינם מוכיחים כמה מיטות היו מאוישות. לכך דרוש דוח תפוסה לתקופה המבוקשת.",
+    budget_missing:"לא ניתן לאמת סך משותף. באחת ההחלטות אושר תקציב בלי שננקב סכום. צריך לבדוק את הפירוט בנספח התקציבי.",
+    office_conflict:"שני המקורות מציינים אותו מספר עבור השירות, אך מציגים שמות שונים. כדי לברר מי מטפל בפנייה כיום, התקשרו למספר המשותף.",
+    application_status:"אישור בקשה בתנאים אינו מעיד שכבר הונפק היתר. כדי לברר מה התנאים במקרה הזה, פתחו את עמוד ההחלטה או ציינו את מספר הבקשה.",
+    handover:"אישור תכנוני או היתר אינם מעידים שהעבודות התחילו או שהמבנה נפתח לשימוש. כדי לוודא מסירה או פתיחה צריך מסמך מתוארך שמתעד אותה.",
+    lot_choice:"התיאור מתאים לכמה מגרשים. מספר המגרש או מספר הבקשה יאפשרו לזהות את התיק הנכון ולהשוות את הגושים.",
+    denominator:"נתוני האוכלוסייה הם מתקופה מאוחרת יותר. כדי לשחזר את הנתון לנפש צריך את מספר התושבים ששימש בחישוב לשנת הדיווח ואת שיטת החישוב.",
+    membership:"הטבלה סופרת תושבים המבוטחים בקופה. היא לא מונה ביקורים במרפאה.",
+    access_route:"הרשימה מתייחסת למבנה עצמו. כדי לדעת אם דרך הגישה הפרטית מתאימה לכיסא גלגלים צריך לבדוק את המסלול עצמו, כולל מדרגות, שיפוע ורוחב המעבר.",
+    identifiers:"מספר תכנית מזהה הליך תכנוני. מספר תב״ר מזהה תקציב בלתי רגיל של הרשות. אלה שני סוגים של מזהים.",
+    common_label:"הדמיון בשמות אינו מוכיח שהתקציב והבקשה מתייחסים לאותם מבנים. כדי לקשור ביניהם צריך הזמנה או מסמך שמזהה את המבנים בשני ההליכים.",
+    participation:"נמנע השתתף בהצבעה ובחר להימנע. מי שסומן שלא השתתף נספר בנפרד. כשיש פער בין הסיכום בעל פה לרשימה, שמות המצביעים מוצגים לפי הרשימה הכתובה.",
+    measurement:"המודעה מפרטת מה כלול במחיר. היא אינה דו״ח מדידה ולא מוכיחה שבוצעה בדיקה או שהעסק עומד בדרישות. לשם כך נחוצות תוצאות המדידה עצמה.",
+    branch:"ההסכם מתייחס למבנה. הרישום במדריך השירות אינו מוכיח שזה אותו סניף.",
+    street_number:"הרחוב זהה. במדריך המרפאה לא מופיע מספר בית, ולכן אי אפשר לייחס לה את מספר הבית של השירות האחר.",
+    postal:"כתובת הסניף מיועדת לביקור. למשלוח מכתב יש להשתמש בכתובת שסומנה למשלוח דואר, שיכולה להיות בעיר אחרת.",
+    completion:"המסמכים שנבדקו אינם מאשרים שהעבודות הסתיימו. חפשו תעודת גמר או עדכון ביצוע מתוארך של הפרויקט.",
+    permit:"ההחלטה לבדה אינה מוכיחה שהונפק היתר בהמשך. אפשר לבדוק בתיק הבנייה אם נוסף היתר חתום ומה תאריך ההנפקה.",
+    delivery:"לא נמצא מועד מסירה. תוקף היתר אינו תאריך מסירה. למועד מסירה חפשו הודעת מסירה או לוח זמנים מעודכן של הפרויקט.",
+    date:"לא נמצא מועד מאומת לשלב המבוקש. תאריך ההחלטה ותוקף ההיתר אינם מעידים על מועד המסירה. חפשו לוח זמנים עדכני של הפרויקט.",
+    live:"המקור מתאר את המצב בזמן שנכתב. כדי לברר מה קורה כיום דרוש עדכון מתוארך מהגורם המפעיל.",
+    amount:"לא הצלחתי לאמת את הסכום בקטעים שנבחרו. בדקו את נוסח ההחלטה ואת נספח התקציב לפי שם הפרויקט והשנה.",
+    execution:"מההחלטה לבדה אי אפשר לאמת ביצוע בשטח. חפשו דוח ביצוע או עדכון מתוארך של הפרויקט."
+  };
+  if(data?.reason==="card"&&selection?.card?.startsWith("council-question:"))
+    return "השאלה למועצה עדיין פתוחה. בכרטיס לא פורסמה תשובה מאומתת. אפשר לעיין בשאלה ולבדוק אילו מסמכים כדאי לבקש.";
+  if(Object.hasOwn(reasons,data?.reason))return reasons[data.reason];
+  if(selection?.doc)return `לא נמצא בעמוד ${selection.page} תיעוד שמאמת את הפרט המבוקש. אפשר לעבור לעמוד שבו מופיעים הנתונים ולשאול שם, או לחפש בכל היישוב עם שם הנושא ומספר המסמך.`;
+  if(selection?.pages)return "לא נמצא בעמודים שנבדקו מענה שאפשר לאמת. פתחו עמוד רלוונטי ושאלו עליו, או חפשו בכל היישוב לפי שם הנושא ותאריך.";
+  if(selection?.records?.length===1)return "לא נמצא בהחלטה שנבחרה תיעוד לפרט המבוקש. אפשר לפתוח את המקור או לחפש בכל היישוב עם שם הפרויקט ושנת ההחלטה.";
+  if(selection)return "לא נמצא מענה מבוסס במקורות שנבחרו. בחרו החלטה אחת או חפשו בכל היישוב לפי שם הפרויקט ותאריך.";
+  return "לא נמצא מקור שמאמת את הפרט המבוקש. נסו לציין שם של פרויקט או שירות, תאריך או מספר מסמך. אפשר גם לפתוח מסמך ולשאול על עמוד מסוים.";
+}
 export function reply(t,c,tile) {
-  const {query,state,data,record}=t.ask;
-  const scope=record?[c.describe(c.items.get("record:"+record)).title,c.event(record)?.display_date]
-    .filter(Boolean).join(" · "):"כל "+c.name;
+  const {query,state,data,selection}=t.ask;
+  const scope=selection?.label||"כל "+c.name;
   const start=`<article class="details">${button("previous",ic("back")+"חזרה למקום הקודם","return")}
     <p class="search-info">חיפוש במקורות · ${esc(scope)}</p><h1 class="headline" id="heading" dir="auto">${esc(query)}</h1>`;
   const messages={
@@ -349,49 +797,102 @@ export function reply(t,c,tile) {
     rate_limited:"הגעתם למגבלת החיפושים. אפשר לנסות שוב מאוחר יותר.",
     busy:"החיפוש עמוס כרגע.",timed_out:"החיפוש ארך יותר מדי זמן.",
     unavailable:"לא ניתן להשלים את החיפוש כרגע.",map:"אפשר לבחור אזור כדי לראות את ההחלטות הקשורות אליו.",
-    insufficient_evidence:record?"לא נמצא מענה מבוסס בהחלטה הזו. אפשר לבחור בחיפוש בכל היישוב ולשאול שוב.":
-      "לא נמצא מספיק מידע במקורות כדי לתת תשובה מבוססת."
+    narrow:"כדי לדייק, בחרו החלטה או מקור מהרשימה, או חפשו בכל היישוב.",
+    needs_context:"לאיזה נושא או לאיזו החלטה התכוונתם? אפשר להוסיף שם, תאריך או מספר מזהה.",
+    insufficient_evidence:esc(evidenceHelp(data,selection))
   };
+  if(selection?.description||selection?.entries!==undefined){
+    messages.needs_context="כדי לבדוק גם את מסמכי המועצה, אפשר לבחור החלטה או לציין נושא. לשאלה כללית אפשר לחפש בכל היישוב.";
+    messages.insufficient_evidence="במסמכים שנבחרו לא נמצא מידע נוסף שאפשר לאמת מעבר לפרטי המפה.";
+  }
   let body="";
   const rows=data?.results||[], used=new Set();
-  if(state==="answered") {
-    const parts=[];
-    for(const claim of data.statements||[]) {
+  if(state==="answered"&&data.map_reading)body=mapAnswer(c,selection,data.map_reading);
+  else if(state==="answered"&&data.observation)body=sampleAnswer(c,selection,data.observation);
+  else if(state==="answered"&&data.reading)body=publishedAnswer(c,selection,data.reading,query);
+  else if(state==="answered") {
+    const saved=savedFields(c,selection,data.extracts);
+    const parts=saved?.slice()||[];
+    // A comparison can include the separately requested public document only
+    // when it also includes a dated field from the selected sample.
+    const context=saved?.length?null:selection;
+    for(const claim of saved?data.statements||[]:[]) {
       if(!Number.isInteger(claim.reference)||claim.reference<1)continue;
       const row=rows[claim.reference-1];
-      const links=row&&cited(row);
-      if(!links||!(claim.text||claim.quote)||record&&row.record!==record)continue;
+      const links=row&&cited(row,context);
+      if(!links||!(claim.text||claim.quote)||!inScope(context,row))continue;
       used.add(row);
+      // A source line can also be returned with its field label. Show it once,
+      // preserving distinct pages, actions and independently cited decisions.
+      if(!row.record&&claim.text&&!claim.actions?.length&&data.statements.some(other=>
+        other.text?.length>claim.text.length&&other.text.includes(claim.text)&&
+        rows[other.reference-1]?.ident===row.ident&&rows[other.reference-1]?.page===row.page&&
+        inScope(context,rows[other.reference-1])))continue;
       const quote=claim.text&&claim.quote&&claim.quote!==claim.text;
       const lines=row.record&&claim.text?claim.text.split("\n"):[claim.text||claim.quote];
-      const heading=lines.length>1?`<strong>${passage(lines.shift())}</strong>`:"";
+      const heading=claim.basis==="image"?"<strong>לפי התמונה שנשמרה</strong>":
+        claim.basis==="scan"?"<strong>לפי תעתיק מהעמוד</strong>":
+        claim.basis==="decision"?"<strong>לפי תמצית ההחלטה</strong>":
+        claim.basis==="summary"?"<strong>לפי תמצית המפרסם שנשמרה</strong>":
+        lines.length>1?`<strong>${passage(lines.shift())}</strong>`:
+        row.contact&&selection?.directory?"<strong>לפי מדריך המועצה</strong>":"";
       parts.push(`<div class="answer-finding">${heading}${lines.map(s=>`<p dir="auto">${passage(s)}</p>`).join("")}
-        ${decisionContext(c,row)}
-        ${quote?`<details><summary>${esc(row.title)} · קטע מהמקור</summary><blockquote dir="auto">${passage(claim.quote)}</blockquote></details>`:
+        ${row.record&&claim.background?`<details><summary>ההחלטה והסייגים</summary>${claim.background.split("\n").map(s=>`<p dir="auto">${passage(s)}</p>`).join("")}</details>`:""}
+        ${decisionContext(c,row,claim.background||claim.text,t.ask)}
+        ${quote?`<details><summary>${esc(row.title)} · פרטים מהמקור</summary><blockquote dir="auto">${passage(claim.quote)}</blockquote></details>`:
           `<small>${esc(row.title)}</small>`}
         <div class="row">${links}${actions(claim.actions)}</div></div>`);
     }
-    if(parts.length)body=`<section class="answer-part"><span class="kicker">${parts.length>1?"מה עולה מהמקורות?":"מה עולה מהמקור?"}</span>${parts.join("")}</section>`;
+    if(parts.length){
+      const all=used.size===data.statements.length;
+      const derived=all&&data.derived?.length?'<div class="answer-finding">'+arithmetic(data.derived)+'</div>':"";
+      const notice=data.partial?'<p class="note">'+(["live","spending","execution","completion","permit","area_field","parcel_field",
+        "aggregate","measure_field","fee","ballot","funding_source","budget_label","office_conflict","handover","lot_choice","denominator","membership",
+        "branch","street_number","postal","access_route","identifiers","common_label","participation","public_form","measurement",
+        "separate_forms","registration","occupancy","budget_missing","period_scope","role_spelling",
+        "which_item","which_period","missing_date","missing_value","missing_place","missing_party","missing_outcome",
+        "missing_terms","unrelated_sources"].includes(data.reason)?esc(evidenceHelp(data)):
+        "ייתכן שהמענה חלקי. אפשר לבדוק פרטים נוספים במקורות המצורפים.")+'</p>':"";
+      const dated=saved.length?'<p class="note">התמצית מתייחסת למועד שצוין. תוכן הקישור היום עשוי להיות שונה.</p>':"";
+      body=`<section class="answer-part"><span class="kicker">${parts.length>1?"מה עולה מהמקורות?":"מה עולה מהמקור?"}</span>${parts.join("")}${derived}${notice}${dated}</section>`;
+    }
   }
+  if(body&&data.public_only)body+='<p class="note">'+esc(evidenceHelp({reason:"private"}))+'</p>';
+  else if(body&&selection&&data.reason==="period_scope")body+=editInCity(c);
   if(!body) {
     const message=state==="answered"?messages.insufficient_evidence:messages[state]||messages.unavailable;
     body=`<section class="ask-state" role="status"><p>${message}</p><div class="row answer-actions">
       ${state==="access"&&t.layer>1?button("account","החשבון שלי","outline"):""}
       ${state==="map"?button("areas",ic("pin")+"חיפוש לפי אזור","outline"):""}
-      ${["answered","loading","insufficient_evidence","map"].includes(state)?"":button("retry-ask","ניסיון נוסף","outline")}</div></section>`;
+      ${selection&&state==="insufficient_evidence"&&!data?.observed&&!["private","registration","public_form","aggregate","measure_field"].includes(data?.reason)?
+        editInCity(c):""}
+      ${data?.reason==="observation_live"&&selection?.topic?(c.maps.get(selection.topic)?.sources||[]).map(key=>c.geo.sources[key])
+        .filter(s=>s?.url&&s.as_of===data.observed).map(s=>external(s.url,s.title)).join(""):""}
+      ${["answered","loading","insufficient_evidence","map","narrow","needs_context"].includes(state)?"":button("retry-ask","ניסיון נוסף","outline")}</div></section>`;
   }
+  body+=cardQuote(t.ask,c);
   for(const row of rows.filter(r=>!used.has(r))) {
     if(row.kind==="decision") {
       const id=new URL(row.href,location.href).searchParams.get("record");
-      if(record&&id!==record)continue;
+      if(selection&&!selection.records.includes(id))continue;
       body+=tile(c.items.get("record:"+id));
-    } else if((!record||row.record===record)&&cited(row)) {
+    } else if(inScope(selection,row)&&cited(row)) {
       const excerpt=["catalog","graph_field"].includes(row.status)?"":row.body||row.matched;
       body+=`<section class="answer-part"><strong>${esc(row.title)}</strong>
         ${excerpt?`<details><summary>קטע מהמסמך</summary><blockquote dir="auto">${passage(excerpt)}</blockquote></details>`:""}<div class="row">${cited(row)}</div></section>`;
     }
   }
-  const local=c.search(query).hits.filter(({row})=>!record||row.records?.includes(record)).slice(0,3);
+  if(selection?.description&&!data?.map_reading)body='<section class="answer-part map-summary"><h2>המפה המוצגת</h2><p>'+esc(selection.description)+'</p></section>'+body;
+  if(selection?.entries!==undefined&&!data?.map_reading){
+    const {records,entries}=selection;
+    const summary=records.length===1?"החלטה אחת":records.length+" החלטות שונות";
+    const count=summary+(entries!==records.length?" מתוך "+entries+" סימונים":"");
+    const tiles=records.map(id=>tile(c.items.get("record:"+id))).join("");
+    const group='<section class="map-summary"><h2>'+count+'</h2><p class="note">לפי ההחלטות במפה המקומית. הכיסוי חלקי.</p>'+
+      '<div class="tiles">'+tiles+'</div></section>';
+    body=used.size?body+group:group+body;
+  }
+  const local=selection?.entries!==undefined?[]:c.search(query).hits.filter(({row})=>includesRow(selection,row)).slice(0,3);
   if(state!=="loading"&&local.length)body+='<h2>עוד בנושא</h2><div class="tiles">'+local.map(h=>tile(h.row)).join("")+"</div>";
   return start+body+"</article>";
 }

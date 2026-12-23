@@ -25,6 +25,8 @@ def matches(asked, label):
 
 def evidence(catalog, record, page, quote, answer=''):
     doc = record['doc']
+    if doc in getattr(getattr(catalog,'web',None),'hidden',()):
+        return []
     src = catalog.rows.get(doc,{})
     if (src.get('sha256')!=record['sha'] or src.get('media_type')!='application/pdf'
             or src.get('retrieval_status')!=record['status'] or src.get('title')!=record['title']
@@ -176,22 +178,34 @@ class ReviewedPDFs:
                       'Unreviewed PDF')
                 self.records.append(r)
 
-    def lookup(self,query,catalog):
+    def lookup(self,query,catalog,*,project=False):
         text=scoped(query,self.municipality)
-        known={r['permit']['number'] for r in self.records if 'permit' in r}
+        hidden=getattr(getattr(catalog,'web',None),'hidden',())
+        permits=[r for r in self.records if 'permit' in r and r.get('doc') and r['doc'] not in hidden]
+        known={r['permit']['number'] for r in permits}
         if not any(k=='היתר' and v in known for k,v in IDENTITY.findall(text)):
             recovered=self.construction.lookup(query,lambda q: scoped(q,self.municipality),catalog,evidence)
             if recovered is not None:
+                # A project vote can document a different stage. A list of
+                # permit forms cannot establish that vote. Never redirect an
+                # explicit conflict, live outcome or mismatched identifier.
+                if project and recovered and all(h['unit']=='pdf_result' for h in recovered):
+                    from construction import OUTCOME
+                    import evidence_selection as es
+                    from decision_synthesis import subject_terms
+                    terms = subject_terms(query,self.municipality)
+                    if (not OUTCOME.search(text) and terms - es.overlap(terms,' '.join(h['body'] for h in recovered))
+                            and all(es.identifiers(query) <= es.identifiers(h['body']) for h in recovered)):
+                        return None
                 return recovered
         if not self.records:
             return None
         ids=IDENTITY.findall(text)
         if ids and ('היתר' in text or re.search('מפתחות|מסירה|אכלוס|התחל|תחילת|עבודות|הושל|הסתיי',text)):
-            candidates=[r for r in self.records if 'permit' in r]
-            hits=[r for r in candidates if all(r['permit'][FIELDS[k]]==v for k,v in ids)]
+            hits=[r for r in permits if all(r['permit'][FIELDS[k]]==v for k,v in ids)]
             if len(hits)==1:
                 return permit(catalog,hits[0],text)
-            if any(r['permit'][FIELDS[k]]==v for k,v in ids for r in candidates):
+            if any(r['permit'][FIELDS[k]]==v for k,v in ids for r in permits):
                 return []
         explicit = bool(re.search(r'\b[בלה]?ה?תקציב\b',text))
         if explicit or re.search(r'\b(?:הוקצה|הוקצו|הוקצב|הקציבו)\b',text):
@@ -202,15 +216,21 @@ class ReviewedPDFs:
             if explicit and set(tokens) & (DECISIONS | {'דיון','נדון'}) and 'כמה' not in tokens:
                 return None
             years = re.findall(r'\b(?:19|20)\d{2}\b',text)
+            # Establish the version before filtering. A withdrawn approval
+            # cannot make an older version the latest approved budget.
             hits=[r for r in self.records if r.get('letter',{}).get('approved') is True
                   and r['letter'].get('actual') is False and str(r['letter']['year']) in years]
             if not years and explicit:
+                if project:
+                    # This is a project appropriation. Do not route it to
+                    # the latest town-wide annual budget by default.
+                    return None
                 if (any(c.isdigit() for c in text) or
                         set(tokens) & {'היה','בעבר','הקודם','קודם','אשתקד','שעברה','מקורי','המקורי',
                                        'בפועל','הצעה','הצעת','עדכון','לא','ללא','הבאה'}):
                     return []
                 hits = latest_approval(self.records,date.today())
-                if not hits:
+                if not hits or any(not r.get('doc') or r['doc'] in hidden for r in hits):
                     return []
                 current = {'האחרון','האחרונה','הנוכחי','הנוכחית','העדכני','כיום','עכשיו','השנה'}
                 if 'השנה' in tokens and hits[0]['letter']['year']!=date.today().year:
@@ -221,6 +241,8 @@ class ReviewedPDFs:
                 if meta['update']:
                     text += ' עדכון ' + str(meta['update'])
             if len(hits)==1:
+                if not hits[0].get('doc') or hits[0]['doc'] in hidden:
+                    return []
                 return financial(catalog,hits[0],text,explicit)
             if hits and explicit:
                 return []

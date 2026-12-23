@@ -617,7 +617,8 @@ export function makeMap(c,openInfo,go) {
       ${external(current.focus.map_url,"פתיחת האזור ב־GovMap")}`;
     const more=mapChoice("השוואה במפה","שלבים, שכבות ותצלומי אוויר",()=>{close();explore(infoButton);});
     body.prepend(more);
-    const close=openInfo({opener:infoButton,label:"מידע על המפה והשכבות",title:current.title,icon:"info",body});
+    const close=openInfo({opener:infoButton,label:"מידע על המפה והשכבות",title:current.title,icon:"info",body,
+      description:[...body.querySelectorAll("p")].map(p=>p.textContent).join(" ")});
   };
   document.addEventListener("pointerdown",e=>{if(!drawer.contains(e.target))drawer.open=false;});
   // An open drawer needs room on short screens. Bring the live map into
@@ -637,7 +638,9 @@ export function makeMap(c,openInfo,go) {
     body.className="place-notes";
     const title=refs.length>1?refs.length+" מקומות סמוכים":reference?.name||"השכבות בנקודה שבחרתם";
     const label=refs.length===1&&(reference.match_he||reference.context)||"במפה של "+c.name;
-    if(!openInfo({opener,title,label,icon:"pin",body,onClose:()=>request.abort()}))return;
+    const marker=refs.length===1&&reference.note?{name:title,note:reference.note,
+      labels:(reference.links||[]).map(l=>l.label).filter(Boolean)}:undefined;
+    if(!openInfo({opener,title,label,icon:"pin",body,marker,onClose:()=>request.abort()}))return;
     const lot=point&&!local&&reference?.parcelOutline;
     for(const item of refs) {
       const card=document.createElement("section");

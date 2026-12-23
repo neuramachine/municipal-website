@@ -183,7 +183,7 @@ async function check(engine,width,height){
   });
   await p.route("**/context-api/ask",route=>{
     const body=route.request().postDataJSON();asks.push(body);
-    return body.scope==="decision"?route.fulfill({json:{status:"insufficient_evidence",results:[]}}):
+    return body.scope==="decision"||body.scope==="context"?route.fulfill({json:{status:"insufficient_evidence",results:[]}}):
       route.fulfill({status:403,json:{access:"sign_in"}});
   });
   // Keep clipboard and native sends inside the test page.
@@ -370,6 +370,7 @@ async function check(engine,width,height){
     await searchSuggestions("#modal-top");
     await get("#modal-top textarea").fill("דרכי נעם");
     assert.equal(await get("#modal-top [data-range]").count(),0);
+    assert.match(await get("#modal-top .search").getAttribute("data-decision"),/עמוד 14/);
     const total=await get('#panel .counter[aria-busy="false"]').textContent();
     await get("#modal-top textarea").press("Escape");await close();
     assert.ok(accounts.length>0&&accounts.every(url=>new URL(url).pathname==="/_account/session"));
@@ -609,9 +610,19 @@ async function check(engine,width,height){
     assert.ok(await get("#top .suggestions").isHidden());
     await field.fill("שאלת בדיקה בלי תשובה מתוך ההחלטה");await field.press("Enter");
     await get(".ask-state").filter({hasText:"לא נמצא"}).waitFor();
-    assert.equal(asks.at(-1).record,school);
+    const scoped=asks.at(-1);
+    assert.equal(scoped.scope,"context");
+    assert.deepEqual(scoped.context.records,[school]);
+    assert.ok(scoped.context.pages.some(([,page])=>page===14));
+    assert.ok(scoped.context.pages.length>=2);
     await click('[data-do="previous"]');await depth(1);
-    await goto("");await screen(1);
+    await field.fill("שאלת בדיקה על ההחלטה");await click("#top .search-field .solid");
+    await get(".ask-state").filter({hasText:"לא נמצא"}).waitFor();
+    assert.equal(asks.at(-1).scope,"decision");
+    assert.equal(asks.at(-1).record,school);
+    await click("[data-edit-search]");
+    assert.equal(await field.inputValue(),"שאלת בדיקה על ההחלטה");
+    assert.equal(await get(".search [data-range]").count(),0);
     await field.fill("שאלת בדיקה למכסת אורח");await field.press("Enter");
     await get(".ask-state").filter({hasText:"מכסת"}).waitFor();await screen(1);
     assert.equal(await get("[data-do=account]").count(),0);
@@ -1226,6 +1237,78 @@ async function check(engine,width,height){
     await goto("?insight=finance&layer=2");await screen(2);
     assert.ok(await get(".chapter table").first().evaluate(table=>
       [...table.querySelectorAll("tbody bdi")].every(value=>value.getClientRects().length===1)));
+    step="context after switching tabs, stages and source pages";
+    await goto("?record="+school+"&layer=2");
+    await click('.moment[data-index="1"]');
+    await click("#top .add-tab");
+    await click('#top .tab:not(.selected) [data-do=pick]');
+    await field.fill("מה הוחלט?");await field.press("Enter");
+    await get(".ask-state").filter({hasText:"לא נמצא"}).waitFor();
+    const stageQuery=asks.at(-1);
+    assert.equal(stageQuery.context.focus,"intake-kz-noam-wing-jul");
+    assert.ok(stageQuery.context.records.includes(school));
+    await goto("?record="+school);await click(".quick-source");await pdf("#panel",14);
+    await click('#panel [data-do=next]');await pdf("#panel",15);
+    const beforeSourceSearch=asks.length;
+    await get("#modal-top textarea").fill("מה מופיע בעמוד הזה?");
+    await click("#modal-top .search-field .solid");
+    await get(".ask-state").filter({hasText:"לא נמצא"}).waitFor();
+    assert.equal(asks.length,beforeSourceSearch+1);
+    assert.equal(asks.at(-1).context.page,15);
+    assert.deepEqual(asks.at(-1).context.records,[]);
+    assert.ok(asks.at(-1).context.doc.startsWith("doc-"));
+    step="answer and citation history";
+    await goto("");
+    const [docId,docPage]=scoped.context.pages.find(([,page])=>page===14);
+    const privateQuery="שאלת בדיקה לפתיחת מקור",privateAnswer="תשובה מקומית לבדיקה";
+    await p.route("**/context-api/ask",route=>route.fulfill({json:{
+      status:"answered",statements:[{text:privateAnswer,reference:1}],
+      results:[{ident:docId,page:docPage,title:"מקור לבדיקה",href:"/context-api/corpus-source/"+docId}]
+    }}),{times:1});
+    const sentBeforeCitation=asks.length;
+    await field.fill(privateQuery);await field.press("Enter");
+    await click(".answer-finding [data-doc]");await pdf("#panel",docPage);
+    const savedView=await p.evaluate(()=>JSON.stringify([location.href,history.state,sessionStorage]));
+    for(const part of [privateQuery,privateAnswer,docId])assert.ok(!savedView.includes(part));
+    await close();
+    const answer=get(".answer-finding").filter({hasText:privateAnswer});
+    await answer.waitFor();
+    await p.goForward();await pdf("#panel",docPage);
+    await p.goBack();await get("#panel").waitFor({state:"hidden"});
+    await answer.waitFor();
+    assert.equal(await get("#heading").textContent(),privateQuery);
+    assert.equal(asks.length,sentBeforeCitation);
+    step="answer before the dated source directory";
+    // Both model outputs need the same edition-specific source check.
+    // Keep the real directory pending until the response has arrived.
+    for(const model of ["8B","27B"]){
+      let release,arrived;
+      const unblock=new Promise(resolve=>release=resolve);
+      const waiting=new Promise(resolve=>arrived=resolve);
+      await p.route("**/context-api/resident-geography?*",async route=>{
+        const response=await route.fetch();
+        const directory=await response.json();
+        arrived(Object.entries(directory.sources).find(([,s])=>s.as_of&&s.url));
+        await unblock;
+        await route.fulfill({response});
+      },{times:1});
+      try{
+        await goto("");
+        const [source,item]=await waiting;
+        const text="שורת בדיקה מתוך תמצית מתוארכת";
+        await p.route("**/context-api/ask",route=>route.fulfill({json:{
+          model,status:"answered",extracts:[{source,text,as_of:item.as_of}],statements:[],results:[]
+        }}),{times:1});
+        const sent=p.waitForResponse("**/context-api/ask");
+        await field.fill("מה נכתב בתמצית שנשמרה?");
+        await field.press("Enter");
+        await (await sent).finished();
+        await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+        assert.match(await get("#story .ask-state").innerText(),/מחפשים/);
+        release();
+        await get(".answer-finding").filter({hasText:text}).waitFor();
+      }finally{release();}
+    }
     step="tab limit";
     await goto("");
     for(let i=1;i<10;i++)await click("#top .add-tab");
@@ -1239,7 +1322,7 @@ async function check(engine,width,height){
     const draft="שאלת בדיקה כשכל הלשוניות פתוחות";
     const sent=asks.length;
     await field.fill(draft);await field.press("Enter");
-    await get(".ask-state").waitFor();
+    await get(".ask-state").filter({hasText:"מכסת"}).waitFor();
     assert.equal(asks.length,sent+1);
     assert.equal(await get("#top .tab").count(),10);
     await click('[data-do="previous"]');await get("#reader-home").waitFor();

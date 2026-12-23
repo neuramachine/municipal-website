@@ -52,6 +52,7 @@ def actions(title, block, targets):
 
 class ReaderSources:
     def __init__(self, resident, citations):
+        self.resident = resident
         self.formats = {}
         self.pages = {}
         self.targets = checked_targets(json.loads(Path(__file__).with_name('action-destinations.json').read_bytes()))

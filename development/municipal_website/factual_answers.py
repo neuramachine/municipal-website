@@ -932,7 +932,16 @@ def answer(chat, request, keep, hits, catalog):
                 raise ValueError('Unexpected decision source')
             focus = hit['focus']
             when = '.'.join(reversed(focus['date'].split('-')))
-            text = f"{when} · {focus['subject']}\n{focus['text']}"
+            selector = focus.get('selector')
+            if (selector and re.search('[a-zA-Z]', selector) and re.search('[א-ת]', focus['subject'])
+                    and es.identifiers(selector) <= es.identifiers(focus['subject']+' '+focus['text'])):
+                selector = None
+            heading = ' · '.join(filter(None, (when, focus['subject'], selector, focus.get('place'))))
+            text = f"{heading}\n{focus['text']}"
+            if focus.get('parent_page'):
+                text = f"ההחלטה בעמוד {focus['parent_page']} באותו מסמך\n{text}"
+            if focus.get('description'):
+                text += '\nמתוך העמוד המצוטט · ״'+'…״\n״'.join(focus['description'].splitlines())+'…״'
             if focus.get('limit'):
                 text += '\n'+focus['limit']
             out.append(dict(reference=ref, quote=p['text'], text=text))
@@ -983,7 +992,8 @@ def answer(chat, request, keep, hits, catalog):
                 raise ValueError('Changed paired PDF evidence')
             statements.append(dict(reference=ref,text=text,quote=h['body']))
         return dict(statements[0],additional=statements[1:],address_lookup=False)
-    if len(hits)==len(passages)==1 and hits[0]['unit'] in ('official_contact','official_tender','official_service','official_pdf','official_partial'):
+    if len(hits)==len(passages)==1 and hits[0]['unit'] in (
+            'official_contact','official_tender','official_service','official_pdf','official_partial','reviewed_field'):
         quote=passages[0]['text']
         if not quote or quote!=hits[0]['body'] or not hits[0].get('focus'):
             raise ValueError('Changed official record evidence')

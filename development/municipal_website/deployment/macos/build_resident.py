@@ -511,7 +511,10 @@ def stage_code(checkout, site, commit, *, reader=False):
                 selected.append(name)
             continue
         if not (path.suffix == '.py' and path.parts[0] in ('development','municipal_data')
-                or path in LOOKUPS or path == WEB / 'data/reader-relationships.json' or path.is_relative_to(MACOS)
+                or path in LOOKUPS or path in (WEB / 'data/reader-relationships.json', WEB / 'data/reader-facts.json',
+                    WEB / 'data/reader-pages.json', WEB / 'data/reader-observations.json',
+                    WEB / 'data/reader-public-images.json', WEB / 'data/reader-panels.json')
+                or path.is_relative_to(MACOS)
                 or path == WEB / 'site/local-osm.json'
                 or path.is_relative_to(WEB / 'site') and path.suffix in {'.js','.css','.html','.woff2'}
                 or name in (str(WEB / 'requirements.txt'), str(EVENT_MAP))

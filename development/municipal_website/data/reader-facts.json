@@ -1,0 +1,382 @@
+{
+  "city": "municipality-katzrin",
+  "records": [
+    {
+      "doc": "doc-56272f522e9234092202",
+      "sha": "56272f522e92340922021722100aaee9820e22109794111bd2a6b4f4113ba7fb",
+      "pages": [
+        1
+      ],
+      "status": "metadata_only",
+      "mime": "application/pdf",
+      "review": "confirmed",
+      "kind": "permit",
+      "number": "5876",
+      "street": "בניאס",
+      "neighborhood": "רובע נחלים",
+      "block": "201054",
+      "parcel": "235",
+      "lot": "401",
+      "scope": "בנית בי״ס יסודי 24 כיתות, כולל פיתוח שטח",
+      "condition": "היתר הבנייה מהווה אישור תכנוני לבניה ואינו מהווה אישור לתחילת עבודות הבניה",
+      "areas_sqm": {
+        "main": "3518.02",
+        "service": "557.21",
+        "total": "4075.23"
+      },
+      "committee_date": "30/10/2024"
+    },
+    {
+      "doc": "doc-952809dbf13394fde77f",
+      "sha": "952809dbf13394fde77fb83e34eece98f580e102d3832e0461c3143eb8bc9da0",
+      "pages": [
+        1
+      ],
+      "status": "metadata_only",
+      "mime": "application/pdf",
+      "review": "confirmed",
+      "kind": "permit",
+      "number": "5828",
+      "street": "המשושים",
+      "neighborhood": "רובע נחלים",
+      "block": "201054",
+      "parcel": "235",
+      "lot": "401",
+      "scope": "בקשה לחפירה ביסוס ורצפה ראשונה למבנה של בית הספר",
+      "condition": "היתר הבנייה מהווה אישור תכנוני לבניה ואינו מהווה אישור לתחילת עבודות הבניה",
+      "areas_sqm": null,
+      "committee_date": "10/06/2025"
+    },
+    {
+      "doc": "doc-0f222715b1b2807ff857",
+      "sha": "0f222715b1b2807ff8577b2eb405b1f0a77adc89e80ed09ba5bdfd7355c9aae2",
+      "pages": [
+        2,
+        9
+      ],
+      "status": "metadata_only",
+      "mime": "application/pdf",
+      "review": "confirmed",
+      "kind": "naming",
+      "subject": "רובע 11",
+      "name": "רובע היובל",
+      "vote": "פה אחד",
+      "principle": "הרחובות יקראו בשם יישובי הגולן על פי סדר הקמתם",
+      "street_count": 28,
+      "rationale": "בוועדת השמות הוזכרו חגיגות ה־50 לחידוש ההתיישבות בגולן בהקשר של שמות הרחובות. לא נכתב במפורש שזו הסיבה לשם הרובע.",
+      "street_list": false
+    },
+    {
+      "doc": "doc-150ba5706817b4f38fd1",
+      "sha": "150ba5706817b4f38fd118d036fe6655a11ad59ff9500e455d1216f9eefd037d",
+      "pages": [
+        16
+      ],
+      "status": "metadata_only",
+      "mime": "application/pdf",
+      "review": "confirmed",
+      "kind": "floors",
+      "plan": "220-1200518",
+      "basis": "טבלה 5 · טבלת זכויות והוראות בניה · מצב מוצע · חלק א׳",
+      "rows": [
+        [
+          411,
+          3,
+          null
+        ],
+        [
+          399,
+          8,
+          2
+        ],
+        [
+          400,
+          8,
+          2
+        ],
+        [
+          401,
+          4,
+          1
+        ],
+        [
+          402,
+          8,
+          1
+        ],
+        [
+          403,
+          4,
+          null
+        ],
+        [
+          404,
+          8,
+          1
+        ],
+        [
+          406,
+          4,
+          1
+        ],
+        [
+          408,
+          8,
+          1
+        ],
+        [
+          409,
+          8,
+          1
+        ]
+      ]
+    },
+    {
+      "doc": "doc-66e1131cfd0efd7439d3",
+      "sha": "66e1131cfd0efd7439d3d131d8c6e102cc96e18937923ad58ad11e5fb94c19af",
+      "pages": [
+        1
+      ],
+      "status": "metadata_only",
+      "mime": "text/plain",
+      "review": "confirmed",
+      "kind": "recipients",
+      "first_line": 298,
+      "locality": "קצרין",
+      "section": "מקבלי גימלאות",
+      "columns": [
+        "מספר מקבלי גמלאות",
+        "* אחוז מקבלים מתושבים",
+        "נכון ל:",
+        "קצרין",
+        "ארצי",
+        "קצרין",
+        "ארצי"
+      ],
+      "rows": [
+        [
+          "אבטלה",
+          "88",
+          "80,162",
+          "1%",
+          "0.8%",
+          "01/11/2026"
+        ],
+        [
+          "אזרח ותיק",
+          "1,376",
+          "1,172,198",
+          "15.8%",
+          "11.7%",
+          "01/11/2026"
+        ],
+        [
+          "אזרח ותיק ושאירים",
+          "1,438",
+          "1,258,649",
+          "16.5%",
+          "12.6%",
+          "01/11/2026"
+        ],
+        [
+          "אזרח ותיק ושאירים עם השלמת הכנסה",
+          "375",
+          "199,410",
+          "4.3%",
+          "2%",
+          "01/11/2026"
+        ],
+        [
+          "דמי לידה",
+          "***",
+          "14,787",
+          "0.1%",
+          "0.1%",
+          "01/11/2026"
+        ],
+        [
+          "דמי פגיעה",
+          "***",
+          "6,325",
+          "0.1%",
+          "0.1%",
+          "01/11/2026"
+        ],
+        [
+          "הבטחת הכנסה (משפחות)",
+          "35",
+          "44,352",
+          "0.4%",
+          "0.4%",
+          "01/10/2026"
+        ],
+        [
+          "ילד נכה",
+          "203",
+          "203,705",
+          "2.3%",
+          "2%",
+          "01/11/2026"
+        ],
+        [
+          "ילדים המקבלים קצבת ילדים",
+          "2,521",
+          "3,191,559",
+          "29%",
+          "31.9%",
+          "01/11/2026"
+        ],
+        [
+          "מזונות",
+          "11",
+          "10,124",
+          "0.1%",
+          "0.1%",
+          "01/11/2026"
+        ],
+        [
+          "משפחות עם 4 ילדים ויותר מקבלי קצבת ילדים",
+          "212",
+          "234,073",
+          "2.4%",
+          "2.3%",
+          "01/11/2026"
+        ],
+        [
+          "ניידות",
+          "45",
+          "54,306",
+          "0.5%",
+          "0.5%",
+          "01/11/2026"
+        ],
+        [
+          "נכות כללית",
+          "517",
+          "384,597",
+          "5.9%",
+          "3.8%",
+          "01/11/2026"
+        ],
+        [
+          "נפגעי עבודה המקבלים קצבת נכים ותלויים",
+          "60",
+          "89,687",
+          "0.7%",
+          "0.9%",
+          "01/11/2026"
+        ],
+        [
+          "סה\"כ משפחות עם ילדים מקבלי קצבת ילדים",
+          "1,044",
+          "1,301,357",
+          "12%",
+          "13%",
+          "01/11/2026"
+        ],
+        [
+          "סיעוד",
+          "406",
+          "409,559",
+          "4.7%",
+          "4.1%",
+          "01/11/2026"
+        ],
+        [
+          "שאירים",
+          "62",
+          "86,451",
+          "0.7%",
+          "0.9%",
+          "01/11/2026"
+        ],
+        [
+          "שירותים מיוחדים לנכים",
+          "97",
+          "96,632",
+          "1.1%",
+          "1%",
+          "01/11/2026"
+        ]
+      ]
+    }
+  ],
+  "digest": "cdcb3e9ecd7852faf24cf782b291236f6816a7313802af6de6b5303efe5245a7",
+  "renderings": {
+    "7a90f1cd813da8e8e916e7075082baf151b1e3b85107d3a7a506c7f1bf29c56d": "59f3a2ce6bae51dfa093f38844ddb966fba96746636454a852d6be7c010088f3",
+    "d0cd96a50669a8ed2c5aa95531bb09c24039161c28947649d49062346343263b": "7ad8902cf4743e5ffcdc0b67212bad36fc669646426d34a71ce40d5c3f3fccae",
+    "c706a23bf2a8ff7cc27322609028e00008fb8e0e92905303a14e43c7d92d264b": "e2703935f3e0a40c87aa5616e49571cccfc4947425cd525508b205241262e86a",
+    "a751b3b756abf0a0e93f973f5092ec49c4c1bee06bbdc41e40db4e7c9d3e38ef": "3c21f8a2970de81e0c5208f8b2613a99b5aaea01f35a0023149edaf24702b01d",
+    "abfc9b158309723c0cbc9266f9854ee68caffbfe87e45d647033351b260668a1": "8f03883304804d8c4dc56e320bee91b668862c2822e611c60a5f55f79723ef77",
+    "b4f0d15266ecd84a16861e8f90045349bd4df5d2ee8a0ca4dc7e89e737972daf": "d5c8a91017a5a21b3715810a656c129606db77adfd3c8a789a29f0301b1a608e",
+    "8ec37e3acce192726934f0d5bc2117abb51ebd16e390169905395ef7e4ed8b55": "e16368ff73a3d8929e8d6863d8cc92375a0a7ab278ad63a20142d1d67f26fe95",
+    "204d8fcbf55dd0305ba91dd9fddfcbe082c705a379c8ba4acd8c2214074ede7a": "54c59b8e4976502c4f906c5e2a1dc618a0e12d6c6ced0cc681a385904907a592",
+    "337b319a83a58cf84af7c3c9a68dbbc2c7e4b903abdd2de25f397cee32a389a4": "094683fc8a9d0fa2be788f4826bdd1fcb63415bc4970600cb0946dc6f5d0e1d4",
+    "3da7e18ab49fe7ec096c82ce1b6949d2dcca1795c533d2c5137227eaf3ea72eb": "a6c933bb8fb543a5c577687bd227fbd2ab1ccbc0d5ca60c61008202cc24d7be9",
+    "745591f6e1938e7de36836186453d76f7a31bf9c08edc935a291b84712656aae": "480765a5565c6989235f593edeb0b0d86d739982abde6f65fdd9f5d92148d266",
+    "139b8bf8965514658bf5d91d405bf8702221a5a0287cbe01036adbf5b5fa4bef": "ebd72fa29a37801edc9fb25a192e988bb6e0eb37d8d18da43a3767eff145b0f8",
+    "363212bda64e2e88b85ea6e5c3638519f5456dd9c52c60b3b108595c9204f292": "d4211ff504519470276410aec36bc5040e01969597caeb3733676ddc2139069b",
+    "66a62493ea1ad87d381264f41fea605723c6d4851254059dd7ec10d202007b2c": "2e0a281dfba2e2ab23282e1ee788e87032e05bafca897933664f481e1c7223bc",
+    "1837a5a8c3709c8b4e2113158ec80d8a3a4a247cc888354b0057eb818d2b3255": "969fd0f91f4b3da7d6592703a5cfad99ef042076a4c82d8fc543d10ed7ca146a",
+    "591301987c1f1e23c77741e86290f70cc420a32e212da455c72e15b2c824f937": "1d049bbe3d660eb2e4b2fec2e728e6e29d6e65e859724b4211e5a0684938282e",
+    "c24284cc0a3947b6cedc41fc56212581421910978b2df8e7d6e686c287ddcf2c": "d9d1734c6dbea337a60f8e6bf62b55e0f3787779c2669c6c15d8858ef049e67d",
+    "5d87b804a115d0e22abbe72ecd12baa40eca09e5d81d42fb04c9ea7315ce896b": "8029ca9b6750b2662def87a150dc060799e8a9a8824b203ef9c6eaa6e59e1f7e",
+    "ef545dd960b8d28121de75984cd42ff4a8e69e26e856dbd7ed96c495ab1fde30": "1baf52c0c4c572775bb5dabaa12dbcbc1369c07a862afdd92a96af3dc683abfa",
+    "5ac2d3c3febdf608f2f14bdfd87e6e564e8f936643a06dfd7a8424cbad3cd25a": "ecc81bc0258b405f1dc071d66fc25b099d738321dd3ad8ccaab71b3fd6cb4364",
+    "098b037b992812202adfb5eb9d9b36c836cfeb84b0cf17c916760703d4a18fa7": "f706c8a80bc828c8120798f162305a4eaea6dc1f4e57e90385f117dc3103975d",
+    "8cd585938a3b69b1ba10c44a27e28ff5ce161b2c641e31fdb8594fdaed94d60b": "d5beea6a2e5f86e34168db10c1945f1c97b25fc031c5b92595e258d575a2526a",
+    "8a9319316bbad4ddd89b5a99b4bddb6a228b2c71fc96010955676af7fa469a8a": "6f53a18d3f35292dc735ed5b341d74256147e78667743ac36344fcca95333e4b",
+    "f3b32ee6c43e65fe28921225975da03de8f78115fa203a10f035eea8be506c2b": "9583bfdf13a98b27737ca2bb01f0796d47b51f358d155d5fc73a26085c642180",
+    "bb58b4de2d31c272d4cf266b40a3136a84fb315420129fcbbf9ce2f24402e2d6": "3e8df73284195a77cb524476a398fbe2d836801e7f8b932d818a96644730a926",
+    "6b9ac811da6a04e1933af5914876a691dd846b0c83287f5b546c92e226129230": "24b363b85c35f5ee67d1049fe3a9220bee374fda68133162771fb82521087533",
+    "740e1b3a7086e380f79482deb73e1db40cdb109fb9741d331de589e1cb111fc2": "06849a56ee073d1f107fbc75f166a71a7812dc74bfde7c430414d17501405133",
+    "42aad0ade2cfcda6166195cb87504a0f21d1c6877a9834e32d22d2ba0438a5d0": "869c18847afd50211f50502385c36c3f00e606811f19a68c921bc72eadeb1a38"
+  },
+  "renderings_digest": "c3abba8f6c48512793f9a563318e31ef3850627dcd7041e60fd174ae06569d76",
+  "asking_rents": {
+    "topic": "renter-area-01",
+    "extract_sha": "7f6a5b86196c5a08de961afffcc04d9f5a879b7031987469c607b8c2e164de05",
+    "review_sha": "8a8c5cd4762162070bff885e07d2ad1fe61dc430f41d55b5e94c82110288e380",
+    "samples": [
+      {
+        "source": "renters:rent-board",
+        "publisher": "יד2",
+        "source_sha": "d9a14bff4017c7f57115e5d5398860d40f49f88025d2abc942b674c3cb3b52ca",
+        "date": "2026-12-06",
+        "url": "https://www.yad2.co.il/realestate/rent/north-and-valleys?area=83&city=4100&sort=price-asc",
+        "count": 19,
+        "amounts": [
+          1700,
+          2500,
+          2800,
+          2800,
+          3000,
+          3500,
+          3500,
+          3500,
+          3500,
+          3600,
+          4300,
+          4500,
+          5000,
+          5000,
+          6400,
+          7200,
+          7500,
+          9000,
+          12000
+        ]
+      },
+      {
+        "source": "renters:rent-aggregate",
+        "publisher": "Realta",
+        "source_sha": "c1c7b626beac4a7cef06b6bb95d75247292eff99b6455258aa57a8a5b54f3dcf",
+        "date": "2026-12-06",
+        "url": "https://realta.co.il/he/katsrin/",
+        "count": 21,
+        "reported_median": 4500
+      }
+    ]
+  },
+  "asking_rents_digest": "4f972fbaa8be5773accf66486d7815a1f1d4cf5a522d78224310599ccfea9401"
+}

@@ -104,6 +104,7 @@ class Context:
         self.projects = {}
         self.by_doc = defaultdict(list)
         self.decisions = {}
+        self.period_decisions = {}
         ids = {key:i for i,(_,key,_) in enumerate(entities)}
         for i,(kind,key,meta) in enumerate(entities):
             if kind=='issue':
@@ -131,8 +132,7 @@ class Context:
             if (i is None or entities[i][0]!='decision' or not m.get('is_protocol_decision')
                     or m.get('review_status')!=REVIEW or m.get('uncertainty_ids')
                     or len(m['claim_ids'])!=1 or len(m['evidence_ids'])!=1
-                    or len(index.links[i])!=1 or not m.get('decision_type')
-                    or not re.fullmatch(r'\d{4}-\d\d-\d\d',m.get('date') or '')):
+                    or len(index.links[i])!=1 or not m.get('decision_type')):
                 continue
             claim = claims.get(m['claim_ids'][0],{})
             source = evidence.get(m['evidence_ids'][0],{})
@@ -150,12 +150,25 @@ class Context:
                     or row['retrieval_status'].startswith(('sealed','excluded'))
                     or row['sha256']!=source['document_sha256']):
                 continue
+            if not re.fullmatch(r'\d{4}-\d\d-\d\d',m.get('date') or ''):
+                # These are eligible only in their own selected record.
+                # Never manufacture a day for historical or recency ranking.
+                if ((m.get('date_role')=='meeting_period'
+                        and re.fullmatch(r'\d{4}(?:-(?:0[1-9]|1[0-2]))?',m.get('date') or ''))
+                        or (m.get('date_role')=='undated_signature' and m.get('date')=='')):
+                    self.period_decisions[i] = m,doc,pages,source['hebrew_text']
+                continue
             self.decisions[i] = m,doc,pages,source['hebrew_text']
             self.by_doc[doc].append(i)
 
         from decision_claims import DecisionClaims
+        timeline = json.loads((root/'timeline.json').read_bytes())
+        from reader_facts import ReaderFacts
+        from published_reading import published
+        self.readings = published(root, index.city)
+        self.facts = ReaderFacts(index, root, timeline)
         self.claims = DecisionClaims(index, self, evidence, views,
-                                     data['item_source_passages'].get('presentation_corrections', {}))
+                                     data['item_source_passages'].get('presentation_corrections', {}), timeline)
 
     def expand(self, scores):
         """Bounded traversal from questions/topics to projects, events and decisions."""

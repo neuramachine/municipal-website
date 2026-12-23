@@ -207,6 +207,9 @@ class Edition:
         if index_path := os.environ.get('MUNICIPAL_RESEARCH_INDEX'):
             from research_index import ResearchIndex
             self.catalog.research = ResearchIndex(Path(index_path), DATA, CITY, self.catalog)
+            facts = getattr(self.catalog.research.context, 'facts', None)
+            if observation := getattr(facts, 'observation', None):
+                self.geography['observation_topics'] = [observation['topic']]
         self.reviewed = None
         if catalogue := os.getenv('MUNICIPAL_REVIEWED_QUESTIONS'):
             from reviewed_questions import ReviewedQuestions
@@ -478,6 +481,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(400)
             if self.path.endswith('/ask'):
                 record = row.get('record','')
+                if 'context' in row or row.get('scope') == 'context':
+                    from gateway import valid_context
+                    if (record or row.get('scope') != 'context' or not valid_context(
+                            row.get('context'), self.server.edition.records, self.server.edition.publications)):
+                        return self.send_error(400)
+                    return self.value(local_answers.ask(query, CITY, '', scope='context', selection=row['context']))
                 if 'scope' in row:
                     return self.value(local_answers.ask(query, CITY, record, scope=row['scope']))
                 return self.value(local_answers.ask(query,CITY,record if record in self.server.edition.records else ''))

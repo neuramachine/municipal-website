@@ -130,7 +130,10 @@ class Construction:
             return None
         if not requests and not re.search('היתר|בניי?ה|בינוי|עבודות|יחידות דיור|דירות|תחילת|אכלוס|מפתחות|מסירה',text):
             return None
-        if not any(exact(r,k,v) for k,v in ids for r in self.rows):
+        # A signed registry can outlive an edition. Do not let a withdrawn
+        # form intercept an unrelated search or supply a companion page.
+        hidden=getattr(getattr(catalog,'web',None),'hidden',())
+        if not any(r['doc'] not in hidden and exact(r,k,v) for k,v in ids for r in self.rows):
             return None
         clean=IDENTITY.sub(' ',text)
         if any(c.isdigit() for c in clean):
@@ -140,6 +143,7 @@ class Construction:
         starting=bool(START.search(text))
         groups=[]
         for rows in self.groups.values():
+            rows=[r for r in rows if r['doc'] not in hidden]
             # One document must account for every explicit identifier.
             matched=[r for r in rows if all(exact(r,k,v) for k,v in ids)]
             if matched:

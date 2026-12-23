@@ -25,15 +25,22 @@ def visible_page(page):
     Inspect paint geometry only. Never extract text to diagnose a mask.
     """
     import pymupdf
-    if any(a.type[0] == pymupdf.PDF_ANNOT_REDACT for a in page.annots()):
+    # The annotation index includes the subtype. Loading thousands of
+    # individual annotations to obtain the same type can stall a search.
+    if any(a[1] == pymupdf.PDF_ANNOT_REDACT for a in page.annot_xrefs()):
         return False
     operations = page.get_bboxlog()
     if any(kind == 'ignore-text' for kind, _ in operations):
         return False
     highlights = []
-    for shape in page.get_drawings():
-        color, box = shape['fill'], shape['rect']
-        if not color or box.width < 5 or box.height < 4:
+    # Inspect the same paint operations without creating geometry for
+    # every path segment on maps and technical drawings.
+    for shape in page.get_cdrawings():
+        color = shape.get('fill')
+        if not color:
+            continue
+        box = pymupdf.Rect(shape['rect'])
+        if box.width < 5 or box.height < 4:
             continue
         if max(color) < .25 and box.width >= box.height * 1.5:
             return False
@@ -43,6 +50,11 @@ def visible_page(page):
                 if seq>=shape['seqno']:
                     break
                 if kind == 'fill-text':
+                    # Disjoint bounds have zero overlap. Preserve exact
+                    # area and opacity checks for every possible cover.
+                    if (bounds[2] <= box.x0 or bounds[0] >= box.x1 or
+                            bounds[3] <= box.y0 or bounds[1] >= box.y1):
+                        continue
                     text = pymupdf.Rect(bounds)
                     overlap = (box & text).get_area()
                     if overlap <= .55 * min(box.get_area(),text.get_area()):
@@ -122,8 +134,14 @@ class ResidentCatalog:
                 value and not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value)
                 for value in (start,end)):
             raise ValueError('Invalid resident catalog filter')
+        counts,additional={},{}
+        research=getattr(self,'research',None)
+        if getattr(research,'settings',{}).get('signature'):
+            from archive_pages import catalog_matches
+            counts,additional=catalog_matches(research,query)
         with closing(sqlite3.connect(self.database.as_uri() + '?mode=ro', uri=True)) as db:
             db.row_factory = sqlite3.Row
+            db.create_function('archive_hit',1,lambda d:int(d in additional))
             db.create_function('eligible',2,lambda doc,p: int(self.eligible(doc,[p])))
             db.create_function('published',1,lambda doc: int(not self.web or doc not in self.web.hidden))
             filters, args = ["published(d.id)","d.retrieval_status NOT LIKE 'sealed%'", "d.retrieval_status NOT LIKE 'excluded%'"], []
@@ -132,30 +150,50 @@ class ResidentCatalog:
                     filters.append(f"json_extract(d.metadata_json,'$.catalog_date'){op}?")
                     args.append(date)
             if query:
-                filters.append("""(instr(lower(json_extract(d.metadata_json,'$.catalog_title')),lower(?))>0
+                # SQLite can use the covering page index to evaluate eligible()
+                # before it fetches the text. CASE guarantees we reopen only
+                # matching originals, while still validating every returned hit.
+                title_match = "instr(lower(json_extract(d.metadata_json,'$.catalog_title')),lower(?))>0"
+                filters.append(f"""(archive_hit(d.id) OR {title_match}
                         OR EXISTS (SELECT 1 FROM pages p WHERE p.document_id=d.id
-                                   AND instr(lower(p.raw_text),lower(?))>0 AND eligible(d.id,p.page)))""")
+                                   AND CASE WHEN instr(lower(p.raw_text),lower(?))>0
+                                            THEN eligible(d.id,p.page) ELSE 0 END))""")
                 args += [query,query]
             sql = 'WHERE ' + ' AND '.join(filters) if filters else ''
             total = db.execute(f'SELECT count(*) FROM documents d {sql}',args).fetchone()[0]
+            order = "json_extract(d.metadata_json,'$.catalog_date') DESC,d.id"
+            if query:
+                # Interleave formats so repeated mentions cannot bury a rarer
+                # source type. Within each format, prefer the named publication
+                # over newer files which only mention it in their body.
+                priority = f"({title_match}) DESC, {order}"
+                order = f"ROW_NUMBER() OVER (PARTITION BY d.media_type ORDER BY {priority}), {priority}"
+                args += [query,query]
             rows = db.execute(f"""SELECT id,
                 (SELECT count(*) FROM pages p WHERE p.document_id=d.id) AS pages,
                 (SELECT count(*) FROM pages p WHERE p.document_id=d.id AND raw_text<>'') AS text_pages
-                FROM documents d {sql} ORDER BY json_extract(d.metadata_json,'$.catalog_date') DESC,id
+                FROM documents d {sql} ORDER BY {order}
                 LIMIT 20 OFFSET ?""",[*args,20*(page-1)]).fetchall()
             results = []
             for row in rows:
                 item = self.rows[row['id']]
                 result = {**dict(row), 'title':item['title'],
                            'format':SOURCE_EXTENSIONS[item['media_type']].upper()}
+                if row['id'] in counts:
+                    result['pages'],readable=counts[row['id']]
+                    if readable is not None:
+                        result['text_pages']=readable
                 if query:
                     hit = db.execute("""SELECT page,raw_text FROM pages WHERE document_id=?
-                                        AND instr(lower(raw_text),lower(?))>0 AND eligible(document_id,page) ORDER BY page LIMIT 1""",
+                                        AND CASE WHEN instr(lower(raw_text),lower(?))>0
+                                                 THEN eligible(document_id,page) ELSE 0 END ORDER BY page LIMIT 1""",
                                      (row['id'],query)).fetchone()
                     if hit:
                         result['match_page'] = hit['page']
                         offset = max(0, hit['raw_text'].lower().find(query.lower()) - 60)
                         result['snippet'] = ' '.join(hit['raw_text'][offset:offset+260].split())
+                    elif row['id'] in additional:
+                        result['match_page']=additional[row['id']]
                 results.append(result)
         return {'total':total,'pages':max(1,(total+19)//20),'page':page,'results':results}
 

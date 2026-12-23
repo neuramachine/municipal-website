@@ -512,7 +512,11 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     body.className="place-notes";
     body.innerHTML=groupItems(item);
     const close=openInfo({opener:frame,icon:"pin",label:"בסביבה שלי · "+item.entryLabel,
-      title:item.sites.length>1?item.sites.length+" מקומות במפה":item.place.name,body});
+      title:item.sites.length>1?item.sites.length+" מקומות במפה":item.place.name,body,
+      selection:item.sites.flatMap(site=>site.items.map(hit=>hit.id)),
+      // Distances stay in this window. A search receives only public record IDs.
+      nearby:{places:item.sites.length,rows:item.sites.flatMap(site=>site.items.map(hit=>({
+        record:hit.id,name:hit.place.name,note:hit.place.limit,distance:distance(hit)})))}});
     if(item.view&&close) {
       body.insertAdjacentHTML("afterbegin",action("zoom","התקרבות למקומות האלה"));
       body.querySelector("button").onclick=()=>{close();draw.zoomGroup(item);};
@@ -750,6 +754,11 @@ export function nearby(c,choice,dismiss,openInfo,go) {
   }
   retry.onclick=()=>!c.geo?location.reload():draw?draw.retry():start();
   return {
+    selection(next){
+      if(tab===next&&tab?.study)return;
+      if(tab===next&&selection.pin&&(!selection.vertices||selection.complete)&&results.childElementCount&&!results.hasAttribute("aria-busy"))
+        return records.map(hit=>hit.id);
+    },
     show(next){
       if(tab===next&&draw)return;
       tab=next;

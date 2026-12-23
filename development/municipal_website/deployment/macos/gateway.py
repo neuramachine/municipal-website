@@ -261,6 +261,67 @@ class Gateway(ThreadingHTTPServer):
             self.slots.release()
 
 
+def valid_context(value, records, citations):
+    """Accept a bounded selection, never titles, locations, evidence text or URLs."""
+    if not isinstance(value, dict) or set(value) - {
+            'records', 'focus', 'doc', 'page', 'contact', 'pages', 'parent', 'links', 'directory', 'topic',
+            'card', 'references', 'map_panel', 'record_pages'}:
+        return False
+    ids = value.get('records')
+    if (not isinstance(ids, list) or len(ids) > 96 or
+            not all(isinstance(i, str) and i in records for i in ids) or len(set(ids)) != len(ids)):
+        return False
+    if 'record_pages' in value and (value['record_pages'] is not True or not ids or 'card' not in value):
+        return False
+    def valid_pages(pages, maximum):
+        return (isinstance(pages, list) and 1 <= len(pages) <= maximum
+                and all(isinstance(pair, list) and len(pair) == 2 and isinstance(pair[0], str)
+                        and pair[0] in citations and type(pair[1]) is int and 1 <= pair[1] <= 100000 for pair in pages))
+    if 'pages' in value:
+        return set(value) == {'records', 'pages'} and valid_pages(value['pages'], 12)
+    if 'map_panel' in value:
+        return (set(value)=={'records','map_panel'} and (value['map_panel']=='about'
+                or value['map_panel']=='marker' and len(ids)==1
+                or value['map_panel']=='nearby' and len(ids)>0))
+    if 'topic' in value and (not isinstance(value['topic'], str)
+                            or not re.fullmatch('[a-zA-Z0-9_.-]{1,96}', value['topic'])):
+        return False
+    if 'references' in value and ('card' not in value or value['references'] is not True):
+        return False
+    if 'card' in value:
+        from published_reading import CARD
+        if isinstance(value['card'], str) and value['card'].startswith('event:'):
+            return (set(value) == {'card','records','links'} and not ids and
+                    bool(CARD.fullmatch(value['card'])) and valid_pages(value['links'], 96))
+        return (set(value) <= {'records','links','card','topic','references','record_pages'} and
+                isinstance(value['card'], str) and bool(CARD.fullmatch(value['card'])) and
+                ('topic' not in value or value['card'].split(':', 1)[1] == value['topic']) and
+                ('links' not in value or valid_pages(value['links'], 96 - (len(ids) if value.get('record_pages') else 0))))
+    if not ids and set(value) == {'records', 'topic'}:
+        # The backend can resolve just the published observation on this
+        # card. This is never permission to fall through to a city search.
+        return True
+    if 'parent' in value and (ids or 'doc' not in value or 'contact' in value
+                              or not isinstance(value['parent'], str) or value['parent'] not in records):
+        return False
+    if 'contact' in value and (ids or 'doc' not in value or not isinstance(value['contact'], str)
+                               or not re.fullmatch('[a-f0-9]{64}', value['contact'])):
+        return False
+    if 'doc' in value or 'page' in value:
+        return (not {'focus', 'links', 'directory'}.intersection(value)
+                and isinstance(value.get('doc'), str) and value['doc'] in citations
+                and type(value.get('page')) is int and 1 <= value['page'] <= 100000)
+    if 'links' in value and not valid_pages(value['links'], 96):
+        return False
+    if 'directory' in value:
+        directory = value['directory']
+        if directory == 'map':
+            return len(ids) > 1 and set(value) == {'records', 'directory'}
+        if not isinstance(directory, str) or not re.fullmatch('[a-f0-9]{64}', directory):
+            return False
+    return bool(ids or value.get('links')) and ('focus' not in value or value['focus'] in ids)
+
+
 class Proxy(BaseHTTPRequestHandler):
     def setup(self):
         self.request.settimeout(12)
@@ -556,15 +617,19 @@ class Proxy(BaseHTTPRequestHandler):
                 data = json.loads(self.rfile.read(int(lengths[0])))
                 fields = {'query', 'municipality', 'record'}
                 if reader and path == '/context-api/ask':
-                    fields.add('scope')
+                    fields.update(('scope', 'context'))
                 if reader and path == '/context-api/search-suggestions':
                     fields.update(('reviewed','catalogue'))
                 if (not isinstance(data, dict) or set(data) - fields or
                         data.get('municipality', CITY) != CITY or
-                        not all(isinstance(v, str) for v in data.values()) or
+                        not all(isinstance(v, str) for k, v in data.items() if k != 'context') or
                         not 1 <= len(data.get('query', '').strip()) <= 500):
                     return self.reply(400)
+                if ('context' in data) != (data.get('scope') == 'context'):
+                    return self.reply(400)
                 if 'scope' in data and not (
+                        data['scope'] == 'context' and not data.get('record')
+                        and valid_context(data['context'], server.records, server.citations) or
                         data['scope'] == 'city' and not data.get('record') or
                         data['scope'] == 'decision' and data.get('record') in server.records):
                     return self.reply(400)
@@ -684,7 +749,8 @@ class Proxy(BaseHTTPRequestHandler):
                 if len(raw) > 4_000_000:
                     return failure(502)
                 value = json.loads(raw)
-                result = self.approved_results(value, path)
+                query = json.loads(body).get('query','') if path=='/context-api/ask' else ''
+                result = self.approved_results(value, path, query=query)
                 if path == '/context-api/ask':
                     outcome = 'address' if result.get('map_lookup') else result.get('status')
                     return 200, json.dumps(result).encode(), outcome
@@ -771,12 +837,57 @@ class Proxy(BaseHTTPRequestHandler):
         finally:
             upstream.close()
 
-    def approved_results(self, value, path):
+    def approved_results(self, value, path, *, query=''):
+        incomplete=value.pop('incomplete_facts',False)
         results = []
         remapped = {}
         indivisible = value.get('reviewed') or any(
-            row.get('unit') == 'reviewed_claim' for row in value.get('results', []))
+            row.get('unit') in ('reviewed_claim','public_line') for row in value.get('results', []))
         sources = getattr(self.server, 'reader_sources', None)
+        extras = []
+        if 'extracts' in value:
+            from reader_facts import approved_observations
+            extras = approved_observations(getattr(sources,'resident',None),CITY,value['extracts'])
+            if (path!='/context-api/ask' or value.get('status')!='answered' or not extras
+                    or any(k in value for k in ('reading','map_reading','observation'))
+                    or 'statements' not in value or any(
+                        r.get('unit')!='public_line' for r in value.get('results',()))):
+                return dict(status='unavailable',results=[],statements=[],questions=[])
+            value['extracts']=extras
+            indivisible=True
+        if 'map_reading' in value:
+            item=value['map_reading']
+            if (isinstance(item,dict) and set(item)=={'panel','part','record'}
+                    and path=='/context-api/ask' and value.get('status')=='answered'
+                    and not value.get('results') and not value.get('statements')
+                    and not any(k in value for k in ('reading','observation'))
+                    and isinstance(item['record'],str) and (
+                        item['part']=='place' and item['panel'] in ('nearby','marker')
+                        and item['record'] in self.server.records or
+                        not item['record'] and (item['panel'],item['part']) in
+                        (('about','about'),('nearby','count')))):
+                return dict(status='answered',results=[],statements=[],map_reading=item,
+                            model=value.get('model'),warnings=[],map_lookup=False)
+            return dict(status='unavailable',results=[],statements=[],questions=[])
+        if 'reading' in value:
+            from published_reading import approved_reading
+            checked = approved_reading(getattr(sources, 'resident', None), CITY, value['reading'], query=query)
+            if (not checked or path != '/context-api/ask' or value.get('status') != 'answered'
+                    or value.get('results') or value.get('statements') or value.get('observation')):
+                return dict(status='unavailable', results=[], statements=[], questions=[])
+            return dict(status='answered', results=[], statements=[], reading=checked, public_only=value.get('public_only') is True,
+                        model=value.get('model'), warnings=[], map_lookup=False)
+        if 'observation' in value:
+            # Separate from original document citations. Reconstruct from
+            # the dated extract and the matching edition, including all
+            # numeric values. No arbitrary model text or URL is accepted.
+            from reader_facts import approved_observation
+            checked = approved_observation(getattr(sources, 'resident', None), CITY, value['observation'])
+            if (not checked or path != '/context-api/ask' or value.get('status') != 'answered'
+                    or value.get('results') or value.get('statements')):
+                return dict(status='unavailable', results=[], statements=[], questions=[])
+            return dict(status='answered', results=[], statements=[], observation=checked,
+                        model=value.get('model'), warnings=[], map_lookup=False)
         for index, row in enumerate(value.get('results', []), 1):
             href = row.get('source') or row.get('href') or ''
             url = urlsplit(href)
@@ -790,6 +901,20 @@ class Proxy(BaseHTTPRequestHandler):
                     result['media_type'] = 'application/pdf'
                 if path == '/context-api/ask' and row.get('source_only') is True:
                     result['source_only'] = True
+                if path == '/context-api/ask' and row.get('unit')=='public_line':
+                    if row.get('ident')!=match[1] or not row.get('pages'):
+                        continue
+                    if len(row['pages'])==1:
+                        result['page_evidence']=True
+                    record=row.get('focus',{}).get('record')
+                    if (record and record in self.server.records and getattr(sources,'resident',None)
+                            and all(type(n) is int and n>0 for n in row['pages'])):
+                        from published_reading import published
+                        bound=(record,self.server.citations[match[1]],tuple(sorted(row['pages'])))
+                        if bound in published(sources.resident,CITY).links:
+                            result['record']=record
+                if path == '/context-api/ask' and row.get('unit') == 'official_contact' and row.get('body'):
+                    result['contact'] = sha256(row['body'].encode()).hexdigest()
                 if path == '/context-api/ask' and row.get('unit') == 'reviewed_claim':
                     record = row.get('focus', {}).get('record')
                     if record not in self.server.records or row.get('ident') != match[1] or not row.get('pages'):
@@ -815,6 +940,7 @@ class Proxy(BaseHTTPRequestHandler):
                                                 'record': row['ident']})
                 results.append({'kind': 'decision', 'title': row['title'], 'href': link})
         value['results'] = results
+        value.pop('derived',None)
         if 'statements' in value:
             # A reviewed response is indivisible even if only one citation was removed.
             if indivisible and any(c['reference'] not in remapped for c in value['statements']):
@@ -827,6 +953,28 @@ class Proxy(BaseHTTPRequestHandler):
                 doc = CORPUS_SOURCE.fullmatch(urlsplit(row['source']).path)[1]
                 if sources and (links := sources.for_quote(self.server.citations[doc],claim.get('quote',''))):
                     claim['actions'] = links
-            if value.get('status') == 'answered' and not value['statements']:
+            if value.get('status') == 'answered' and not value['statements'] and not extras:
                 value['status'] = 'insufficient_evidence'
+            ops=value.pop('arithmetic',None)
+            # An explicitly unbound part must not be filled in later by
+            # a calculation over the remaining, separately cited facts.
+            if incomplete:
+                return value
+            if path=='/context-api/ask' and query and value.get('status')=='answered' and not extras:
+                from answer_arithmetic import reading, vote_question
+                cited=[results[s['reference']-1] for s in value['statements']]
+                same_page=(all(r.get('ident') and r.get('page') for r in cited) and
+                           len({(r['ident'],r['page']) for r in cited})==1)
+                bounded=reading(query,value['statements'],same_page=same_page)
+                if bounded:
+                    value['derived']=bounded
+                    return value
+                if vote_question(query):
+                    ops=None
+            if value.get('status')=='answered' and (ops or extras):
+                from answer_arithmetic import annual_amounts, calculate, observed_comparison
+                fields=[s.get('text','') for s in value['statements']+extras]
+                computed=(annual_amounts(query,fields) or observed_comparison(query,value['statements'],extras)
+                          if query and extras else [])
+                value['derived']=computed or calculate(ops,' '.join(fields))
         return value

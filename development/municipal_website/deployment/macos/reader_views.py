@@ -114,14 +114,24 @@ class ReaderPreviews:
         raise ValueError('Image preview unavailable for this media type')
 
 
-@lru_cache(maxsize=4)
 def archive_page(file, digest, *, print_copy=False):
+    # A page and its answer can open the same archive concurrently.
+    # Wait briefly for the single offline renderer and check its cache
+    # inside the lock, so both readers can use one checked rendering.
+    if not HTML_RENDER_LOCK.acquire(timeout=5):
+        raise ValueError('Archive renderer busy')
+    try:
+        return _archive_page(file, digest, print_copy)
+    finally:
+        HTML_RENDER_LOCK.release()
+
+
+@lru_cache(maxsize=4)
+def _archive_page(file, digest, print_copy):
     if file.stat().st_size > 16_000_000:
         raise ValueError('Large HTML file')
     # Use a short-lived offline browser. No publisher markup is returned to
     # the resident origin, and the subprocess never needs the GovMap key.
-    if not HTML_RENDER_LOCK.acquire(blocking=False):
-        raise ValueError('Archive renderer busy')
     try:
         with file.open('rb') as stream:
             env = {key: os.environ[key] for key in ('HOME', 'PATH', 'TMPDIR') if key in os.environ}
@@ -132,8 +142,6 @@ def archive_page(file, digest, *, print_copy=False):
                                   stdin=stream, capture_output=True, timeout=25, check=True).stdout
     except subprocess.SubprocessError as error:
         raise ValueError('Archive preview unavailable') from error
-    finally:
-        HTML_RENDER_LOCK.release()
 
 
 def copy_document(raw, digest):
@@ -194,6 +202,27 @@ def render_html():
                 # tables before rasterizing a single requested page.
                 return page.pdf(prefer_css_page_size=True, print_background=True)
             page.evaluate("""css => {
+                // A linked label is public evidence. Keep form values,
+                // controls, hidden fields and submission actions out of the image.
+                for (const form of document.querySelectorAll('main form,[role=main] form')) {
+                    const list = document.createElement('ul');
+                    for (const label of form.querySelectorAll('label[for]')) {
+                        const field = label.control;
+                        if (!field || field.form !== form || field.type === 'hidden' ||
+                            !label.getClientRects().length || !field.getClientRects().length ||
+                            label.closest('[hidden],[aria-hidden=true]') ||
+                            field.closest('[hidden],[aria-hidden=true]')) continue;
+                        const copy = label.cloneNode(true);
+                        for (const node of copy.querySelectorAll(
+                            'input,textarea,select,button,script,style,[hidden],[aria-hidden=true],.sr-only,.visually-hidden'))
+                            node.remove();
+                        if (!copy.textContent.trim()) continue;
+                        const item = document.createElement('li');
+                        item.textContent = copy.textContent.trim();
+                        list.append(item);
+                    }
+                    if (list.childElementCount) form.before(list);
+                }
                 const style = document.createElement('style');
                 style.textContent = css;
                 document.head.append(style);

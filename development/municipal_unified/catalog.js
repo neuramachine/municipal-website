@@ -93,6 +93,48 @@ export const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({
 // Keep identifiers, dates and figures in source order inside Hebrew sentences.
 export const displayValue=value=>esc(value).replace(/\d+(?:[-–/.,_]\d+)+%?|\d+%/g,'<bdi dir="ltr">$&</bdi>');
 export const keyOf=row=>row.kind+":"+row.id;
+
+// Projection shared by the offline text index and the on-screen quotation
+// check. Source objects stay in the browser, attached to the owning field.
+export function panelFields(c,row) {
+  const fields=[];
+  const add=(text,sources=[],heading="")=>{
+    if(text&&typeof text==="string")fields.push({text,sources,heading});
+  };
+  if(row.actions){
+    const doc=a=>({title:a.source,pages:a.pages,sha:a.sha,url:a.publicUrl});
+    const role=(row.role?.refs||[]).map(id=>doc(c.roleSources[id]));
+    add([row.title,row.role?.title].filter(Boolean).join(" · "),role);
+    add(row.role?.note,role);
+    for(const a of row.actions){
+      const date=a.date.split("-").reverse().join(".");
+      for(const [who,what,description] of a.actions)if(who===row.id||a.body===row.id){
+        add([date,c.items.get("official:"+who)?.title,what,description].filter(Boolean).join(" · "),
+          [doc(a)],a.questions?.[row.id]||a.title);
+      }
+    }
+  }else if(row.fund){
+    const f=row.fund;
+    const links=refs=>refs.map(([title,sha,page])=>({title,sha,page}));
+    const all=f.steps.flatMap(s=>links(s[2]));
+    add([f.amount,f.status,f.summary].filter(Boolean).join(" · "),all);
+    if(f.transfer)add(f.transfer.map(([name])=>name).join(" ← "),all);
+    for(const [name,text,refs] of f.steps)add(name+" · "+text,links(refs));
+    add(f.gap,all,"מה עדיין פתוח?");
+  }else if(row.kind==="insight"){
+    const links=block=>block.links;
+    const all=row.blocks.flatMap(links);
+    for(const text of [row.card?.what,row.entry.answer,row.card?.impact,row.entry.next])add(text,all);
+    if(row.entry.contact)add([row.entry.contact[0],row.entry.contact[2]].filter(Boolean).join(" · "),[{title:row.entry.contact[0],url:row.entry.contact[1]}]);
+    for(const block of row.blocks){
+      add(block.note||block.text,links(block),block.title);
+      if(block.columns)for(const r of block.rows||[]){
+        add(block.columns.map((k,i)=>k+" "+r[i]).join(" · "),links(block),block.title);
+      }
+    }
+  }
+  return fields;
+}
 const index=items=>new Map(items.map(item=>[item.id,item]));
 export const one=items=>items?.length===1 ? items[0] : "";
 export const $=selector=>document.querySelector(selector);

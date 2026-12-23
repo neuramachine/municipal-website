@@ -39,7 +39,9 @@ MONTHS = {
         'january february march april may june july august september october november december'.split()), 1)
     for word in pair
 }
-DATE_PATTERN = r'(?<![\d./-])(\d{1,2})[./-](\d{1,2})[./-]((?:19|20)\d{2}|\d{2})(?![\d./-])'
+# A final full stop is punctuation. A dot followed by another number
+# continues the same token and cannot terminate the date.
+DATE_PATTERN = r'(?<![\d./-])(\d{1,2})[./-](\d{1,2})[./-]((?:19|20)\d{2}|\d{2})(?![\d/-]|\.\d)'
 
 
 def date_context(text):
@@ -53,10 +55,30 @@ def date_context(text):
 
 
 def query_months(query):
-    query_tokens = tokens(query)
-    years = [int(word) for word in query_tokens if re.fullmatch(r'(19|20)\d{2}', word)]
-    months = {MONTHS[value] for word in query_tokens for value in (word, word[1:]) if value in MONTHS}
-    return {(year, month) for year in years for month in months} | date_context(query)
+    """Keep the dates in a comparison separate from one another and from file numbers."""
+    text=re.sub(r'(?<=[א-ת])[-־](?=\d)', ' ', query)
+    dates=date_context(text)
+    iso=r'(?<![\d./-])((?:19|20)\d\d)-(0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\d/-]|\.\d)'
+    dates.update((int(y),int(m)) for y,m in re.findall(iso,text))
+    # Neither a complete date nor an instrument number supplies the year
+    # of a different month elsewhere in the question.
+    text=re.sub(iso,' ',re.sub(DATE_PATTERN,' ',text))
+    text=re.sub(r'(?<!\d)((?:19|20)\d\d)[-/]((?:19|20)\d\d)(?![\d/-])',r'\1 \2',text)
+    words=tokens(re.sub(r'\d+(?:[-/]\d+)+',' ',text))
+    years={i:int(w) for i,w in enumerate(words) if re.fullmatch(r'(?:19|20)\d{2}',w)}
+    months={}
+    for i,w in enumerate(words):
+        plain=re.sub(r'^ו?[בכלמ]?(?=[א-ת])','',w)
+        for name in (w,w[1:],plain):
+            if name in MONTHS:
+                months[i]=MONTHS[name]
+                break
+    if len(set(years.values()))<=1 or len(set(months.values()))<=1:
+        return dates|{(year,month) for year in years.values() for month in months.values()}
+    # Prefer an immediately following year. If the source puts the year
+    # first, accept that order only when no month-year pairs were given.
+    pairs={(years[i+1],month) for i,month in months.items() if i+1 in years}
+    return dates|(pairs or {(years[i-1],month) for i,month in months.items() if i-1 in years})
 
 
 def tokens(text):

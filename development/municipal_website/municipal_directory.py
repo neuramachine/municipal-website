@@ -34,6 +34,10 @@ FIELDS = {'phone':'טלפון טלפוני להתקשר טל', 'mobile':'ניי�
           'email':'מייל דואל אימייל', 'fax':'פקס', 'hours':'שעות',
           'postal':'דואר', 'location':'כתובת מיקום'}
 CHANNELS = {word: key for key, labels in FIELDS.items() for word in labels.split()}
+# The same channel may be requested with a conjugated verb.
+for infinitive, channel in list(CHANNELS.items()):
+    if infinitive.startswith('להת'):
+        CHANNELS.update({'מ'+infinitive[2:]+ending:channel for ending in ('','ת','ים','ות')})
 OPERATORS = set('מי מיהו מיהי מה מהו מהי למי ומי ומה הוא היא אפשר ניתן איך כיצד את של אל עם מספר שלו שלה שלהם '
                 'פונים לפנות ליצור קשר פרטי התקשרות מכהן מכהנת משמש משמשת בתפקיד לגבי בבקשה רוצה לדעת '
                 'שם שמו שמה אפשרי לקבל'.split())
@@ -60,7 +64,7 @@ def field_request(tokens):
         kind=next((CHANNELS[v] for v in variants(word) if v in CHANNELS), None)
         if kind:
             requested.add(kind)
-        elif word not in OPERATORS and word not in IGNORE:
+        elif word not in OPERATORS and word not in IGNORE and not {'איזה','איזו','אילו'}.intersection(variants(word)):
             rest.append(word)
     if rest[:1]==['לי'] and ('אפשר' in tokens or 'לקבל' in tokens):
         rest=rest[1:]
@@ -87,6 +91,16 @@ def same_terms(asked, labels):
         if not {ROLE.get(w,w) for w in variants(a)} & {ROLE.get(w,w) for w in candidates}:
             return False
     return True
+
+
+def department_terms(terms):
+    # Normalize the construct and definite forms only for department titles.
+    # Preserve all qualifying words, including those in a person's name.
+    if len(terms)>1 and {'מחלקה','מחלקת'}.intersection(variants(terms[0])):
+        if 'מחלקה' in variants(terms[0]) and terms[1].startswith('ל') and len(terms[1])>2:
+            return [terms[1][1:], *terms[2:]]
+        return terms[1:]
+    return terms
 
 
 def role_keys(field):
@@ -237,6 +251,7 @@ def render(row,requested):
 class Directory:
     def __init__(self,root,city,catalog):
         self.entries=[]
+        self.publications = {}
         self.municipality=''
         path=Path(__file__).with_name('data')/'municipal-directory.json'
         metadata=root/'municipalities.json'
@@ -246,6 +261,8 @@ class Directory:
         payload=json.loads(path.read_bytes())
         if not self.municipality or payload['city']!=city:return
         check(digest(payload['records'])==payload['digest'],'Directory receipt mismatch')
+        publishers = root/'publishers.json'
+        sources = json.loads(publishers.read_bytes()) if publishers.is_file() else {}
         for row in payload['records']:
             source=catalog.rows.get(row['doc'],{})
             check(row['review'] in ('confirmed','corrected') and row['page']==1 and row['city']==city,
@@ -253,8 +270,12 @@ class Directory:
             valid=(source.get('sha256')==row['sha'] and source.get('media_type')=='text/html'
                    and source.get('retrieval_status')=='native_text_indexed' and source.get('title')==row['department'])
             self.entries.append((row,list(identities(row)),valid))
+            publication = sources.get(row['doc'], {})
+            if valid and publication.get('sha256') == row['sha']:
+                self.publications[row['doc']] = {sha256(url.encode()).hexdigest()
+                                                 for url in publication.get('urls', ())}
 
-    def lookup(self, query, catalog):
+    def lookup(self, query, catalog, *, page_title=''):
         """Return None for general retrieval, [] for an unsupported identity."""
         if not self.entries:
             return None
@@ -272,7 +293,8 @@ class Directory:
         matches, departments = [], []
         for row, keys, valid in self.entries:
             dept = words(row['department'])
-            department = same_terms(terms,dept) or same_terms(terms,('מחלקת',)+dept)
+            department = (same_terms(terms,dept) or same_terms(terms,('מחלקת',)+dept)
+                          or same_terms(department_terms(terms),department_terms(dept)))
             # A joint office heading may name several functions.
             for i,w in enumerate(dept):
                 if i>=2 and w.startswith('ו') and same_terms(terms,dept[:i]):
@@ -297,6 +319,12 @@ class Directory:
             channel = requested & {'phone','mobile','email','fax'}
             method = any(t.startswith('ב') and t[1:] in CHANNELS for t in tokens)
             if (channel and not method) or (roles and contact):
+                # A named public service can publish its own contact line
+                # without a matching person in the directory. Only the
+                # selected page may supply it. Ambiguous entries still stop.
+                if (page_title and not roles and channel and
+                        any(set(variants(t)).intersection(sp.vocabulary(page_title)) for t in terms)):
+                    return None
                 return []
             if roles and who:
                 # A bare "who" can ask about an action involving an official.
@@ -334,10 +362,12 @@ class Directory:
                         return False
                     job=words(row['fields'].get('job',''))
                     return field=='fax' or (job and ROLE.get(job[0],job[0]) in ('מנהל','מזכיר')
-                                            and same_terms(terms,job[1:]))
+                                            and (same_terms(terms,job[1:]) or same_terms(
+                                                department_terms(terms),department_terms(job[1:]))))
                 office = [r for r in rows if office_channel(r)]
                 values={r['fields'].get(field,'').casefold() for r in office}
-                if len({r['fields'].get('job') for r in office})>=2 and len(values)==1 and '' not in values and all(
+                if (len({r['doc'] for r in office})==1 and len({r['fields'].get('job') for r in office})>=2
+                        and len(values)==1 and '' not in values) and all(
                         field not in r.get('restricted',[]) for r in office):
                     hits=[checked(r,catalog) for r in office]
                     label={'email':'דוא״ל','fax':'פקס','phone':'טלפון'}[field]

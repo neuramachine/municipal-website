@@ -25,8 +25,18 @@ def private_outcome(query):
             and not tokens & {'ומתי','והאם','וכמה'} and '?' not in query.rstrip('?')):
         return False
     decisions = (STATUS - {'שלי','לי','היום','עכשיו','כרגע','השבוע','כבר','עדיין','פתוח','זמין'}) | DECISIONS
-    return bool(owned and tokens & {'כבר','עדיין'} and not tokens & {'איך','כיצד'}
-                or owned and tokens & (decisions | {'נדחתה','אישרתם','שולם','ישולם','יועבר','הועבר'})
+    reserved={'שמור','שמורה','שמרו'}
+    # Keep a resident's own registration statement out of the separate
+    # public-question path when it precedes a question about their place.
+    return bool(tokens & {'נרשמתי','נרשמנו'} and query.rstrip().endswith('.')
+                or owned and (tokens & {'כבר','עדיין'} or
+                              any(w in reserved or w.startswith('ש') and w[1:] in reserved for w in tokens))
+                and not tokens & {'איך','כיצד'}
+                or tokens & {'פתחתי','פתחנו','שהגשתי','שפתחתי','שפתחנו'} and
+                tokens & {'הסטטוס','סטטוס','המספר','האישית','הפרטי'}
+                or owned and tokens & (decisions | {'נדחתה','אישרתם','שולם','ישולם','יועבר','הועבר',
+                                                      'שובץ','שובצה','התקבל','נרשם','נרשמה'})
+                or tokens & {'שלי','שלנו'} and tokens & {'מקבל','מקבלת','מקבלים','קיבל','קיבלה','קיבלו'}
                 or tokens & {'אקבל','נקבל','קיבלתי','קיבלנו'} and
                 tokens & {'מתי','ומתי','האם','למה','כמה','מדוע','כבר'})
 

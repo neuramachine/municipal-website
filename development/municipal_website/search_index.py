@@ -377,8 +377,40 @@ def metadata_index(catalog, name, city_names):
         if key not in _metadata:
             if len(_metadata) >= 2:
                 _metadata.pop(next(iter(_metadata)))
-            _metadata[key] = Index(metadata_rows(catalog, name, city_names))
+            index = Index(metadata_rows(catalog, name, city_names))
+            # A title can be the only searchable part of a scan. Keep a
+            # separate path to that document, never to the answer prompt.
+            index.names = defaultdict(list)
+            for row in index.db.execute('SELECT rowid,title FROM items'):
+                title = tuple(words(row['title']))
+                if title:
+                    index.names[title].append(row['rowid'])
+            _metadata[key] = index
         return _metadata[key]
+
+
+def named_documents(index, query, city, limit=5):
+    """Recognize a whole public title inside a question, longest first.
+    A small incidental match should not outrank a broader subject.
+    """
+    tokens = words(query)
+    if not 0 < len(tokens) <= 128:
+        return []
+    minimum = max(1, math.ceil(len(terms(query))/2))
+    for size in range(len(tokens), minimum-1, -1):
+        ids = {rid for i in range(len(tokens)-size+1)
+               for rid in index.names.get(tuple(tokens[i:i+size]), ())}
+        if not ids:
+            continue
+        # Repeated titles do not identify a particular document.
+        if len(ids)>limit:
+            return []
+        with answer_deadline.locked(index.lock):
+            rows = [dict(r) for r in index.db.execute(
+                "SELECT title,'' AS body,city,kind,href,source,status,ident,'' AS matched "
+                "FROM items WHERE rowid IN ("+','.join('?'*len(ids))+") AND city=? ORDER BY rowid", (*ids,city))]
+        return rows
+    return []
 
 
 def page_hits(catalog, name, city_names, queries):
@@ -458,19 +490,25 @@ def city_page_hits(catalog, name, city, scope_words, queries, select_sources=Non
                 continue
             key = item['ident'], item['page']
             href = original(*key)
-            distinct = (item['unit'] in ('decision','record','answer_record','report','directory','directory_result','tender_result','service_result','pdf_result')
+            distinct = (item['unit'] in ('decision','record','answer_record','report','directory','directory_result','tender_result','service_result','pdf_result','public_line')
                         or getattr(research,'answers',None) and item['unit']=='refreshed_web'
                         and not getattr(select_sources,'ordinary_only',False)
                         or getattr(research,'synthesis',False) and item['unit'] in ('synthesis','reviewed_context'))
             if item['unit']=='reviewed_claim':
                 # Two decisions can share a page and even a short operative quote.
                 key += (item['focus']['record'],)
-            elif getattr(research, 'render_answer', None) and distinct:
+            elif item['unit']=='public_line':
+                # A row can supply several answers, e.g. the local and national
+                # columns. Each still points to the complete original row.
+                key += (item['focus']['kind'], item['focus']['text'], item['body'])
+            elif getattr(research, 'render_answer', None) and (distinct or
+                    getattr(select_sources, 'scope', '') == 'context' and item['unit'] == 'original'):
                 key += (item['body'],)
             scores[key] += 1 / (12 + position)
             hits.setdefault(key, dict(city=city, ident=item['ident'], title=item['title'], body=item['body'],
                 matched='', href=href, source=href, status='page_text', kind='document', page=item['page'],
                 pages=item['pages'], unit=item['unit'], score=item['score'],
+                **({'directory':item['directory']} if 'directory' in item else {}),
                 **({'related':item['related']} if 'related' in item else {}),
                 **({'focus':item['focus']} if 'focus' in item else {})))
             # Expose the physical pages of this selected unit, never a range
@@ -567,14 +605,23 @@ def retrieve(query, city, expansions=(), preferred=(), *, full=False, anchor='',
         meta = metadata_index(catalog, name, names)
         for i,q in enumerate(queries):
             matches = meta.query(q, city, 10)
+            named = named_documents(meta, q, city) if city and not full and not i else []
             rows = []
-            for r in matches:
+            promoted = []
+            for r in [*named,*matches]:
                 try:
+                    if (r['ident'] in getattr(getattr(catalog,'web',None),'hidden',()) or
+                            catalog.rows[r['ident']].get('retrieval_status','').startswith(('sealed','excluded'))):
+                        continue
                     if hasattr(catalog, 'check_current'):
                         catalog.check_current(r['ident'])
-                    rows.append(r)
+                    (promoted if r in named else rows).append(r)
                 except (ValueError, KeyError):
                     continue
+            if promoted:
+                # Navigation results can rank above the ordinary metadata
+                # search. Promote exact titles only in the browse response.
+                groups.append((5, promoted))
             groups.append((1.25 if i==0 else .75, rows))
         if full and not city:
             try:

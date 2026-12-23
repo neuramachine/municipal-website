@@ -15,6 +15,16 @@ import source_passages as sp
 
 # The comparison harness can capture one request without sharing traces between users.
 trace = ContextVar('selection_trace', default=None)
+
+
+def trace_packet(channel, locations):
+    """Request-local provenance for the offline comparison, never model input."""
+    record=trace.get()
+    if record is not None:
+        record.setdefault('packets',[]).append(dict(
+            step=len(record.get('model_steps',())),channel=channel,locations=list(locations)))
+
+
 DASHES = str.maketrans('־‐‑‒–—−⁄', '-------/')
 NUMBER = re.compile(r'(?<![a-z0-9])(?:[a-z]+[-/])?\d+(?:[-/]\d+)*(?:[-/][a-z]+)?(?![a-z0-9])')
 CONTACT = re.compile(r'(?<!\d)(?:\*\d{3,6}|\d{3,6}\*|(?:\d[- ]?){8,11})(?!\d)')
@@ -471,6 +481,25 @@ def prefer_instructions(valid, choices, words):
     return valid
 
 
+def admitted_pool(index, dense, lexical, scores, exact):
+    """Every way into the shortlist must honor the same excluded passages.
+
+    Ranking the raw embedding and exact-number lists independently of the
+    final score used to put suppressed rows back into the limited pool.
+    """
+    valid = np.isfinite(scores)
+    candidates = np.flatnonzero(valid[index.split:]) + index.split
+    def order(values, count):
+        return candidates[np.argsort(-values[candidates],kind='stable')[:count]].tolist()
+    pool = dict.fromkeys(order(scores,48)+order(dense,12)+order(lexical+.2*dense,12))
+    matching = None
+    if exact:
+        matches = set.intersection(*(index.numbers.get(v,set()) for v in exact))
+        matching = {i for i in matches if valid[i]}
+        pool.update(dict.fromkeys(sorted(matching,key=lambda i:(-scores[i],i))[:40]))
+    return pool, matching, valid
+
+
 def select(index, db, query, scope, ranked, select_sources):
     dense, lexical, scores, weights = ranked
     report = trace.get()
@@ -485,14 +514,7 @@ def select(index, db, query, scope, ranked, select_sources):
     def reject(item,reason):
         report['rejections'].append([item,reason])
 
-    def order(values):
-        return [int(n)+index.split for n in np.argsort(-values[index.split:],kind='stable')[:48]]
-    pool = dict.fromkeys(order(scores)+order(dense)[:12]+order(lexical+.2*dense)[:12])
-    if exact:
-        matching = set.intersection(*(index.numbers.get(v,set()) for v in exact))
-        pool.update(dict.fromkeys(sorted(matching,key=lambda i:(-scores[i],i))[:40]))
-    else:
-        matching = None
+    pool, matching, admitted = admitted_pool(index, dense, lexical, scores, exact)
     # Reserve original passages from the strongest research links independently
     # of the global shortlist. Reference text is never returned as a passage.
     linked = defaultdict(list)
@@ -526,7 +548,7 @@ def select(index, db, query, scope, ranked, select_sources):
                 # selector disambiguate scope. Do not copy any research prose.
                 for page in pages:
                     linked_terms[doc,page].update(overlap(words,title))
-            for j in sorted(ids,key=lambda i:-scores[i])[:24]:
+            for j in sorted((i for i in ids if admitted[i]),key=lambda i:-scores[i])[:24]:
                 linked[j].append((rank,kind,contacts(body),key))
                 pool[j]=None
 
@@ -622,7 +644,10 @@ def select(index, db, query, scope, ranked, select_sources):
     # Only look one page back for a preceding turn in the same document.
     for i in list(pool)[:16]:
         row = index.rows[i]
-        if row['unit'] != 'text' or not sp.eligible(index.catalog,row['doc'],row['pages']) or (matching is not None and i not in matching):
+        # Pages outside an explicit file identifier cannot supply this
+        # vote. Reject them before opening a potentially large drawing.
+        if (row['unit'] != 'text' or (matching is not None and i not in matching)
+                or not sp.eligible(index.catalog,row['doc'],row['pages'])):
             continue
         body, = db.execute('SELECT body FROM items WHERE rowid=?',(i+1,)).fetchone()
         if not re.search(r'(?i)(?:^|\s):?(?:החלטה|decision)\b',body):
