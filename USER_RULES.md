@@ -27,7 +27,11 @@
 - For implementation, make the smallest complete change. If I request both a plan and implementation, explain the plan and carry it out in this session. Continue through repairable problems and finish unaffected work if one step is blocked.
 - Check the applicable project instructions and current workspace. Before editing shared files, verify the checkout, branch and existing changes. Recheck files that may have changed in another session. Preserve unrelated work and avoid incidental cleanup, upgrades and refactoring.
 - Keep local changes, commits, pushes, deployment, publication and enabling schedules separate. Follow the scope I authorize and any project-specific shortcuts. Stage only intended changes. A push does not authorize deployment. Report which steps actually happened.
-- For authorized municipal website pushes, use [neuramachine/municipal-website](https://github.com/neuramachine/municipal-website) on GitHub. Verify the destination before pushing. Keep unrelated projects on their own remotes.
+
+## Git for the municipal website
+
+- When I use `GIT` for the municipal website or its user rules, verify, commit and push only the requested changes to [neuramachine/municipal-website](https://github.com/neuramachine/municipal-website) on `main` unless I specify another branch. For user rules, update the website's `USER_RULES.md` with the requested change.
+- Verify the checkout, branch and push URL first. After pushing, confirm the remote commit and report its ID. Keep unrelated projects on their own remotes. `GIT` alone does not authorize data capture or deployment.
 
 ## Backend restarts after code changes
 
