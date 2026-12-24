@@ -25,13 +25,22 @@ DEFAULT = dict(archiveMode='manual',archiveOnly=False,finishSaved=False,webProvi
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
 
 def validate(db, args):
-    L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city','startAt'},'Unknown collection setting')
+    L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city','startAt','catalogueModel'},'Unknown collection setting')
     s = {**DEFAULT,**args}
     if (s['webProvider'] or s['workflow'] in ('complete','quick')) and 'mode' not in args:
         s['mode']='new'
     L.require(type(s['fieldReview']) is bool,'Unknown classification workflow')
     L.require(type(s['agentReview']) is bool and (not s['agentReview'] or s['fieldReview']),
               'Source agent requires verified fields and operator approval')
+    L.require('catalogueModel' not in s or s['agentReview'] and
+              (s['classModel'], s['catalogueModel']) in (('gpt-6.2-sol','gpt-6.2-sol'),
+                                                         (AGENT_CODEX_MODEL,'gpt-6.2-sol'),
+                                                         ('gpt-6.2-sol','gpt-6-luna'),
+                                                         ('gpt-6.2-sol','gpt-6.1-terra'),
+                                                         (AGENT_CODEX_MODEL,'gpt-6-luna'),
+                                                         (AGENT_CODEX_MODEL,'gpt-6.1-terra'),
+                                                         (AGENT_CODEX_MODEL,AGENT_CODEX_MODEL)),
+              'The PDF catalogue model must match the Source Agent provider.')
     L.require(type(s['codexFallback']) is bool and (not s['codexFallback'] or
               s['agentReview'] and s['classModel']=='gpt-6.2-sol'),
               'API first requires Source Agent with API classification.')
@@ -151,14 +160,17 @@ def validate(db, args):
         L.require('file' not in s['lanes'] or 'process' in s['lanes'],'Classification after download requires text extraction.')
         if codex_review.agent(s['classModel']):
             L.require(not s['economy'],'Codex uses the signed-in allowance. Turn off API reservations.')
-        if s['paidOcr'] or not codex_review.agent(s['classModel']):
+        if s['codexFallback']:
+            api_plan.cutoff_reached(s['grantUntil'])  # Validate even when starting on Codex.
+        elif s['paidOcr'] or not codex_review.agent(s['classModel']):
             api_plan.check_expiry(s['grantUntil'])
     else:
         L.require(not (s['classModel'] or s['classEffort']),'Enable classification first.')
     if s['provider']=='responses':
         import api_plan
         L.require(s['model'] in api_plan.RATES and (not s['investigator'] or s['investigator'] in api_plan.RATES) and s['effort'] in ('none','low','medium','high','xhigh'),'Invalid API planner')
-        api_plan.check_expiry(s['grantUntil'])
+        if not s['codexFallback']:
+            api_plan.check_expiry(s['grantUntil'])
     else:
         L.require(s['provider'] in ('','codex') and (not s['grantUntil'] or 'classify' in s['lanes']),'Invalid planner configuration')
     return s

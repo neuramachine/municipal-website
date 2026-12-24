@@ -7,7 +7,7 @@ import sqlite3
 
 import api_plan
 import ledger as L
-from batch_candidate import approval, pricing
+from batch_candidate import approval, pricing, workflow
 
 # Plus/Pro Standard, 2026-12-20. Microcredits/token x 100, input / cached / output.
 # https://help.openai.com/en/articles/12642688
@@ -97,11 +97,19 @@ def _receipts(path, timestamp, size):
     """Cache only sums. An active worker may change between two polls."""
     by_stage=defaultdict(Counter)
     with closing(L.connect(path,'ro')) as worker:
-        for row in worker.execute("""SELECT r.*,j.detail job_detail FROM requests r
+        for row in worker.execute("""SELECT r.*,j.detail job_detail,j.state job_state,j.remote FROM requests r
                 JOIN jobs j ON j.id=r.job WHERE r.job IS NOT NULL"""):
             counts=by_stage[row['stage']]
             counts['calls']+=1
             if not row['response']:
+                # A refused create has no response ID. Missing usage on an
+                # accepted or unconfirmed submission must stay unknown.
+                if (row['job'].startswith('individual_') and row['state']=='error'
+                        and row['job_state']=='received' and row['remote'] is None and row['cost']==0
+                        and json.loads(row['job_detail'] or '{}').get('last_error',{}).get('http')
+                        in workflow.REJECTED_BEFORE_ACCEPTANCE):
+                    counts['rejected_before_inference']+=1
+                    continue
                 counts['unknown']+=1
             elif row['job'].startswith('codex_'):
                 reply=json.loads(row['response'])
@@ -203,8 +211,9 @@ def breakdown(db, run, spec, plan, class_cost):
         model=spec.get(field)
         if not model:
             continue
-        started=db.execute("SELECT 1 FROM steps WHERE run=? AND lane=? AND status!='auth_rejected' LIMIT 1",(run,lane)).fetchone()
-        if spec.get('provider')=='responses':
+        started=db.execute("SELECT label FROM steps WHERE run=? AND lane=? AND status!='auth_rejected' LIMIT 1",(run,lane)).fetchone()
+        signed=started and (started[0] or '').startswith('codex:')
+        if spec.get('provider')=='responses' and not signed:
             used=db.execute(f'SELECT input_tokens,output_tokens FROM {table} WHERE run=?',(run,)).fetchone()
             if model in api_plan.RATES:
                 a,b,reserve=api_plan.RATES[model]
@@ -216,7 +225,7 @@ def breakdown(db, run, spec, plan, class_cost):
             elif started or used:
                 stages['discovery']['unknown']+=1
         elif saved.get('codexUsage'):
-            stages['discovery'].update(codex(saved.get('usageModel',model),saved['codexUsage']))
+            stages['discovery'].update(codex(saved.get('usageModel',started[0][6:] if signed else model),saved['codexUsage']))
         elif saved.get('tokens') or started and not saved.get('skipped'):
             stages['discovery'].update(unknown=1,unpriced=saved.get('tokens') or 0)
     if spec.get('webProvider'):

@@ -30,10 +30,10 @@ def display(value,fmt):
     return format(x,(',' if match[1] else '')+f'.{places}f')+suffix
 
 
-def workbook(path,literals):
+def workbook(path,literals,*,static_cells=False):
     import openpyxl
     with path.open('rb') as f:
-        book=openpyxl.load_workbook(f,data_only=True,keep_links=False)
+        book=openpyxl.load_workbook(f,data_only=not static_cells,keep_links=False)
     pages,info={},{}
     for n,s in enumerate(book,1):
         key=str(n)
@@ -45,11 +45,15 @@ def workbook(path,literals):
             continue
         L.require(s.max_row*s.max_column<=2_000_000,'Workbook needs scoped ranges')
         rows=[]
-        for row in s.rows:
+        # Do not expand sparse sheets into millions of empty cells.
+        rows_iter=s.rows if not static_cells else populated_rows(s)
+        for row in rows_iter:
             line=[]
             for cell in row:
                 if (cell.value is None or cell.row in sheet['hidden_rows'] or
                         any(lo<=cell.column<=hi for lo,hi in sheet['hidden_columns'])):
+                    continue
+                if static_cells and cell.data_type in ('f','e'):
                     continue
                 addr=cell.coordinate
                 raw=literals.get(s.title,{}).get(addr,str(cell.value))
@@ -64,6 +68,32 @@ def workbook(path,literals):
                 rows.append('\t'.join(line))
         pages[key]='\n'.join(rows)
     return pages,info
+
+
+def populated_rows(sheet):
+    from itertools import groupby
+    values=sorted(sheet._cells.values(),key=lambda c:(c.row,c.column))
+    for _,row in groupby(values,key=lambda c:c.row):
+        yield row
+
+
+def original_cells(path):
+    """Read literal cells only, never evaluate formulas or fetch linked sources."""
+    with ZipFile(path) as book:
+        names=book.namelist()
+        L.require(len(names)==len(set(names))<=10000 and sum(p.file_size for p in book.infolist())<=100000000,
+                  'Complex workbook needs scoped review.')
+        L.require(not any(n.lower().endswith('vbaproject.bin') or n.startswith(('xl/embeddings/','xl/activeX/'))
+                          for n in names),'Active workbook needs separate review.')
+        for part in book.infolist():
+            if part.filename.startswith('xl/worksheets/') and part.filename.endswith('.xml'):
+                L.require(part.file_size<=8000000 and b'<!DOCTYPE' not in book.read(part),
+                          'Large or nonstandard sheet needs scoped review.')
+    pages,_=workbook(path,{},static_cells=True)
+    visible={k:v for k,v in pages.items() if v.strip()}
+    L.require(visible and sum(map(len,visible.values()))<=240000,
+              'No bounded visible cell review possible. Inspect the original workbook.')
+    return visible
 
 
 def paragraphs(path):

@@ -4,6 +4,7 @@ import json
 import secrets
 import time
 import ledger as L
+import scope
 from . import contract as C, evidence as E, store as S, monitor, responses, pricing, document as D, text_recovery
 from .transport import ident, RemoteError
 from . import passage_proof as P, resolution as R, investigation as I
@@ -43,6 +44,62 @@ def mode(db):
     return S.setting(db,'mode') or 'batch'
 
 
+def catalogue_models(*, text_first=False, first=pricing.LUNA):
+    config = models(pricing.LUNA,adjudicate_model=pricing.TERRA)
+    if text_first:
+        config['initial'] = [first, 'low' if first==pricing.TERRA else 'medium']
+        config['independent'][1] = 'medium'
+    return config
+
+
+def sol_models():
+    return dict(models(), conflict=[pricing.ASTRA,'low'])
+
+
+def catalogue_config(config):
+    return config in (sol_models(), catalogue_models(), catalogue_models(text_first=True),
+                      catalogue_models(text_first=True, first=pricing.TERRA))
+
+
+def review_models(p):
+    """The sealed per-document configuration, independent of the funding route."""
+    first = p.get('catalogue_model')
+    if agent_source.catalogue(p) and first==pricing.SOL:
+        return sol_models() if agent_source.sol_text(p) else catalogue_models(text_first=True, first=pricing.TERRA)
+    if agent_source.catalogue(p) and first in (pricing.LUNA, pricing.TERRA):
+        return catalogue_models(text_first=p['review_format'] >= 8, first=first)
+    return models()
+
+
+def request_models(p, transport):
+    # A format 8 or earlier receipt always used Sol after switching to Codex.
+    if transport == 'codex' and not agent_source.matched(p):
+        return models()
+    return review_models(p)
+
+
+def request_choice(p, transport, stage, body):
+    """Recompute the route from the sealed blind readings, including during receipt replay."""
+    config=request_models(p,transport)
+    if stage=='adjudicate' and 'conflict' in config:
+        data=json.loads(body['input'][0]['content'][0]['text'])
+        if agent.review.critical_conflict(data['disputes']):
+            # If either proposal cites a page, let Sol ask for it. Never attach
+            # an image automatically or pay Astra just to request the evidence.
+            cited={ref for k in ('date','role','title','issuer') for row in data['disputes'].get(k,())
+                   if row['status']=='supported' for ref in row['refs'] if ref.startswith('p') and '.' in ref}
+            turn=agent.CATALOGUE_TURNS-data['turns_left']
+            if (not cited and turn==0) or (turn==1 and cited.intersection(data['delivered'])):
+                return config['conflict']
+    return config[stage]
+
+
+def prices(db):
+    config = S.setting(db,'config')
+    model = pricing.ASTRA if config==sol_models() else pricing.LUNA if catalogue_config(config) else None
+    return json.loads(L.encode(pricing.tariff(mode(db), model)))
+
+
 def request_mode(db,sid):
     """A managed original can cross from API to Codex at one unsent turn."""
     start=S.setting(db,'codex_from')
@@ -57,8 +114,13 @@ def request_mode(db,sid):
 def plan(db,config,transport='batch'):
     signed=transport=='codex'
     L.require((signed or transport in pricing.MODES) and (transport=='batch' or config==models() or
+              transport in ('standard','8h','codex') and catalogue_config(config) or
               transport=='standard' and config==models(effort='medium')),
-              'Individual requests require Sol Low or uniform Standard Sol Medium')
+              'Individual requests require Sol Low, catalogue review or uniform Standard Sol Medium')
+    if transport!='batch' and catalogue_config(config):
+        docs=db.execute('SELECT id FROM docs').fetchall()
+        L.require(len(docs)==1 and request_models(S.packet(db,docs[0][0]),transport)==config,
+                  'Catalogue models require a sealed PDF review')
     if signed:
         L.require(all(S.packet(db,i).get('agent_policy') in agent_source.SUBJECT_CHECKS for i, in
                       db.execute("SELECT id FROM docs WHERE state IN ('ready','waiting')")),
@@ -75,7 +137,7 @@ def plan(db,config,transport='batch'):
             S.setting(db,'config',config)
             S.setting(db,'mode',transport)
             if not signed:
-                S.setting(db,'prices',pricing.tariff(transport))
+                S.setting(db,'prices',prices(db))
             S.setting(db,'pilot',secrets.token_hex(12))
             S.setting(db,'contract',C.REVISION)
         else:
@@ -85,7 +147,12 @@ def plan(db,config,transport='batch'):
         for i, in db.execute("SELECT id FROM docs WHERE state IN ('ready','waiting')").fetchall():
             p=S.packet(db,i)
             if p.get('classification_mode'):
-                L.require(config==models(),'New candidates require Sol Low')
+                catalogue = p.get('catalogue_model')
+                L.require(config==review_models(p) and (not catalogue
+                          or catalogue in (pricing.LUNA, pricing.TERRA, pricing.SOL)
+                          and (transport in ('standard','8h') or signed and agent_source.matched(p))
+                          or catalogue==scope.AGENT_CODEX_MODEL and signed),
+                          'Model differs from the sealed classification contract')
             elif p['proof_needed'] and p['defects']:
                 db.execute("UPDATE docs SET state='deferred',detail=? WHERE id=?",(' | '.join(p['defects']),i))
                 db.execute("UPDATE requests SET state='deferred' WHERE doc=? AND state='queued'",(i,))
@@ -106,7 +173,7 @@ def spent(db):
 
 
 def authorize(db,budget,queue_limit=100000,stall_minutes=monitor.DEFAULT_MINUTES):
-    L.require(S.setting(db,'contract')==C.REVISION and S.setting(db,'config') and S.setting(db,'prices')==json.loads(L.encode(pricing.tariff(mode(db)))),
+    L.require(S.setting(db,'contract')==C.REVISION and S.setting(db,'config') and S.setting(db,'prices')==prices(db),
               'Prepare a plan and verify pricing first')
     L.require(type(budget) is int and budget>0,'Explicit positive budget required')
     if S.setting(db,'recovery'):
@@ -165,17 +232,21 @@ def uploaded(db,job,file):
         db.execute("UPDATE jobs SET state='uploaded',file=? WHERE id=?",(file,job))
 
 
+THROTTLES = ('rate_limit_exceeded', 'slow_down')
+REJECTED_BEFORE_ACCEPTANCE = (400,401,402,403,404,413,422,429)
+
+
 def rejected(db,job,error):
     # Explicit rejection before batch creation means there was no model work.
     # A timeout or 5xx is ambiguous and must instead go through reconciliation.
-    if error.status not in (400,401,402,403,404,413,422,429):
+    if error.status not in REJECTED_BEFORE_ACCEPTANCE:
         return
     with db:
         db.execute("UPDATE requests SET state='error',error=?,cost=0 WHERE job=?",(str(error),job))
         db.execute("UPDATE jobs SET state='received' WHERE id=?",(job,))
         if mode(db)=='batch':
             db.execute("UPDATE jobs SET detail=? WHERE id=?",(str(error),job))
-        if error.status==429 and error.code not in ('insufficient_quota','billing_hard_limit_reached'):
+        if error.status==429 and error.code in THROTTLES:
             db.execute("UPDATE requests SET error='rate limited before acceptance' WHERE job=?",(job,))
         if error.status in (401,402,403,429) or error.status==404 and mode(db)=='standard':
             S.setting(db,'paused',True)
@@ -202,6 +273,27 @@ def usage(model,response,transport='batch'):
     return info['cost'] if info else None
 
 
+def structured_text(result):
+    """Read one final answer. Progress messages are never classification evidence."""
+    messages = [m for m in result['output'] if m['type'] == 'message']
+    L.require(not any(c.get('type') == 'refusal' for m in messages for c in m['content']),
+              'Provider refusal')
+    L.require(messages and all(m.get('role', 'assistant') == 'assistant'
+                               and m.get('status', 'completed') == 'completed' for m in messages),
+              'Missing structured response')
+    last = messages[-1]
+    if len(messages) > 1:
+        L.require(last.get('phase') == 'final_answer'
+                  and all(m.get('phase') == 'commentary' and m['content']
+                          and all(c.get('type') == 'output_text' for c in m['content']) for m in messages[:-1]),
+                  'Ambiguous structured response')
+    parts = last['content']
+    L.require(last.get('phase') in (None, 'final_answer')
+              and len(parts) == 1 and parts[0]['type'] == 'output_text',
+              'Missing structured response')
+    return parts[0]['text']
+
+
 def receive(db,job,line,verify=recheck):
     rid=line['custom_id']
     row=db.execute('SELECT * FROM requests WHERE id=? AND job=?',(rid,job)).fetchone()
@@ -226,9 +318,7 @@ def receive(db,job,line,verify=recheck):
         L.require(result.get('status')=='completed','Response '+str(result.get('status'))+': '+str(result.get('incomplete_details'))[:120])
         L.require(result.get('model')==row['model'] or str(result.get('model')).startswith(row['model']+'-'),
                   'Model mismatch')
-        parts=[c for m in result['output'] if m['type']=='message' for c in m['content']]
-        L.require(not any(part.get('type')=='refusal' for part in parts),'Provider refusal')
-        L.require(len(parts)==1 and parts[0]['type']=='output_text','Missing structured response')
+        text=structured_text(result)
         packet=S.packet(db,row['doc'])
         verify(packet)
         body=message(db,row['doc'],row['stage'],row['section'])
@@ -237,12 +327,14 @@ def receive(db,job,line,verify=recheck):
             L.require(result.get('max_output_tokens')==row['output_limit']==body['max_output_tokens']
                       and result['usage']['output_tokens']<=row['output_limit'],'Response output limit changed')
         if packet.get('classification_mode'):
-            L.require(result.get('reasoning',{}).get('effort')=='low' and row['model']==models()['initial'][0],
-                      'Expected Sol Low receipt')
+            model, effort = request_choice(packet,mode(db),row['stage'],body)
+            L.require(result.get('reasoning',{}).get('effort')==body['reasoning']['effort']==effort
+                      and row['model']==body['model']==model,
+                      'Unexpected classification model or effort')
         if agent_source.active(packet):
-            parsed=agent.decode(parts[0]['text'],packet['agent_policy'])
+            parsed=agent.decode(text,packet['agent_policy'],wire=body['text']['format']['schema'])
         else:
-            parsed=C.decode(parts[0]['text'],body['text']['format']['schema'],row['stage'],
+            parsed=C.decode(text,body['text']['format']['schema'],row['stage'],
                             isolated=bool(packet.get('classification_mode')))
             if row['stage']=='adjudicate':
                 parsed=C.bind_judge(packet,row['section'],body,parsed)
@@ -310,7 +402,7 @@ def tick(db,api,run=False,verify=recheck,*,skip=(),retry=True):
     individual=mode(db)!='batch'
     if run:
         L.require(S.setting(db,'limit') and S.setting(db,'contract')==C.REVISION
-                  and S.setting(db,'prices')==json.loads(L.encode(pricing.tariff(mode(db)))),
+                  and S.setting(db,'prices')==prices(db),
                   'Missing approval or stale contract')
     for row in db.execute("SELECT * FROM jobs WHERE state NOT IN ('received','uncertain') ORDER BY state='active' DESC").fetchall():
         job=row['id']
@@ -726,6 +818,17 @@ def overload_receipt(raw,request_id):
             and isinstance(body['error'],dict) and body['error'].get('code')=='server_is_overloaded')
 
 
+def throttled(db, row):
+    # Older jobs recorded some funding errors as rate limits. Require the
+    # original rejection before placing any such job back in the queue.
+    if row['error']!='rate limited before acceptance' or row['cost']!=0:
+        return False
+    detail=db.execute('SELECT detail FROM jobs WHERE id=?',(row['job'],)).fetchone()[0]
+    if mode(db)!='batch':
+        detail=json.loads(detail or '{}').get('last_error',{}).get('error')
+    return any(detail==str(RemoteError(429,code)) for code in THROTTLES)
+
+
 def retry_unexecuted(db):
     # Only explicit failures, once. Polling or a local timeout cannot authorize a replay.
     rows=db.execute("""SELECT r.* FROM requests r JOIN jobs j ON r.job=j.id
@@ -736,7 +839,7 @@ def retry_unexecuted(db):
         error=raw.get('error')
         expired=isinstance(error,dict) and error.get('code')=='batch_expired' and not raw.get('response')
         overloaded=overload_receipt(raw,r['id'])
-        if not (overloaded or expired or r['error']=='rate limited before acceptance') or r['error']=='Ambiguous batch output':
+        if not (overloaded or expired or throttled(db,r)) or r['error']=='Ambiguous batch output':
             continue
         with db:
             prior=pricing.committed(db,r,mode(db)) if r['cost'] is None else r['cost']
@@ -827,7 +930,7 @@ def planned_spend(db):
 
 
 def validate_upload(db,job):
-    L.require(S.setting(db,'contract')==C.REVISION and S.setting(db,'prices')==json.loads(L.encode(pricing.tariff(mode(db))))
+    L.require(S.setting(db,'contract')==C.REVISION and S.setting(db,'prices')==prices(db)
               and planned_spend(db)<=S.setting(db,'limit'),'Upload no longer authorized')
     for r in db.execute('SELECT * FROM requests WHERE job=?',(job,)):
         body=message(db,r['doc'],r['stage'],r['section'])
@@ -839,13 +942,14 @@ def dispatch(db,api,verify=recheck,*,one=False,admit=None):
     L.running()
     budget=S.setting(db,'limit')
     if admit:
-        L.require(one and mode(db) in ('standard','8h') and S.setting(db,'config')==models()
+        L.require(one and mode(db) in ('standard','8h') and (S.setting(db,'config')==models()
+                  or catalogue_config(S.setting(db,'config')))
                   and not S.setting(db,'recovery') and not db.execute('SELECT 1 FROM allocations').fetchone()
                   and db.execute('SELECT count(*) FROM docs').fetchone()[0]==1
                   and not db.execute("SELECT 1 FROM jobs WHERE state!='received'").fetchone()
                   and not db.execute("SELECT 1 FROM requests WHERE job IS NOT NULL AND cost IS NULL").fetchone(),
                   'Unresolved or incompatible Desk work')
-    L.require((admit or budget) and S.setting(db,'prices')==json.loads(L.encode(pricing.tariff(mode(db)))) and
+    L.require((admit or budget) and S.setting(db,'prices')==prices(db) and
               S.setting(db,'contract')==C.REVISION,'Missing approval or stale contract')
     if S.setting(db,'paused'):
         return
@@ -869,6 +973,8 @@ def dispatch(db,api,verify=recheck,*,one=False,admit=None):
             verify(p)
             L.require(not p.get('selective') or admit,'Missing shared batch reservation')
             config=S.setting(db,'config')
+            if admit:
+                L.require(config==review_models(p),'Classification model changed')
             saved=db.execute('SELECT limits FROM allocations WHERE doc=?',(i,)).fetchone()
             if admit:
                 limits=None

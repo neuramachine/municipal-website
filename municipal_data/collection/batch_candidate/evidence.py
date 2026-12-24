@@ -368,4 +368,15 @@ def materialize(p,images,*,receipt=False):
         return images
     item=_render_source(p,receipt)
     views=large_pdf.prepare(item,dict(extension='.pdf',sections={}),p['coverage']['units'],selected)
-    return {f'p{i}.image':v for i,v in zip(selected,views['images'],strict=True)}
+    pages={f'p{i}.image':v for i,v in zip(selected,views['images'],strict=True)}
+    for key, spec in images.items():
+        if isinstance(spec,dict) and spec.get('preview'):
+            # One fixed half-size catalogue view. Region tools keep the original
+            # renderer's high resolution. Replay checks the rendered bytes.
+            import base64
+            import pymupdf
+            pix=pymupdf.Pixmap(base64.b64decode(pages[key]))
+            if max(pix.width,pix.height)>1200:
+                pix.shrink(1)
+                pages[key]=base64.b64encode(pix.tobytes('jpeg',jpg_quality=90)).decode()
+    return pages

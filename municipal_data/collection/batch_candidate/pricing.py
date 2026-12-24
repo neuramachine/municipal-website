@@ -16,13 +16,27 @@ INDIVIDUAL={'standard':(2000,10000,100),'8h':(1200,6000,60)}
 # Distinct from the sealed classification tariffs. Standard Responses, 2026-12-20.
 SCAN_RATES={'gpt-6-luna':(100,500,10),'gpt-6.1-terra':(1000,5000,50),
             'gpt-6.2-sol':INDIVIDUAL['standard']}
+SOL='gpt-6.2-sol'
+ASTRA='gpt-6.3-astra'
+TERRA='gpt-6.1-terra'
+LUNA='gpt-6-luna'
 
 
-def tariff(mode):
+def tariff(mode,model=None):
     if mode=='scan':
         return dict(TARIFF,mode=mode,rates=SCAN_RATES,as_of='2026-12-20')
     if mode=='batch':
         return TARIFF
+    if model==ASTRA:
+        # Standard and 8h. Seal both possible charges for a Sol conflict review.
+        astra={'standard':(8000,40000,400), '8h':(4800,24000,240)}
+        return dict(TARIFF, mode=mode, rates={SOL:INDIVIDUAL[mode], ASTRA:astra[mode]}, as_of='2026-12-24')
+    if model in (LUNA,TERRA):
+        # https://developers.openai.com/api/docs/pricing (Standard, 8h).
+        # Leave the exact historical Sol tariff unchanged for receipt replay.
+        rates={'standard':{LUNA:SCAN_RATES[LUNA], TERRA:SCAN_RATES[TERRA]},
+               '8h':{LUNA:(60,300,6), TERRA:(600,3000,30)}}
+        return dict(TARIFF,mode=mode,rates=rates[mode],as_of='2026-12-23')
     return dict(TARIFF,mode=mode,rates={'gpt-6.2-sol':INDIVIDUAL[mode]},as_of='2026-12-17')
 
 
@@ -30,7 +44,7 @@ def cost(model,inputs,outputs,cached=0,write30=0,write12=0,*,mode='batch'):
     if (not all(type(n) is int and n>=0 for n in (inputs,outputs,cached,write30,write12))
             or cached+write30+write12>inputs):
         raise ValueError('Inconsistent usage')
-    a,b,c=tariff(mode)['rates'][model]
+    a,b,c=tariff(mode,model)['rates'][model]
     if inputs>TARIFF['short']:
         if model not in TARIFF['long']:
             raise ValueError('Unverified long tariff')

@@ -49,6 +49,28 @@ class Simulated(API):
         self.remote[rid].update(status='completed',completed_at=200)
 
 
+class ResponseParsing(TestCase):
+    def test_accept_only_an_unambiguous_final_message(self):
+        def message(phase, text='ok'):
+            return dict(type='message', role='assistant', status='completed', phase=phase,
+                        content=[dict(type='output_text', text=text)])
+        legacy = dict(type='message', content=[dict(type='output_text', text='legacy')])
+        interim = message('commentary', 'unfinished')
+        final = message('final_answer')
+        refusal = dict(interim, content=[dict(type='refusal')])
+        def read(*rows):
+            return W.structured_text(dict(output=rows))
+        self.assertEqual(read(legacy), 'legacy')
+        self.assertEqual(read(final), 'ok')
+        self.assertEqual(read(interim, dict(type='reasoning'), final), 'ok')
+        for rows in [(), (interim,), (interim, legacy), (legacy, final), (refusal, final),
+                     (final, final), (final, interim), (message('unknown'), final),
+                     (dict(final, content=final['content']*2),), (dict(final, role='user'),),
+                     (dict(final, status='incomplete'),)]:
+            with self.assertRaises(ValueError):
+                read(*rows)
+
+
 class Individual(TestCase):
     run_ticks=fixture.Pilot.run_ticks
     states=fixture.Pilot.states
@@ -208,6 +230,37 @@ class Individual(TestCase):
         self.assertEqual(len(self.api.remote),1)
         self.assertEqual(W.spent(self.db),0)
         self.assertEqual(report.report(self.db)['individual'][0]['last_error']['http'],400)
+
+    def test_balance_rejection_before_submission_explains_the_funding_stop(self):
+        from . import collection_run as F
+        api=F.Provider('sk-'+'offline'*4,'2099-01-01')
+        with patch.object(API,'count',side_effect=RemoteError(429,'credit_balance_exhausted')):
+            with self.assertRaisesRegex(F.NoFunds,'credit_balance_exhausted.*Billing'):
+                api.count({})
+            api.fallback=True
+            with self.assertRaisesRegex(F.NoFunds,'declined at token count'):
+                api.count({})
+
+    def test_saved_balance_rejection_is_not_a_transient_rate_limit(self):
+        self.start(mode='standard')
+        self.api.lost=RemoteError(429,'credit_balance_exhausted','req_rejected')
+        self.run_ticks(1)
+        row=self.db.execute('SELECT * FROM requests WHERE job IS NOT NULL').fetchone()
+        self.assertEqual(row['cost'],0)
+        self.assertIn('credit_balance_exhausted',row['error'])
+        with self.db:
+            self.db.execute("UPDATE requests SET error='rate limited before acceptance' WHERE id=?",(row['id'],))
+        W.retry_unexecuted(self.db)
+        self.assertFalse(self.db.execute('SELECT 1 FROM retries').fetchone())
+        self.assertEqual(W.spent(self.db),0)
+
+    def test_genuine_rate_limit_retains_explicit_retry(self):
+        self.start(mode='standard')
+        self.api.lost=RemoteError(429,'rate_limit_exceeded','req_throttle')
+        self.run_ticks(1)
+        W.retry_unexecuted(self.db)
+        self.assertEqual(self.db.execute('SELECT count(*) FROM retries').fetchone()[0],1)
+        self.assertEqual(W.spent(self.db),0)
 
     def test_crash_after_terminal_receipt(self):
         self.start()

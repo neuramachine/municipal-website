@@ -27,9 +27,11 @@ def receipt(db,p,row,*,verified_bound=None):
     mode=W.request_mode(db,sid)
     job=db.execute('select * from jobs where id=?',(row['job'],)).fetchone()
     L.require(job and job['state']=='received' and job['remote'] and row['response']
-              and i==p['bound']['id'] and model==W.models()['initial'][0]
+              and i==p['bound']['id']
               and (mode in W.pricing.MODES or mode=='codex'),'Missing completed worker receipt')
     body=W.message(db,i,stage,sid)
+    expected,effort=W.request_choice(p,mode,stage,body)
+    L.require(model==expected,'Unexpected worker model')
     origin=C.digest(p)
     agent=S.agent_source.active(p)
     if W.request_id(i,origin,sid,stage,body,mode)!=rid:
@@ -64,7 +66,9 @@ def receipt(db,p,row,*,verified_bound=None):
                   (mode=='standard' or mode=='8h' and agent and S.agent_source.ordered(p)
                    and (result.get('background_options') or {}).get('completion_window')=='8h') and
                   detail.get('rendered_sha256') and result.get('store') is False and
-                  result.get('prompt_cache_options')==body['prompt_cache_options'] and
+                  # Compact year checks use the provider default. Bind its absence
+                  # just as strictly as the explicit policy of a full reading.
+                  result.get('prompt_cache_options')==body.get('prompt_cache_options') and
                   not result.get('previous_response_id') and not result.get('tools') and
                   line['response']['request_id']==detail['last_request_id'],
                   'Incomplete or changed source response binding')
@@ -80,24 +84,23 @@ def receipt(db,p,row,*,verified_bound=None):
                   and detail['mode']==mode and result['background']==(mode=='8h')
                   and result['service_tier']=='default','Response binding changed')
     fmt=body['text']['format']
-    parts=[v for m in result['output'] if m['type']=='message' for v in m['content']]
+    text=W.structured_text(result)
     L.require(line['custom_id']==rid and not W.monitor.problem(line) and result['status']=='completed'
               and result['id'] and result['model']==model==body['model']
-              and result['reasoning']['effort']==body['reasoning']['effort']=='low'
+              and result['reasoning']['effort']==body['reasoning']['effort']==effort
               and result['instructions']==body['instructions'] and all(result['text']['format'][k]==v for k,v in fmt.items())
               and result['max_output_tokens']==row['output_limit']==body['max_output_tokens']
               and (not (C.X.new_reads(p) and stage in C.READS or W.I.active(p) or agent) or
                    result['usage']['output_tokens']<=row['output_limit'])
               and W.usage(model,result,mode)==row['cost'] is not None
-              and row['cost']<=W.pricing.committed(db,row,mode)
-              and len(parts)==1 and parts[0]['type']=='output_text','Invalid worker response')
+              and row['cost']<=W.pricing.committed(db,row,mode),'Invalid worker response')
     if agent:
-        answer=W.agent.decode(parts[0]['text'],p['agent_policy'])
+        answer=W.agent.decode(text,p['agent_policy'],wire=fmt['schema'])
     else:
-        answer=C.decode(parts[0]['text'],fmt['schema'],stage,isolated=True)
+        answer=C.decode(text,fmt['schema'],stage,isolated=True)
         if stage=='adjudicate':
             answer=C.bind_judge(p,sid,body,answer)
-    source=dict(request=rid,response=result['id'],model=model,effort='low',seal=origin,
+    source=dict(request=rid,response=result['id'],model=model,effort=body['reasoning']['effort'],seal=origin,
                 job=job['id'],mode=mode,cost=row['cost'],response_sha256=L.sha(row['response'].encode()))
     if R.active(p) or agent:
         source['rendered_sha256']=detail['rendered_sha256']
@@ -116,7 +119,7 @@ def completed(db,i,*,verified_bound=None,inspect_skip=False):
         p=S.packet(db,i)
         state,result=db.execute('select state,result from docs where id=?',(i,)).fetchone()
         L.require(S.current_contract(p) and p['classification_mode']=='verify'
-                  and S.setting(db,'config')==W.models() and S.setting(db,'contract')==C.REVISION
+                  and S.setting(db,'config')==W.review_models(p) and S.setting(db,'contract')==C.REVISION
                   and (state in ('held','pending_approval') or inspect_skip and state=='skipped') and result,'Incomplete or provisional worker result')
         groups=defaultdict(dict)
         sources={}

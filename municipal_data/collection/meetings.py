@@ -366,7 +366,7 @@ def reader_link(item,packet,result):
 
 
 def undated_context(result):
-    return (result.get('classification')=='context_only' and not result.get('context_year')
+    return (result.get('classification')=='context_only' and not result.get('context_year') and not result.get('information_dates')
             and not result['label']['dates'] and not result['label']['year_field']
             and not any(n['status'] in ('supported','conflict') for n in result['date_notes']))
 

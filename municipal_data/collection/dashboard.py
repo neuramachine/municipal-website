@@ -141,6 +141,7 @@ def archive_detail(ident,*,stored=False):
         x['dateStatus']=m.get('date_validation')
         x['roleStatus']=m.get('document_type_validation')
         x['years'] = m.get('catalog_year_strings')
+        x['informationDates'] = m.get('information_dates',[])
         x['topics'] = m.get('source_topics')
         x['archiveReview'] = m.get('collection_archive_review')
         x['topicReview'] = m.get('collection_topic_review')
@@ -471,14 +472,27 @@ def tab_key(body):
 def classification_job(control,item,run=0):
     if item['step'] in ('initial','review_failed'):
         field=control.execute("""SELECT f.run,f.status,f.message,f.calls,f.spent,f.held,r.status runStatus,r.message progress,
-            json_extract(r.spec,'$.classModel') model
+            json_extract(r.spec,'$.classModel') model,json_extract(r.spec,'$.catalogueModel') catalogue
             FROM field_work f JOIN runs r ON r.id=f.run WHERE f.item=? AND f.sha=?
             AND ((f.status IN ('active','uncertain') AND f.revision=?) OR (f.status in ('held','failed','outside','active') AND f.revision+1=?))""",
             (item['id'],item['sha'],item['revision'],item['revision'])).fetchone()
         if field:
             state=field['runStatus']
             status='outside' if item['id'] in runs.fields.skipped_ids(control,field['run']) else field['status'] if field['status'] in ('held','failed','uncertain') else 'interrupted' if state=='paused' else 'working'
-            return dict(run=field['run'],runStatus=state,status=status,model=field['model'],effort='low',
+            model=field['model']
+            if field['catalogue']:
+                # The run's default does not identify the models actually called
+                # for a searchable PDF. Only report the turns already submitted.
+                model=None
+                try:
+                    with closing(runs.approval.open_managed(item['id'])) as worker:
+                        actual=worker.execute("""SELECT model,job FROM requests WHERE doc=?
+                            AND job IS NOT NULL ORDER BY section""",(item['id'],))
+                        model=' + '.join(dict.fromkeys(('codex:' if job.startswith('codex_') else '')+name
+                                                       for name,job in actual)) or None
+                except (ValueError,OSError,sqlite3.Error):
+                    pass  # Keep showing recorded spend while the worker is unavailable.
+            return dict(run=field['run'],runStatus=state,status=status,model=model,effort='low',
                         message=field['message'] or field['progress'],attempts=field['calls'],
                         cost=None if runs.codex_review.agent(field['model']) else field['spent'],reserved=field['held'])
     # The same original can belong to a collection and several follow-ups.
@@ -744,6 +758,9 @@ class Handler(BaseHTTPRequestHandler):
                     data['opinionBatch']=runs.run_costs.opinion_progress(control)
                 # Open tabs outlive the server. Refresh the same local token as
                 # /overview on a live poll, without replaying a control request.
+                with closing(runs.database()) as control:
+                    self.server.manager.queue_messages(control,data['runs'])
+                    self.server.manager.funding_status(control,data)
                 data['token']=TOKEN
                 data['mergeCount']=db.execute("SELECT count(*) FROM items WHERE step='merge'").fetchone()[0]
                 data['storageCount']=db.execute("SELECT count(*) FROM items WHERE step='approved_storage'").fetchone()[0]
@@ -755,10 +772,14 @@ class Handler(BaseHTTPRequestHandler):
                 data['paidScan']=data['localOcr']
                 data['agentOcr']=data['localOcr']
                 data['sourceAgentPolicy']=runs.approval.agent_source.POLICY if data['supervisedAgent'] else None
+                if data['supervisedAgent']:
+                    data['catalogueModel']=runs.approval.agent_source.pricing.SOL
+                    data['informationDates']=True
+                    data['informationDateVersion']=runs.approval.agent_source.INFORMATION_DATE_VERSION
+                    data['pdfReviewVersion']=runs.approval.agent_source.PDF_REVIEW_VERSION
+                    data['catalogueReviewFormat']=runs.approval.agent_source.SOL_FORMAT
                 data['agentCodex']=self.server.manager.supervised_agent
                 data['codexFallback']=self.server.manager.supervised_agent
-                for job in data['runs']:
-                    job['keyMissing']=job['needsKey'] and job['id'] not in self.server.manager.keys
                 if q.get('catalog'):
                     data['classOptions']=runs.verification.model.OPTIONS
                     data['classEfforts']=runs.verification.model.EFFORTS

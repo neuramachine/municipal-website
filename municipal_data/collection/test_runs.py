@@ -22,6 +22,21 @@ DATA = b'<html><a href="/minutes">Council minutes</a><a href="/library-2025.pdf"
 MODEL = {'model':'fixture','effort':'low'}
 
 class Controls(unittest.TestCase):
+    def test_local_cutoff_is_precise_and_preserves_legacy_midnight(self):
+        from datetime import datetime
+        class Clock(datetime):
+            @classmethod
+            def now(cls,zone):
+                return cls(2026,12,23,10,0,tzinfo=zone)
+        with patch.object(api_plan,'datetime',Clock):
+            self.assertTrue(api_plan.cutoff_reached('2026-12-23'))
+            self.assertTrue(api_plan.cutoff_reached('2026-12-23T10:00'))
+            self.assertFalse(api_plan.cutoff_reached('2026-12-23T10:01'))
+            self.assertFalse(api_plan.cutoff_reached(''))
+            for invalid in ('2026-12-23T25:01','2026-12-23T10:01Z',None):
+                with self.assertRaises(ValueError):
+                    api_plan.cutoff_reached(invalid)
+
     def test_previous_paid_revision_is_excluded_before_claim(self):
         import sqlite3
         with closing(sqlite3.connect(':memory:')) as db:

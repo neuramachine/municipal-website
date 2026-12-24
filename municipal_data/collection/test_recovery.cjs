@@ -247,7 +247,7 @@ async function scenario(browser,width,batch,pause,retry=false,fault=''){
    await click('#repairMatches')
    await click('#finishOptions summary')
    await page.selectOption('#finishModel','gpt-5.4')
-   await page.fill('#finishUntil','2099-01-01')
+   await page.fill('#finishUntil','2099-01-01T00:00')
    await page.check('#finishHold')
    await click('#finishRefresh')
    await page.fill('#grantKey',key)
@@ -410,7 +410,7 @@ async function scenario(browser,width,batch,pause,retry=false,fault=''){
     await wait('#liveClassification:has-text("Classifying")')
     proc.stdin.write(fault==='text-hold'?'5\n':retry?'3\n':'1\n')
    }
-   await wait('#detail:has-text("Awaiting your approval")')
+   await wait('#detail:has-text("New document · Awaiting approval") #approveProposal')
    if(retry){
     await wait(fault==='text-hold'?'.diffGrid:has-text("Word split by punctuation")':'.diffGrid:has-text("No printed city")')
     await wait('#detail [data-reclassify]')

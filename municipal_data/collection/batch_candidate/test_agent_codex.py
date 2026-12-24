@@ -22,31 +22,57 @@ class OfflineCodex:
     def session(self,check_running,*,review=False):
         client=codex_plan.Client(None,check_running)
         thread='thread-'+str(self.calls)
+        selected=None
         def call(method,params):
+            nonlocal selected
             if method=='account/read':
                 return dict(account=dict(type='apiKey' if self.fail=='auth' else 'chatgpt'))
             if method=='model/list':
-                return dict(data=[dict(model='gpt-6.2-sol',supportedReasoningEfforts=[dict(reasoningEffort='low')])])
+                return dict(data=[dict(model=m,supportedReasoningEfforts=[dict(reasoningEffort=e)]) for m,e in
+                                  [('gpt-6.2-sol','low'),('gpt-6.1-terra','low'),('gpt-6-luna','medium'),('gpt-6.3-astra','low')]])
             assert review
             if method=='thread/start':
-                assert params['model']=='gpt-6.2-sol' and params['serviceTier']=='default'
+                selected=params['model']
+                assert params['serviceTier']=='default'
                 assert not params['allowProviderModelFallback']
                 assert params['sandbox']=='read-only' and params['approvalPolicy']=='never'
                 assert params['config']['web_search']=='disabled' and 'dynamicTools' not in params
                 return dict(thread=dict(id=thread),model=params['model'])
-            assert method=='turn/start' and params['effort']=='low' and params['threadId']==thread
+            assert method=='turn/start' and params['threadId']==thread
             # A preceding auto-approval can supply an eligible parent for the
             # next file. Assert the exact schema of the sealed original.
             expected=check.G.response_schema(self.policy)
             if self.policy==check.G.source.V5:
                 publication=json.loads(params['input'][0]['text'])['source']['publication']
                 with closing(L.ledger('ro')) as local:
-                    i,=local.execute('SELECT id FROM items WHERE url=?',(publication['file'],)).fetchone()
+                    i,=local.execute('SELECT id FROM items WHERE url=?',(check.fixture_file(publication),)).fetchone()
                 with closing(check.A.open_managed(i)) as worker:
                     packet=check.S.packet(worker,i)
                 assert packet['agent_policy']==self.policy
                 if not packet['meeting_index'] and not packet.get('meeting_candidates'):
                     expected=check.G.OPTIONAL_SIGNATURE_SCHEMA
+            data = json.loads(params['input'][0]['text'])
+            if self.policy==check.G.source.V5 and check.G.source.matched(packet):
+                from . import workflow
+                # Compare against the API question reconstructed at the same turn.
+                with closing(check.A.open_managed(i)) as worker:
+                    sid,=worker.execute("select section from requests where state='submitted'").fetchone()
+                    question=check.G.message(worker,packet,sid,data['role'],False)
+                    api=check.G.for_transport(packet,question,'standard')
+                    assert [selected,params['effort']]==[api['model'],api['reasoning']['effort']]
+                    expected=api['text']['format']['schema']
+            else:
+                assert (selected,params['effort'])==('gpt-6.2-sol','low')
+            if (self.policy==check.G.source.V5 and check.G.source.catalogue(packet)
+                    and not check.G.source.matched(packet)
+                    and packet['review_format']>=8 and data['role']=='adjudicate'):
+                from copy import deepcopy
+                expected = deepcopy(expected)
+                key = expected['properties']['findings']['items']['properties']['field']
+                fields = {x.split('/')[0] for x in data['required']}
+                key['enum'] = [x for x in key['enum'] if x in fields]
+            if self.policy==check.G.source.V5 and packet.get('information_dates') and data['role'] in check.G.C.READS:
+                expected=check.G.obj(**dict(expected['properties'],information_dates=check.G.information_dates.SCHEMA))
             assert params['outputSchema']==expected
             self.calls+=1
             if self.fail=='lost':
@@ -59,7 +85,8 @@ class OfflineCodex:
                      else dict(type='input_image',image_url=c['url']) for c in params['input']]
             data=json.loads(content[0]['text'])
             self.turns.append('screen' if data.get('scope_check') else data['role'])
-            body=dict(input=[dict(content=content)],model='gpt-6.2-sol',instructions='',text={},reasoning={},
+            body=dict(input=[dict(content=content)],model=selected,instructions='',
+                      text=dict(format=dict(schema=params['outputSchema'])),reasoning={},
                       max_output_tokens=8192,store=False,prompt_cache_options={})
             if self.fail=='malformed':
                 text='{'
@@ -177,7 +204,7 @@ class SignedAgent(unittest.TestCase):
             if data['source']['publication']['file'].endswith('c.pdf'):
                 seen.append(data)
                 if mode!='local' and data['role']!='adjudicate' and not data.get('scope_check') and not data['draft']:
-                    response['output'][0]['content'][0]['text']=L.encode(check.T.submit(inspect=['ocr:1']))
+                    response['output'][0]['content'][0]['text']=L.encode(dict(check.T.submit(inspect=['ocr:1']),information_dates=[]))
             else:
                 self.assertNotIn('scan_hints',data)
             return response,request
@@ -470,7 +497,17 @@ class SignedAgent(unittest.TestCase):
                              revision=prop['revision'],signature=prop['signature'],allowStore=True))
         self.assertEqual(L.get(self.db,'items',i)['step'],'done')
 
-    def test_scope_skip_and_run_costs(self):
+    def legacy_date_screen(self):
+        # Exercise the receipt format already in interrupted full-review runs.
+        prepare=check.G.source.prepare
+        def previous(*args,**kwargs):
+            packet=prepare(*args,**kwargs)
+            packet.pop('information_dates',None)
+            return packet
+        self.enterContext(patch.object(check.G.source,'prepare',previous))
+
+    def test_legacy_scope_skip_and_run_costs(self):
+        self.legacy_date_screen()
         original=self.client.script.reply
         def old(job,rid,body,mode):
             data=check.request_data(body)
@@ -516,7 +553,8 @@ class SignedAgent(unittest.TestCase):
         for status,n in [('held',0),('skipped',1),('pending',0)]:
             self.assertEqual(len(F.A.queue.queue(self.db,1,status=status,control=self.control)),n)
 
-    def test_new_collection_excludes_complete_undated_page_before_topics(self):
+    def test_legacy_collection_excludes_complete_undated_page_before_topics(self):
+        self.legacy_date_screen()
         body=start()
         del body['spec']['requireYear']
         body['spec']['topics']=['Scholarship']
@@ -586,6 +624,131 @@ class SignedAgent(unittest.TestCase):
                             budgetCents=budget)
         args.update(apiKey=paid.KEY,allowAPI=True,availableCents=1000)
         return args
+
+    def test_expired_start_keeps_preference_and_recovers_without_repeating(self):
+        args=self.hybrid(500)
+        key=args.pop('apiKey')
+        args.update(allowAPI=False,startOnCodex=True)
+        args['spec']['grantUntil']='2001-01-01'
+        self.manager.command(self.db,dict(action='updateCredit',confirmed=True,
+            availableCents=0,creditRevision=0,grantUntil=''))
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,dict(args,allowCodex=False))
+        self.manager.command(self.db,args)
+        self.assertFalse(self.manager.keys)
+        with patch.object(F.Provider,'count',side_effect=AssertionError('Unexpected API count')):
+            for _ in range(20):
+                self.manager.tick(self.control)
+                first=self.control.execute('select * from field_work').fetchone()
+                if first:
+                    break
+        self.assertEqual((first['status'],first['spent'],first['held']),('staged',0,0))
+        data=runs.activity(self.control)
+        self.manager.funding_status(self.control,data)
+        self.assertEqual(data['budgets'][1]['source'],'apiFirst')
+        self.assertIn('Batch cutoff',data['runs'][0]['fundingReason'])
+        self.assertIn('API key disconnected',data['runs'][0]['fundingReason'])
+        edit=dict(action='budget',batch=1,previous=500,cents=500,previousSource='apiFirst',
+                  source='apiFirst',previousUntil='2001-01-01',grantUntil='',connectAPI=True,
+                  apiKey=key,shareOriginals=True,allowAPI=True,availableCents=500,creditRevision=1,
+                  refreshCredit=True,confirmed=True,deskUntil='2099-01-01T12:31')
+        for bad in [dict(allowAPI=False),dict(confirmed=False),dict(creditRevision=0),
+                    dict(deskUntil='2020-01-01T15:10'),dict(apiKey=''),dict(shareOriginals=False)]:
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,dict(edit,**bad))
+            self.assertEqual(runs.api_credit(self.control)['revision'],1)
+            self.assertFalse(self.manager.keys)
+        self.manager.command(self.db,edit)
+        self.assertEqual(runs.api_credit(self.control)['until'],'2099-01-01T12:31')
+        self.assertNotIn(key,json.dumps(runs.activity(self.control)))
+        prior=self.client.calls
+        with (patch.object(F.Provider,'count',return_value=1000),
+              patch.object(F.Provider,'create_response',side_effect=self.client.script.reply) as send):
+            for _ in range(20):
+                self.manager.tick(self.control)
+                if send.call_count:
+                    break
+        self.assertGreater(send.call_count,0)
+        self.assertEqual(self.client.calls,prior)
+        self.assertEqual(dict(first),dict(self.control.execute("select * from field_work where item=?",(first['item'],)).fetchone()))
+        self.assertGreater(runs.batch_budget(self.control,1)['spent'],0)
+
+    def test_connected_batch_uses_api_again_when_shared_credit_returns(self):
+        self.manager.command(self.db,self.hybrid(500))
+        update=dict(action='updateCredit',confirmed=True,grantUntil='')
+        self.manager.command(self.db,dict(update,creditRevision=1,availableCents=0))
+        observed=[]
+        def track(worker,control,packet):
+            snapshot=runs.activity(control)
+            self.manager.funding_status(control,snapshot)
+            observed.append(snapshot['runs'][0]['activeFunding'])
+            return dispatch(worker,control,packet)
+        dispatch=F.agent_codex.dispatch
+        with (patch.object(F.agent_codex,'dispatch',track),
+              patch.object(F.Provider,'count',return_value=1000) as count,
+              patch.object(F.Provider,'create_response',side_effect=self.client.script.reply) as send):
+            for _ in range(20):
+                self.manager.tick(self.control)
+                if observed:
+                    break
+            self.assertEqual(set(observed),{'codex'})
+            self.assertEqual((count.call_count,send.call_count),(0,0))
+            self.manager.command(self.db,dict(update,creditRevision=2,availableCents=500))
+            for _ in range(20):
+                self.manager.tick(self.control)
+                if send.called:
+                    break
+            self.assertGreater(send.call_count,0)
+            self.assertEqual(runs.batch_budget(self.control,1)['source'],'apiFirst')
+            self.assertGreater(runs.batch_budget(self.control,1)['spent'],0)
+
+    def test_signed_planner_fallback_does_not_create_a_phantom_api_reservation(self):
+        args=self.hybrid(1)
+        args.update(startOnCodex=True,allowAPI=False,allowSearchFallback=True)
+        args.pop('apiKey')
+        args['spec'].update(provider='responses',model='gpt-5.4-mini',effort='low',investigator='gpt-5.4')
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,dict(args,allowSearchFallback=False))
+        self.manager.command(self.db,args)
+        with (patch.object(runs.api_plan,'plan',side_effect=AssertionError('No API plan')),
+              patch.object(runs.scope,'plan_inputs',return_value=(dict(registers=[],topics=['test']),{})),
+              patch.object(codex_plan,'plan',return_value=dict(aliases=[],routes=[],tokens=10)) as plan):
+            self.manager.tick(self.control)
+        self.assertEqual(plan.call_args.args[0]['model'],'gpt-6.2-sol')
+        job=runs.activity(self.control)['runs'][0]
+        self.assertEqual(job['spec']['provider'],'responses')
+        self.assertEqual(job['status'],'queued')
+        self.assertEqual(job['charges']['reserved'],0)
+        self.assertEqual(runs.batch_budget(self.control,1)['held'],0)
+        self.assertEqual(runs.api_credit(self.control)['held'],0)
+        self.assertFalse(job['needsKey'])
+
+    def test_rejected_api_search_and_unsubmitted_count_can_use_authorized_codex(self):
+        args=self.hybrid(100)
+        args['spec'].update(provider='responses',model='gpt-5.4-mini',effort='low')
+        args.update(allowSearchFallback=True)
+        self.manager.command(self.db,args)
+        with (patch.object(runs.api_plan,'plan',side_effect=runs.api_plan.AuthenticationError('401')) as api,
+              patch.object(runs.scope,'plan_inputs',return_value=(dict(registers=[],topics=['test']),{})),
+              patch.object(codex_plan,'plan',return_value=dict(aliases=[],routes=[],tokens=10)) as signed):
+            self.manager.tick(self.control)
+            self.manager.tick(self.control)
+        self.assertEqual((api.call_count,signed.call_count),(1,1))
+        self.assertFalse(self.manager.keys)
+        self.assertEqual(runs.batch_budget(self.control,1)['held'],0)
+        self.manager.command(self.db,dict(action='budget',batch=1,previous=100,cents=100,source='apiFirst',
+            previousSource='apiFirst',previousUntil=args['spec']['grantUntil'],allowAPI=True,
+            apiKey=args['apiKey'],availableCents=100,creditRevision=1,connectAPI=True,shareOriginals=True))
+        with (patch.object(F.transport.API,'count',side_effect=F.transport.RemoteError(429,'insufficient_quota')) as count,
+              patch.object(F.Provider,'create_response',side_effect=AssertionError('No API inference'))):
+            for _ in range(20):
+                self.manager.tick(self.control)
+                first=self.control.execute('select * from field_work').fetchone()
+                if first:
+                    break
+        self.assertEqual(count.call_count,1)
+        self.assertEqual((first['status'],first['spent'],first['held']),('staged',0,0))
+        self.assertGreater(self.client.calls,0)
 
     def test_live_funding_and_optional_cutoff(self):
         args=self.hybrid(500)
@@ -699,11 +862,38 @@ class SignedAgent(unittest.TestCase):
             *_,sources,_=check.A.worker_result.completed(w,row['item'])
             self.assertEqual({v['mode'] for v in sources.values()},{'8h','codex'})
 
+    def test_uncapped_classification_still_accounts_and_respects_cutoffs(self):
+        args=self.hybrid(1)
+        self.manager.command(self.db,args)
+        update=dict(action='budget',batch=1,previous=1,cents=1,
+                    previousUnlimited=False,unlimitedClassification=True)
+        with self.assertRaisesRegex(ValueError,'Confirm uncapped'):
+            self.manager.command(self.db,update)
+        self.manager.command(self.db,dict(update,confirmUnlimited=True))
+        self.manager.command(self.db,dict(action='updateCredit',confirmed=True,
+            availableCents=0,creditRevision=runs.api_credit(self.control)['revision'],grantUntil=''))
+        balance=runs.batch_budget(self.control,1)
+        credit=runs.api_credit(self.control)
+        self.assertTrue(balance['unlimitedClassification'])
+        self.assertFalse(runs.funding_reason(credit,balance,classification=True))
+        self.assertTrue(runs.funding_reason(credit,balance))
+        self.assertTrue(runs.funding_reason(dict(credit,expired=True),balance,classification=True))
+        with (patch.object(F.Provider,'count',return_value=2000),
+              patch.object(F.Provider,'create_response',side_effect=self.client.script.reply) as send):
+            for _ in range(16):
+                self.manager.tick(self.control)
+                if send.call_count>=2:
+                    break
+        self.assertGreaterEqual(send.call_count,2)
+        self.assertGreater(runs.batch_budget(self.control,1)['spent'],0)
+        self.manager.command(self.db,dict(update,unlimitedClassification=False,previousUnlimited=True,cents=500))
+        self.assertFalse(runs.batch_budget(self.control,1)['unlimitedClassification'])
+
     def test_api_first_credit_binds_before_batch_limit(self):
         args=self.hybrid(500)
-        args['availableCents']=5
+        args['availableCents']=9
         self.manager.command(self.db,args)
-        with (patch.object(F.Provider,'count',return_value=1000) as count,
+        with (patch.object(F.Provider,'count',return_value=2000) as count,
               patch.object(F.Provider,'create_response',side_effect=self.client.script.reply) as send):
             for _ in range(20):
                 self.manager.tick(self.control)
@@ -711,11 +901,11 @@ class SignedAgent(unittest.TestCase):
                 if len(rows)>=2:
                     break
         self.assertEqual(len(rows),2)
-        # The 7-page file starts with a small date check. The single-page
-        # original starts with a full reading and cannot fit even its first turn.
+        # One full reading fits. After settling it, the remaining credit
+        # cannot cover another full reservation on either file.
         self.assertEqual((count.call_count,send.call_count),(3,1))
         self.assertGreater(runs.batch_budget(self.control,1)['left'],4_000_000_000)
-        self.assertEqual(runs.credit_left(self.control),50_000_000-sum(v['spent'] for v in rows))
+        self.assertEqual(runs.credit_left(self.control),90_000_000-sum(v['spent'] for v in rows))
         for row,first_signed in zip(rows,(2,1)):
             self.assertEqual(row['held'],0)
             with closing(check.A.open_managed(row['item'])) as w:
@@ -824,9 +1014,9 @@ class SignedAgent(unittest.TestCase):
             self.manager.tick(self.control)
             if self.client.calls:
                 break
-        # The screen cannot skip. A failed first reading gets one correction.
+        # A failed first reading gets one correction.
         # No later agent can validate an absent first reading.
-        self.assertEqual(self.client.turns,['screen','initial','initial'])
+        self.assertEqual(self.client.turns,['initial','initial'])
         item = self.control.execute("SELECT item FROM field_work").fetchone()[0]
         self.assertFalse(self.db.execute('select 1 from merge_proposals where item=?',(item,)).fetchone())
         self.assertEqual(self.control.execute("SELECT status FROM field_work").fetchone()[0],'failed')
@@ -952,17 +1142,88 @@ class SignedAgent(unittest.TestCase):
         with closing(check.A.open_managed(next_file[0])) as worker:
             self.assertEqual(check.S.packet(worker,next_file[0])['agent_policy'],check.G.source.POLICY)
 
+    def test_signed_and_fallback_can_reach_codex_together(self):
+        from threading import Barrier, Event
+        from concurrent.futures import ThreadPoolExecutor
+        gate=Barrier(2)
+        entered=Event()
+        arrived=[]
+        def dispatch(worker,control,packet):
+            arrived.append(L.run_id.get())
+            entered.set()
+            gate.wait(timeout=10)
+            raise F.DocumentHold('Offline parallel test')
+        def tick():
+            with closing(runs.database()) as db:
+                return self.manager.tick(db)
+        first=start()
+        first['spec'].update(city='Karmiel',lanes=['classify'])
+        self.manager.command(self.db,first)
+        self.manager.command(self.db,self.hybrid(1))
+        with patch.object(F.agent_codex,'dispatch',dispatch),patch.object(F.Provider,'count',return_value=10000),ThreadPoolExecutor(1) as pool:
+            thread=pool.submit(tick)
+            self.assertTrue(entered.wait(5))
+            for _ in range(30):
+                self.manager.tick(self.control)
+                if len(arrived)==2 or thread.done():
+                    break
+            self.assertTrue(thread.result())
+        self.assertEqual(sorted(arrived),[1,2],list(map(tuple,self.control.execute('select id,status,message from runs'))))
+
+    def test_restart_requires_reconnect_when_api_first_has_credit(self):
+        args=self.hybrid(500)
+        self.manager.command(self.db,args)
+        self.manager.shutdown()
+        self.manager=runs.Manager(supervised_agent=True)
+        self.addCleanup(self.manager.shutdown)
+        data=runs.activity(self.control)
+        self.manager.funding_status(self.control,data)
+        job=data['runs'][0]
+        self.assertEqual(job['status'],'paused')
+        self.assertTrue(job['needsKey'] and job['keyMissing'])
+        resume=dict(action='resume',id=job['id'],city=job['city'])
+        with self.assertRaisesRegex(ValueError,'Confirm API access'):
+            self.manager.command(self.db,resume)
+        self.manager.command(self.db,dict(resume,apiKey=args['apiKey'],allowAPI=True,
+            creditRevision=data['credit']['revision'],availableCents=500))
+        self.assertIn(job['id'],self.manager.keys)
+        self.assertEqual(runs.activity(self.control)['runs'][0]['status'],'queued')
+
+    def test_resume_after_api_cutoff_without_key(self):
+        self.manager.command(self.db,self.hybrid(1))
+        self.client.fail='pause'
+        with patch.object(F.Provider,'count',return_value=10000):
+            self.run_to_pause()
+        self.manager.shutdown()
+        self.client.fail=None
+        with self.control:
+            self.control.execute("UPDATE runs SET spec=json_set(spec,'$.grantUntil','2001-01-01')")
+        self.manager=runs.Manager(supervised_agent=True)
+        self.addCleanup(self.manager.shutdown)
+        job=runs.activity(self.control)['runs'][0]
+        self.assertTrue(job['codexAfterCutoff'])
+        self.assertFalse(job['needsKey'])
+        with patch.object(F,'Provider',side_effect=AssertionError('No API access')):
+            self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+            for _ in range(7):
+                self.manager.tick(self.control)
+                if self.control.execute("select count(*) from field_work where status='staged'").fetchone()[0]>=2:
+                    break
+        self.assertEqual(self.control.execute("select count(*) from field_work where status='staged'").fetchone()[0],2)
+        self.assertEqual(self.client.turns[:5],['initial','initial','independent','independent','adjudicate'])
+        self.assertEqual(runs.batch_budget(self.control,1)['spent'],0)
+
     def test_pause_drains_existing_turn_and_pins_provider(self):
         self.manager.command(self.db,start())
         self.client.fail='pause'
         job=self.run_to_pause()
         self.assertEqual(job['agentTokens'],dict(inputs=1000,outputs=300))
         self.assertNotIn('classModel',job['editableModels'])
-        self.assertEqual(self.client.turns,['screen'])
+        self.assertEqual(self.client.turns,['initial'])
         self.client.fail=None
         self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
         self.manager.tick(self.control)
-        self.assertEqual(self.client.turns,['screen','initial','initial','independent','independent','adjudicate'])
+        self.assertEqual(self.client.turns,['initial','initial','independent','independent','adjudicate'])
         self.assertEqual(self.control.execute("SELECT status FROM field_work").fetchone()[0],'staged')
 
     def test_continuation_limit_counts_interrupted_original_and_survives_restart(self):
@@ -978,7 +1239,7 @@ class SignedAgent(unittest.TestCase):
         self.client.fail=None
         self.manager.command(self.db,dict(resume,reviewSnapshot=paused['updated'],reviewLimit=2))
         self.manager.tick(self.control)
-        self.assertEqual(self.client.turns,['screen','initial','initial','independent','independent','adjudicate'])
+        self.assertEqual(self.client.turns,['initial','initial','independent','independent','adjudicate'])
         self.manager.command(self.db,dict(resume,action='pause'))
         self.manager.shutdown()
         self.manager=runs.Manager(supervised_agent=True)

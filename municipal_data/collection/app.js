@@ -494,7 +494,7 @@ function storedRecord(x){
  const status=archiveName(evidence.archive_class)||human(row.metadata_status)
  const text=fmt(row.text_pages)+' / '+fmt(row.pages)+(pdf?' pages':' sections')+' with text'
  const brief={Type:[human(x.role),m.document_subtype].filter(Boolean).join(' · '),
-  Date:dateText||'No verified date',Subjects:subjectNames(m.source_topics)}
+  Date:dateText||(m.information_dates?.length?'No verified issue or meeting date':'No verified date'),Subjects:subjectNames(m.source_topics)}
  if(m.document_purpose)brief.Purpose=m.document_purpose
  const review=approval?storedFields({Method:human(approval.method),Run:approval.run?'#'+approval.run:null,
   Approved:approval.approved_at?date(approval.approved_at):null,Policy:approval.policy}):''
@@ -502,7 +502,7 @@ function storedRecord(x){
   '<div class="storedHeader"><strong>'+esc(x.city||'Shared archive')+'</strong>'+pill(status||'Archived',evidence.archive_class==='verified'?'':evidence.archive_class==='context_only'?'warn':'neutral')+'</div>'+
   '<h2 dir="auto">'+esc(x.title||x.id)+'</h2>'+
   (x.pending?'<div class="recordHeader pendingUpdate">'+reviewBadges(x.pending)+proposalLink(x.pending)+'</div>':'')+
-  storedFields(brief)+
+  storedFields(brief)+informationDates(m.information_dates)+
   '<div class="recordDecision"><b>Decision extraction · '+esc(x.eligibility)+'</b><p>'+esc(x.reason)+'</p></div>'+
   '<div class="documentLinks"><a class="readingLink" target="_blank" rel="noopener" href="/api/reading-original?doc='+encodeURIComponent(x.id)+'">Original'+(pdf?' PDF':'')+' ↗</a>'+
   readingLink(x.id,x.text_pages?'archive':'',true)+'</div>'+
@@ -519,7 +519,7 @@ function storedRecord(x){
    'storedText')+
   section('Verification &amp; approval',review+storedFields({Metadata_status:row.metadata_status,Retrieval_status:row.retrieval_status,Semantic_status:row.semantic_status})+
    (evidence.limitations?.length?storedFields({Limitations:evidence.limitations}):'')+
-   (x.fields?'<details><summary>Collection review &amp; citations</summary>'+fieldEvidence(x.fields)+'</details>':'')+
+   (x.fields?'<details><summary>Collection review &amp; citations</summary>'+fieldEvidence({...x.fields,information_dates:[]})+'</details>':'')+
    (approval?sub('Approval receipt',approval):'')+(m.collection_evidence?sub('Stored evidence',evidence):''))+
   section('Sources &amp; storage',storedFields({Archive_ID:row.id,Source_path:row.source_path,SHA256:row.sha256})+
    pick(['acquisition_collection','retrieved_at'])+

@@ -76,7 +76,7 @@ class ManagedReview(unittest.TestCase):
                     if not self.m.tick(self.ctrl):
                         break
                 waiting=self.ctrl.execute('SELECT message FROM runs WHERE id=2').fetchone()[0]
-                self.assertIn('Waiting for API classification',waiting)
+                self.assertIn('Waiting for classification (API and Codex) · 1/1',waiting)
                 self.assertEqual(cities,['Karmiel'])
                 limit(2)
                 self.assertTrue(self.m.tick(self.ctrl))
@@ -116,7 +116,7 @@ class ManagedReview(unittest.TestCase):
                 self.assertTrue(self.m.tick(self.ctrl))
                 self.assertFalse(self.m.tick(self.ctrl))
                 self.assertEqual(len(self.m.deferred),1)
-                self.assertEqual(list(self.m.slots.values()),['api-classify']*4)
+                self.assertEqual(list(self.m.slots.values()),['field-classify']*4)
                 with closing(L.connect(L.ARCHIVE)) as arc,arc:
                     arc.execute('BEGIN IMMEDIATE')
                     arc.execute('CREATE TABLE parallel_write_check(i INTEGER)')
@@ -266,6 +266,54 @@ class ManagedReview(unittest.TestCase):
             self.assertEqual(dict(self.ctrl.execute('select item,status from field_work')),
                              {self.i:'uncertain',second:'held'})
 
+    def gateway(self,error,probe=None):
+        self.m.command(self.db,self.body)
+        with (patch.object(F.Provider,'create_response',side_effect=error) as send,
+              patch.object(F.Provider,'call',side_effect=probe or AssertionError('Unexpected probe')) as check):
+            self.m.tick(self.ctrl)
+            self.assertEqual(send.call_count,1)
+            if probe:check.assert_called_once_with('GET','models/gpt-6.2-sol')
+            else:check.assert_not_called()
+            hold=runs.batch_budget(self.ctrl,1)['held']
+            self.assertGreater(hold,0)
+            self.assertEqual(runs.batch_budget(self.ctrl,1)['spent'],0)
+            self.assertEqual(L.get(self.db,'items',self.i)['step'],'initial')
+        return hold
+
+    def test_gateway_without_acknowledgement_never_repeats_a_paid_create(self):
+        value=self.gateway(F.transport.RemoteError(520,'requesterror'),
+                           lambda *args:dict(id='gpt-6.2-sol'))
+        self.assertEqual(self.status()[0],'queued',self.status())
+        self.assertEqual(self.ctrl.execute('select status from field_work').fetchone()[0],'uncertain')
+        with patch.object(F.Provider,'create_response',side_effect=AssertionError('duplicate create')):
+            self.m.tick(self.ctrl)
+        self.assertEqual(runs.batch_budget(self.ctrl,1)['held'],value)
+        self.assertEqual(self.status()[0],'finished',self.status())
+
+    def test_gateway_outage_still_pauses(self):
+        self.gateway(F.transport.RemoteError(504,'gateway'),OSError('service unavailable'))
+        self.assertEqual(self.status()[0],'paused',self.status())
+
+    def test_gateway_wrong_model_still_pauses(self):
+        self.gateway(F.transport.RemoteError(502,'gateway'),lambda *a:dict(id='unexpected'))
+        self.assertEqual(self.status()[0],'paused',self.status())
+
+    def test_server_error_with_provider_request_id_still_pauses(self):
+        self.gateway(F.transport.RemoteError(502,'gateway','req_123'))
+        self.assertEqual(self.status()[0],'paused',self.status())
+
+    def test_second_unacknowledged_gateway_still_pauses(self):
+        self.m.command(self.db,self.body)
+        with self.ctrl:
+            self.ctrl.execute("""INSERT INTO field_work(item,run,revision,sha,status,held)
+                VALUES(999999,1,1,'other','uncertain',5000000)""")
+        with (patch.object(F.Provider,'create_response',side_effect=F.transport.RemoteError(520,'gateway')) as send,
+              patch.object(F.Provider,'call',side_effect=AssertionError('No second probe'))):
+            self.m.tick(self.ctrl)
+        self.assertEqual(send.call_count,1)
+        self.assertEqual(self.status()[0],'paused',self.status())
+        self.assertGreater(runs.batch_budget(self.ctrl,1)['held'],5000000)
+
     def test_lost_acknowledgement_and_restart(self):
         self.m.command(self.db,self.body)
         with patch.object(F.Provider,'create_response',side_effect=OSError('lost reply')) as send:
@@ -311,6 +359,32 @@ class ManagedReview(unittest.TestCase):
         self.assertEqual(send.call_count,1)
         self.assertGreater(runs.batch_budget(self.ctrl,1)['held'],0)
 
+    def test_exhausted_project_balance_pauses_before_retry(self):
+        self.m.command(self.db,self.body)
+        error = F.transport.RemoteError(429,'credit_balance_exhausted','req_fixture')
+        with patch.object(F.Provider,'create_response',side_effect=error) as send:
+            self.m.tick(self.ctrl)
+            self.assertEqual(self.status()[0],'paused')
+            self.assertIn('credit_balance_exhausted',self.status()[1])
+            self.assertIn('Billing',self.status()[1])
+            self.assertEqual(send.call_count,1)
+            row = self.ctrl.execute('select calls,spent,held from field_work').fetchone()
+            self.assertEqual(tuple(row),(1,0,0))
+            data = runs.run_costs.breakdown(self.ctrl,1,self.spec,{},(0,0))
+            doc, = data['documents']
+            self.assertEqual(doc.get('unknown',0),0)
+            self.assertEqual(doc['rejected_before_inference'],1)
+            self.assertEqual((doc['usd'],doc['reserved']),(0,0))
+            with closing(F.A.open_managed(self.i)) as worker:
+                saved = worker.execute('select state,cost,error from requests where job is not null').fetchone()
+                self.assertEqual(tuple(saved),('error',0,str(error)))
+                F.W.retry_unexecuted(worker)
+                self.assertFalse(worker.execute('select 1 from retries').fetchone())
+            self.m.command(self.db,dict(action='resume',id=1,city='Karmiel',**self.auth))
+            self.m.tick(self.ctrl)
+            self.assertEqual(send.call_count,1)
+            self.assertEqual(L.get(self.db,'items',self.i)['step'],'review_failed')
+
     def test_bad_credentials_pause_batch(self):
         self.m.command(self.db,dict(self.body,cities=['Karmiel','Ashdod']))
         with patch.object(F.Provider,'create_response',side_effect=F.transport.RemoteError(401,'invalid_key')) as send:
@@ -334,6 +408,11 @@ class ManagedReview(unittest.TestCase):
             self.assertEqual(self.status()[0],'paused')
             first=runs.batch_budget(self.ctrl,1)
             self.assertGreater(first['held'],0)
+            data = runs.run_costs.breakdown(self.ctrl,1,self.spec,{},(first['spent'],first['held']))
+            doc, = data['documents']
+            self.assertGreater(doc['unknown'],0)
+            self.assertEqual(doc.get('rejected_before_inference',0),0)
+            self.assertEqual(doc['reserved'],first['held'])
             self.m.command(self.db,dict(action='resume',id=1,city='Karmiel',**self.auth))
             self.m.tick(self.ctrl)
             self.assertEqual(runs.batch_budget(self.ctrl,1),first)

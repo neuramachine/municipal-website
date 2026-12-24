@@ -75,6 +75,17 @@ def request_data(body):
     return data
 
 
+def fixture_file(publication):
+    if 'file' in publication:
+        return publication['file']
+    # Sol omits addressing metadata. Identify the only active offline fixture
+    # from its local controller without adding the URL to the actual request.
+    with closing(runs.database()) as ctrl, closing(L.ledger('ro')) as db:
+        A.isolated(db)
+        (item,),=ctrl.execute("select item from field_work where status='active'").fetchall()
+        return L.get(db,'items',item)['url']
+
+
 class Script:
     def __init__(self):
         self.sent = []
@@ -104,7 +115,7 @@ class Script:
         blind = data['role']=='independent'
         if blind:
             assert 'PRIVATE INITIAL' not in L.encode(body) and 'disputes' not in data
-        url = data['source']['publication']['file']
+        url = fixture_file(data['source']['publication'])
         if data.get('scope_check'):
             answer = T.submit()  # Inconclusive cover. Full source review must still run.
         elif data.get('correction'):
@@ -120,13 +131,20 @@ class Script:
         elif url.endswith('f.pdf'):
             topic=T.row('topic','education',reason='Scholarship application rules')
             if data['role']=='adjudicate':
-                answer=T.submit(topic)
+                checked=[T.row(k,v[0]['value']) for k,v in data.get('disputes',{}).items()]
+                answer=T.submit(topic,*checked)
             else:
                 answer=T.reading(day='',role='other',title='Ashdod scholarship rules',
                                  purpose='Describe eligibility',subtype='Scholarship regulations',search=[T.LINE])
                 answer['findings'][-1]=topic
                 answer['findings'][-2]['reason']='No issue date printed'
                 answer['searchable'].append(dict(ref='t1:2',exact=True,standalone=False,reason='Incomplete condition'))
+            if 'line_counts' in data['source']:
+                # Text-first receipts cannot cite a view or certify a transcription.
+                answer['searchable']=[]
+                ref,=data['results']['text']
+                for finding in answer['findings']:
+                    finding['refs']=[ref]
         elif url.endswith('e.pdf'):
             topic=T.row('topic','procurement',reason='Opening of financial bids only. No award.')
             if data['role']=='adjudicate':
@@ -187,7 +205,19 @@ class Script:
                 answer['notes']=['PRIVATE INITIAL']
                 next(v for v in answer['findings'] if v['field']=='date')['refs']=['p1.region2']
             answer['findings'].append(T.row('topic','transport',reason='Assumed transport'))
-        assert G.decode(L.encode(answer))==answer
+        wire = body['text']['format']['schema']
+        if 'information_dates' in wire['properties']:
+            answer['information_dates']=[]
+        if 'topic_findings' in wire['properties']:
+            inventory = {k:[] for k in wire['properties']['topic_findings']['properties']}
+            for r in answer['findings']:
+                if r['field']=='topic':
+                    inventory[r['value']].append({k:r[k] for k in ('status','essential','reason','refs')})
+            answer = dict(answer, topic_findings=inventory,
+                          findings=[r for r in answer['findings'] if r['field']!='topic'])
+            assert 'invalid' not in G.decode(L.encode(answer),wire=wire)
+        else:
+            assert G.decode(L.encode(answer),wire=wire)==answer
         result = {k:body[k] for k in ('model','instructions','text','reasoning','max_output_tokens',
                                       'store','prompt_cache_options')}
         result.update(id='resp_simulated_'+str(len(self.sent)),status='completed',

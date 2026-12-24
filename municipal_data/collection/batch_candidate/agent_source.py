@@ -7,8 +7,9 @@ import re
 import ledger as L
 import attribution
 import process
+import scope
 import review_source
-from . import evidence as E, formats
+from . import evidence as E, formats, pricing
 
 LEGACY = 'source-agent-1'
 V2 = 'source-agent-2'
@@ -25,6 +26,8 @@ V462 = 'source-agent-4.6.2'
 V463 = 'source-agent-4.6.3'
 V464 = 'source-agent-4.6.4'
 V5 = 'source-agent-5'
+CATALOGUE_FORMAT = 9
+SOL_FORMAT = 10
 DIRECT_DATE_POLICIES = (V464, V5)
 DATE_POLICIES = (V463, *DIRECT_DATE_POLICIES)
 REGISTER_POLICIES = (V461, V462, *DATE_POLICIES)
@@ -32,6 +35,7 @@ V47 = 'source-agent-4.7'
 V48 = 'source-agent-4.8'
 V49 = 'source-agent-4.9'
 POLICY = V5
+INFORMATION_DATE_VERSION = 4
 # The isolated cache trials have different date contracts. Keep their sealed inputs intact.
 CACHE_TRIALS = (V47, V48, V49)
 SPECIFIC_SUBJECT_POLICIES = (V49, V5)
@@ -47,6 +51,7 @@ UPGRADABLE = ARCHIVE_POLICIES[:ARCHIVE_POLICIES.index(POLICY)]
 SUBJECT_CHECKS = (V3, *ARCHIVE_POLICIES)
 POLICIES = (LEGACY, V2, *SUBJECT_CHECKS)
 MAX_VIEWS = 6
+CATALOGUE_VIEWS = 16
 MAX_CHARS = 24000
 MAX_TOOLS = 24
 
@@ -57,7 +62,80 @@ def active(p):
 
 def ordered(p):
     """Pin the delivery order and cache marks used by previously paid requests."""
-    return p.get('agent_policy') == V5 and p.get('review_format') == 2
+    return p.get('agent_policy') == V5 and p.get('review_format') in (2, 3, 4, 5, 6, 7, 8, 9, SOL_FORMAT)
+
+
+def sol_text(p):
+    """Keep mixed and local OCR documents on the existing scan workflow."""
+    return (catalogue(p) and p['review_format']==SOL_FORMAT and p.get('catalogue_model')==pricing.SOL
+            and not p['coverage']['ocr'] and not p.get('local_ocr_sha'))
+
+
+def matched(p):
+    """New text readers keep the same contract when changing provider."""
+    return catalogue(p) and p['review_format'] >= 9
+
+
+def catalogue(p):
+    """A saved PDF keeps its original review format and evidence rules."""
+    return p.get('agent_policy') == V5 and p.get('review_format') in (3, 4, 5, 6, 7, 8, 9, SOL_FORMAT)
+
+
+def native_page(text):
+    """Use the existing catalogue routing threshold for local scan recovery too."""
+    return sum(c.isalnum() for c in text) >= 60
+
+
+def searchable(p):
+    if (p['format'] != '.pdf' or p['bound']['archive'] or p['coverage']['ocr']
+            or p.get('scan', {}).get('mode') == 'full'):
+        return False
+    pages = p['coverage']['pages']
+    # Routing measures text availability only. It makes no claim about reading
+    # order, title, language, author, topic, date or transcription quality.
+    return pages > 0 and 2 * sum(native_page(t) for t in p['excerpts'].values()) >= pages
+
+
+def local_pdf_text(item, packet, *, saved=None):
+    """Supplement missing or sparse text locally, preserving the native reading."""
+    if saved is None:
+        import local_ocr
+        import pymupdf
+        path = L.original(item)
+        candidates = {int(k) for k,text in packet['excerpts'].items() if not native_page(text)}
+        candidates.difference_update(packet['coverage']['ocr'])
+        if not candidates:
+            return
+        if 'scan' in packet:
+            pages = sorted(candidates.intersection(packet['scan']['pages']))
+        else:
+            with pymupdf.open(path, filetype='pdf') as pdf:
+                pages = list(local_ocr.scans(pdf, candidates))
+        if not pages:
+            return
+        obj, doc = process.extract_candidate(item, path, pages)
+        saved = obj.stem
+    else:
+        L.require(re.fullmatch('[a-f0-9]{64}', saved), 'Invalid local OCR receipt')
+        obj = L.STATE / 'objects' / saved[:2] / (saved + '.json')
+        doc = E.original_extraction(dict(item, extraction=str(obj)))
+    L.require(doc['extension']=='.pdf' and doc['sections'].keys()==packet['excerpts'].keys()
+              and doc['sha256']==packet['bound']['sha'] and doc['ocr'], 'Local OCR source changed')
+    packet['local_ocr_sha'] = saved
+    for n in doc['ocr']:
+        page = str(n)
+        native, local = packet['excerpts'][page], doc['sections'][page]
+        L.require(not native_page(native) and n not in packet['coverage']['ocr'],
+                  'Local OCR cannot replace existing evidence')
+        if local.strip() and local.strip() != native.strip():
+            packet['excerpts'][page] = native + ('\n' if native else '') + local
+            packet['coverage']['ocr'].append(n)
+
+
+def text_pdf(p):
+    """New PDF catalogue requests may also start from previously saved local OCR."""
+    return (p['format'] == '.pdf' and not p['bound']['archive'] and p['coverage']['pages'] > 0
+            and any(c.isalnum() for t in p['excerpts'].values() for c in t))
 
 
 def authenticated(b):
@@ -70,13 +148,76 @@ def authenticated(b):
             and all(v['city'] == b['city'] for v in b['links']))
 
 
-def prepare(i, *, policy=POLICY, ocr_mode="after"):
+PDF_REVIEW_VERSION = 1
+
+
+def efficient_pdf(p):
+    return p.get('pdf_review') == PDF_REVIEW_VERSION and sol_text(p) and not p['bound']['archive']
+
+
+def pdf_layout(item, packet):
+    """Bounded navigation hints. Preserve the exact original citation addresses."""
+    import pymupdf
+    packet['pdf_review'] = PDF_REVIEW_VERSION
+    hints = {}
+    try:
+        with pymupdf.open(L.original(item)) as doc:
+            for page in range(min(2,len(doc))):
+                lines = {}
+                for x,y,right,_,word,*_ in doc[page].get_text('words')[:600]:
+                    if re.fullmatch(r'[0-9./,:–-]+',word):
+                        lines.setdefault(round(y),[]).append((x,right,word))
+                rows = []
+                for y,words in sorted(lines.items()):
+                    if not 2 <= len(words) <= 8:
+                        continue
+                    parts = []
+                    end = None
+                    for x,right,word in sorted(words):
+                        if end is not None and -0.5 <= x-end <= 1.5:
+                            parts[-1] += word
+                        else:
+                            parts.append(word)
+                        end = right
+                    # Keep split numbers and multi-number rows, drop isolated punctuation.
+                    values = [v.strip('.,:–-') for v in parts if any(c.isdigit() for c in v)]
+                    if len(values)>1 or any(v not in [w.strip('.,:–-') for _,_,w in words] for v in values):
+                        rows.append(values)
+                    if len(rows)==6:
+                        break
+                if rows:
+                    hints[str(page+1)] = rows
+    except (ValueError, RuntimeError, OSError):
+        return
+    if hints:
+        packet['number_rows'] = hints
+
+
+def prepare(i, *, policy=POLICY, ocr_mode="after", catalogue_model=''):
     item, bound = E.origin(i)
-    packet = build(item, bound, policy=policy, ocr_mode=ocr_mode)
+    try:
+        packet = build(item, bound, policy=policy, ocr_mode=ocr_mode)
+    except ValueError as exc:
+        if (policy!=V5 or bound['archive'] or not str(exc).startswith('Source preparation failed.')
+                or E.original_extraction(item)['extension']!='.xlsx'):
+            raise
+        packet = build(item, bound, policy=policy, ocr_mode=ocr_mode, cells=True)
     if policy == V5:
         # An empty index explicitly disables relationship claims on this source.
         packet['meeting_index'] = []
-        packet['review_format'] = 2
+        if not bound['archive']:
+            packet['information_dates'] = INFORMATION_DATE_VERSION
+        # Existing runs without a catalogue choice keep their full review.
+        if catalogue_model and packet['format']=='.pdf' and not bound['archive']:
+            L.require(catalogue_model in (pricing.SOL, pricing.LUNA, pricing.TERRA, scope.AGENT_CODEX_MODEL), 'Unknown catalogue model')
+            local_pdf_text(item, packet)
+            L.require(text_pdf(packet), 'No readable text after local OCR. Inspect the original locally.')
+        version = SOL_FORMAT if catalogue_model==pricing.SOL else CATALOGUE_FORMAT
+        packet['review_format'] = version if catalogue_model and text_pdf(packet) else 2
+        if catalogue(packet):
+            packet['catalogue_model'] = catalogue_model
+            if sol_text(packet) and not bound['archive']:
+                pdf_layout(item, packet)
     if policy in DIRECT_DATE_POLICIES and not item.get('doc'):
         import meetings
         index = meetings.catalogue(item) if policy == V5 else None
@@ -96,7 +237,7 @@ def prepare(i, *, policy=POLICY, ocr_mode="after"):
     return packet
 
 
-def build(item, bound, *, policy=POLICY, ocr_mode="after"):
+def build(item, bound, *, policy=POLICY, ocr_mode="after", cells=False):
     path = L.original(item)
     L.require(policy in POLICIES and authenticated(bound) and item['city'] == bound['city'],
               'Missing publisher or conflicting original')
@@ -109,6 +250,10 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after"):
         for n in doc['ocr']:
             flags.setdefault(n, []).append('OCR')
         pages = len(texts)
+    elif cells:
+        L.require(ext=='.xlsx' and policy==V5 and not bound['archive'],'Invalid workbook fallback')
+        texts=formats.original_cells(path)
+        pages=0
     elif ext in review_source.OFFICE:
         printed = review_source.prepare(item, dict(extension=ext, sections={}))
         images = {f'p{n}.image': v for n, v in enumerate(printed['images'], 1)}
@@ -129,6 +274,8 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after"):
                 coverage=dict(units=len(texts), pages=pages, ocr=doc['ocr'], headings=headings,
                               flags={str(k): v for k, v in flags.items()}),
                 render=E.renderer(bound))
+    if cells:
+        packet['literal_cells']=True
     if ocr_mode != 'after' and ext == '.pdf':
         import local_ocr
         import pymupdf
@@ -146,14 +293,22 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after"):
 
 
 def rebuild(item, packet):
-    original = build(item, packet['bound'], policy=packet['agent_policy'],
+    original = build(item, packet['bound'], policy=packet['agent_policy'], cells=packet.get('literal_cells',False),
                      ocr_mode=packet.get('scan', {}).get('mode', 'after'))
     if packet['agent_policy'] in SCOPE_POLICIES and 'scope_years' in packet:
         original['scope_years']=packet['scope_years']
         if packet.get('require_year') and packet['agent_policy'] in REGISTER_POLICIES:
             original['require_year']=True
+    if packet.get('information_dates') in (1,2,3,4) and packet['agent_policy']==V5 and not packet['bound']['archive']:
+        original['information_dates'] = packet['information_dates']
     if ordered(packet):
-        original['review_format'] = 2
+        original['review_format'] = packet['review_format']
+    if catalogue(packet) and packet['review_format'] >= 8 and 'local_ocr_sha' in packet:
+        local_pdf_text(item, original, saved=packet['local_ocr_sha'])
+    if catalogue(packet):
+        original['catalogue_model'] = packet.get('catalogue_model')
+        if efficient_pdf(packet):
+            pdf_layout(item, original)
     if packet['agent_policy']==V5 and 'meeting_index' in packet:
         original['meeting_index']=packet['meeting_index']
     if 'meeting_candidates' in packet:
@@ -162,8 +317,17 @@ def rebuild(item, packet):
     return original
 
 
+def current_catalogue(p):
+    if p['review_format']==SOL_FORMAT:
+        return text_pdf(p) and p.get('catalogue_model')==pricing.SOL
+    if p['review_format'] >= 8:
+        return text_pdf(p) and p.get('catalogue_model') in (pricing.LUNA, pricing.TERRA, scope.AGENT_CODEX_MODEL)
+    return searchable(p) and p.get('catalogue_model') == pricing.LUNA
+
+
 def current(p):
     return (active(p) and p['revision'] == E.REVISION and p['classification_mode'] == 'verify'
+            and (current_catalogue(p) if catalogue(p) else 'catalogue_model' not in p)
             and p['selective'] and p['source_review'] and p['proof_needed']
             and authenticated(p['bound']) and p['extraction'] == p['bound']['saved']
             and p['coverage']['units'] == len(p['excerpts'])
@@ -175,6 +339,12 @@ class Source:
     """An address selects exact offsets. A display boundary never establishes meaning."""
     def __init__(self, packet):
         self.p = packet
+        self.catalogue = catalogue(packet)
+        self.text_first = self.catalogue and packet['review_format'] >= 8
+        # Format 8 sends text first and permits focused visual follow-ups only.
+        self.view_limit = CATALOGUE_VIEWS if self.catalogue and packet['review_format'] >= 6 else MAX_VIEWS
+        if self.text_first:
+            self.view_limit = 2
         self.pdf = packet['format'] == '.pdf'
         self.pages = packet['coverage']['pages']
         self.lines = {}
@@ -184,7 +354,8 @@ class Source:
                 end = offsets[-1] + len(line)
                 if packet['agent_policy'] != LEGACY:
                     # Even a single unwrapped article must be possible to inspect.
-                    offsets.extend(range(offsets[-1]+MAX_CHARS,end,MAX_CHARS))
+                    width = MAX_CHARS // MAX_TOOLS if self.text_first else MAX_CHARS
+                    offsets.extend(range(offsets[-1]+width,end,width))
                 offsets.append(end)
             self.lines[unit] = offsets
         self.sizes = {u: len(x)-1 for u, x in self.lines.items()}
@@ -210,7 +381,7 @@ class Source:
         """A PDF interval identifies its own full view, but cannot grant unseen pixels."""
         keys = list(dict.fromkeys(self.address(k) for k in refs))
         for key in list(keys):
-            if key.startswith('t') and self.pdf:
+            if key.startswith('t') and self.pdf and not self.text_first:
                 page = self.location(key)['page']
                 view = f'p{page}.image'
                 L.require(view in seen, f'Open {view} before citing {key}')
@@ -228,14 +399,14 @@ class Source:
                     self.view(key)
                 else:
                     loc = self.location(key)
-                    if self.pdf:
+                    if self.pdf and not self.text_first:
                         commands[f"p{loc['page']}.image"] = None
                 commands[key] = None
             except ValueError:
                 # A broken line or region address can locate its page for the
                 # next inspection. It still grants no evidence at submission.
                 hint = re.match(r'[pt]([1-9]\d*)(?=[:.])', key)
-                if self.pdf and hint and hint[1] in self.lines:
+                if self.pdf and not self.text_first and hint and hint[1] in self.lines:
                     commands[f'p{hint[1]}.image'] = None
                 continue
         views = [k for k in commands if k.startswith('p')]
@@ -262,11 +433,15 @@ class Source:
         L.require(m and int(m[1]) <= self.pages and (self.pdf or not m[2]), 'Unknown original view')
         if not self.pdf:
             return self.p['images'][key]
+        if self.catalogue and not m[2]:
+            return dict(page=int(m[1]), preview=True)
         return dict(page=int(m[1]), **(dict(region=int(m[2])) if m[2] else {}))
 
     def next_coverage(self, seen):
         """Choose the next bounded delivery only when the agent asks for coverage."""
         missing = self.missing(seen)
+        if self.catalogue:
+            return missing[:1]
         if self.pdf:
             pages = (re.match(r'[pt]([0-9]+)', key)[1] for key in missing)
             return list(dict.fromkeys(f'p{page}.image' for page in pages))[:MAX_VIEWS]
@@ -330,16 +505,20 @@ class Source:
                     searches[key] = hits
                     continue
                 if key.startswith('p'):
-                    if paginate and len(views) >= MAX_VIEWS:
+                    if paginate and len(views) >= self.view_limit:
                         self.view(key)
                         remaining.append(key)
                         continue
-                    L.require(len(views) < MAX_VIEWS, 'Request remaining views next turn')
+                    L.require(len(views) < self.view_limit, 'Request remaining views next turn')
                     views[key] = self.view(key)
                     if not self.pdf or not key.endswith('.image'):
                         continue
                     unit = key[1:-6]
                     if not self.sizes[unit]:
+                        continue
+                    if self.catalogue and (unit != '1' or len(self.p['excerpts'][unit]) > 1800):
+                        # The complete image is evidence. Long text can still be
+                        # opened explicitly. Never grant a range for a preview.
                         continue
                     key = 't' + unit
                 if re.fullmatch(r't[1-9]\d*', key) and key[1:] in self.lines:
@@ -357,6 +536,41 @@ class Source:
         elif len(commands) > MAX_TOOLS:
             errors.append(['limit', 'Some commands omitted'])
         return out, views
+
+    def text_opening(self):
+        """Give both readers the same bounded selection of complete text intervals."""
+        pages = [n for n in range(1, self.pages+1) if self.p['excerpts'][str(n)].strip()]
+        if len(pages) > MAX_TOOLS:
+            pages = [pages[i*(len(pages)-1)//(MAX_TOOLS-1)] for i in range(MAX_TOOLS)]
+        if sum(self.lines[str(n)][-1] for n in pages) <= MAX_CHARS:
+            return [self.address(f't{n}') for n in pages]
+        remaining = MAX_CHARS
+        result = []
+        for i, n in enumerate(pages):
+            lines = self.lines[str(n)]
+            end = bisect_right(lines, remaining // (len(pages)-i)) - 1
+            if end and self.p['excerpts'][str(n)][:lines[end]].strip():
+                result.append(f't{n}:1-{end}')
+                remaining -= lines[end]
+        return result
+
+    def required(self, seen):
+        """Catalogue findings require inspected originals, not a full-text certification."""
+        if self.text_first:
+            return [k for k in self.text_opening() if k not in seen]
+        if self.catalogue:
+            return [f'p{n}.image' for n in self.catalogue_pages() if f'p{n}.image' not in seen]
+        return self.missing(seen)
+
+    def catalogue_pages(self):
+        if self.pages <= (self.view_limit if self.p['review_format'] >= 6 else 4):
+            return list(range(1, self.pages+1))
+        # Prefer a substantial text sample over a blank page or a numerical
+        # table. This only selects a view. The agents interpret its contents.
+        middle = self.pages//2 + 1
+        def weight(n):
+            return sum(c.isalpha() for c in self.p['excerpts'][str(n)]), -abs(n-middle)
+        return [1, 2, max(range(3, self.pages), key=weight), self.pages]
 
     def missing(self, seen):
         if self.pages and not self.pdf:
@@ -413,7 +627,11 @@ class Source:
                           'No delivered text for ' + key)
                 refs[key] = loc
         originals = [k for k in keys if k.startswith('p') and k != 'publisher']
-        if self.pages:
+        if self.text_first:
+            # Exact, delivered intervals can support catalogue fields. Transcription
+            # still calls evidence with the actual page image for each reader.
+            L.require(originals or any(k.startswith('t') for k in refs), 'Cite delivered text or an original view')
+        elif self.pages:
             L.require(originals, 'Cite the original view')
             if self.pdf:
                 pages = {refs[k]['page'] for k in originals}

@@ -1,5 +1,5 @@
 """Optional direct Responses API planning. No tools, stored keys, retries or Codex fallback."""
-from datetime import date, datetime
+from datetime import datetime
 from http.client import HTTPSConnection, HTTPException
 import json
 import re
@@ -38,14 +38,25 @@ OUTPUT_LIMIT = 1200
 # A worker may span many API calls while its operator edits the batch.
 live_cutoff=ContextVar('live_cutoff',default=None)
 
+def cutoff_reached(until):
+    """An operator stop time in Israel. Legacy date-only stops still mean 00:00."""
+    if until=='':
+        return False
+    L.require(isinstance(until,str) and re.fullmatch(r'\d{4}-\d\d-\d\d(?:T\d\d:\d\d)?',until),
+              'Enter a valid API stop date and time in Israel.')
+    zone=ZoneInfo('Asia/Jerusalem')
+    stop=datetime.fromisoformat(until).replace(tzinfo=zone)
+    now=datetime.now(zone)
+    if stop.date()<now.date():
+        return True
+    L.require(datetime.fromtimestamp(stop.timestamp(),zone)==stop,'That time does not exist in Israel.')
+    return now.timestamp()>=stop.timestamp()
+
 def check_expiry(until):
     current=live_cutoff.get()
     if current:
         until=current()
-    if until=='':
-        return
-    L.require(isinstance(until,str) and date.fromisoformat(until)>datetime.now(ZoneInfo('Asia/Jerusalem')).date(),
-              'The grant cutoff has passed. Check the current grant before creating a new run.')
+    L.require(not cutoff_reached(until),'The API cutoff has passed. Check the stop time in funding settings.')
 
 def check_key(key):
     L.require(isinstance(key,str) and re.fullmatch(r'sk-[a-zA-Z0-9_-]{15,500}',key),
@@ -64,6 +75,9 @@ class BatchError(ValueError):
 
 class AuthenticationError(BatchError):
     """A definitive rejection before planning started."""
+
+class AccessRejected(BatchError):
+    """The provider declined this planning request before generation."""
 
 AUTH_PAUSE = 'OpenAI HTTP 401. Search assistance paused. Choose Continue and enter a valid project key.'
 LEGACY_AUTH = 'OpenAI API returned HTTP 401. Check access, limits and service status.'
@@ -106,7 +120,9 @@ def plan(spec, packet, key, record_usage):
         response = conn.getresponse()
         if response.status==401:
             raise AuthenticationError(AUTH_PAUSE)
-        if response.status in (403,429) or 500<=response.status<600:
+        if response.status in (402,403,429):
+            raise AccessRejected(f'OpenAI API returned HTTP {response.status}. Check access, limits and service status.')
+        if 500<=response.status<600:
             raise BatchError(f'OpenAI API returned HTTP {response.status}. Check access, limits and service status.')
         L.require(response.status==200,f'OpenAI API returned HTTP {response.status}. Check the project key, limits and credit grant.')
         result = json.loads(response.read(512000))

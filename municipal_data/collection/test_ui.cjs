@@ -244,7 +244,7 @@ async function testFollowup(context,url,errors,width){
   await page.selectOption('#finishModel','gpt-5.4')
   await page.fill('#finishBudget','40')
   await page.fill('#finishDocuments','4')
-  await page.fill('#finishUntil','2099-01-01')
+  await page.fill('#finishUntil','2099-01-01T23:59')
   assert.equal(await page.locator('#startRun').count(),0)
   await page.click('#finishRefresh')
   await page.waitForSelector('#grantKey')
@@ -509,7 +509,9 @@ async function run(){
    assert.ok(await page.isChecked('[name=undated]'))
    assert.ok(await page.isChecked('[name=finishSaved]'))
    assert.ok(!await page.isVisible('#apiBudget'))
-   assert.ok(!await page.isVisible('[name=workflow]'))
+   assert.ok(await page.isVisible('[name=workflow]'))
+   assert.ok(!await page.locator('#moreSettings').evaluate(e=>e.open))
+   assert.equal(await page.locator('[name=workflow] option[value=calendar]').count(),1)
    await click('#moreSettings > summary')
    await page.selectOption('#webProvider','serper')
    await wait('#webBalance:has-text("1,234 credits left")')
@@ -586,7 +588,7 @@ async function run(){
    await page.selectOption('#apiModel','gpt-5.4-nano')
    await page.selectOption('#investigator','gpt-5.4-mini')
    await page.selectOption('#apiEffort','xhigh')
-   await page.fill('#grantUntil','2099-01-01')
+   await page.fill('#grantUntil','2099-01-01T23:59')
    await click('#categorySummary')
    await page.fill('[name=types]','public hearing, הודעה')
    assert.match(await page.innerText('#categorySummary'),/public hearing/)
@@ -782,7 +784,7 @@ async function run(){
    await page.fill('[name=topics]','library')
    await page.selectOption('#planner','responses')
    await page.selectOption('#apiEffort','xhigh')
-   await page.fill('#grantUntil','2099-01-01')
+   await page.fill('#grantUntil','2099-01-01T23:59')
    await page.selectOption('#preset','local')
    await click('#previewRun');await wait('#grantKey')
    // A second browser uses the same Desk ledger as the first.
@@ -898,7 +900,7 @@ async function run(){
     await other.locator('#cityList input[type=checkbox]').first().check()
     await other.click('#moreSettings > summary')
     await other.selectOption('#planner','responses')
-    await other.fill('#grantUntil','2099-01-01')
+    await other.fill('#grantUntil','2099-01-01T23:59')
     // This tab tests a planner-only reservation on a small balance.
     await other.selectOption('#preset','local')
     await other.fill('[name=topics]','another topic')
@@ -1035,6 +1037,19 @@ async function run(){
    })
    await audit.goto(url+'/#collect')
    await audit.waitForSelector('#classModel option[value="codex:gpt-6.2-sol"]',{state:'attached'})
+   const support=await audit.evaluate(()=>[
+    ['initial','adjudicate'],['independent','adjudicate'],['initial','independent','adjudicate'],
+    ['initial'],['adjudicate'],undefined
+   ].map(verified_by=>{
+    const view=document.createElement('div')
+    view.innerHTML=subjectEvidence({agent_policy:'test',verified_topics:['education'],withheld_topics:[],
+     claims:{'topic/education':{verified_by,reason:'Teaching duties'}}})
+    return view.querySelector('summary').textContent
+   }))
+   assert.deepEqual(support,[
+    ...Array(2).fill('education · one reader and final reviewer'),
+    ...Array(4).fill('education · supporting evidence')
+   ])
    await audit.click('#mergeQueue')
    assert.match(await audit.innerText('#reviewNotice'),/1 never sent.*1 interrupted after submission/)
    await audit.selectOption('#compareFilter','none')

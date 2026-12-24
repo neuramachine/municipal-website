@@ -117,6 +117,11 @@ def review_reasons(control,rows,skipped):
                 result=json.loads(worker.execute('SELECT result FROM docs WHERE id=?',(row['item'],)).fetchone()[0])
             label=result['label']
             basis=label.get('year_field')
+            if groups:=result.get('information_dates'):
+                observed=approval.information_dates.years(groups)
+                if not spec.get('gap') and not any(spec['start']<=y<=spec['end'] for y in observed):
+                    row['reason']="Information years "+', '.join(map(str,observed))+f" · Outside {spec['start']}–{spec['end']}"
+                continue
             if basis:
                 date=label['dates'][basis]
             elif result.get('context_year'):

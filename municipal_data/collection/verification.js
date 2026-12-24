@@ -169,7 +169,10 @@ function subjectEvidence(f){
   const claim=f.claims['topic/'+topic]
   if(!claim)return ''
   const refs=Object.entries(claim.evidence||{})
-  return '<details class="subjectEvidence"><summary>'+esc(topic)+' · supporting evidence</summary>'+
+  const stages=Array.isArray(claim.verified_by)?claim.verified_by:[]
+  const single=stages.includes('adjudicate')&&(stages.includes('initial')!==stages.includes('independent'))
+  const support=single?'one reader and final reviewer':'supporting evidence'
+  return '<details class="subjectEvidence"><summary>'+esc(topic)+' · '+support+'</summary>'+
    '<p dir="auto">'+esc(claim.reason)+'</p>'+refs.map(([ref,loc])=>
     '<div>'+pageLink(f.item,loc.page)+' <small>'+esc(ref)+'</small></div>'+
     (loc.text?'<blockquote dir="auto">'+esc(loc.text)+'</blockquote>':'')).join('')+'</details>'
@@ -177,6 +180,13 @@ function subjectEvidence(f){
   f.withheld_reasons?.[topic]||'Insufficient independent support')).join('')
 }
 const archiveName=k=>({context_only:'Context only',verified:'Verified',held:'Held'})[k]||''
+function informationDates(groups){
+ if(!groups?.length)return ''
+ return '<details><summary>Information dates</summary>'+groups.map(g=>
+  '<p dir="auto"><b>'+esc(g.subject)+'</b></p>'+
+  line(human(g.scope)+' · '+human(g.kind),g.dates.map(d=>d.value).join(g.kind==='period'?' – ':', '))+
+  line('Source',g.refs.join(', '))).join('')+'</details>'
+}
 function agentDetails(f){
  const held=f.storage==='review_failed'
  const phase=held?'Held':f.storage==='merge'?archiveName(f.archive_class)+' · awaiting approval':
@@ -188,7 +198,8 @@ function agentDetails(f){
   (held&&!f.can_reassess&&!f.hold_reason?line('Further review','Saved evidence cannot establish safe archive eligibility. No automatic retry.'):'')+
   (f.reassessment?line('Reassessment','Saved readings checked locally. No new model calls.'):'')+
   line('Municipality',f.classification.municipality)+
-  (f.context_year?line('Collection year',f.context_year+' · Document dateline only. Governing date unverified. Excluded from decisions.'):'')+
+  informationDates(f.information_dates)+
+  (f.context_year?line('Document year',f.context_year+' · Document dateline only. Governing date unverified. Excluded from decisions.'):'')+
   (f.classification.relationship==='hosted_only'?line('Attribution','Municipal hosting verified. The author and affiliation are unknown.'):'')+
   (f.source_limits||[]).map(reason=>line('Source limitation',reason)).join('')+
   (f.unresolved?.length?line('Unresolved',f.unresolved.map(human).join(', ')):'')+
@@ -297,7 +308,7 @@ async function showClassification(button,anchor=null,previous=''){
    line('Topics',topics?.length?[topics].flat().join(', '):busy?'Review in progress':paused?'Review paused':'No topics recorded')+
    (rec?.archiveReview?line('Archive review',rec.archiveReview.model+' · '+rec.archiveReview.effort)+sub('Classification and text evidence by page',rec.archiveReview.sections):rec?.topicReview?line('Topic review',rec.topicReview.model+' · '+rec.topicReview.effort)+sub('Topic evidence by page',rec.topicReview.sections):'')+
    line(x.year_field?'Source date · '+human(x.year_field):x.catalogDate?'Catalogue date':'Catalogue year',
-        x.year_field?x.dates[x.year_field]:x.catalogDate||x.years||'—')
+        x.year_field?x.dates[x.year_field]:x.catalogDate||x.years||'—')+informationDates(rec?.informationDates)
   if(item.reviewed){
    html+=line('Publisher',x.publisher)+line('Relationship',x.relationship)+
     (model?.model?line('Model',model.model+' · '+model.effort):'')+
