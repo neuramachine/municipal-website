@@ -57,6 +57,36 @@ def receipt(p,row,job,body,actual):
     return agent.decode(reply['text'],p['agent_policy'],wire=body['text']['format']['schema']),source
 
 
+def interrupted(db,p):
+    """Recognize one sealed, unanswered turn after its private client has exited."""
+    jobs=db.execute("SELECT * FROM jobs WHERE state!='received'").fetchall()
+    if len(jobs)!=1 or jobs[0]['state']!='submitting' or jobs[0]['remote'] is not None:
+        return False
+    job=jobs[0]
+    rows=db.execute("SELECT * FROM requests WHERE state!='done'").fetchall()
+    if len(rows)!=1 or S.setting(db,'paused'):
+        return False
+    row=rows[0]
+    i,sid,stage=p['bound']['id'],row['section'],row['stage']
+    if (row['doc']!=i or row['state']!='submitted' or row['job']!=job['id']
+            or job['id']!='codex_'+row['id'] or W.request_mode(db,sid)!='codex'
+            or any(row[k] is not None for k in ('response','answer','error','cost','counted'))
+            or row['seal']!=C.digest(p) or S.setting(db,'contract')!=C.REVISION
+            or S.setting(db,'config')!=W.review_models(p)):
+        return False
+    detail=json.loads(job['detail'])
+    if not isinstance(detail,dict) or not detail.get('thread'):
+        return False
+    plan=W.message(db,i,stage,sid)
+    if row['id']!=W.identity(db,i,stage,plan,sid) or row['model']!=plan['model']:
+        return False
+    body=W.message(db,i,stage,sid,render=True)
+    expected=dict(thread=detail['thread'],rendered_sha256=C.digest(body))
+    if p.get('compact_review'):
+        expected['isolated_review']=True
+    return detail==expected
+
+
 def dispatch(db,control,p):
     """One fresh, tool-disabled thread per question. Never repeat an uncertain submission."""
     i=p['bound']['id']
@@ -81,15 +111,23 @@ def dispatch(db,control,p):
         L.running()
         W.recheck(p)
         detail['thread']=thread
-        with db:
-            db.execute("INSERT INTO jobs(id,state,detail) VALUES(?,'submitting',?)",(job,L.encode(detail)))
-            L.require(db.execute("""UPDATE requests SET job=?,state='submitted'
-                      WHERE id=? AND state='queued' AND job IS NULL""",(job,rid)).rowcount==1,
-                      'Codex request already started')
-        # The controller must also know there is history if the worker file is lost.
-        with control:
-            L.require(control.execute("""UPDATE field_work SET calls=calls+1
-                      WHERE item=? AND status='active'""",(i,)).rowcount==1,'Inactive Codex review')
+        # Acquire the shared writer before marking the private request submitted.
+        # A busy controller must leave a queued, provably unsent request. Commit
+        # both records before turn/start, never hold either lock during inference.
+        timeout=db.execute('PRAGMA busy_timeout').fetchone()[0]
+        try:
+            # Never queue other municipalities behind a locked private file.
+            db.execute('PRAGMA busy_timeout=0')
+            with control:
+                L.require(control.execute("""UPDATE field_work SET calls=calls+1
+                          WHERE item=? AND status='active'""",(i,)).rowcount==1,'Inactive Codex review')
+                with db:
+                    db.execute("INSERT INTO jobs(id,state,detail) VALUES(?,'submitting',?)",(job,L.encode(detail)))
+                    L.require(db.execute("""UPDATE requests SET job=?,state='submitted'
+                              WHERE id=? AND state='queued' AND job IS NULL""",(job,rid)).rowcount==1,
+                              'Codex request already started')
+        finally:
+            db.execute(f'PRAGMA busy_timeout={timeout}')
 
     def check_running():
         # Finish a submitted turn even if Pause is clicked. The controller checks

@@ -1344,11 +1344,15 @@ class SignedAgent(unittest.TestCase):
         self.client.fail='lost'
         with (patch.object(F.Provider,'count',return_value=1000) as count,
               patch.object(F.Provider,'create_response') as send):
-            self.run_to_pause()
+            # Simulate an interrupted review created by the previous Desk.
+            with patch.object(F,'unanswered_codex',return_value=None):
+                self.run_to_pause()
             self.client.fail=None
             self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod',
                     apiKey=args['apiKey'],allowAPI=True,availableCents=1000))
-            self.run_to_pause()
+            self.manager.tick(self.control)
+            self.assertEqual(self.control.execute("SELECT status FROM runs WHERE id=1").fetchone()[0],'queued')
+            self.assertEqual(self.control.execute("SELECT status FROM field_work").fetchone()[0],'uncertain')
         self.assertEqual((count.call_count,send.call_count,self.client.calls),(1,0,1))
 
     def test_consent_and_model(self):
@@ -1383,7 +1387,86 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual(self.db.execute('SELECT item,signature FROM merge_proposals ORDER BY item').fetchall(),prior)
 
     def test_lost_reply(self):
-        self.check_uncertain('lost')
+        self.manager.command(self.db,start())
+        self.client.fail='lost'
+        for _ in range(20):
+            self.manager.tick(self.control)
+            if self.client.calls:
+                break
+        self.assertEqual(self.client.calls,1)
+        row=self.control.execute("SELECT * FROM field_work").fetchone()
+        self.assertEqual((row['status'],row['calls'],row['spent']),('uncertain',1,0))
+        self.assertIn('signed-in Codex',row['message'])
+        self.client.fail=None
+        for _ in range(35):
+            if not self.manager.tick(self.control):
+                break
+        job=runs.activity(self.control)['runs'][0]
+        self.assertEqual(job['status'],'finished',job['message'])
+        self.assertEqual(job['fieldCounts']['uncertain'],1)
+        self.assertEqual(job['fieldCounts']['unconfirmedItems'],[row['item']])
+        self.assertGreater(self.client.calls,1)
+        self.assertFalse(self.db.execute("SELECT 1 FROM merge_proposals WHERE item=?",(row['item'],)).fetchone())
+        with closing(check.A.open_managed(row['item'])) as w:
+            self.assertEqual(w.execute("SELECT count(*) FROM jobs").fetchone()[0],1)
+            self.assertEqual(w.execute("SELECT state FROM requests").fetchone()[0],'submitted')
+        with self.assertRaisesRegex(ValueError,'existing or changed'):
+            F.claim(self.control,1,L.get(self.db,'items',row['item']))
+
+    def test_restart_preserves_paid_prefix_before_lost_signed_turn(self):
+        self.manager.command(self.db,self.hybrid(500))
+        self.client.fail='lost'
+        def reply(*args):
+            if not self.client.script.sent:
+                return self.client.script.reply(*args)
+            raise F.transport.RemoteError(429,'credit_balance_exhausted','req_fixture')
+        with (patch.object(F.Provider,'count',return_value=1000),
+              patch.object(F.Provider,'create_response',side_effect=reply),
+              patch.object(F,'unanswered_codex',return_value=None)):
+            self.run_to_pause()
+        row=self.control.execute("SELECT * FROM field_work").fetchone()
+        i=row['item']
+        self.assertEqual((row['status'],self.client.calls),('active',1))
+        self.assertGreater(row['spent'],0)
+        with closing(check.A.open_managed(i)) as w:
+            prior=list(w.execute("SELECT * FROM requests"))
+        for _ in range(2):
+            with self.control:
+                F.settle(self.control,self.db,1)
+        now=self.control.execute("SELECT * FROM field_work WHERE item=?",(i,)).fetchone()
+        self.assertEqual(now['status'],'uncertain')
+        self.assertEqual((now['spent'],now['calls'],now['held']),(row['spent'],2,0))
+        with closing(check.A.open_managed(i)) as w:
+            self.assertEqual(prior,list(w.execute("SELECT * FROM requests")))
+        self.assertEqual(self.client.calls,1)
+
+    def test_controller_busy_before_turn_leaves_no_false_submission(self):
+        self.busy_before_turn(private=False)
+
+    def test_private_worker_busy_rolls_back_call_count(self):
+        self.busy_before_turn(private=True)
+
+    def busy_before_turn(self,private):
+        self.manager.command(self.db,start())
+        original=codex_plan.Client.turn
+        def contend(client,*args,**kwargs):
+            i=self.control.execute('SELECT item FROM field_work').fetchone()[0]
+            with closing(L.connect(check.A.managed_path(i)) if private else runs.database()) as writer:
+                writer.execute('BEGIN IMMEDIATE')
+                return original(client,*args,**kwargs)
+        self.control.execute('PRAGMA busy_timeout=0')
+        with patch.object(codex_plan.Client,'turn',contend):
+            job=self.run_to_pause()
+        self.assertIn('Database busy',job['message'])
+        row=self.control.execute("SELECT * FROM field_work").fetchone()
+        self.assertEqual((row['calls'],self.client.calls),(0,0))
+        with closing(check.A.open_managed(row['item'])) as w:
+            self.assertFalse(w.execute("SELECT 1 FROM jobs").fetchone())
+            self.assertEqual(tuple(w.execute("SELECT state,job FROM requests").fetchone()),('queued',None))
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+        self.manager.tick(self.control)
+        self.assertGreater(self.client.calls,0)
+        self.assertNotEqual(self.control.execute('SELECT status FROM field_work').fetchone()[0],'uncertain')
 
     def test_missing_usage(self):
         self.check_uncertain('usage')

@@ -458,6 +458,13 @@ def isolated_submission(worker,control,run,api):
     return isinstance(info,dict) and info.get('id')==model
 
 
+def unanswered_codex(worker,packet,stats):
+    if stats['unknown']==1 and agent_codex.interrupted(worker,packet):
+        i=packet['bound']['id']
+        return dict(id=i,stage='uncertain',classified=False,
+                    detail=f'#{i} signed-in Codex reply unconfirmed. Original and previous replies saved. No automatic retry.')
+
+
 def execute(worker,control,ledger,job,item,api,admit):
     i=item['id']
     signed=job['spec']['classModel']==scope.AGENT_CODEX_MODEL
@@ -551,6 +558,9 @@ def execute(worker,control,ledger,job,item,api,admit):
             raise AwaitingResponse(f'Waiting for background review of #{i}. The next check reuses its response ID.')
         if worker.execute("SELECT 1 FROM jobs WHERE state!='received'").fetchone() or stats['unknown']:
             if signed:
+                isolated=unanswered_codex(worker,packet,stats)
+                if isolated:
+                    return isolated
                 raise SharedFailure('Unconfirmed Codex turn or usage. Check account activity. No automatic retry.')
             # Only isolate a single outstanding create with no acknowledgement.
             # Provider rejections and missing usage still require a shared pause.
@@ -655,6 +665,12 @@ def execute(worker,control,ledger,job,item,api,admit):
                 agent_codex.dispatch(worker,control,packet)
             except (ValueError,OSError,KeyError,TypeError) as exc:
                 L.running()
+                if isinstance(exc,TimeoutError):
+                    # A timed-out document can be isolated only after the
+                    # private client exits. Sign-in and setup failures stay shared.
+                    isolated=unanswered_codex(worker,packet,record_usage(control,worker,i))
+                    if isolated:
+                        return isolated
                 raise SharedFailure('Codex stopped. No API fallback. '+str(exc)[:160]) from exc
             W.advance(worker)
         else:
@@ -768,7 +784,17 @@ def settle(control,ledger,run,stopped=False):
                             L.require(packet['bound']['sha']==sha==item['sha'],'Changed original')
                             if S.agent_source.active(packet) or S.resolution.active(packet):
                                 verify_replies(worker,packet,render=False)
-                        account(control,worker,i,terminal=status!='active')
+                        stats=account(control,worker,i,terminal=status!='active')
+                        if (status=='active' and stats['unknown']==1 and
+                                (W.mode(worker)=='codex' or S.setting(worker,'codex_from') is not None)):
+                            packet=S.packet(worker,i)
+                            if packet['bound']['sha']==sha==item['sha'] and S.current_contract(packet):
+                                isolated=unanswered_codex(worker,packet,stats)
+                                if isolated:
+                                    verify_replies(worker,packet,render=True)
+                                    control.execute("UPDATE field_work SET message=? WHERE item=?",
+                                                    (isolated['detail'],i))
+                                    status='uncertain'
                     elif stopped and not worker.execute('SELECT 1 FROM jobs').fetchone():
                         control.execute('UPDATE field_work SET held=0 WHERE item=? AND calls=0 AND spent=0',(i,))
             except (sqlite3.Error,OSError,ValueError,TypeError,KeyError,AttributeError):
@@ -846,7 +872,12 @@ def progress(db,job):
     ids=history_ids(db,job['id'])
     counts=dict(discovered=job['results']['links'],downloaded=job['results']['deliveries'],
                 processed=0,waiting=0,working=0,recovering=0,skipped=0,unchanged=0,uncertain=0,interrupted=0,failed=0,verified=0,context=0,held=0,approval=0,storage=0,stored=0)
-    work=dict(db.execute('SELECT item,status FROM field_work WHERE run=?',(job['id'],)))
+    work={}
+    reserved=set()
+    for i,status,held in db.execute('SELECT item,status,held FROM field_work WHERE run=?',(job['id'],)):
+        work[i]=status
+        if held:
+            reserved.add(i)
     skipped=skipped_ids(db,job['id'])
     unchanged=unchanged_ids(db,job['id'])
     retrying={r[0] for r in db.execute("SELECT item FROM field_work WHERE run=? AND status='active' AND message=?",
@@ -863,6 +894,9 @@ def progress(db,job):
                 counts['skipped']+=1
             elif work.get(i)=='uncertain':
                 counts['uncertain']+=1
+                counts.setdefault('unconfirmedItems',[]).append(i)
+                if i in reserved:
+                    counts['unconfirmedReserved']=counts.get('unconfirmedReserved',0)+1
             elif work.get(i)=='active' and (step in ('initial','done','recover') or i in retrying):
                 recovering=i in retrying
                 if not recovering and A.managed_path(i).is_file():

@@ -197,9 +197,15 @@ function showCosts(jobs){
 function fieldProgress(jobs){
  const rows=jobs.map(j=>j.fieldCounts).filter(Boolean)
  if(!rows.length)return ''
- const labels={discovered:'Discovered',downloaded:'Downloaded',processed:'Processed',waiting:'Awaiting classification',working:'Classifying',recovering:'Recovering',skipped:'Skipped',uncertain:'Unconfirmed API submissions',interrupted:'Interrupted',verified:'Verified',context:'Context only',unchanged:'Already archived · unchanged',held:'Held',failed:'Failed',approval:'Awaiting approval',storage:'Awaiting storage',stored:'Stored'}
+ const labels={discovered:'Discovered',downloaded:'Downloaded',processed:'Processed',waiting:'Awaiting classification',working:'Classifying',recovering:'Recovering',skipped:'Skipped',uncertain:'Unconfirmed submissions',interrupted:'Interrupted',verified:'Verified',context:'Context only',unchanged:'Already archived · unchanged',held:'Held',failed:'Failed',approval:'Awaiting approval',storage:'Awaiting storage',stored:'Stored'}
  const counts=Object.entries(labels).flatMap(([k,label])=>{
   const count=rows.reduce((n,r)=>n+(r[k]||0),0)
+  if(k==='uncertain'&&count){
+   const ids=rows.flatMap(r=>r.unconfirmedItems||[]).slice(0,8).map(i=>'#'+esc(i))
+   const reserved=rows.reduce((n,r)=>n+(r.unconfirmedReserved||0),0)
+   return [label+' '+fmt(count)+(ids.length?' ('+ids.join(', ')+(count>ids.length?', …':'')+')':'')+
+    (reserved?' · API budget reserved for '+fmt(reserved):'')+' · no automatic retry']
+  }
   return count?[label+' '+fmt(count)]:[]
  })
  return (counts.length?'<small class="fieldCounts">'+counts.join(' · ')+'</small>':'')+
@@ -1369,7 +1375,7 @@ function workCard(jobs,group,expanded){
      j.fieldCounts.approval&&button('mergeQueue','Review pending ('+fmt(j.fieldCounts.approval)+')'),
      j.fieldCounts.skipped&&button('skippedReviews','View skipped ('+fmt(j.fieldCounts.skipped)+')'),
      j.fieldCounts.recovering&&('Recovering '+fmt(j.fieldCounts.recovering)),
-     j.fieldCounts.uncertain&&(fmt(j.fieldCounts.uncertain)+' unconfirmed API submission'+(j.fieldCounts.uncertain===1?'':'s')+' · budget reserved · no automatic retry'),
+     j.fieldCounts.uncertain&&(fmt(j.fieldCounts.uncertain)+' unconfirmed submission'+(j.fieldCounts.uncertain===1?'':'s')+' · no automatic retry'),
      j.fieldCounts.interrupted&&(fmt(j.fieldCounts.interrupted)+' interrupted')
     ].filter(Boolean).join(' · ')+'</small>':''}
     ${limits}${deferred?'<small>'+fmt(deferred)+' deferred for budget</small>':''}</div>
@@ -1938,7 +1944,7 @@ function renderHistory(){
   const progress=[
    j.localFiles!=null?fmt(j.localFiles)+(origin?(j.localFiles===1?' file in this run':' files in this run'):(j.localFiles===1?' local file':' local files')):fmt(j.counts.process)+' processed',
    j.fieldCounts?.stored&&fmt(j.fieldCounts.stored)+' stored',
-   j.fieldCounts?.uncertain&&fmt(j.fieldCounts.uncertain)+' unconfirmed API submission'+(j.fieldCounts.uncertain===1?'':'s')+' · budget reserved',
+   j.fieldCounts?.uncertain&&fmt(j.fieldCounts.uncertain)+' unconfirmed submission'+(j.fieldCounts.uncertain===1?'':'s')+' · no automatic retry',
    j.fieldCounts?.interrupted&&fmt(j.fieldCounts.interrupted)+' interrupted',
    !j.fieldCounts&&j.incomplete&&fmt(j.incomplete)+' incomplete',
    j.waitingMerge&&fmt(j.waitingMerge)+' awaiting review'
