@@ -555,6 +555,24 @@ class Controls(unittest.TestCase):
         self.assertEqual({r[0] for r in self.db.execute('SELECT city FROM links')},{CITY,OTHER})
         self.assertEqual(sum(self.job(i)['results']['duplicates'] for i in group['ids']),1)
 
+    def test_twenty_live_classification_slots(self):
+        for setting in ('workers','classificationLimit'):
+            self.command(setting,**{setting:20})
+            self.assertEqual(runs.worker_limit(self.control,setting),20)
+            with self.assertRaises(ValueError):
+                self.command(setting,**{setting:21})
+        self.manager.slots.update(dict.fromkeys(range(19),'field-classify'))
+        try:
+            self.assertFalse(self.manager.waiting_for(self.control,'field-classify'))
+            self.command('classificationLimit',classificationLimit=4)
+            self.assertTrue(self.manager.waiting_for(self.control,'field-classify'))
+            self.assertEqual(len(self.manager.slots),19)
+            self.command('classificationLimit',classificationLimit=20)
+            self.manager.slots[19]='field-classify'
+            self.assertTrue(self.manager.waiting_for(self.control,'field-classify'))
+        finally:
+            self.manager.slots.clear()
+
     def test_live_pool_limit_and_parallel_reservations(self):
         for invalid in [0,runs.MAX_WORKERS+1,True,'2',None]:
             with self.assertRaises(ValueError):
@@ -676,6 +694,37 @@ class Controls(unittest.TestCase):
         self.assertTrue(L.paused())
         self.assertFalse(self.manager.tick(self.control))
         self.assertEqual(runs.activity(self.control)['usage'],state['usage'])
+
+    def test_credential_rejection_drains_an_already_paid_peer_before_pausing(self):
+        group=self.command('start',**self.api_args())
+        both=threading.Barrier(2,timeout=4)
+        release=threading.Event()
+        calls=[]
+        def plan(spec,packet,key,usage):
+            calls.append(spec['city'])
+            both.wait()
+            if spec['city']==CITY:
+                raise api_plan.AuthenticationError(api_plan.AUTH_PAUSE)
+            if not release.wait(5):
+                raise ValueError('Test did not release accepted response')
+            usage(30,12)
+            return dict(aliases=[],routes=[],tokens=42,provider='responses')
+        with patch.object(api_plan,'plan',plan):
+            self.start_workers()
+            try:
+                self.wait_for(lambda:self.control.execute(
+                    "SELECT status FROM runs WHERE city=?",(CITY,)).fetchone()[0]=='paused')
+            finally:
+                release.set()
+            self.wait_for(lambda:not self.manager.cancels)
+        rows={r['city']:r for r in self.control.execute('SELECT id,city,status,plan FROM runs')}
+        self.assertEqual(sorted(calls),sorted([CITY,OTHER]))
+        self.assertTrue(all(r['status']=='paused' for r in rows.values()))
+        self.assertTrue(rows[OTHER]['plan'],'Paid peer plan missing')
+        self.assertEqual(json.loads(rows[OTHER]['plan'])['tokens'],42)
+        self.assertEqual(self.control.execute('SELECT count(*) FROM api_usage').fetchone()[0],1)
+        self.assertFalse(self.job(rows[OTHER]['id'])['resumeBlocked'])
+        self.assertFalse(self.manager.keys)
 
     def test_parallel_api_failure_does_not_requeue_a_peer(self):
         group=self.command('start',**self.api_args())
@@ -1053,6 +1102,82 @@ class Controls(unittest.TestCase):
             lookup.return_value=None
             with self.assertRaisesRegex(ValueError,'no longer exists'):
                 dashboard.tab_key(dict(action='saveMacKey',tabRef=ref,replaceSaved=True,apiKey=key))
+
+    @patch.object(api_plan,'HTTPSConnection')
+    def test_api_first_planner_distinguishes_quota_from_throttle_and_invalid_access(self,connection):
+        args=self.api_args()
+        spec=dict(args['spec'],_searchFallback=True)
+        response=connection.return_value.getresponse.return_value
+        for status,code,kind in [(401,'invalid_api_key',api_plan.AuthenticationError),
+                                 (403,'permission_denied',api_plan.AuthenticationError),
+                                 (402,'unknown',api_plan.AccessRejected),
+                                 (429,'rate_limit_exceeded',api_plan.AccessRejected),
+                                 (429,'insufficient_quota',api_plan.CreditExhausted),
+                                 (402,'credit_balance_exhausted',api_plan.CreditExhausted),
+                                 (429,None,api_plan.AccessRejected),
+                                 (503,'insufficient_quota',api_plan.BatchError)]:
+            with self.subTest(status=status,code=code):
+                response.status=status
+                response.read.return_value=L.encode(dict(error=dict(code=code))) if code else b'not JSON'
+                with self.assertRaises(api_plan.BatchError) as error:
+                    api_plan.plan(spec,dict(registers=[]),args['apiKey'],lambda *_:self.fail('No model receipt'))
+                self.assertIs(type(error.exception),kind)
+                self.assertNotIn(args['apiKey'],str(error.exception))
+
+    def test_finished_municipality_cannot_report_a_missing_key_for_a_connected_batch(self):
+        a,b=self.command('start',**self.api_args())['ids']
+        self.command('pause',batch=a)
+        with self.control:
+            self.control.execute("UPDATE runs SET status='finished' WHERE id=?",(b,))
+        self.manager.keys.pop(b)
+        data=runs.activity(self.control)
+        self.manager.funding_status(self.control,data)
+        jobs={j['id']:j for j in data['runs']}
+        self.assertTrue(jobs[a]['needsKey'])
+        self.assertFalse(jobs[b]['needsKey'])
+        self.assertFalse(any(j['keyMissing'] for j in jobs.values()))
+        self.manager.keys.pop(a)
+        self.manager.funding_status(self.control,data)
+        self.assertTrue(jobs[a]['keyMissing'])
+        self.assertFalse(jobs[b]['keyMissing'])
+
+    def test_forget_removes_only_the_saved_restart_binding(self):
+        import dashboard
+        args=self.api_args()
+        ref='mac-'+'B'*43
+        spoofed=dict(args,action='start',_macRef=ref,restoreKey=True)
+        dashboard.tab_key(spoofed)
+        self.assertNotIn('_macRef',spoofed)
+        key=args.pop('apiKey')
+        args.update(action='start',tabRef=ref,restoreKey=True)
+        with patch.object(dashboard.mac_key,'lookup',return_value=key):
+            dashboard.tab_key(args)
+            group=self.manager.command(self.db,args)
+            self.command('pause',batch=group['batch'])
+            self.assertEqual(self.control.execute('SELECT count(*) FROM run_keychain').fetchone()[0],2)
+            dashboard.tab_key(dict(action='forgetKey',tabRef=ref))
+            self.assertFalse(self.control.execute('SELECT 1 FROM run_keychain').fetchone())
+            self.assertEqual(len(self.manager.keys),2)
+            self.assertFalse(runs.Manager().keys)
+
+    def test_invalid_key_cannot_reconnect_or_erase_a_different_credential(self):
+        key=self.api_args()['apiKey']
+        group=self.command('start',**self.api_args())
+        a,b=group['ids']
+        self.command('pause',id=b,city=self.job(b)['city'])
+        self.manager.keys[b]='sk-'+'replacement'*3
+        with self.control:
+            runs.bind_access(self.control,[a],dict(_macRef='mac-'+'a'*43))
+            runs.bind_access(self.control,[b],dict(_macRef='mac-'+'b'*43))
+        prior=self.job(b)['message']
+        with patch.object(api_plan,'plan',side_effect=api_plan.AuthenticationError(api_plan.AUTH_PAUSE)):
+            self.tick()
+        self.assertNotIn(a,self.manager.keys)
+        self.assertNotEqual(self.manager.keys[b],key)
+        self.assertEqual(self.job(b)['message'],prior)
+        self.assertEqual([x[0] for x in self.control.execute('SELECT run FROM run_keychain')],[b])
+        with patch.object(runs.mac_key,'lookup',return_value=self.manager.keys[b]):
+            self.assertEqual(set(runs.Manager().keys),{b})
 
     def test_restore_legacy_search_authentication(self):
         args=self.api_args()

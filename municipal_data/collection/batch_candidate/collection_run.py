@@ -5,6 +5,7 @@ import os
 import sqlite3
 
 import api_plan
+import classification_keys
 import ledger as L
 import scope
 from . import agent_codex, agent_ocr, approval as A, precision as X, store as S, transport, workflow as W
@@ -24,6 +25,10 @@ class Pause(Exception):
 
 class SharedFailure(Pause):
     """Further calls in this batch must wait for an operator."""
+
+
+class CredentialFailure(SharedFailure):
+    """This credential was rejected. Do not restore it on restart."""
 
 
 class NoFunds(Pause):
@@ -58,6 +63,15 @@ class Provider(transport.API):
         api_plan.check_key(key)
         super().__init__(key)
         self.until=until
+        self.remaining=None
+
+    def rotate(self):
+        if not self.remaining:
+            return False
+        classification_keys.exhausted(self._key)
+        self.remaining.remove(self._key)
+        self._key=classification_keys.available(self.remaining)
+        return bool(self._key)
 
     def check(self):
         L.running()
@@ -67,16 +81,15 @@ class Provider(transport.API):
             raise NoFunds(str(exc)) from exc
 
     def count(self,body):
-        self.check()
-        try:
-            return super().count(body)
-        except transport.RemoteError as exc:
-            # Token counting precedes any submission. Never switch on a failed create.
-            if getattr(self,'fallback',False) and exc.status in (401,402,403,429):
-                raise NoFunds(f'API access declined at token count (HTTP {exc.status})') from exc
-            if str(exc)==CREDIT_EXHAUSTED:
-                raise NoFunds(CREDIT_MESSAGE) from exc
-            raise
+        while True:
+            self.check()
+            try:
+                return super().count(body)
+            except transport.RemoteError as exc:
+                if not api_plan.exhausted(exc.status,exc.code):
+                    raise
+                if not self.rotate():
+                    raise NoFunds(f'API funding declined at token count. {exc}. Check OpenAI Billing.') from exc
 
 
 RETRY='Focused recovery requested'
@@ -213,6 +226,104 @@ def account(control,worker,i,terminal=False):
     return stats
 
 
+def locked(exc):
+    return (isinstance(exc,sqlite3.OperationalError) and
+            (getattr(exc,'sqlite_errorcode',0) & 255) in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED))
+
+
+def record_usage(control,worker,i,outcome=None):
+    """Retry only the rolled-back ledger write. No model or archive work here."""
+    for attempt in range(2):
+        try:
+            with control:
+                if outcome is None:
+                    return account(control,worker,i)
+                detail=outcome['detail']
+                try:
+                    account(control,worker,i,terminal=outcome['stage']!='uncertain')
+                except (ValueError,TypeError,KeyError,AttributeError):
+                    if outcome['stage']!='failed':
+                        raise
+                    # Never release a reservation on unreadable usage.
+                    detail+=' Check the saved billing record.'
+                control.execute('UPDATE field_work SET status=?,message=? WHERE item=?',
+                                (outcome['stage'],detail,i))
+            outcome['detail']=detail
+            return
+        except sqlite3.OperationalError as exc:
+            if attempt or not locked(exc):
+                raise
+
+
+def verify_replies(worker,packet,*,render):
+    for saved in worker.execute("SELECT * FROM requests WHERE state='done'"):
+        answer,_=A.worker_result.receipt(worker,packet,saved,verified_bound=packet['bound'] if render else None)
+        L.require(answer==json.loads(saved['answer']),'Changed saved reply')
+
+
+def confirmed_outside(packet,result,years):
+    """A completed negative is a skip only with independently verified, out-of-range dates."""
+    if (not packet.get('require_year') or not years or set(packet.get('scope_years',()))!=set(years)
+            or packet.get('information_dates')!=6 or packet.get('date_warnings')
+            or result.get('validation')!='independently_reviewed' or result.get('state')!='held'):
+        return False
+    source=S.agent_source.Source(packet)
+    # Unknown authorship cannot change an independently established exclusion.
+    if result.get('issues') not in (['Retention not established'],['Outside collection period']):
+        attribution={'Independent original readings did not verify the municipal relationship',
+                     A.agent.review.GOVERNMENT_ATTRIBUTION,
+                     'Government original requires a verified municipal relationship',
+                     'Unverified relationship','Unverified issuer'}
+        if (not S.agent_source.external_pdf(packet) or not result.get('issues')
+                or not set(result['issues'])<=attribution
+                or not A.agent.outside_after_readings(source,result['readings'],complete_text=True)):
+            return False
+    decision=result['claims'].get('decision',{})
+    if result['issues']==['Retention not established'] and (
+            decision.get('value')!='exclude' or len(set(decision.get('verified_by',())))<2):
+        return False
+    for stage in A.C.READS:
+        reading=result['readings'][stage]
+        if (any(reading.get(k) for k in ('possible_overlap','conditional_period','unresolved_measurements',
+                'restriction','attachment','invalid_output','rejected','date_candidates','date_recheck',
+                'stopped','missing','coverage')) or source.required(reading['seen'],role=stage)
+                or source.text_first and source.pdf and source.incomplete_original(reading['seen'])):
+            return False
+        rows=reading['rows']
+        if (rows['use']['value'] not in ('clear','description_only') or rows['decision'].get('context_only')
+                or rows['date']['status'] not in ('supported','absent')
+                or any(o.get('error') or str(o.get('normalized',''))[:4] in {str(y) for y in years}
+                       for o in rows['date']['observations'])):
+            return False
+        if any(set(years).intersection(A.information_dates.years([g])) for g in reading.get('information_dates',())):
+            return False
+    confirmed=A.information_dates.confirmed(source,result['readings'])
+    if confirmed!=result.get('information_dates') or not confirmed or not A.information_dates.years(confirmed):
+        return False
+    return set(years).isdisjoint(A.information_dates.years(confirmed))
+
+
+def review_failure(packet,result):
+    """An exhausted validation error is not an independent judgment about the source."""
+    if result.get('validation')!='validation_incomplete':
+        return
+    if any('invalid_output' in x for x in result['inspections']):
+        return 'Incomplete provider reply.'
+    if (not packet.get('critical_review') or result.get('restriction_review')
+            or A.agent.continuation_role(packet,result)):
+        return
+    stage=result['inspections'][-1]['stage']
+    reading=result['readings'][stage]
+    if not reading.get('stopped'):
+        return
+    if result['readings']['independent'].get('validation')=='validation_not_run':
+        return 'First reading failed validation. Independent review did not start.'
+    rejected={x['key'] for x in reading.get('rejected',[])}
+    missing=rejected.intersection(reading.get('missing',[]))
+    if missing:
+        return 'Review failed validation after correction ('+stage+', '+', '.join(sorted(missing))+').'
+
+
 def hold(ledger,item,reason,*,failed=False):
     reason=str(reason)[:500] or 'Insufficient independent evidence'
     stage='failed' if failed else 'held'
@@ -226,6 +337,76 @@ def hold(ledger,item,reason,*,failed=False):
     return dict(id=item['id'],stage=stage,detail=reason,classified=False)
 
 
+def settle_decline(worker,control,i):
+    """A definitive pre-acceptance refusal has no model receipt. Retain the failed attempt."""
+    if not S.setting(worker,'paused'):
+        return
+    row=worker.execute("""SELECT r.*,j.detail FROM requests r JOIN jobs j ON r.job=j.id
+        WHERE r.doc=? AND r.state='error' AND r.cost=0 AND r.response IS NULL AND r.answer IS NULL
+        AND j.state='received' AND j.remote IS NULL""",(i,)).fetchone()
+    if not row:
+        return
+    detail=json.loads(row['detail'])
+    error=detail.get('last_error',{})
+    status=error.get('http')
+    if status not in (401,402,403,429):
+        return
+    reason=error.get('error','')
+    if reason!=row['error'] and not W.throttled(worker,row):
+        return
+    with worker:
+        # The queued request may acquire a new id when funding changes. Preserve
+        # the refused attempt on the immutable provider job for cost reporting.
+        detail['refused_stage']=row['stage']
+        worker.execute('UPDATE jobs SET detail=? WHERE id=?',(L.encode(detail),row['job']))
+        worker.execute('INSERT INTO retries VALUES(?,?,0,NULL,?)',(row['id'],row['job'],reason))
+        worker.execute("""UPDATE requests SET state='queued',job=NULL,cost=NULL,counted=NULL,
+                          retries=retries+1,error=NULL WHERE id=?""",(row['id'],))
+        S.setting(worker,'paused',False)
+    with control:
+        account(control,worker,i)
+    if api_plan.exhausted(status,error.get('code')):
+        raise NoFunds(reason+'. The API project reported exhausted credit.')
+    if status in (401,403):
+        raise CredentialFailure(reason+'. Reconnect in Funding, then continue. Completed replies are saved.')
+    raise SharedFailure(reason+'. API paused before acceptance. Check access or limits, then continue. Completed replies are saved.')
+
+
+def refresh_intent(worker,r):
+    body=W.message(worker,r['doc'],r['stage'],r['section'])
+    rid=W.identity(worker,r['doc'],r['stage'],body,r['section'])
+    worker.execute('UPDATE requests SET id=?,model=?,counted=NULL,estimate=? WHERE id=?',
+                   (rid,body['model'],W.estimate(body),r['id']))
+
+
+def restore_unsent_api(worker,control,i,prior):
+    """Reconsider a fallback selected before the first request ever left the Desk."""
+    if (prior['calls'] or prior['spent'] or prior['held'] or S.setting(worker,'codex_from')!=1
+            or control.execute('SELECT 1 FROM classification_routes WHERE item=?',(i,)).fetchone()):
+        return False
+    with worker:
+        worker.execute('BEGIN IMMEDIATE')
+        if (S.setting(worker,'paused') or W.mode(worker) not in ('standard','8h')
+                or any(worker.execute('SELECT 1 FROM '+table+' LIMIT 1').fetchone()
+                       for table in ('jobs','retries','allocations'))):
+            return False
+        rows=worker.execute('SELECT * FROM requests').fetchall()
+        if len(rows)!=1:
+            return False
+        r=rows[0]
+        if (r['doc']!=i or r['section']!='agent.001' or r['state']!='queued'
+                or any(r[key] is not None for key in ('job','cost','response','answer','error'))):
+            return False
+        body=W.message(worker,i,r['stage'],r['section'])
+        if (W.identity(worker,i,r['stage'],body,r['section'])!=r['id'] or r['model']!=body['model']
+                or r['output_limit']!=body['max_output_tokens'] or r['seal']!=W.C.digest(S.packet(worker,i))):
+            raise SharedFailure('Changed first request. No provider change.')
+        worker.execute("DELETE FROM config WHERE name='codex_from'")
+        refresh_intent(worker,r)
+        S.event(worker,'API restored before first submission',dict(section=r['section']))
+        return True
+
+
 def continue_signed(worker,control,i,reason):
     """Rebind only an unsent intent. An ambiguous API submission always pauses."""
     row=control.execute('SELECT calls,spent,held FROM field_work WHERE item=?',(i,)).fetchone()
@@ -233,7 +414,11 @@ def continue_signed(worker,control,i,reason):
         worker.execute('BEGIN IMMEDIATE')
         queued=worker.execute("SELECT * FROM requests WHERE state='queued' AND job IS NULL").fetchall()
         if (len(queued)!=1 or row['held'] or row['spent']!=W.spent(worker)
-                or row['calls']!=worker.execute('SELECT count(*) FROM jobs').fetchone()[0]
+                or row['calls']!=worker.execute('SELECT count(*) FROM requests WHERE job IS NOT NULL').fetchone()[0]
+                or worker.execute("""SELECT 1 FROM jobs j WHERE NOT EXISTS (SELECT 1 FROM requests WHERE job=j.id)
+                    AND NOT EXISTS (SELECT 1 FROM retries WHERE job=j.id AND cost=0 AND response IS NULL
+                        AND j.remote IS NULL AND json_extract(j.detail,'$.last_error.http') IN (401,402,403,429)
+                        AND json_extract(j.detail,'$.refused_stage') IS NOT NULL)""").fetchone()
                 or worker.execute("SELECT 1 FROM jobs WHERE state!='received'").fetchone()
                 or worker.execute("SELECT 1 FROM requests WHERE job IS NOT NULL AND (state!='done' OR cost IS NULL)").fetchone()
                 or S.setting(worker,'codex_from') is not None or W.mode(worker) not in ('standard','8h')):
@@ -244,10 +429,7 @@ def continue_signed(worker,control,i,reason):
                 or W.identity(worker,i,stage,W.message(worker,i,stage,sid),sid)!=r['id']):
             raise SharedFailure('Changed API intent. No provider change.')
         S.setting(worker,'codex_from',row['calls']+1)
-        body=W.message(worker,i,stage,sid)
-        rid=W.identity(worker,i,stage,body,sid)
-        worker.execute('UPDATE requests SET id=?,model=?,counted=NULL,estimate=? WHERE id=?',
-                       (rid,body['model'],W.estimate(body),r['id']))
+        refresh_intent(worker,r)
         S.event(worker,'Continuing with Codex',dict(section=sid,spent=row['spent'],reason=reason))
 
 
@@ -313,6 +495,13 @@ def execute(worker,control,ledger,job,item,api,admit):
     L.running()
     row=worker.execute('SELECT state,detail FROM docs WHERE id=?',(i,)).fetchone()
     if row['state']=='blocked':
+        # With no source to read, there is no classification to adjudicate.
+        # Keep the failed check and all provenance in Results. Never imply
+        # that readers disagreed or authorize another submission on failure.
+        if (job['spec'].get('agentReview') and not item['doc'] and not any(prior)
+                and not worker.execute('SELECT 1 FROM requests').fetchone()
+                and not worker.execute('SELECT 1 FROM jobs').fetchone()):
+            raise ValueError('Source check failed before review. '+(row['detail'] or 'Original unavailable'))
         raise DocumentHold(row['detail'] or 'Source checks failed')
     packet=S.packet(worker,i)
     if packet.get('catalogue_model'):
@@ -324,7 +513,8 @@ def execute(worker,control,ledger,job,item,api,admit):
         W.plan(worker,W.review_models(packet),mode)
     L.require(S.agent_source.active(packet)==job['spec'].get('agentReview',False),
               'Saved classification workflow differs from the run')
-    L.require(packet['bound']['published'],'Missing verified publisher chain')
+    L.require(packet['bound']['published'] or S.agent_source.external_pdf(packet)
+              and S.agent_source.authenticated(packet['bound'],external=True),'Missing verified publisher chain')
     L.require(S.current_contract(packet) and packet['bound']['revision']==item['revision']-int(retrying)
               and packet['bound']['sha']==item['sha'],'Original or classification contract changed')
     if S.resolution.active(packet) or S.agent_source.active(packet):
@@ -332,10 +522,10 @@ def execute(worker,control,ledger,job,item,api,admit):
         if S.agent_source.active(packet):
             L.require(packet==S.agent_source.rebuild(item,packet),
                       'Changed agent source packet')
-        for saved in worker.execute("SELECT * FROM requests WHERE state='done'"):
-            answer,_=A.worker_result.receipt(worker,packet,saved,verified_bound=packet['bound'])
-            L.require(answer==json.loads(saved['answer']),'Changed saved reply')
+        verify_replies(worker,packet,render=True)
     # Reconcile saved handles and terminal envelopes without authorizing retries.
+    if switched and api is not None and not retrying and restore_unsent_api(worker,control,i,prior):
+        switched=False
     signed=signed or switched
     if signed:
         W.advance(worker)
@@ -345,14 +535,15 @@ def execute(worker,control,ledger,job,item,api,admit):
         raise SharedFailure('Unable to reconcile an existing response. Check service access.')
     # Preserve any whole-document allocation sealed by the previous Desk.
     legacy=worker.execute('SELECT 1 FROM allocations WHERE doc=?',(i,)).fetchone()
+    if fallback and not legacy and not signed and api and mode=='standard':
+        api.remaining=classification_keys.keys(api._key)
     if legacy:
         L.require(not signed,'Cannot switch an existing API allocation to Codex')
         admit(W.planned_spend(worker))
         if not S.setting(worker,'limit'):
             W.authorize(worker,W.planned_spend(worker),queue_limit=272000)
     while True:
-        with control:
-            stats=account(control,worker,i)
+        stats=record_usage(control,worker,i)
         if (mode=='8h' and not signed and not S.setting(worker,'paused') and worker.execute(
                 """SELECT 1 FROM jobs WHERE state='active' AND remote IS NOT NULL
                    AND json_extract(detail,'$.status') IN ('queued','in_progress')
@@ -372,10 +563,13 @@ def execute(worker,control,ledger,job,item,api,admit):
         if S.setting(worker,'paused'):
             # A definite rejection is terminal for this document. On explicit resume
             # record its execution failure, without creating another provider request.
-            rejection=worker.execute("SELECT error FROM requests WHERE state='error' AND cost=0").fetchone()
+            rejection=worker.execute("""SELECT r.error,json_extract(j.detail,'$.last_error.http')
+                FROM requests r JOIN jobs j ON j.id=r.job WHERE r.state='error' AND r.cost=0""").fetchone()
             if rejection:
                 with worker:
                     S.setting(worker,'paused',False)
+                if rejection[1] in (401,403):
+                    raise CredentialFailure(f'OpenAI HTTP {rejection[1]}. Check project access and reconnect in Funding.')
                 if rejection[0]==CREDIT_EXHAUSTED:
                     raise SharedFailure(CREDIT_MESSAGE)
             raise SharedFailure('Provider rejected the request or exceeded its reservation. Check access and usage.')
@@ -387,6 +581,11 @@ def execute(worker,control,ledger,job,item,api,admit):
             result=json.loads(row['result'] or '{}')
             if S.agent_source.active(packet) and not result:
                 raise ValueError(row['detail'] or 'No authenticated classification result')
+            if packet.get('listing_group'):
+                import publisher_context
+                answer=worker.execute("SELECT answer FROM requests WHERE section='agent.001' AND state='done'").fetchone()
+                if answer:
+                    publisher_context.remember(ledger,packet,json.loads(answer[0]))
             if row['state']=='skipped':
                 # Replay both signed readings before recording an exclusion.
                 groups={r['section']:{r['stage']:json.loads(r['answer'])} for r in worker.execute(
@@ -395,19 +594,32 @@ def execute(worker,control,ledger,job,item,api,admit):
                 L.require(not step and checked==result and checked['classification']=='outside'
                           and set(packet['scope_years'])==scope.years(ledger,job['spec']),
                           'Scope or evidence changed during early verification')
+                if result['scope'].get('external_exclusion'):
+                    L.require(S.agent_source.external_pdf(packet),'Changed government publication')
+                    raise OutsideScope(result['label']['uncertainty'])
                 if not result['scope']['date']:
                     L.require(packet.get('require_year') and job['spec'].get('requireYear'),'Year requirement changed')
                     raise OutsideScope(result['label']['uncertainty'])
                 raise OutsideScope('Verified year outside selected scope · '+result['scope']['date'])
             blocked=[v for v in result.get('resolution_issues',[]) if v['outcome']=='blocked']
             if blocked:
+                if (S.agent_source.active(packet) and job['spec'].get('requireYear')
+                        and confirmed_outside(packet,result,scope.years(ledger,job['spec']))):
+                    history={r['section']:{r['stage']:json.loads(r['answer'])} for r in worker.execute(
+                        "SELECT * FROM requests WHERE state='done'")}
+                    step,checked=A.agent.replay(packet,history)
+                    L.require(not step and checked==result,'Changed independent scope assessment')
+                    raise OutsideScope('Verified year outside selected scope')
                 if S.agent_source.active(packet):
                     reason=row['detail'] or 'Unresolved source evidence'
                     if packet['agent_policy'] != S.agent_source.LEGACY:
                         count=len(result['claims'])
                         reason=f'{count} supported fields kept privately. No archive or search release. {reason}'
-                    if any('invalid_output' in x for x in result['inspections']) and result['validation']=='validation_incomplete':
-                        raise ValueError('Incomplete provider reply. '+reason)
+                    if failure:=review_failure(packet,result):
+                        raise ValueError(failure+' '+reason)
+                    if packet.get('critical_review')==4 and not result.get('restriction_review'):
+                        issues=' | '.join(dict.fromkeys(v['reason'] for v in blocked))
+                        reason=f'{A.agent.INVESTIGATE}{issues}. {len(result["claims"])} supported fields kept privately.'
                     raise DocumentHold(reason)
                 # The Desk stores a short explanation. Keep skipped and optional
                 # work in the authenticated result, outside the list of blockers.
@@ -425,9 +637,16 @@ def execute(worker,control,ledger,job,item,api,admit):
                                    consent=job['spec'].get('_archiveConsent'))
                 except A.ScopeHold as exc:
                     if job['spec'].get('requireYear') and str(exc)=='Undated documents excluded by run settings':
+                        if packet.get('critical_review')==4 and packet['format']=='.pdf':
+                            reason=A.agent.date_followup(S.agent_source.Source(packet),result['readings'])
+                            if reason:
+                                raise DocumentHold(A.agent.INVESTIGATE+reason) from exc
+                            raise OutsideScope(A.agent.INSUFFICIENT_DATES) from exc
                         raise OutsideScope('No verified document year. Excluded from this collection.') from exc
                     if str(exc) in ('Verified year outside selected scope','Undated documents excluded by run settings'):
                         raise OutsideScope(str(exc)) from exc
+                    if packet.get('critical_review')==4 and str(exc) not in UNCHANGED:
+                        raise DocumentHold(A.agent.INVESTIGATE+str(exc)) from exc
                     raise DocumentHold(str(exc)) from exc
         if signed:
             try:
@@ -441,9 +660,22 @@ def execute(worker,control,ledger,job,item,api,admit):
         else:
             try:
                 if api is None:
-                    raise NoFunds(job.get('fundingReason') or 'API key disconnected')
+                    if not job.get('fundingUnavailable') or not job.get('fundingReason'):
+                        raise SharedFailure('API key disconnected. Reconnect it in Funding, then continue.')
+                    raise NoFunds(job['fundingReason'])
                 api.check()
+                if api.remaining is not None:
+                    api._key=classification_keys.available(api.remaining)
+                    if not api._key:
+                        raise NoFunds('All connected classification keys reported exhausted credit.')
                 W.dispatch(worker,api,one=True,admit=None if legacy else admit)
+                if fallback and not legacy:
+                    try:
+                        settle_decline(worker,control,i)
+                    except NoFunds:
+                        if api.rotate():
+                            continue
+                        raise
             except NoFunds as exc:
                 if not fallback or legacy:
                     raise
@@ -481,8 +713,8 @@ def classify(control,ledger,job,item,key,admit):
             finally:
                 S.continuation.reset(token)
         except (OSError,transport.RemoteError) as exc:
-            if isinstance(exc,transport.RemoteError) and exc.status==401:
-                raise SharedFailure(f'OpenAI HTTP 401 ({exc.code}) on #{i}. Enter a valid project key to continue. Completed replies are saved.') from exc
+            if isinstance(exc,transport.RemoteError) and exc.status in (401,403):
+                raise CredentialFailure(f'OpenAI HTTP {exc.status} ({exc.code}) on #{i}. Enter a valid project key to continue. Completed replies are saved.') from exc
             if getattr(exc,'status',None) not in (400,413,422):
                 raise SharedFailure('Provider or storage unavailable. '+str(exc)[:160]) from exc
             outcome=hold(ledger,item,exc,failed=True)
@@ -504,16 +736,7 @@ def classify(control,ledger,job,item,key,admit):
             if worker.execute("SELECT 1 FROM jobs WHERE state!='received'").fetchone():
                 raise SharedFailure('Unconfirmed request. No new submission.') from exc
             outcome=hold(ledger,item,exc,failed=True)
-        with control:
-            try:
-                account(control,worker,i,terminal=outcome['stage']!='uncertain')
-            except (ValueError,TypeError,KeyError,AttributeError):
-                if outcome['stage']!='failed':
-                    raise
-                # Never reduce spend or recycle a reservation on unreadable usage.
-                outcome['detail']+=' Check the saved billing record.'
-            control.execute('UPDATE field_work SET status=?,message=? WHERE item=?',
-                            (outcome['stage'],outcome['detail'],i))
+        record_usage(control,worker,i,outcome)
         return outcome
 
 def exclude_active(control,i):
@@ -526,7 +749,7 @@ def settle(control,ledger,run,stopped=False):
     for i, in control.execute("SELECT item FROM field_work WHERE run=? AND status='held'",(run,)).fetchall():
         if control_proposal(ledger,run,i):
             control.execute("UPDATE field_work SET status='staged',message='Reassessed for review' WHERE item=?",(i,))
-    for i,message in control.execute("SELECT item,message FROM field_work WHERE run=? AND status='active'",(run,)).fetchall():
+    for i,message,held,sha in control.execute("SELECT item,message,held,sha FROM field_work WHERE run=? AND status='active'",(run,)).fetchall():
         item=L.get(ledger,'items',i)
         status='stopped' if stopped else 'active'
         if item['step'] in ('merge','rejected',A.STORING,'done') and control_proposal(ledger,run,i):
@@ -536,8 +759,15 @@ def settle(control,ledger,run,stopped=False):
         path=A.managed_path(i)
         if path.is_file():
             try:
-                with closing(L.connect(path,'ro')) as worker:
+                with closing(A.open_managed(i)) as worker:
                     if worker.execute('select 1 from requests where job is not null').fetchone():
+                        if held and W.mode(worker) in ('standard','8h'):
+                            # A pause can land after the reply but before its cost reaches
+                            # the shared ledger. Authenticate saved answers before release.
+                            packet=S.packet(worker,i)
+                            L.require(packet['bound']['sha']==sha==item['sha'],'Changed original')
+                            if S.agent_source.active(packet) or S.resolution.active(packet):
+                                verify_replies(worker,packet,render=False)
                         account(control,worker,i,terminal=status!='active')
                     elif stopped and not worker.execute('SELECT 1 FROM jobs').fetchone():
                         control.execute('UPDATE field_work SET held=0 WHERE item=? AND calls=0 AND spent=0',(i,))

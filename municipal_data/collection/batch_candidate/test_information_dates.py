@@ -182,6 +182,44 @@ class InformationDates(TestCase):
             hidden.append(['private'])
             book.save(path)
             self.assertEqual(formats.original_cells(path),{'1':'A1: Permits\tB1: 2024'})
+            self.assertIsNone(formats.original_cells(path,complete=True))
+
+    def test_direct_workbook_preserves_addresses_and_reverts_to_print_if_incomplete(self):
+        import openpyxl
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from . import formats
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/'sheets.xlsx'
+            book=openpyxl.Workbook()
+            book.active.sheet_state='hidden'
+            book.active.append(['Private'])
+            s=book.create_sheet('Activity')
+            s.append(['Permits',2024,'Internal'])
+            s.column_dimensions['C'].hidden=True
+            s.row_dimensions[2].hidden=True
+            s.append(['Unpublished'])
+            book.save(path)
+            self.assertEqual(formats.original_cells(path,complete=True),
+                             {'2':'Sheet: Activity\nA1: Permits\tB1: 2024'})
+            # The older literal-only receipts keep their exact original text.
+            self.assertEqual(formats.original_cells(path),{'2':'A1: Permits\tB1: 2024'})
+            for value in ('=B1+1','#N/A'):
+                s['A3']=value
+                book.save(path)
+                self.assertIsNone(formats.original_cells(path,complete=True))
+            s['A3']=None
+            s['B1'].number_format='[Red]0.0'
+            book.save(path)
+            self.assertIsNone(formats.original_cells(path,complete=True))
+            s['B1'].number_format='General'
+            s.oddHeader.center.text='Signed 2025'
+            book.save(path)
+            self.assertIsNone(formats.original_cells(path,complete=True))
+            s.oddHeader.center.text=None
+            s['A1'].hyperlink='https://example.org/'
+            book.save(path)
+            self.assertIsNone(formats.original_cells(path,complete=True))
 
     def test_literal_cell_review_never_becomes_decision_evidence(self):
         from .test_agent import packet, reading
@@ -199,6 +237,36 @@ class InformationDates(TestCase):
         self.assertEqual(r['classification'],'context_only')
         self.assertFalse(agent.review.source_review_allowed(r))
         self.assertEqual(approval.eligible(p,r),[])
+
+    def test_complete_workbook_replays_its_own_mode_and_checks_original_hash(self):
+        import openpyxl
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from .test_agent import packet
+        S=agent_source
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/'original.xlsx'
+            book=openpyxl.Workbook()
+            book.active.append(['Permits',2024])
+            book.save(path)
+            item=dict(city='Ashdod',sha=S.L.digest(path))
+            bound=packet()['bound']
+            bound['sha']=bound['published']['sha256']=item['sha']
+            doc=dict(extension='.xlsx',sections={'1':'extraction'},ocr=[])
+            with (patch.object(S.L,'original',return_value=path),
+                  patch.object(S.E,'original_extraction',return_value=doc),
+                  patch.object(S.review_source,'prepare',return_value={'images':['printed']}) as printed):
+                current=S.build(item,bound,prefer_cells=True)
+                self.assertTrue(current['literal_cells'] and current['direct_cells']==1)
+                self.assertEqual(S.rebuild(item,current),current)
+                printed.assert_not_called()
+                prior=S.build(item,bound)
+                self.assertEqual(S.rebuild(item,prior),prior)
+                self.assertEqual(prior['images'],{'p1.image':'printed'})
+                book.active['B1']=2025
+                book.save(path)
+                with self.assertRaisesRegex(ValueError,'Changed original'):
+                    S.rebuild(item,current)
 
 
 class EvidenceDatesV3(TestCase):
@@ -325,3 +393,482 @@ class YearScreenV4(TestCase):
         b['refs']=['p1.image']
         b['dates']=b['dates'][1:]
         self.assertFalse(dates.confirmed(s,reads))
+
+
+class SourceRecoveryTests(TestCase):
+    def test_separate_pages_need_identical_document_and_date(self):
+        a=group('document','City plan','2025',ref='t1:1-1',scope='document')
+        b=dict(a,refs=['t480:1-2'])
+        def match(b,**opts):
+            pair=dict(initial=dict(information_dates=[a]),independent=dict(information_dates=[b]))
+            return dates.matched(pair,{},**opts)
+        self.assertTrue(match(b,pdf=True,repeated=True))
+        self.assertFalse(match(b,pdf=True))
+        self.assertFalse(match(b,repeated=True))
+        for change in (dict(subject='Another plan'),dict(refs=['p2.image']),
+                       dict(dates=[dict(value='2024',printed='2024')]),dict(scope='fact')):
+            self.assertFalse(match(dict(b,**change),pdf=True,repeated=True))
+
+    def test_number_glued_to_heading_and_literal_fiscal_year(self):
+        p,_=test_catalogue.CatalogueTests().sample()
+        p.update(information_dates=5)
+        p['excerpts']['1']='42Population2022 XII/2022\nRates 2025 onward'
+        s=agent_source.Source(p)
+        a=group('measurement','Population','2022-12')
+        a['dates'][0]['printed']='XII/2022'
+        b=group('effective','Rates','2025',scope='fact')
+        b['dates'][0]['printed']='2025 onward'
+        self.assertEqual(dates.checked(s,[a,b],{'t1:1-2'}),[a,b])
+        self.assertFalse(dates.subject_anchor('2Population','42Population'))
+        self.assertFalse(dates.subject_anchor('Population2','Population2022'))
+        self.assertFalse(dates.anchored('2025','12025'))
+        b['dates'][0]['printed']='2025 to 2027'
+        self.assertFalse(dates.checked(s,[b],{'t1:1-2'}))
+        p['information_dates']=4
+        self.assertFalse(dates.checked(agent_source.Source(p),[a],{'t1:1-2'}))
+
+    def test_report_date_cannot_override_a_table(self):
+        a=group('document','Study','2026-01',ref='t1:1-4',scope='document')
+        a['independent_refs']=a['refs']
+        data=group('measurement','Annual counts','2024',ref='t4:1-4')
+        reads=dict(initial=dict(information_dates=[a]),independent=dict(information_dates=[a,data]))
+        result=dict(label=dict(title='Study',year_field=''),information_dates=[a],
+                    readings=reads,information_date_version=5)
+        approval.check_years(result,[2024,2026])
+        with self.assertRaises(approval.ScopeHold):
+            approval.check_years(result,[2026])
+        data['refs']=['t1:1-4']
+        with self.assertRaises(approval.ScopeHold):
+            approval.check_years(result,[2024,2026])
+        reads['independent']=dict(information_dates=[a],unresolved_measurements=True)
+        with self.assertRaises(approval.ScopeHold):
+            approval.check_years(result,[2026])
+        result['information_dates'].append(group('measurement','Counts','2022-12'))
+        with self.assertRaisesRegex(approval.ScopeHold,'outside'):
+            approval.check_years(result,[2026])
+
+    def test_revision_is_limited_to_bound_catalogue_fields(self):
+        meta=dict(collection_approval=dict(signature='a'),collection_evidence=dict(original_sha256='s'),
+                  publisher_title='Yearbook',catalog_year_strings=['2025'])
+        rev=dict(approval='a',sha='s',review='independent_ai',evidence='Table header',
+                 previous=dict(publisher_title='Yearbook'),changes=dict(publisher_title='Temperature'))
+        self.assertEqual(approval.revised_catalogue(meta,rev)['publisher_title'],'Temperature')
+        self.assertEqual(meta['publisher_title'],'Yearbook')
+        for change in (dict(sha='other'),dict(approval='b'),dict(previous={}),
+                       dict(previous=dict(decision=None),changes=dict(decision='retain'))):
+            with self.assertRaises(ValueError):
+                approval.revised_catalogue(meta,dict(rev,**change))
+
+    def test_shared_table_year_is_not_a_vote_on_subseries(self):
+        ref='p1.image'
+        first,second=[group('measurement',x,'2024',ref=ref) for x in ('Starts','Completions')]
+        whole=group('measurement','All construction','2024',ref=ref)
+        row=dict(date=dict(evidence={ref:{}}))
+        reads=dict(initial=dict(information_dates=[first,second],rows=row),
+                   independent=dict(information_dates=[whole],rows=row))
+        claim=dict(value='reporting:2024',verified_by=['initial','independent'],sources=[ref])
+        result=dict(label=dict(year_field='reporting',dates=dict(reporting='2024')),
+                    claims=dict(date=claim),information_dates=[],readings=reads,
+                    date_gate_passed=True,information_date_version=5)
+        approval.check_years(result,[2024])
+        self.assertEqual(result['information_dates'],[])
+        with self.assertRaisesRegex(approval.ScopeHold,'outside'):
+            approval.check_years(result,[2025])
+        result['information_date_version']=3
+        with self.assertRaises(approval.ScopeHold):
+            approval.check_years(result,[2024])
+        approval.check_years(result,[2024],recover=True)
+        for change in (dict(refs=['p2.image']),dict(dates=[dict(value='2023',printed='2023')])):
+            reads['independent']['information_dates']=[dict(whole,**change)]
+            with self.assertRaises(approval.ScopeHold):
+                approval.check_years(result,[2024],recover=True)
+
+
+class ScopeEvidenceTests(TestCase):
+    def setUp(self):
+        self.p,_=test_catalogue.CatalogueTests().sample()
+        self.p.update(information_dates=6,review_format=agent_source.SOL_FORMAT,
+                      catalogue_model=pricing.SOL,scope_years=[2024],require_year=True)
+        self.p['excerpts']={k:'Council 2019' for k in self.p['excerpts']}
+        self.heading='Council כ״ד כסלו תש״פ, 22.12.19'
+        self.p['excerpts']['1']=self.heading
+        self.vote=dict(screen_vote='outside',role_type='council_minutes',basis='meeting',
+                       stamp='2019-12-22',printed='22.12.19',ref='1',reason='Meeting year')
+
+    def test_dual_calendar_requires_adjacent_original_and_matching_century(self):
+        from .date_evidence import calendar_match
+        self.assertTrue(calendar_match('2019-12-22','22.12.19',self.heading))
+        for stamp in ('1919-12-22','2019-12-21','2020-01-01','2019-02-30'):
+            self.assertFalse(calendar_match(stamp,'22.12.19',self.heading))
+        for text in ('22.12.19',self.heading.replace('כסלו','תמוז'),
+                     self.heading.replace('22.', '122.'),self.heading.replace(',',' meeting ')):
+            self.assertFalse(calendar_match(self.vote['stamp'],self.vote['printed'],text))
+        with patch.object(dates.date_evidence,'parallel_date',return_value=''):
+            self.assertFalse(calendar_match(self.vote['stamp'],self.vote['printed'],self.heading))
+
+    def test_early_screen_only_on_complete_clean_text(self):
+        s=agent_source.Source(self.p)
+        data=dates.brief(s)
+        self.assertTrue(data['complete'])
+        self.assertEqual(data['excerpts'],self.p['excerpts'])
+        self.assertEqual(dates.outside_vote(data,self.vote)['date'],'information:2019')
+        self.assertIsNone(dates.outside_vote(dict(data,selected=[2019]),self.vote))
+        self.assertIsNone(dates.outside_vote(data,dict(self.vote,ref='888')))
+        self.assertIsNone(dates.outside_vote(dict(data,complete=False),self.vote))
+        self.assertIsNone(dates.brief(agent_source.Source(dict(self.p,date_warnings=[1]))))
+        self.p['excerpts']['1']+='x'*18000
+        self.assertIsNone(dates.brief(agent_source.Source(self.p)))
+
+    def test_year_only_context_not_a_governing_day(self):
+        s=agent_source.Source(self.p)
+        a=group('document','Council','2019-12-22',scope='document',ref='t1:1-1')
+        a['dates'][0]['printed']='22.12.19'
+        self.assertEqual(dates.checked(s,[a],{'t1:1-1'})[0]['dates'][0]['value'],'2019')
+        self.p['information_dates']=5
+        self.assertEqual(dates.checked(agent_source.Source(self.p),[a],{'t1:1-1'}),[])
+
+    def test_bad_dates_do_not_replace_native_text(self):
+        from .date_evidence import suspect_pages
+        pages={'1':'30/02/2015','2':'29/02/2024','3':'01.01.21','4':'32.01.18'}
+        self.assertEqual(suspect_pages(pages),[1,4])
+        self.assertEqual(pages['1'],'30/02/2015')
+
+    def test_optional_ocr_timeout_preserves_warning_and_authentication(self):
+        from . import date_evidence as evidence
+        self.p['excerpts']={'1':'30/02/2024'}
+        with (patch.object(evidence.L,'original',return_value='original.pdf'),
+              patch('pymupdf.open'), patch('local_ocr.read_scans',side_effect=TimeoutError),
+              patch.object(evidence.L,'running'), patch.object(evidence.L,'digest',return_value='a')):
+            evidence.supplement({'sha':'a'},self.p)
+            self.assertEqual(self.p['date_warnings'],[1])
+            self.assertNotIn('date_ocr',self.p)
+            with self.assertRaisesRegex(ValueError,'Original changed'):
+                evidence.supplement({'sha':'b'},self.p)
+
+    def test_merged_pair_needs_inspection_of_both_sources(self):
+        s=agent_source.Source(self.p)
+        a=group('measurement','Housing starts','2023','2024',ref='t1:1-1')
+        b=group('measurement','Residential construction','2024',ref='p1.image')
+        reads={k:dict(information_dates=[g],rows={}) for k,g in zip(agent.C.READS,(a,b))}
+        self.assertIn('0-0',dates.disputed(s,reads))
+        self.assertEqual(dates.confirmed(s,reads),[])
+        reads['adjudicate']=dict(seen=['p1.image'],measurement_rulings=[dict(
+            pair='0-0',heading='right',reason='Same printed table')])
+        self.assertEqual(dates.confirmed(s,reads),[])
+        reads['adjudicate']['seen'].append('t1:1-1')
+        g,=dates.confirmed(s,reads)
+        self.assertEqual((g['refs'],g['independent_refs'],dates.years([g])),
+                         (['t1:1-1'],['p1.image'],[2024]))
+        b['refs']=['p2.image']
+        self.assertFalse(dates.disputed(s,reads))
+        self.assertFalse(dates.confirmed(s,reads))
+
+    def test_period_is_continuous_but_different_endpoints_do_not_match(self):
+        s=agent_source.Source(self.p)
+        a=group('period','Existing tenancy','2018','2030',ref='t1:1-1',scope='fact')
+        b=group('period','Leasehold rights','2018','2030',ref='t1:1-1',scope='fact')
+        reads={k:dict(information_dates=[g],rows={}) for k,g in zip(agent.C.READS,(a,b))}
+        reads['adjudicate']=dict(seen=['t1:1-1'],measurement_rulings=[dict(
+            pair='0-0',heading='left',reason='Same signed lease')])
+        self.assertIn(2024,dates.years(dates.confirmed(s,reads)))
+        b['dates'][1]['value']='2021'
+        self.assertEqual(dates.confirmed(s,reads),[])
+
+    def test_conditional_start_blocks_negative_scope_inference(self):
+        result=dict(label=dict(year_field=None),information_date_version=6,
+                    information_dates=[group('event','Conference','2018')],
+                    readings=dict(initial=dict(conditional_period=True),independent={}))
+        with self.assertRaisesRegex(approval.ScopeHold,'Possible in-scope'):
+            approval.check_years(result,[2024])
+        result['information_dates']=[group('document','Edition','2024',scope='document')]
+        with self.assertRaisesRegex(approval.ScopeHold,'Possible in-scope'):
+            approval.check_years(result,[2024])
+        result['information_dates'].append(group('measurement','Rent','2024'))
+        approval.check_years(result,[2024])
+
+    def test_only_verified_meeting_survives_uncertain_incidental_period(self):
+        r=dict(label=dict(year_field='meeting',dates={'meeting':'2026-10-28'}),
+               state='pending_approval',validation='independently_reviewed',
+               information_dates=[],information_date_version=6,date_gate_passed=True,
+               gates=dict(governing_date=dict(state='supported')),
+               claims=dict(date=dict(value='meeting:2026-10-28',verified_by=list(agent.C.READS))),
+               date_context=dict(date='2026-10-28',role='meeting',page=1,source='t1:1-2'),
+               readings=dict(initial=dict(conditional_period=True,unresolved_measurements=True),
+                             independent=dict(information_dates=[group('measurement','Rent','2021')])))
+        p=dict(agent_policy=agent_source.V5,information_dates=6,scope_years=[2026],date_warnings=[2])
+        for groups in ([],[group('document','Minutes','2026',scope='document')]):
+            r['information_dates']=groups
+            approval.check_years(r,[2026])
+            self.assertEqual(dates.catalogue_years(r),[2026])
+            self.assertTrue(approval._scope_reassessment(p,r))
+            self.assertFalse(approval._scope_reassessment(dict(p,date_warnings=[1]),r))
+            self.assertFalse(approval._scope_reassessment(dict(p,scope_years=[2025]),r))
+            with self.assertRaises(approval.ScopeHold):
+                approval.check_years(r,[2025])
+            for change in (dict(date_gate_passed=False),dict(information_date_version=5),
+                           dict(date_context=dict(r['date_context'],role='document')),
+                           dict(claims=dict(date=dict(r['claims']['date'],verified_by=['initial']))),
+                           dict(claims=dict(date=dict(r['claims']['date'],value='meeting:2026-10-29')))):
+                with self.assertRaises(approval.ScopeHold):
+                    approval.check_years(dict(r,**change),[2026])
+
+    def test_measurement_only_correction_has_a_valid_empty_findings_array(self):
+        p=dict(self.p,information_dates=6)
+        data=dict(delivered=['t1:1-2'],subjects=[],roles=['budget'],required=[],measurement_pairs={'m1':{}},correction={})
+        schema=agent.catalogue_schema(p,'adjudicate',data)
+        field=schema['properties']['findings']
+        self.assertEqual(field['maxItems'],0)
+        self.assertEqual(field['items']['type'],'object')
+        body=dict(instructions='',text=dict(format=dict(name='agent_adjudicate',schema=schema)),
+                  input=[dict(content=[dict(text=json.dumps(data))])])
+        old=agent.for_transport(dict(p,review_format=8),body,'codex')
+        self.assertEqual(old['text']['format']['schema']['properties']['findings']['maxItems'],0)
+        regular=agent.catalogue_schema(p,'adjudicate',dict(data,required=['date']))
+        self.assertTrue(regular['properties']['findings']['items']['anyOf'])
+
+    def test_meeting_is_an_event_but_edition_is_not(self):
+        r=dict(label=dict(year_field='meeting',dates={'meeting':'2026-10-28'}),
+               information_dates=[group('event','Earlier matter','2023')],
+               readings={k:{} for k in agent.C.READS},information_date_version=6)
+        self.assertEqual(dates.catalogue_years(r),[2023,2026])
+        approval.check_years(r,[2026])
+        r['information_date_version']=5
+        self.assertEqual(dates.catalogue_years(r),[2023])
+        r.update(information_date_version=6,label=dict(year_field='reporting',dates={'reporting':'2026'}))
+        r['information_dates']=[group('document','Edition','2026'),group('measurement','Population','2022')]
+        self.assertEqual(dates.catalogue_years(r),[2022])
+        with self.assertRaisesRegex(approval.ScopeHold,'Verified year outside'):
+            approval.check_years(r,[2026])
+
+    def test_large_review_keeps_real_addresses_within_bounded_opening(self):
+        self.p['excerpts']={str(i):'A document from 2019 '*68 for i in range(1,28)}
+        self.p['coverage']['pages']=27
+        s=agent_source.Source(self.p)
+        opening=s.text_opening()
+        output,_=s.open(opening)
+        self.assertEqual(len(output['text']),27)
+        self.assertFalse(output['errors'])
+        self.assertFalse(s.required(output['text']))
+        self.assertTrue(s.required(opening[:-1]))
+        judge=agent.opening(s,{'title':[dict(refs=[opening[0]])]})
+        self.assertEqual(judge,opening)
+        with patch.object(s,'view',return_value={'page':1}):
+            more,views=s.open(['p1.image',*judge])
+        self.assertIn('p1.image',views)
+        self.assertEqual(more['text'],output['text'])
+        self.assertFalse(more.get('remaining'))
+        self.p['information_dates']=5
+        self.assertLess(len(agent_source.Source(self.p).text_opening()),27)
+
+    def test_long_scope_exclusion_requires_matching_blind_votes(self):
+        self.p['relevance_review']=1
+        self.p['excerpts']['1']+='\n'+'Agenda 2019\n'*1800
+        initial,_=run(self.p)
+        self.assertIn('screen_vote',initial[2]['text']['format']['schema']['properties'])
+        other,_=run(self.p,self.vote)
+        content=lambda step: json.loads(step[2]['input'][0]['content'][0]['text'])
+        self.assertEqual(content(initial)['excerpts'],self.p['excerpts'])
+        self.assertEqual(content(other),dict(content(initial),role='independent'))
+        self.assertEqual(run(self.p,self.vote,self.vote)[1]['state'],'skipped')
+        for vote in (dict(self.vote,screen_vote='review'),dict(self.vote,stamp='2018-12-22')):
+            step,r=run(self.p,self.vote,vote)
+            self.assertIsNone(r)
+            self.assertNotIn('screen_vote',step[2]['text']['format']['schema']['properties'])
+        for change in (dict(date_warnings=[1]),dict(require_year=False),dict(register_date='2021')):
+            self.assertIsNone(dates.brief(agent_source.Source(dict(self.p,**change))))
+        self.p['excerpts']['1']+='\nFunding 2024'
+        self.assertIsNone(dates.brief(agent_source.Source(self.p)))
+
+    def test_long_sample_locates_year_in_middle_and_stays_bounded(self):
+        self.p['relevance_review']=1
+        self.p['coverage']['pages']=100
+        self.p['excerpts']={str(i):'Earlier proceedings\n'*100 for i in range(1,101)}
+        self.p['excerpts']['52']+='\nFuture allocations in 2024\n'
+        s=agent_source.Source(self.p)
+        self.assertIsNone(dates.brief(s))
+        opening=s.text_opening()
+        output,_=s.open(opening)
+        self.assertTrue(s.incomplete_original(opening))
+        self.assertLessEqual(len(opening),agent_source.MAX_TOOLS)
+        self.assertFalse(output.get('remaining'))
+        self.assertIn('Future allocations in 2024',str(output['text']))
+        self.assertLessEqual(sum(len(s.location(k)['text']) for k in opening),agent_source.MAX_CHARS)
+
+    def test_duration_needs_start_unit_two_readers_and_source_ruling(self):
+        self.p['relevance_review']=1
+        self.p['excerpts']['1']='Lease starts on 15.11.2017 for 9 years'
+        s=agent_source.Source(self.p)
+        a=group('term','Lease','2017-11-15','P9Y',ref='t1:1-1',scope='fact')
+        a['dates'][0]['printed']='15.11.2017'
+        a['dates'][1]['printed']='9 years'
+        seen=['t1:1-1']
+        self.assertEqual(dates.checked(s,[a],seen),[a])
+        self.assertEqual(dates.years([a]),list(range(2017,2027)))
+        b=deepcopy(a)
+        b['dates'][0]['value']='2017-01-01'
+        self.assertEqual(dates.years([b]),list(range(2017,2026)))
+        for k,v in (('printed','9 months'),('value','P8Y'),('printed','9')):
+            bad=deepcopy(a)
+            bad['dates'][1][k]=v
+            self.assertFalse(dates.checked(s,[bad],seen))
+        reads={k:dict(information_dates=[a],rows={}) for k in agent.C.READS}
+        self.assertFalse(dates.confirmed(s,reads))
+        reads['adjudicate']=dict(seen=seen,measurement_rulings=[
+            dict(pair='0-0',heading='left',reason='Executed term begins on printed date')])
+        self.assertEqual(dates.years(dates.confirmed(s,reads)),dates.years([a]))
+        reads['independent']['information_dates']=[b]
+        self.assertFalse(dates.confirmed(s,reads))
+
+    def test_split_dates_require_explicit_period_and_link_review(self):
+        self.p['relevance_review']=1
+        s=agent_source.Source(self.p)
+        def fact(kind,subject,*values):
+            return group(kind,subject,*values,ref='t1:1-1',scope='fact')
+        start=fact('event','Agreement','2017-06-01')
+        end=fact('deadline','End','2027-05-31')
+        term=fact('period','Agreement','2017-06-01','2027-05-31')
+        for side,other in [agent.C.READS,agent.C.READS[::-1]]:
+            facts=[start,end]
+            reads={side:dict(information_dates=[term],rows={}),
+                   other:dict(information_dates=facts,rows={})}
+            pair,=dates.disputed(s,reads)
+            self.assertFalse(dates.confirmed(s,reads))
+            reads['adjudicate']=dict(seen=['t1:1-1'],measurement_rulings=[
+                dict(pair=pair,heading='left',reason='Text links the operative agreement to its expiry')])
+            self.assertEqual(dates.years(dates.confirmed(s,reads)),list(range(2017,2028)))
+            for invalid in ([start],[start,dict(end,refs=['t2:1-1'])],[start,start,end],
+                            [start,dict(end,kind='event')]):
+                reads[other]['information_dates']=invalid
+                self.assertFalse(dates.disputed(s,reads))
+            reads[side]['information_dates']=facts
+            self.assertFalse(dates.disputed(s,reads))
+
+
+class DateReviewTests(TestCase):
+    """Synthetic receipts. No provider or live archive."""
+    def setUp(self):
+        from .test_document_investigation import current
+        from .test_agent import packet
+        self.p=dict(current(packet('Council 2025\nCount 31.12.24 2023',
+                                   'Borrowing 17.1.2016 for 15 years')),date_review=1)
+        self.s=agent_source.Source(self.p)
+        self.ref='t1:1-2'
+
+    def reader(self,*groups):
+        r=agent.review.reading(self.s,dict(submit(),information_dates=list(groups)),[self.ref])
+        r['missing']=r['coverage']=[]
+        return r
+
+    def test_printed_dates_and_matching_components(self):
+        for stamp,text in [('2024-12','(xii/2024)'),('2024-12-31','31 xii 2024')]:
+            self.assertTrue(dates.calendar_literal(stamp,text))
+            self.assertFalse(dates.literal(stamp,text,series=True))
+            self.assertFalse(dates.calendar_literal(stamp.replace('2024','2023'),text))
+        for text in ('31 xi 2024','29 ii 2023','31 xii 2024 2025','31 xii 24'):
+            self.assertFalse(dates.calendar_literal('2024-11-30',text))
+
+    def test_short_year_needs_two_readers_confirmed_anchor_and_original_ruling(self):
+        cover=group('document','Council','2025',scope='document')
+        measure=group('measurement','Count','2024-12-31','2023')
+        measure['dates'][0]['printed']='31.12.24'
+        reads={role:self.reader(cover,measure) for role in agent.C.READS}
+        self.assertEqual(dates.years(dates.confirmed(self.s,reads)),[2023])
+        pair,=dates.disputed(self.s,reads)
+        vote=dict(pair=pair,heading='left',reason='unsupported century')
+        reads['adjudicate']=dict(seen=[self.ref],measurement_rulings=[vote])
+        self.assertEqual(dates.years(dates.confirmed(self.s,reads)),[2023])
+        vote['reason']='Same annual count as the adjacent full 2023 observation.'
+        self.assertEqual(dates.years(dates.confirmed(self.s,reads)),[2023,2024])
+        reads['adjudicate']['seen']=[]
+        self.assertEqual(dates.years(dates.confirmed(self.s,reads)),[2023])
+        reads['independent']=self.reader(cover)
+        self.assertFalse(dates.disputed(self.s,reads))
+
+    def test_reordered_heading_requires_review_and_anchored_year(self):
+        reads=dict(initial=self.reader(group('measurement','Count','2023')),
+                   independent=self.reader(group('measurement','Count Council','2023')))
+        self.assertFalse(dates.confirmed(self.s,reads))
+        pair,=dates.disputed(self.s,reads)
+        reads['adjudicate']=dict(seen=[self.ref],measurement_rulings=[
+            dict(pair=pair,heading='left',reason='Verified the shared table heading')])
+        self.assertEqual(dates.years(dates.confirmed(self.s,reads)),[2023])
+        reads['independent']=self.reader(group('measurement','Count Council','2022'))
+        self.assertFalse(dates.disputed(self.s,reads))
+
+    def test_same_fact_different_role_needs_one_decision(self):
+        reads={k:self.reader(group(kind,'Count','2023',scope='fact'))
+               for k,kind in zip(agent.C.READS,['deadline','event'])}
+        self.assertFalse(dates.confirmed(self.s,reads))
+        pair,=dates.disputed(self.s,reads)
+        vote=dict(pair=pair,heading='right',reason='Count observed in 2023')
+        reads['adjudicate']=dict(seen=[self.ref],measurement_rulings=[vote])
+        self.assertEqual(dates.confirmed(self.s,reads)[0]['kind'],'event')
+        reads['adjudicate']['measurement_rulings'].append(dict(vote,heading='left'))
+        self.assertFalse(dates.confirmed(self.s,reads))
+
+    def test_missed_term_reopens_only_the_missing_original_without_votes(self):
+        term=group('term','Borrowing','2016-01-17','P15Y',scope='fact',ref='t2:1-1')
+        term['dates'][0]['printed']='17.1.2016'
+        term['dates'][1]['printed']='15 years'
+        reads={k:self.reader() for k in agent.C.READS}
+        reads['independent'].update(information_dates=[term],notes=['private judgment'],seen=['t2:1-1'])
+        step=agent.blind_followup(self.s,reads,{},[],False)
+        data=test_catalogue.payload(step)
+        self.assertEqual(data['delivered'],['t2:1-1'])
+        self.assertNotIn('private judgment',str(data))
+        self.assertNotIn('P15Y',str(data))
+        answer=dict(submit(),information_dates=[deepcopy(term)])
+        history={step[0]:{step[1]:answer}}
+        self.assertIsNone(agent.blind_followup(self.s,reads,history,[],False))
+        self.assertEqual(reads['initial']['seen'],[self.ref])
+        self.assertFalse(dates.confirmed(self.s,reads))
+        pair,=dates.disputed(self.s,reads)
+        reads['adjudicate']=dict(seen=['t2:1-1'],measurement_rulings=[
+            dict(pair=pair,heading='left',reason='Term and dated start linked in clause')])
+        self.assertIn(2024,dates.years(dates.confirmed(self.s,reads)))
+
+    def test_short_meeting_correction_keeps_context_and_stops_retries(self):
+        from .test_document_investigation import current
+        p,a=test_catalogue.CatalogueTests().sample()
+        p=dict(current(p),date_review=1)
+        p['excerpts']['1']='Meeting 12.6.25\nCount 2024'
+        row=next(f for f in a['findings'] if f['field']=='date')
+        row['printed']=a['date_observations'][0]['printed']='12.6.25'
+        a['information_dates']=[group('measurement','Count','2024')]
+        step,_=run(p,a)
+        data=test_catalogue.payload(step)
+        self.assertEqual(data['required'],['date'])
+        self.assertIsNone(data['draft'])
+        self.assertEqual(list(data['results']['text']),[self.ref])
+        self.assertEqual(step[1],'initial')
+        self.assertEqual(step[2]['max_output_tokens'],1536)
+        _,held=run(p,a,a)
+        self.assertEqual(held['state'],'held')
+        self.assertIn('targeted correction',held['readings']['initial']['stopped'])
+        correction=submit(dict(row,value='',printed='',status='absent',reason='Century unclear'))
+        step,_=run(p,a,correction)
+        self.assertEqual(step[1],'independent')
+        self.assertNotIn('Century unclear',str(step))
+
+    def test_old_meeting_requires_in_scope_information_and_stays_context_only(self):
+        from .test_document_investigation import current
+        p,a=test_catalogue.CatalogueTests().sample()
+        p=dict(current(p),date_review=2,pdf_review=1)
+        p['excerpts']['1']='Meeting 2015-06-12\nRights 2015 to 2024'
+        f=next(f for f in a['findings'] if f['field']=='date')
+        f.update(value='meeting:2015-06-12',printed='2015-06-12')
+        a['date_observations'][0].update(normalized='2015-06-12',printed='2015-06-12')
+        a['information_dates']=[group('period','Rights','2015','2024',scope='fact')]
+        step,r=run(p,a,a)
+        self.assertIsNone(step)
+        self.assertEqual(r['label']['dates'],{'meeting':'2015-06-12'})
+        self.assertEqual(r['classification'],'context_only')
+        self.assertFalse(agent.review.source_review_allowed(r))
+        approval.check_years(r,[2024])
+        self.assertEqual(approval.eligible(p,r),[])
+        with self.assertRaises(approval.ScopeHold):
+            approval.check_years(r,[2026])
+        with self.assertRaisesRegex(ValueError,'Outside collection period'):
+            approval.eligible(dict(p,date_review=1),r)
+        with self.assertRaisesRegex(ValueError,'Outside collection period'):
+            approval.eligible(p,dict(r,information_dates=[group('document','Rights','2024',scope='document')]))

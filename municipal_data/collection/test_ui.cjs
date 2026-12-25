@@ -45,7 +45,10 @@ def fake_plan(spec,packet,key,record_usage):
         deadline=time.monotonic()+12
         while time.monotonic()<deadline:
             current=control.execute('SELECT spec FROM runs WHERE id=?',(ledger.run_id.get(),)).fetchone()[0]
-            if __import__('json').loads(current)['budgetCents']==125 or 'second collection' in current:
+            # Keep both calls in Work until the browser has actually observed
+            # the new budget. Otherwise fast commits move it straight to History.
+            if 'second collection' in current or (__import__('json').loads(current)['budgetCents']==125
+                    and (ledger.STATE/'budget-visible').is_file()):
                 break
             time.sleep(.05)
         else:
@@ -377,6 +380,7 @@ async function run(){
   browser=await chromium.launch({headless:true})
   const errors=[]
   for(const width of [1340,390]){
+   fs.rmSync(path.join(scratch,'budget-visible'),{force:true})
    const context=await browser.newContext({viewport:{width,height:920}})
    const page=await context.newPage()
    page.setDefaultTimeout(8500)
@@ -416,7 +420,8 @@ async function run(){
    await fits('municipality dropdown')
    await page.check('#selectCityDocs')
    await click('#applyCities')
-   await wait('#docSummary summary:text("2 municipalities")')
+   // Wait for the new list. A stale total such as 212 also ends in "2 municipalities".
+   await wait('#docSummary summary:text("· 2 municipalities ·")')
    assert.equal(await page.isDisabled('#reviewAll'),true)
    assert.equal(await page.locator('[data-select-review]:checked').count(),25)
    await click('#clearDocuments')
@@ -842,12 +847,17 @@ async function run(){
    await click('#batchList [data-control=budget]')
    await page.fill('#newBudget','1.25')
    await click('#applyBudget')
-   await wait('.liveBudget:has-text("$1.25")')
-   await page.waitForFunction(async last=>{
-    const d=await (await fetch('/api/runs')).json()
-    return d.runs.filter(j=>j.id>last&&j.plan?.tokens===42&&j.status==='finished').length===2
-   },Math.max(...history.runs.map(j=>j.id)))
+   await wait('#batchList .liveBudget:has-text("$1.25")')
+   fs.writeFileSync(path.join(scratch,'budget-visible'),'')
    await click('#refresh')
+   // Allow the 12-second fixture and the next Desk poll. Check what the browser received.
+   const previousRun=Math.max(...history.runs.map(j=>j.id))
+   await page.waitForFunction(last=>runsData.runs.filter(j=>j.id>last&&j.plan?.tokens===42&&
+     j.status==='finished').length===2,previousRun,{timeout:18000}).catch(async error=>{
+      const states=await page.evaluate(last=>runsData.runs.filter(j=>j.id>last)
+       .map(j=>[j.id,j.status,j.plan?.tokens,j.resumeBlocked,j.message]),previousRun)
+      throw Error('Expected two completed planning receipts. '+JSON.stringify(states),{cause:error})
+    })
    await click('#showResults')
    await wait('#runList .runCard:has-text("42 tokens") summary')
    await click('#runList .runCard:has-text("42 tokens") summary')

@@ -162,6 +162,7 @@ def prepare(db,ids=E.PILOT,*,mode='primary',selective=False,agent=False,agent_po
                     p['scope_years']=sorted(scope_years)
                     if require_year and agent_policy in agent_source.REGISTER_POLICIES:
                         p['require_year']=True
+                        agent_source.seal_scope(p,i)
             else:
                 p=source_packet(i,mode,selective=True) if selective else source_packet(i,mode)
             raw=L.encode(p)

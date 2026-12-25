@@ -7,12 +7,12 @@ import shutil
 import subprocess
 import sys
 import time
-import unicodedata
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
 import ledger as L
 from acquire import detect_format
+from document_investigation import pdf_text, rtl_lines
 from formats_2020 import identify_extra, pptx_pages, xlsx_pages
 
 def capture(db, item):
@@ -21,12 +21,25 @@ def capture(db, item):
     L.require(proof,'Missing publisher pointer')
     link = json.loads(proof[0])
     receipt = link.get('capture')
+    requested=item['url']
     if not receipt:
+        L.require(link.get('transfer_receipt'),'Missing publisher transfer receipt')
         saved = L.read(link['transfer_receipt'])
+        L.require(isinstance(saved,dict) and isinstance(saved.get('capture'),dict) and saved.get('observed_at'),
+                  'Missing public capture evidence in transfer receipt. Verify the original download before classification.')
         receipt = dict(saved['capture'],observed_at=saved['observed_at'])
-    L.require(receipt['http_status']==200 and receipt['authentication']=='none'
-              and receipt['sha256']==item['sha'] and receipt['request_url']==item['url']
-              and receipt['observed_at'] and Path(receipt['path']).resolve()==Path(item['path']).resolve(),
+        if receipt.get('request_url')!=requested and not requested.isascii():
+            import checkpoint_publication
+            try:
+                if checkpoint_publication.literal_request(item,link,saved):
+                    requested=receipt['request_url']
+            except (KeyError,TypeError,ValueError,AttributeError,OSError):
+                pass  # The strict URL comparison below still applies.
+    L.require(isinstance(receipt,dict) and receipt.get('authentication')=='none',
+              'Download receipt does not establish public access without authentication.')
+    L.require(receipt.get('http_status')==200 and receipt.get('sha256')==item['sha']
+              and receipt.get('request_url')==requested and receipt.get('observed_at')
+              and isinstance(receipt.get('path'),str) and Path(receipt['path']).resolve()==Path(item['path']).resolve(),
               'Public receipt, URL or original differs from the saved pointer')
     stamp=db.execute("""SELECT info FROM events WHERE entity='item' AND ref=?
                         AND action='storage_capture'""",(item['id'],)).fetchone()
@@ -36,66 +49,6 @@ def capture(db, item):
                   'Delegated capture changed')
         delegated_storage.verify_capture(db,item,link,receipt)
     return receipt
-
-def rtl_lines(blocks,default,*,prose=False):
-    """Read glyphs in physical order, preserving left-to-right numbers and dates."""
-    lines={}
-    for block in blocks:
-        for line in block.get('lines',[]):
-            if line['dir'][0]<.99 or line.get('wmode'):
-                return default
-            for span in line['spans']:
-                for ch in span['chars']:
-                    if not ch['c'].isspace():
-                        lines.setdefault(round(ch['origin'][1]),[]).append((ch['bbox'],ch['c'],span['size']))
-    output=[]
-    for _,chars in sorted(lines.items()):
-        words=[]
-        edge=None
-        for box,char,size in sorted(chars,key=lambda t:t[0][0],reverse=True):
-            # Wide gaps may separate columns. Never join them into prose.
-            if prose and edge is not None and edge-box[2]>size*2:
-                return default
-            if edge is not None and edge-box[2]>size*.13:
-                words.append(' ')
-            words.append(char)
-            edge=box[0]
-        text=''.join(words)
-        output.append(re.sub(r'[A-Za-z0-9٠-٩۰-۹]+(?:[.,:/-][A-Za-z0-9٠-٩۰-۹]+)*',lambda m:m[0][::-1],text))
-    # Never introduce or discard a non-space character.
-    result='\n'.join(output)
-    letters=lambda s:sorted(c for c in s if not c.isspace())
-    if prose:
-        # A missed space must not join two separate quantities or change
-        # a date, time or decimal. A hyphen may separate a pair of times.
-        numbers=lambda s:sorted(re.findall(r'\d+(?:[.,:/]\d+)*',s))
-        if numbers(result)!=numbers(default):
-            return default
-    return result if letters(result)==letters(default) else default
-
-def pdf_text(page,text):
-    """Some PDFs put punctuation in a different stream order than its printed position.
-    Work within each publisher block. This is still only a candidate for visual proof.
-    """
-    import pymupdf
-    if len(text)>100000 or not any(unicodedata.bidirectional(c) in ('R','AL') for c in text):
-        return text
-    raw=page.get_text('rawdict',flags=pymupdf.TEXTFLAGS_TEXT)
-    original=[]
-    result=[]
-    for block in raw['blocks']:
-        lines=[''.join(c['c'] for s in line['spans'] for c in s['chars']) for line in block['lines']]
-        source=''.join(line+'\n' for line in lines)
-        original.append(source)
-        # Mixed scripts, combining marks and bidirectional controls require
-        # more than a geometric sort. Keep their native reading unchanged.
-        directions={unicodedata.bidirectional(c) for c in source}
-        if directions & {'R','AL'} and not directions & {'L','NSM','LRE','RLE','LRO','RLO','LRI','RLI','FSI','PDI','PDF'}:
-            rebuilt=rtl_lines([block],source,prose=True)
-            if rebuilt!=source:
-                source=rebuilt+'\n'
-        result.append(source)
-    return ''.join(result) if ''.join(original)==text else text
 
 def pdf_pages(path, ocr):
     import pymupdf

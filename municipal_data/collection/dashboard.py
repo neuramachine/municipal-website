@@ -435,6 +435,8 @@ _session_lock=threading.Lock()
 
 def tab_key(body):
     with _session_lock:
+        # Only a successful Keychain lookup may supply a durable run binding.
+        body.pop('_macRef',None)
         now=time.monotonic()
         for ref,(_,until) in list(_sessions.items()):
             if until<=now:
@@ -459,6 +461,10 @@ def tab_key(body):
         if action=='forgetKey':
             if persistent:
                 mac_key.lookup(ref,remove=True)
+                # Running jobs keep their in-memory permission. No later restart
+                # may reuse a forgotten binding or advertise it as recoverable.
+                with closing(runs.database()) as db,db:
+                    db.execute('DELETE FROM run_keychain WHERE ref=?',(ref,))
             else:
                 _sessions.pop(ref,None)
             return dict(ok=True)
@@ -468,6 +474,8 @@ def tab_key(body):
                 return dict(present=bool(key))
             L.require(key,'Key expired. Enter the project key again.')
             body['apiKey']=key
+            if persistent and body.get('restoreKey') is True:
+                body['_macRef']=ref
 
 def classification_job(control,item,run=0):
     if item['step'] in ('initial','review_failed'):
@@ -776,6 +784,15 @@ class Handler(BaseHTTPRequestHandler):
                     data['catalogueModel']=runs.approval.agent_source.pricing.SOL
                     data['informationDates']=True
                     data['informationDateVersion']=runs.approval.agent_source.INFORMATION_DATE_VERSION
+                    data['dateReviewVersion']=runs.approval.agent_source.DATE_REVIEW_VERSION
+                    data['deliveryVersion']=runs.approval.agent_source.DELIVERY_VERSION
+                    data['workspaceVersion']=runs.approval.agent_source.WORKSPACE_VERSION
+                    data['criticalReviewVersion']=runs.approval.agent_source.CRITICAL_REVIEW_VERSION
+                    data['scopeInvestigationVersion']=runs.approval.agent_source.SCOPE_INVESTIGATION
+                    data['scopeTextVersion']=runs.approval.agent_source.SCOPE_TEXT_VERSION
+                    data['solAllPdfs']=True
+                    data['documentInvestigationVersion']=runs.approval.agent_source.investigation.VERSION
+                    data['relevanceReviewVersion']=runs.approval.agent_source.RELEVANCE_VERSION
                     data['pdfReviewVersion']=runs.approval.agent_source.PDF_REVIEW_VERSION
                     data['catalogueReviewFormat']=runs.approval.agent_source.SOL_FORMAT
                 data['agentCodex']=self.server.manager.supervised_agent

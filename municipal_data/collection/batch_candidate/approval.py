@@ -87,19 +87,208 @@ def resolve(packet,groups,sources):
     return result
 
 
-def check_years(result,selected):
+def _common_table_year(result, *, recover=False):
+    """Two readers can agree on the entire table year while grouping its
+    columns differently. Never infer agreement on the individual columns."""
+    if (result.get('information_date_version') not in ((3,4,5,6) if recover else (5,6)) or result.get('information_dates')
+            or not result.get('date_gate_passed') or result['label']['year_field']!='reporting'):
+        return False
+    claim=result['claims']['date']
+    year=result['label']['dates']['reporting']
+    if (not re.fullmatch('[12][0-9]{3}',year) or claim['value']!='reporting:'+year
+            or not set(C.READS)<=set(claim['verified_by'])):
+        return False
+    shared=set(claim['sources'])
+    for k in C.READS:
+        reading=result['readings'][k]
+        groups=reading.get('information_dates')
+        if not groups or reading.get('unresolved_measurements'):
+            return False
+        shared.intersection_update(reading['rows']['date']['evidence'])
+        for g in groups:
+            if g['kind']!='measurement' or [d['value'] for d in g['dates']]!=[year]:
+                return False
+            shared.intersection_update(g['refs'])
+    return bool(shared)
+
+
+def _separate_cover(result, groups, selected):
+    """A dated work can stand alone when incidental data are on other pages.
+    Never release unconfirmed measurement dates or use this to override a
+    conflicting, undated or out-of-scope series.
+    """
+    if result.get('information_date_version') not in (5,6) or len(groups)!=1:
+        return False
+    cover=groups[0]
+    if (cover['kind']!='document' or len(cover['dates'])!=1 or
+            len(cover['dates'][0]['value'])<7 or result['label'].get('year_field')=='reporting'
+            or C.norm(cover['subject'])!=C.norm(result['label']['title'])
+            or set(information_dates.years(groups)).isdisjoint(selected)):
+        return False
+    refs=cover['refs']+cover['independent_refs']
+    if not all(ref.startswith('t1:') for ref in refs):
+        return False
+    for k in C.READS:
+        for group in result['readings'][k].get('information_dates',[]):
+            if group['kind']=='measurement' and (group['scope'] not in ('fact','section')
+                    or not all(ref.startswith('t') and not ref.startswith('t1:') for ref in group['refs'])
+                    or not set(information_dates.years([group])).issubset(selected)):
+                return False
+    return True
+
+
+def _meeting_in_scope(result, selected):
+    """An independently verified sitting is itself dated information.
+
+    Only the meeting counts here. This cannot establish a separate contract,
+    measurement, issue or reporting period. eligible() still authenticates
+    both readings and the original before release.
+    """
+    label=result['label']
+    if (result.get('information_date_version')!=6 or label.get('year_field')!='meeting'
+            or not result.get('date_gate_passed')
+            or result.get('gates',{}).get('governing_date',{}).get('state')!='supported'):
+        return False
+    claim=result.get('claims',{}).get('date',{})
+    context=result.get('date_context') or {}
+    basis,stamp=C.date_parts(claim.get('value',''))
+    return (basis=='meeting' and stamp==label['dates'].get('meeting')==context.get('date')
+            and context.get('role')=='meeting' and bool(context.get('page') and context.get('source'))
+            and set(C.READS)<=set(claim.get('verified_by',())) and int(stamp[:4]) in selected)
+
+
+def _reviewed_edition(p,r,groups):
+    """Recover only identical season or month evidence from both original readers.
+    Never promote one observation, a correction, or a competing date."""
+    if (p.get('information_dates')!=6 or p.get('critical_review',0)>=2 or p['format']!='.pdf'
+            or r.get('information_dates') or r.get('context_year')
+            or r.get('classification')!='context_only' or r['label']['dates'] or p.get('date_warnings')
+            or C.required_basis(r['label']['role']) in ('reporting','meeting')):
+        return
+    source=agent_source.Source(p)
+    pair={}
+    for stage in C.READS:
+        reading=r['readings'][stage]
+        nominations=[answer['information_dates'] for section in groups.values()
+                     if (answer:=section.get(stage,{})).get('information_dates')]
+        if len(nominations)!=1:
+            return
+        proposed=nominations[0]
+        tokens=[d for g in proposed for d in g['dates']]
+        if (any(g['kind']!='document' or not g['dates'] for g in proposed)
+                or not 1<=len(tokens)<=2
+                or not (len(tokens)==1 and information_dates.season(tokens[0]['value'])
+                        or all(len(d['value'])==7 for d in tokens))
+                or reading.get('conditional_period') or reading.get('invalid_output')
+                or reading.get('unresolved_measurements') or reading['rows']['date']['status']!='absent'
+                or any(o.get('error') or o.get('normalized') or o['function']!='reporting'
+                       or o['printed'] not in {d['printed'] for d in tokens}
+                       for o in reading['rows']['date'].get('observations',()))):
+            return
+        checked=information_dates.checked(source,proposed,reading['seen'],recover_edition=True)
+        if len(checked)!=1 or len(checked[0]['dates'])!=len(tokens):
+            return
+        pair[stage]=dict(information_dates=checked)
+    return information_dates.confirmed(source,pair)
+
+
+def _external_reassessment(p, r):
+    """Older readers could record a print timestamp as a document date.
+    Reuse their evidence only with a separately corroborated in-scope fact."""
+    return (p.get('critical_review') in (1,2) and agent_source.external_pdf(p)
+            and r.get('state')=='held' and r.get('validation')=='independently_reviewed'
+            and r['issues']==[agent.review.GOVERNMENT_ATTRIBUTION]
+            and 'issuer' not in r['claims'] and 'municipality' in r['claims']
+            and r['label']['relationship']=='external_context'
+            and any(g['kind']!='document' and set(p.get('scope_years',())).intersection(
+                    information_dates.years([g])) for g in r.get('information_dates',())))
+
+
+def _external_context(p, saved):
+    """Reapply the archive policy to sealed votes without changing any finding."""
+    reads=saved['readings']
+    pending=agent.review.catalogue_questions(p,reads)
+    r=agent.review.finish(agent_source.Source(p),reads,pending,saved['inspections'],reassess=True)
+    L.require(r['classification']=='context_only' and r['state']=='pending_approval'
+              and all(r[k]==saved[k] for k in ('claims','information_dates','proof','catalogue_review'))
+              and dict(r['label'],uncertainty='')==dict(saved['label'],uncertainty=''),
+              'Government context requires unchanged corroborated findings')
+    return r
+
+
+def _scope_reassessment(p, r):
+    """Reopen completed, independently dated work for the no-spend review action."""
+    years=p.get('scope_years',())
+    warnings=p.get('date_warnings',())
+    return (p.get('agent_policy')==agent_source.V5 and p.get('information_dates')==6
+            and r.get('state')=='pending_approval' and r.get('validation')=='independently_reviewed'
+            and ((_meeting_in_scope(r,years) and r['date_context']['page'] not in warnings)
+                 or (not warnings and _dated_work_in_scope(r,years))))
+
+
+def _dated_work_in_scope(result,selected):
+    """The date of the work itself can be enough for inclusion. It never
+    dates a separate condition, meeting, measurement or reporting period."""
     groups=result.get('information_dates',[])
-    observed=information_dates.years(groups)
+    if (result.get('information_date_version')!=6 or len(groups)!=1
+            or result.get('validation')!='independently_reviewed'
+            or result.get('state')!='pending_approval' or result.get('partial_measurements')
+            or C.required_basis(result['label']['role']) in ('reporting','meeting')):
+        return False
+    group=groups[0]
+    if (group['kind']!='document' or group.get('scope')!='document' or len(group['dates'])!=1
+            or not group.get('refs') or not group.get('independent_refs')):
+        return False
+    day=group['dates'][0]['value']
+    if (len(day)!=10 or not C.date_parts('issued:'+day)[1] or int(day[:4]) not in selected
+            or any(result['readings'][k].get('unresolved_measurements') or
+                   any(g['kind']=='measurement' for g in result['readings'][k].get('information_dates',()))
+                   for k in C.READS)):
+        return False
+    if result.get('date_gate_passed'):
+        claim=result['claims'].get('date',{})
+        return (result['label']['year_field']=='issued' and result['label']['dates'].get('issued')==day
+                and claim.get('value')=='issued:'+day and set(C.READS)<=set(claim.get('verified_by',())))
+    if result.get('context_year')!=int(day[:4]) or result['classification']!='context_only':
+        return False
+    # A context year is not a date claim. Check the two original full days
+    # separately and require them to match the confirmed information date.
+    for k in C.READS:
+        match=agent.review.agent_dateline(result['readings'][k]['rows']['date'],
+                                           text_first=result.get('catalogue_review',{}).get('text_first'))
+        if not match or match[0].isoformat()!=day:
+            return False
+    return True
+
+
+def check_years(result,selected,*,recover=False):
+    if _meeting_in_scope(result,selected):
+        return
+    groups=result.get('information_dates',[])
+    observed=information_dates.catalogue_years(result)
+    if result.get('information_date_version') in (5,6) and not any(g['kind']!='document' for g in groups):
+        if any(result['readings'][k].get('unresolved_measurements') for k in C.READS):
+            raise ScopeHold('Measurement evidence needs review before using an edition date')
+        label=result['label']
+        if groups and label.get('year_field')=='reporting' and int(label['dates']['reporting'][:4]) not in observed:
+            raise ScopeHold('Reporting year conflicts with edition. Verify the measurement dates')
     # Never let a publication/edition year stand in for disputed table years.
-    independent_fact=(result.get('information_date_version') in (2,3,4) and
+    independent_fact=(result.get('information_date_version') in (2,3,4,5,6) and
                       any(g['kind']!='document' for g in groups) and not set(observed).isdisjoint(selected))
     if ('information_dates' in result and not independent_fact and not any(g['kind']=='measurement' for g in groups)
             and any(g['kind']=='measurement' for stage in C.READS
-                    for g in result['readings'][stage].get('information_dates',[]))):
+                    for g in result['readings'][stage].get('information_dates',[]))
+            and not _separate_cover(result,groups,selected) and not _common_table_year(result,recover=recover)):
         raise ScopeHold('Readers could not verify the measurement years')
     label=result['label']
     if not observed and label['year_field']:
         observed=[int(label['dates'][label['year_field']][:4])]
+    if result.get('information_date_version')==6 and not independent_fact and not _dated_work_in_scope(result,selected):
+        for stage in C.READS:
+            reading=result['readings'][stage]
+            if reading.get('conditional_period') or (set(observed).isdisjoint(selected) and
+                    (reading.get('possible_overlap') or reading.get('unresolved_measurements'))):
+                raise ScopeHold('Possible in-scope information. Verify the period and its source.')
     if observed and set(observed).isdisjoint(selected):
         raise ScopeHold('Verified year outside selected scope')
 
@@ -109,11 +298,15 @@ def eligible(p,r,*,already_stored=False):
     b,g,label=p['bound'],r['gates'],r['label']
     general = r.get('archive_policy')==agent.review.ARCHIVE_POLICY and p.get('agent_policy') in agent_source.SUBJECT_CHECKS
     context = general and r['classification']=='context_only'
-    review.valid_label(dict(label),b,undated_context=context and not r['date_gate_passed'])
+    context_years=information_dates.historical_context(p,label,r.get('information_dates',[])) if context else ()
+    review.valid_label(dict(label),b,undated_context=context and not r['date_gate_passed'],
+                       information_years=context_years)
     L.require(g['original']['sha']==b['sha']==r['sha256'] and g['original']['state']=='available'
-              and b['published'] and (g['attribution']['state']=='supported' and label['issuer']
+              and (b['published'] or agent_source.external_pdf(p))
+              and (g['attribution']['state']=='supported' and label['issuer']
                    or context and label['issuer'] is None and 'issuer' not in r['claims']
-                   and agent_source.authenticated(b) and 'relationship' in r['claims'])
+                   and agent_source.authenticated(b,external=agent_source.external_pdf(p))
+                   and 'relationship' in r['claims'])
               and (not b['archive'] or E.completing(b)) and not b['other_editions'] and not b['other_archive'],
               'Original, attribution or edition conflict')
     L.require(g['classification']['state']==('context_only' if context else 'verified')
@@ -219,7 +412,32 @@ def _pilot_scope(label):
               f"{label['role']} · {label['subtype']}")
 
 
-def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=False,update=None,years=None):
+def _verified_extra_links(db,item,sealed,current):
+    """A second download of the same original is not a change of evidence.
+
+    Authenticate every added URL. Only the sealed links can support claims
+    or enter the signed proposal, even when a newer link points to the file.
+    """
+    if not sealed.get('links') or S.delta(sealed,current)!='additional URL':
+        return False
+    added={v['url_hash'] for v in current['links'] if v not in sealed['links']}
+    if not added:
+        return False
+    with closing(L.connect(L.ARCHIVE,'ro')) as archive:
+        for url, in db.execute('SELECT url FROM links WHERE item=? AND city=?',(item['id'],item['city'])):
+            key=E.digest(url)
+            if key not in added:
+                continue
+            proof=attribution.publisher(db,dict(item,url=url),resolve_base=True)
+            if (not proof or proof.get('sha256')!=item['sha'] or proof.get('municipality')!=item['city']
+                    or db.execute('SELECT 1 FROM links WHERE url=? AND item<>?',(url,item['id'])).fetchone()
+                    or archive.execute('SELECT 1 FROM source_urls WHERE url=?',(url,)).fetchone()):
+                return False
+            added.remove(key)
+    return not added
+
+
+def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=False,update=None,years=None,recover=False):
     # Re-read the item, authenticated publisher chain, link history, scope, capture and bytes.
     current,bound=E.origin(item['id'])
     observed=dict(bound)
@@ -252,11 +470,19 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
               and (item['doc'] or (reassess or item['stage']=='processed' and item['step']=='initial')),
               'Document changed since review')
     p=S.packet(worker,item['id'])
+    # A duplicate can arrive between the first inspection and archive review.
+    # A changed or removed original link must still fail the complete check.
+    history=approved and not item['doc'] and current['step']=='done'
+    expected_bound=dict(bound,revision=item['revision']-int(reassess),step='initial' if reassess else item['step'])
+    if (not history and not item['doc'] and p.get('agent_policy')==agent_source.V5
+            and p['bound']['links']!=bound['links']):
+        history=_verified_extra_links(db,item,p['bound'],expected_bound)
+    if history and p['bound'].get('links') and all(link in bound['links'] for link in p['bound']['links']):
+        expected_bound['links']=bound['links']=p['bound']['links']
     extraction=bound['saved']
     if item['doc'] and not extraction and not agent_source.active(p):
         extraction=E.digest(process.extract(L.original(item),item['media'],p['coverage']['ocr']))
-    L.require(p['bound']==dict(bound,revision=item['revision']-int(reassess),step='initial' if reassess else item['step'])
-              and p['extraction']==extraction,'Stale source evidence')
+    L.require(p['bound']==expected_bound and p['extraction']==extraction,'Stale source evidence')
     expected=p
     if agent_source.active(p):
         L.require(p==agent_source.rebuild(item,p),
@@ -270,13 +496,25 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
         L.require(all(s['seal']==C.digest(p) for s in sources.values()),
                   'Historical fixture receipts cannot authorize a live import')
     doc=E.original_extraction(item)
-    L.require(doc['extension']==p['format'] and len(doc['sections'])==p['coverage']['units'],
+    # A literal-only workbook is separately rebuilt above from the original
+    # bytes. Its visible static sheets need not equal the extraction's sheets.
+    units = len(p['excerpts']) if p.get('literal_cells') and agent_source.active(p) else len(doc['sections'])
+    L.require(doc['extension']==p['format'] and units==p['coverage']['units'],
               'Changed extraction or page count')
     attachment=None
     if agent_source.active(p) and meetings.undated_context(saved):
         attachment=meetings.reader_link(item,p,saved) or meetings.reviewed_link(db,item)
     if reassess:
         continuation=S.setting(worker,'loop_recovery')
+        external=_external_reassessment(p,saved)
+        if recover:
+            L.require(not continuation and p.get('agent_policy')==agent_source.V5
+                      and (p.get('information_dates') in (4,5,6) or _common_table_year(saved,recover=True))
+                      and p.get('scope_years')
+                      and (saved['state']=='pending_approval' or external)
+                      and saved.get('validation')=='independently_reviewed'
+                      and (approved or years and set(years)==set(p['scope_years'])),
+                      'Recovery requires completed readings and original collection scope')
         if continuation:
             sid=continuation['section']
             prefix={k:v for k,v in groups.items() if (len(k),k)<(len(sid),sid)}
@@ -287,7 +525,9 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
         L.require(p.get('agent_policy') in (agent_source.V44,agent_source.V5) and continuation or
                   p.get('agent_policy')==agent_source.V3 or
                   p.get('agent_policy')==agent_source.V4 and saved['state']=='held' or
-                  attachment or inspect_hold and agent_source.active(p), 'Ineligible historical review')
+                  recover or attachment or inspect_hold and agent_source.active(p) or
+                  (_scope_reassessment(p,saved) or external) and (years is None or set(years)==set(p['scope_years'])),
+                  'Ineligible historical review')
         L.require(len({v['request'] for v in sources.values()})==len(sources)
                   and len({v['response'] for v in sources.values()})==len(sources),
                   'Repeated review receipt')
@@ -300,24 +540,60 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
             r=agent.review.finish(agent_source.Source(p),readings,pending,saved['inspections'],reassess=True)
         if inspect_hold:
             return p,r,sources
+        if external:
+            r=_external_context(p,replayed)
+            check_years(r,p['scope_years'])
         L.require(r['state']=='pending_approval','Further source review needed. '+r['label']['uncertainty'])
     else:
         r=resolve(p,groups,sources)
         L.require(C.digest(r)==C.digest(saved),'Worker classification changed')
     already_stored=approved and not item['doc'] and (current['step']=='done' or observed['other_archive']==did)
     label=r['label']
+    # Scope recovery supplements the catalogue after authenticating the
+    # original classification. It cannot change claims or grant additional use.
+    original_result=r
+    if recover and (edition:=_reviewed_edition(p,r,groups)):
+        r=dict(r,information_dates=edition)
     # Apply the run's year filter to the authenticated, replayed classification
     # before asking whether the archive could accept it. Older context records
     # otherwise fail the archive's minimum year check instead of being excluded.
     if years is not None:
-        check_years(r,years)
-    passages=eligible(p,r,already_stored=already_stored)
+        if p.get('date_warnings') and not (_meeting_in_scope(r,years)
+                and r['date_context']['page'] not in p['date_warnings']) and not any(
+                g['kind']!='document' and not set(information_dates.years([g])).isdisjoint(years)
+                for g in r.get('information_dates',[])):
+            raise ScopeHold('Unreliable date text. Check the original before excluding or using a cover date.')
+        if p.get('relevance_review') and p.get('require_year'):
+            # Do not turn a partial reading into a verified negative.
+            observed=information_dates.catalogue_years(r)
+            if not observed and label['year_field']:
+                observed=[int(label['dates'][label['year_field']][:4])]
+            if set(observed).isdisjoint(years):
+                original=agent_source.Source(p)
+                if any(original.incomplete_original(r['readings'][k]['seen']) for k in C.READS):
+                    raise ScopeHold('Incomplete source coverage. Verify applicability before exclusion.')
+        check_years(r,years,recover=recover)
+    passages=eligible(p,original_result,already_stored=already_stored)
+    # Validate the original signed result first. A recovery can additionally
+    # corroborate a document date on two separate pages of the same PDF.
+    if recover and not r.get('information_dates') and p['information_dates']==4 and p['format']=='.pdf':
+        readings=r['readings']
+        if all(len(readings[k]['information_dates'])==1 and
+               readings[k]['information_dates'][0]['kind']=='document' for k in C.READS):
+            dates=information_dates.matched(readings,p['excerpts'],pdf=True,repeated=True)
+            if dates:
+                r=dict(r,information_dates=dates)
+    if recover:
+        check_years(r,p['scope_years'],recover=True)
+        L.require(r.get('information_dates') or _meeting_in_scope(r,p['scope_years'])
+                  or _common_table_year(r,recover=True),'Recovery requires corroborated information dates')
     if p.get('agent_policy')==agent_source.V3 and not reassess:
         _pilot_scope(label)
     proof=dict(format=FORMAT,original_sha256=item['sha'],city=item['city'],url=item['url'],
                capture=process.capture(db,item),binding=p['bound'],packet_sha256=C.digest(p),
                relationships=[dict(city=c,url=u,proof=json.loads(v)) for c,u,v in db.execute(
-                   'select city,url,proof from links where item=? order by city,url',(item['id'],))],
+                   'select city,url,proof from links where item=? order by city,url',(item['id'],))
+                   if not history or not bound.get("links") or any(link['city']==c and link['url_hash']==E.digest(u) for link in bound['links'])],
                extraction_sha256=p['extraction'],format_extension=p['format'],
                ocr_pages=p['coverage']['ocr'] if p.get('local_ocr_sha') else doc['ocr'],pages=sorted(map(int,doc['sections'])),
                render=p.get('render'),coordinates=(r['proof']['coordinates'] if agent_source.active(p)
@@ -329,6 +605,8 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
     if reassess:
         proof['reassessment']=dict(policy=r['archive_policy'],original_result_sha256=continuation['result'] if continuation else C.digest(saved),
                                    prior_state='held' if continuation else saved['state'],prior_detail=item['detail'])
+        if recover:
+            proof['reassessment']['recovered']=True
     initial=next(v for k,v in sources.items() if k.endswith('/initial'))
     model=('codex:' if initial['mode']=='codex' else '')+initial['model']
     data=dict(model=model,effort=initial['effort'],
@@ -344,14 +622,15 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
     return data
 
 
-def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsider=None,consent=None):
+def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsider=None,consent=None,recover=False):
     authorize_desk(db,worker,ident)
     with L.desk_slot(),L.worker_write(db):
         db.execute('begin immediate')
         item=L.get(db,'items',ident)
         if reconsider is not None:
             L.require(item['revision']==reconsider and years is not None,'Stale reassessment')
-        data=proposal(db,item,worker,index=index,reassess=reconsider is not None,years=years)
+        L.require(not recover or reconsider is not None and consent and run,'Missing recovery authorization')
+        data=proposal(db,item,worker,index=index,reassess=reconsider is not None,years=years,recover=recover)
         r=data['field_review']['resolution']
         if years is not None and not r['label']['year_field'] and not r.get('information_dates'):
             if r.get('context_year'):
@@ -369,7 +648,7 @@ def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsi
         result=queue.stage(db,item,run=run,update=data)
         if r.get('catalogue_review',{}).get('role_options'):
             return dict(result,detail='Readers proposed different document types. Check the original in Review before approval.')
-        if not consent or reconsider is not None:
+        if not consent or reconsider is not None and not recover:
             return result
         if (r.get('catalogue_review',{}).get('text_first') and title_number_disagreement(r['readings'])
                 and not any(k.startswith('p') for k in r['claims']['title']['sources'])):
@@ -504,7 +783,24 @@ def _store_completion(arc,item,data,approval,*,done):
     return dict(doc=did)
 
 
-def _store(arc,item,proof,approval,*,done):
+def revised_catalogue(meta, revision):
+    """Replay only a ledger-bound catalogue correction. Original proof stays immutable."""
+    L.require(revision['approval']==meta['collection_approval']['signature']
+              and revision['sha']==meta['collection_evidence']['original_sha256']
+              and revision['review']=='independent_ai' and revision['evidence']
+              and revision['previous']=={k:meta.get(k) for k in revision['changes']}
+              and set(revision['changes']) <= {'publisher_title','information_dates'},
+              'Conflicting catalogue revision')
+    updated=dict(meta,**revision['changes'],catalogue_revision=revision)
+    if 'information_dates' in revision['changes']:
+        years=information_dates.years(updated['information_dates'])
+        L.require(years,'Missing revised dates')
+        updated.update(catalog_year_strings=list(map(str,years)),catalogue_year_basis='information_dates',
+                       collection_evidence=dict(meta['collection_evidence'],information_years=years))
+    return updated
+
+
+def _store(arc,item,proof,approval,*,done,revision=None):
     """Insert or reconcile an exact, committed receipt. Never replace a conflicting row."""
     city,url,h=item['city'],item['url'],item['sha']
     did='doc-'+h[:20]
@@ -561,11 +857,15 @@ def _store(arc,item,proof,approval,*,done):
                             catalogue_year_basis='document_dateline')
                 meta['collection_evidence']['context_year']=r['context_year']
         if groups:=r.get('information_dates'):
-            observed=information_dates.years(groups)
+            observed=information_dates.catalogue_years(r)
             years=list(map(str,observed))
             meta.update(information_dates=groups,catalog_year_strings=years,
                         catalogue_year_basis='information_dates')
             meta['collection_evidence']['information_years']=observed
+        if r.get('partial_measurements'):
+            meta['collection_evidence']['partial_measurements']=True
+        if external:=proof.get('binding',{}).get('external_publication'):
+            meta['collection_evidence']['external_publication_sha256']=E.digest(external)
         # Raw judgments, withheld claims, unsuccessful transcriptions and notes
         # stay in the private Desk. Bind that record without publishing its text.
         proof=dict(format=FORMAT,original_sha256=h,packet_sha256=proof['packet_sha256'],
@@ -577,6 +877,10 @@ def _store(arc,item,proof,approval,*,done):
         meta.update(collection_review=proof,document_subtype=b['subtype'],document_purpose=b['purpose'])
         meta.pop('collection_withheld_topics',None)
     review.apply_opinion(meta,approval.get('opinion'))
+    if revision:
+        L.require(done,'A revision cannot authorize new storage')
+        meta=revised_catalogue(meta,revision)
+        years=meta['catalog_year_strings']
     status='image_only_needs_text' if not proof['passages'] else (
         'reviewed_ocr_excerpt_indexed' if any(t and n in proof['ocr_pages'] for n,t in pages)
         else 'partial_native_text')
@@ -687,7 +991,8 @@ def _validate(db,item,row,data,worker,*,approved):
             L.require(history==['operator_reject','operator_reopen']*(len(history)//2)
                       and item['revision']==data['item']['revision']+delta,'Unexpected approval revision')
         fresh=proposal(db,data['item'],worker,index=data['field_review']['index'],approved=approved,
-                       reassess='reassessment' in data['field_review'],update=data.get('update'))
+                       reassess='reassessment' in data['field_review'],update=data.get('update'),
+                       recover=data['field_review'].get('reassessment',{}).get('recovered',False))
         L.require(queue.digest(dict(fresh,item=data['item']))==row['signature'],
                   'Classification or review evidence changed')
     else:
@@ -738,7 +1043,10 @@ def _finish(db,i,worker,body=None):
                 if 'update' in data:
                     fields=_store_completion(arc,item,data,approval,done=done)
                 else:
-                    fields=_store(arc,item,data['field_review'],approval,done=done)
+                    revisions=db.execute("SELECT info FROM events WHERE entity='item' AND ref=? "
+                                         "AND action='catalogue_revision' ORDER BY id DESC LIMIT 1",(i,)).fetchone()
+                    fields=_store(arc,item,data['field_review'],approval,done=done,
+                                  revision=json.loads(revisions[0]) if revisions else None)
                 L.running()
         else:
             u=data['update']
@@ -881,6 +1189,7 @@ def inspect_original(db,item):
     # A blind scope check stops before classification. Its replay establishes
     # why the public capture was skipped without manufacturing a use decision.
     if r['state']=='skipped' and r['classification']=='outside':
+        L.require(not r['scope'].get('external_exclusion'),'Unverified municipal relationship. Preview stays locked.')
         L.require(not r['scope'].get('unverified_year'),
                   'The year filter ended the review before use was verified. Preview stays locked.')
         return
@@ -893,6 +1202,18 @@ def inspect_original(db,item):
               (use is None and readings.get('independent',{}).get('stopped')=='Repeated inspection without progress'
                and readings['initial']['rows'].get('use',{}).get('value')=='clear'),
               'Use of this original is unresolved. Preview is locked.')
+
+
+def earlier_hold_reason(detail):
+    """Display old software diagnostics without changing a recorded vote."""
+    if not detail or detail.startswith(agent.INVESTIGATE):
+        return
+    if agent.review.MUNICIPAL_EVIDENCE in detail or 'Unverified relationship' in detail:
+        return agent.INVESTIGATE+'Check which municipality the document concerns. Verify authorship separately.'
+    if agent.review.GOVERNMENT_ATTRIBUTION in detail:
+        return agent.INVESTIGATE+'Earlier review. The issuer may be unknown for government context. Check municipal evidence and dates.'
+    if detail.startswith('Possible in-scope information'):
+        return agent.INVESTIGATE+detail
 
 
 def held_review(db,item):
@@ -919,15 +1240,37 @@ def held_review(db,item):
               field_review=dict(resolution=r,index=False,requests=sources,passages=[],
                                 coordinates=r['proof']['coordinates']))
     view=evidence_view(item,data,None,None)
-    view['hold_reason']=item['detail']
-    if p['agent_policy'] in (agent_source.V3,agent_source.V4) and r['state']=='pending_approval' and (
-            p['agent_policy']==agent_source.V3 or r['label']['relationship']=='hosted_only'):
+    view['hold_reason']=earlier_hold_reason(item['detail']) or item['detail']
+    external=_external_reassessment(p,r)
+    if agent.review.GOVERNMENT_ATTRIBUTION in r['issues']:
+        # Keep the sealed verdict intact. Show what still prevents storage today.
+        remaining=[x for x in r['issues'] if x!=agent.review.GOVERNMENT_ATTRIBUTION]
+        if not external:
+            if 'municipality' not in r['claims']:
+                reason='Check municipal coverage separately from authorship.'
+            elif remaining:
+                reason='The source review still has unresolved findings.'
+            else:
+                reason=('The saved readings do not confirm an action or other fact in the selected years. '
+                        'A file generation date alone cannot establish this.')
+            view['hold_reason']=agent.INVESTIGATE+reason
+            view['hold_reason']+=' The issuer may be unknown for government context.'
+        view['issues']=remaining
+    if external or _scope_reassessment(p,r) or (
+            p['agent_policy'] in (agent_source.V3,agent_source.V4) and r['state']=='pending_approval' and
+            (p['agent_policy']==agent_source.V3 or r['label']['relationship']=='hosted_only')):
         try:
+            if external:
+                r=_external_context(p,r)
+                check_years(r,p['scope_years'])
             eligible(p,r)
         except ValueError as exc:
             view['issues']=[str(exc)]
         else:
             view['can_reassess']=True
+            view['hold_reason']=item['detail']
+            if external:
+                view['archive_class']=r['classification']
     return view
 
 

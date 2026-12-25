@@ -79,6 +79,14 @@ class AuthenticationError(BatchError):
 class AccessRejected(BatchError):
     """The provider declined this planning request before generation."""
 
+class CreditExhausted(AccessRejected):
+    """An explicit funding rejection, distinct from throttling and authentication."""
+
+CREDIT_CODES=('insufficient_quota','credit_balance_exhausted','billing_hard_limit_reached')
+
+def exhausted(status,code):
+    return status in (402,429) and code in CREDIT_CODES
+
 AUTH_PAUSE = 'OpenAI HTTP 401. Search assistance paused. Choose Continue and enter a valid project key.'
 LEGACY_AUTH = 'OpenAI API returned HTTP 401. Check access, limits and service status.'
 
@@ -121,6 +129,16 @@ def plan(spec, packet, key, record_usage):
         if response.status==401:
             raise AuthenticationError(AUTH_PAUSE)
         if response.status in (402,403,429):
+            if not spec.get('_searchFallback'):
+                raise BatchError(f'OpenAI API returned HTTP {response.status}. Check access, limits and service status.')
+            if response.status==403:
+                raise AuthenticationError('OpenAI HTTP 403. Search assistance paused. Check project access and reconnect in Funding.')
+            try:
+                code=json.loads(response.read(65536))['error']['code']
+            except (ValueError,KeyError,TypeError):
+                code=None
+            if exhausted(response.status,code):
+                raise CreditExhausted('The API project reported exhausted credit.')
             raise AccessRejected(f'OpenAI API returned HTTP {response.status}. Check access, limits and service status.')
         if 500<=response.status<600:
             raise BatchError(f'OpenAI API returned HTTP {response.status}. Check access, limits and service status.')

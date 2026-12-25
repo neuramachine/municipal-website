@@ -15,10 +15,20 @@ with closing(ledger.ledger('ro')) as src:
     ledger.STATE=Path(sys.argv[1])
     with closing(ledger.connect(ledger.STATE/'collection.sqlite3','rwc')) as dest:
         src.backup(dest)
+        # Completed collections can leave no work in the copied ledger.
+        # Seed one pending link per fixture city. This server has no workers.
+        with dest:
+            for city in ('Katzrin','Holon','Basma'):
+                home,=dest.execute('SELECT home FROM authorities WHERE city=?',(city,)).fetchone()
+                ledger.add_source(dest,city,'file',home.rstrip('/')+'/funding-fixture.pdf',
+                                  'Funding fixture',[],[],'fixture',{},[ledger.domain(home)])
 ledger.STOPS=(ledger.STATE/'PAUSE',)
 codex_plan.models=lambda:[dict(name='gpt-6.2-sol',efforts=['low']),dict(name='gpt-6.3-astra',efforts=['low']),dict(name='gpt-6.1-terra',efforts=['low']),
                            dict(name='gpt-6-luna',efforts=['medium'])]
 dashboard.local_ocr.installed=lambda:True
+keys={}
+dashboard.mac_key.save=lambda ref,key:keys.__setitem__(ref,key)
+dashboard.mac_key.lookup=lambda ref,remove=False:keys.pop(ref,None) if remove else keys.get(ref)
 with dashboard.ThreadingHTTPServer(('127.0.0.1',0),dashboard.Handler) as s:
     # No worker threads. Verify the actual queued spec without starting inference.
     s.manager=runs.Manager(supervised_agent=True)
@@ -97,6 +107,13 @@ async function test(){
   await page.check('#confirmFunding')
   await page.click('#applyBudget')
   await page.waitForFunction(()=>runsData.runs[0].apiConnected===true)
+  const mixed=await page.evaluate(()=>{
+   const job={status:'running',apiConnected:true,activeFunding:'api'}
+   return fundingLine([job,{...job,activeFunding:'codex',switchReason:'API key disconnected'},
+    {...job,status:'queued',activeFunding:null}],{source:'apiFirst'},1)
+  })
+  assert.match(mixed,/API connected · 1 API · 1 Codex \(previously started\)/)
+  assert.doesNotMatch(mixed,/API key disconnected/)
   assert.equal(await page.evaluate(()=>runsData.credit.until),'2099-01-01T14:30')
   assert.match(await status.innerText(),/API first for new documents/)
   await status.locator('button').click()
@@ -114,6 +131,63 @@ async function test(){
   await page.waitForFunction(()=>runsData.budgets[1].source==='apiFirst')
   assert.equal(await page.evaluate(()=>runsData.budgets[1].until),'2098-10-20T16:15')
   assert.match(await status.innerText(),/API first for new documents/)
+  // A local zero estimate must not redirect a new uncapped collection or hide key controls.
+  await page.evaluate(async()=>{
+   await postRun({action:'pause',batch:1})
+   await postRun({action:'updateCredit',confirmed:true,creditRevision:runsData.credit.revision,availableCents:0,grantUntil:''})
+   await refreshRuns()
+  })
+  await status.locator('button').click()
+  await page.check('#reconnectAPI')
+  assert.equal(await page.isVisible('#fundBalance'),true)
+  for(const width of [390,1440]){
+   await page.setViewportSize({width,height:920})
+   assert.equal(await page.locator('dialog[open]').evaluate(el=>el.scrollWidth<=el.clientWidth),true)
+  }
+  await page.check('#unlimitedClass')
+  assert.equal(await page.isVisible('#fundBalance'),false)
+  assert.equal(await page.innerText('#budgetScope'),'Search and paid OCR limit (USD)')
+  assert.equal(await page.isVisible('#estimateScope'),true)
+  await page.uncheck('#unlimitedClass')
+  assert.equal(await page.innerText('#budgetScope'),'Standard API limit (USD)')
+  assert.equal(await page.isVisible('#estimateScope'),false)
+  assert.equal(await page.isVisible('#fundBalance'),true)
+  await page.check('#unlimitedClass')
+  await page.fill('#switchKey','sk-'+'fixture'.repeat(3))
+  await page.check('#saveFundingKey')
+  await page.check('#confirmFunding')
+  await page.click('#applyBudget')
+  await page.waitForFunction(()=>runsData.runs[0].keyRestorable&&runsData.budgets[1].unlimitedClassification)
+  assert.deepEqual(await page.evaluate(()=>[runsData.credit.available,runsData.runs[0].status,runsData.defaultUnlimitedClassification]),[0,'paused',true])
+  assert.equal(await page.isChecked('#unlimitedStart'),true)
+  assert.equal(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage,runsData]).includes('fixture'.repeat(3))),false)
+  for(const [width,city] of [[1440,'Holon'],[390,'Basma']]){
+   await page.setViewportSize({width,height:920})
+   await page.evaluate(()=>sessionStorage.clear())
+   await page.reload()
+   await page.click('#showSetup')
+   await page.fill('#runCity',city)
+   await page.check('[data-city-choice="'+city+'"]')
+   await page.click('#moreSettings > summary')
+   assert.equal(await page.isChecked('#unlimitedStart'),true)
+   await page.click('#previewRun')
+   await page.waitForSelector('#confirmUncapped')
+   assert.equal(await page.isChecked('#confirmUncapped'),false)
+   assert.equal(await page.locator('#fundingNotice').count(),0)
+   await page.waitForSelector('#restoreStart')
+   assert.equal(await page.isChecked('#restoreStart'),true)
+   assert.equal(Number(await page.inputValue('#grantBalance')),0)
+   await page.check('#archiveConsent')
+   await page.click('#startRun')
+   await page.waitForFunction(()=>document.body.innerText.includes('Confirm uncapped'))
+   assert.equal(await page.evaluate(c=>runsData.runs.some(r=>r.city===c),city),false)
+   await page.check('#confirmUncapped')
+   await page.check('#grantVerified')
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+   await page.click('#startRun')
+   await page.waitForFunction(c=>runsData.runs.some(r=>r.city===c&&r.apiConnected&&r.keyRestorable&&
+        runsData.budgets[r.batch].unlimitedClassification&&!r.fundingReason),city)
+  }
   console.log('PASS')
  }catch(e){if(page)console.error((await page.innerText('body')).slice(-650));throw e}
  finally{child.kill();await browser?.close();fs.rmSync(scratch,{recursive:true,force:true})}

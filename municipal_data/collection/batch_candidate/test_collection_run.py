@@ -151,6 +151,34 @@ class ManagedReview(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'reserved'),self.ctrl:
             runs.adjust_budget(self.ctrl,dict(batch=1,cents=65,previous=100))
 
+    def test_desk_snapshot_does_not_block_twenty_writers_or_overspend(self):
+        self.spec['budgetCents']=100
+        self.m.command(self.db,self.body)
+        count=runs.MAX_WORKERS
+        with self.ctrl:
+            self.ctrl.executemany("""INSERT INTO field_work(item,run,revision,sha,status)
+                    VALUES(?,1,1,'fixture','active')""",[(i,) for i in range(1,count+1)])
+        barrier=Barrier(count)
+        def admit(i):
+            with closing(runs.database()) as db:
+                db.execute('PRAGMA busy_timeout=2500')
+                barrier.wait(timeout=10)
+                try:
+                    F.reserve(db,1,i,100_000_000,runs.batch_budget)
+                except F.NoFunds:
+                    return False
+                return True
+        # /api/runs retains one consistent read transaction while assembling its response.
+        self.ctrl.execute('BEGIN')
+        self.assertEqual(runs.batch_budget(self.ctrl,1)['held'],0)
+        with ThreadPoolExecutor(count) as pool:
+            self.assertEqual(sum(pool.map(admit,range(1,count+1))),10)
+        self.assertEqual(runs.batch_budget(self.ctrl,1)['held'],0)
+        self.ctrl.rollback()
+        self.assertEqual(runs.batch_budget(self.ctrl,1)['held'],1_000_000_000)
+        self.assertGreaterEqual(self.ctrl.execute('PRAGMA synchronous').fetchone()[0],2)
+        self.assertEqual(self.db.execute('PRAGMA journal_mode').fetchone()[0],'delete')
+
     def test_limit_is_not_an_upfront_charge(self):
         self.spec['budgetCents']=5000
         body=dict(self.body,availableCents=1,creditRevision=0)

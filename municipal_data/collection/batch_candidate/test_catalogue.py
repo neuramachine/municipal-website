@@ -19,6 +19,37 @@ def payload(step):
 
 
 class CatalogueTests(TestCase):
+    def test_use_check_requires_independent_literal_confirmation(self):
+        p,a=self.sample()
+        p.update(review_format=source.SOL_FORMAT,catalogue_model=pricing.SOL,sol_all_pdfs=True,
+                 investigation_version=source.investigation.VERSION,delivery_version=source.DELIVERY_VERSION)
+        first=deepcopy(a)
+        next(q for q in first['findings'] if q['field']=='use').update(value='restricted',reason='private rationale')
+        self.assertFalse(payload(run(p,first)[0]).get('use_check'))
+        p['focused_review']=1
+        data=payload(run(p,first)[0])
+        self.assertTrue(data['use_check'])
+        self.assertNotIn('private rationale',str(data))
+        quote='Meeting 2025-06-12'
+        confirmed=submit(row('use','restricted','t1:1-2',printed=quote))
+        step,result=run(p,first,confirmed)
+        self.assertIsNone(step)
+        self.assertEqual((result['state'],result['restriction_review']),('held','confirmed'))
+        self.assertIn('Both readers confirmed',result['resolution_issues'][0]['reason'])
+        self.assertNotIn('Incomplete final catalogue check',result['label']['uncertainty'])
+        oversized=deepcopy(p)
+        oversized['excerpts']['1']+='\n'+'x'*6500
+        self.assertFalse(payload(run(oversized,first)[0]).get('use_check'))
+        with self.assertRaises(ValueError):
+            approval.eligible(p,result)
+        for value,printed in [('restricted','made up'),('restricted',''),('clear',quote)]:
+            unsure=submit(row('use',value,'t1:1-2',printed=printed))
+            step,_=run(p,first,unsure)
+            self.assertEqual(step[1],'independent')
+            self.assertFalse(payload(step).get('use_check'))
+            conflict=run(p,first,unsure,a)[1]
+            self.assertEqual((conflict['state'],conflict['restriction_review']),('held','unresolved'))
+
     def check_displayed_models(self, work, names):
         import dashboard
         item = dict(id=work['item'], sha=work['sha'], step='initial', revision=work['revision'])

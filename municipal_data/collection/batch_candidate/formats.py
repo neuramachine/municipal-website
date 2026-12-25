@@ -77,20 +77,39 @@ def populated_rows(sheet):
         yield row
 
 
-def original_cells(path):
-    """Read literal cells only, never evaluate formulas or fetch linked sources."""
+def original_cells(path, *, complete=False):
+    """Read literals without calculation. Prefer a print if any visible evidence needs it."""
     with ZipFile(path) as book:
         names=book.namelist()
         L.require(len(names)==len(set(names))<=10000 and sum(p.file_size for p in book.infolist())<=100000000,
                   'Complex workbook needs scoped review.')
         L.require(not any(n.lower().endswith('vbaproject.bin') or n.startswith(('xl/embeddings/','xl/activeX/'))
                           for n in names),'Active workbook needs separate review.')
+        if complete and any(n.startswith(('xl/drawings/','xl/media/','xl/charts','xl/pivot',
+                                         'xl/comments','xl/externalLinks/','xl/connections.xml'))
+                            for n in names):
+            return None
         for part in book.infolist():
+            if complete and part.filename.endswith('.rels') and b'External' in book.read(part):
+                return None
             if part.filename.startswith('xl/worksheets/') and part.filename.endswith('.xml'):
                 L.require(part.file_size<=8000000 and b'<!DOCTYPE' not in book.read(part),
                           'Large or nonstandard sheet needs scoped review.')
-    pages,_=workbook(path,{},static_cells=True)
+                if complete:
+                    sheet=ET.fromstring(book.read(part))
+                    if (any(sheet.find('{*}'+k) is not None for k in
+                            ('drawing','legacyDrawing','picture','controls','conditionalFormatting'))
+                            or any(h.text for h in sheet.findall('{*}headerFooter/*'))
+                            or sheet.find('.//{*}f') is not None or sheet.find('.//{*}c[@t="e"]') is not None):
+                        return None
+    pages,info=workbook(path,{},static_cells=True)
     visible={k:v for k,v in pages.items() if v.strip()}
+    if complete:
+        if not visible or any(c['visible'] is None for s in info.values() for c in s['cells'].values()):
+            return None
+        visible={k:'Sheet: '+info[k]['name']+'\n'+v for k,v in visible.items()}
+        if sum(map(len,visible.values()))>240000:
+            return None
     L.require(visible and sum(map(len,visible.values()))<=240000,
               'No bounded visible cell review possible. Inspect the original workbook.')
     return visible

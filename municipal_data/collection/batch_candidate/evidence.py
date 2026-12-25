@@ -64,12 +64,14 @@ def origin(ident):
         verified = attribution.publisher(db,item,resolve_base=True)
         status = None
         archive_info={}
+        external_digest=None
         if item['doc']:
             row = arc.execute('SELECT retrieval_status,text_pages,metadata_json FROM documents WHERE id=? AND sha256=? '
                               'AND municipality=?',(item['doc'],item['sha'],city)).fetchone()
             L.require(row and row[0]!='sealed_not_opened','Archive identity changed')
             status = row[0]
             meta=json.loads(row[2] or '{}')
+            external_digest=(meta.get('collection_evidence') or {}).get('external_publication_sha256')
             archive_info=dict(text_pages=row[1],gaps=archive_review.gaps(meta),
                          verification=meta.get('text_validation'),metadata_digest=digest(meta))
         links=[dict(city=c,url=attribution.public_url(u),url_hash=digest(u),proof=digest(v))
@@ -86,6 +88,14 @@ def origin(ident):
                        url=attribution.public_url(receipt['request_url'] if 'listing' in receipt else receipt['final_url']))
         if item['size'] and item['size']>L.NORMAL_BYTES:
             binding['large_pdf']=True
+        if (not verified and not previous and (not item['doc'] or external_digest)
+                and (not prior or prior[0] in (item['doc'],'doc-'+item['sha'][:20]))):
+            import checkpoint_publication
+            external=checkpoint_publication.national(db,item,receipt)
+            if external and (not item['doc'] or digest(external)==external_digest):
+                # Reproduce only the original government binding on readback.
+                # Never add it retroactively to an older archive receipt.
+                binding['external_publication']=external
         return item, binding
 
 

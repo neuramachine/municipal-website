@@ -12,6 +12,8 @@ def failure(db,job,ex):
         detail=json.loads(row['detail'])
         error=dict(at=int(time.time()),http=getattr(ex,'status',None),
                    request_id=getattr(ex,'request_id',None),error=str(ex)[:200] or type(ex).__name__)
+        if isinstance(ex,RemoteError):
+            error['code']=ex.code
         detail['last_error']=error
         # A create timeout or 5xx is not proof that inference never started.
         state='uncertain' if row['state']=='submitting' else row['state']

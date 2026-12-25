@@ -73,11 +73,11 @@ def fetch(row, hosts):
                       and not (req.type=='https' and urlsplit(newurl).scheme!='https')
                       and '@' not in urlsplit(newurl).netloc,'Unsafe redirect')
             hop=dict(status=code,target=storage.public(newurl),target_sha256=storage.digest(newurl))
-            if row['kind']=='file' and (binding or L.domain(newurl)!=L.domain(row['url'])):
+            if row['kind']=='file' and (binding or 'direct_storage' in row or L.domain(newurl)!=L.domain(row['url'])):
                 # Never grant the storage host to the crawler or use an ordinary host
                 # permission as proof that it serves this publisher's documents.
                 with closing(L.ledger('ro')) as ledger:
-                    binding,hop['authorization']=storage.authorize(ledger,row,newurl,code)
+                    binding,hop['authorization']=storage.authorize(ledger,row,newurl,code,first=not hops)
                 check_public(newurl,[L.domain(newurl)])
             else:
                 check_public(newurl,hosts)
@@ -238,6 +238,11 @@ def poll(db,row,request=None):
     hosts = json.loads(db.execute('SELECT hosts FROM authorities WHERE city=?',(row['city'],)).fetchone()[0])
     from source_registry import request_hosts
     hosts = request_hosts(db,row,hosts)
+    direct=None
+    if row['kind']=='file' and L.domain(row['url']) not in hosts:
+        direct=storage.listing(db,row)
+        hosts=[L.domain(row['url'])]
+        row=dict(row,direct_storage=True)
     archive_page = row['kind'] in ('register','json','table','sitemap')
     interval = (2 if archive_page else 30)*DAY
     try:
@@ -249,11 +254,19 @@ def poll(db,row,request=None):
             message='Verify storage for ' if pending.details['listing'] else 'Missing municipal register evidence for '
             L.problem(db,row['city'],'source',row['id'],'Storage destination',message+pending.details['target'])
         return dict(storage_pending=pending.details['target'])
+    if direct and response is not None:
+        receipt=response[1]
+        if 'listing' not in receipt:
+            receipt.update(listing=direct)
+            receipt.setdefault('redirects',[])
     # Fetch outside the writer. A simultaneous identical delivery must see the
     # first committed hash and attach its provenance instead of inserting twice.
     try:
         with L.worker_write(db):
-            return record_response(db,row,response,hosts,archive_page,interval)
+            result=record_response(db,row,response,hosts,archive_page,interval)
+        if row['kind']=='register' and result.get('added'):
+            storage.recover(db,row['city'])
+        return result
     finally:
         if response and isinstance(response[0],mmap.mmap):
             response[0].close()
@@ -303,10 +316,16 @@ def record_response(db,row,response,hosts,archive_page,interval):
 
 def failure(db,row,exc):
     tries = row['attempts']+1
-    status = 'failed' if tries>=3 or getattr(exc,'code',None) in (401,403,404,410) else 'ready'
+    code=getattr(exc,'code',None)
+    # Official indexes can temporarily serve 404 even for valid downloads.
+    # Keep the normal backoff and per-pass deduplication. Never guess a new URL.
+    transient=(code==404 and tries==1 and row['kind']=='file' and row['origin']=='register'
+               and not row['sha'])
+    status = 'failed' if tries>=3 or code in (401,403,404,410) and not transient else 'ready'
     db.execute('UPDATE sources SET status=?,attempts=?,last=?,due=? WHERE id=?',
                (status,tries,time.time(),time.time()+min(7*DAY,1800*4**(tries-1)),row['id']))
-    L.event(db,'source',row['id'],'failure',{'error':str(exc),'attempt':tries})
+    L.event(db,'source',row['id'],'failure',{'error':str(exc),'attempt':tries,
+                                           'http_status':code})
     if not db.execute("SELECT 1 FROM issues WHERE entity='source' AND ref=? AND category='Delivery' AND resolved IS NULL",
                       (row['id'],)).fetchone():
         L.problem(db,row['city'],'source',row['id'],'Delivery',exc)

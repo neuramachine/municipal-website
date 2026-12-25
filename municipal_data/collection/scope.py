@@ -10,6 +10,7 @@ import time
 from urllib.parse import unquote, urlsplit, urldefrag
 
 import ledger as L
+import publisher_context
 from bootstrap import survey_tools
 from document_links_2020 import extract
 import review
@@ -305,6 +306,7 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,r
     city=s['city']
     rows=db.execute("""SELECT id,kind,title,url,hints,years,last,due,attempts,origin FROM sources
         WHERE city=? AND status='ready' ORDER BY priority,due,id""",(city,))
+    order=publisher_context.ranks(db,s,ys)
     if s.get('webProvider') or s['mode']=='new':
         gaps={(year,family) for year,kind in coverage_targets(db,s,ys) for family in GAPS[kind]}
         def rank(row):
@@ -313,6 +315,8 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,r
             # Keep the established priority and due order for ties.
             return (-max(dates,default=0),not any((y,f) in gaps for y in dates for f in families))
         rows=sorted(rows,key=rank)
+    if order:
+        rows=sorted(rows,key=lambda row:order.get(row['url'],0))
     for found in rows:
         r = dict(found)
         lane = 'file' if r['kind'] in ('file','article') else 'register'
@@ -406,6 +410,7 @@ def archive_candidate(db,arc,item,s,ys):
 
 def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch,report=None):
     city=s['city']
+    order=publisher_context.ranks(db,s,ys)
     for lane in ('process','classify','store'):
         if lane not in s['lanes']:
             continue
@@ -418,12 +423,15 @@ def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch,report=None):
             continue
         new_only=s.get('_archiveScope')=='new'
         with closing(L.connect(L.ARCHIVE,'ro')) if backfill or new_only else nullcontext() as arc:
-            for found in db.execute("""SELECT id,url,title,hints,years,media,step,stage,doc,sha,city FROM items WHERE city=? AND step IN (?,?,?)
+            rows=db.execute("""SELECT id,url,title,hints,years,media,step,stage,doc,sha,city FROM items WHERE city=? AND step IN (?,?,?)
                 AND (owner IS NULL OR expires<=?) AND NOT EXISTS (SELECT 1 FROM issues
                 WHERE entity='item' AND ref=items.id AND category='Storage' AND resolved IS NULL)
                 ORDER BY priority,id""",(city,step,'done' if backfill else step,
                         'recover' if backfill and s.get('completeArchive') else
-                        'text_check' if lane=='process' and s.get('completeArchive') else step,now)):
+                        'text_check' if lane=='process' and s.get('completeArchive') else step,now))
+            if order:
+                rows=sorted(rows,key=lambda row:order.get(row['url'],0))
+            for found in rows:
                 r = dict(found)
                 if not selected_original(s, r) or selected is not None and r['id'] not in selected:
                     continue

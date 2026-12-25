@@ -165,6 +165,22 @@ class Results(unittest.TestCase):
             self.assertEqual(self.case.fixture.arc.execute('select count(*) from documents').fetchone()[0],1)
             self.assertEqual(provider.call_count,2)
 
+    def test_measurements_show_alongside_edition_with_partial_warning(self):
+        import json
+        run,_=prepare(self.case)
+        doc=self.results(run)['files'][0]['doc']
+        arc=self.case.fixture.arc
+        meta=json.loads(arc.execute('SELECT metadata_json FROM documents WHERE id=?',(doc,)).fetchone()[0])
+        meta.update(verified_source_dates={'reporting':'2025'},information_dates=[
+            dict(kind='measurement'),dict(kind='document',dates=[dict(value='2025')])])
+        meta.setdefault('collection_evidence',{}).update(information_years=[2019,2023,2024],partial_measurements=True)
+        with arc:
+            arc.execute('UPDATE documents SET metadata_json=? WHERE id=?',(json.dumps(meta),doc))
+        row=self.results(run)['files'][0]
+        self.assertEqual(row['dates'],dict(information_years='2019, 2023–2024',document_year='2025',
+                                           measurement_coverage='Partial'))
+        self.assertTrue(any('withheld' in reason for reason in row['dateNotes']))
+
     def test_stored_fields_match_sqlite_and_exclude_collection_only_values(self):
         run,_=prepare(self.case)
         doc=self.results(run)['files'][0]['doc']

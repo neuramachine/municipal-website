@@ -941,6 +941,29 @@ class ManagedAgent(test_collection_run.ManagedReview):
         super().setUp()
         self.spec['agentReview'] = True
 
+    def test_failed_source_check_stays_visible_without_a_paid_classification_hold(self):
+        from . import collection_run as F
+        from contextlib import closing
+        import runs
+        self.m.command(self.db,self.body)
+        with patch.object(S,'prepare',side_effect=ValueError('Locked original')), \
+             patch.object(F.Provider,'create_response') as send:
+            self.m.tick(self.ctrl)
+            send.assert_not_called()
+        work=self.ctrl.execute('SELECT * FROM field_work WHERE item=?',(self.i,)).fetchone()
+        self.assertEqual(work['status'],'failed',self.status())
+        self.assertIn('Source check failed before review. Locked original',work['message'])
+        self.assertEqual((work['calls'],work['spent'],work['held']),(0,0,0))
+        item=L.get(self.db,'items',self.i)
+        self.assertEqual((item['stage'],item['step']),('failed','review_failed'))
+        with closing(A.open_managed(self.i)) as worker:
+            self.assertFalse(worker.execute('SELECT 1 FROM requests').fetchone())
+            self.assertEqual(worker.execute('SELECT state FROM docs').fetchone()[0],'blocked')
+        with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            self.assertNotIn(self.i,{v['item'] for v in runs.merge_queue.held_rows(self.db,self.ctrl,arc)})
+        with self.assertRaises(ValueError):
+            F.exclude_active(self.ctrl,self.i)
+
     def test_short_write_hold_survives_missing_usage_and_preserves_older_reservations(self):
         from . import collection_run as F, pricing, workflow as W
         from contextlib import closing
@@ -974,6 +997,27 @@ class ManagedAgent(test_collection_run.ManagedReview):
                 old.command(self.db,dict(self.body,spec=dict(self.spec,workflow=mode)))
         self.assertFalse(self.ctrl.execute('select 1 from runs').fetchone())
 
+    def test_saved_subset_cannot_expand_or_reopen_a_completed_review(self):
+        import runs
+        first=self.m.command(self.db,self.body)['id']
+        with self.ctrl:
+            runs.set_state(self.ctrl,first,'paused','Saved')
+            for i in (self.i,self.i+1):
+                runs.log(self.ctrl,{'id':first,'pass':1},'classify',i,'fixture','ok',{})
+        opts=dict(self.spec,history='run:'+str(first),lanes=['process','classify','store'])
+        body=dict(self.body,action='preview',spec=opts,historyItems=[self.i])
+        self.assertEqual(self.m.specs(self.db,body)[0]['_items'],[self.i])
+        for selection in ([],[self.i,self.i],[True],[self.i+2],None):
+            with self.assertRaises(ValueError):
+                self.m.specs(self.db,dict(body,historyItems=selection))
+        with self.assertRaises(ValueError):
+            self.m.specs(self.db,dict(body,spec=self.spec))
+        with self.ctrl:
+            self.ctrl.execute("INSERT INTO field_work(item,run,revision,sha,status) VALUES(?,?,1,'sha','held')",
+                              (self.i,first))
+        with self.assertRaisesRegex(ValueError,'already reviewed'):
+            self.m.specs(self.db,body)
+
     def test_general_archive_preserves_pilot_only_for_sealed_history(self):
         # Pilot subtype rejection is obsolete for new general collections.
         for role,subtype in [('council_minutes','Special council session minutes'),
@@ -1000,6 +1044,17 @@ class ManagedAgent(test_collection_run.ManagedReview):
         self.assertEqual(r['label']['dates'],{'meeting':'2023-05-18'})
         self.assertEqual(r['claims']['date']['evidence']['register_date'],p['register_date'])
         self.assertFalse(r['gates']['decision_extraction']['eligible'])
+        exact=dict(p,register_date=dict(p['register_date'],anchorSha256='bound'))
+        self.assertEqual(run(exact,a,a,judge())[1]['label']['dates'],{'meeting':'2023-05-18'})
+        # The official posting day can differ from the sitting. Normalizing the
+        # two printed dates to the same value must not conceal that difference.
+        mismatch=dict(exact,register_date=dict(exact['register_date'],cells=['Meeting','19/05/2023']))
+        changed=dict(a,date_observations=[obs,dict(linked,printed='19/05/2023')])
+        self.assertIn('date',R.reading(S.Source(mismatch),changed,[IMAGE,LINE])['missing'])
+        wrong_short=dict(exact,excerpts={'1':'Meeting 17.5.23'})
+        changed=deepcopy(a)
+        changed['findings'][-2]['printed']=changed['date_observations'][0]['printed']='17.5.23'
+        self.assertIn('date',R.reading(S.Source(wrong_short),changed,[IMAGE,LINE])['missing'])
         for alt in ['19/05/2023','18/05/2024','2023','18/05/23']:
             wrong=dict(p,register_date=dict(p['register_date'],cells=['Meeting',alt]))
             self.assertIn('date',R.reading(S.Source(wrong),a,[IMAGE,LINE])['missing'])

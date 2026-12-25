@@ -156,6 +156,22 @@ class Workflow(unittest.TestCase):
         with self.assertRaises(ValueError):
             results(cities='"Other"')
 
+    def test_published_404_is_retried_once_with_backoff(self):
+        parent=self.route('register','https://example.test/list')
+        self.poll(parent,b'<a href="/missing.pdf">Annual</a><a href="/private.pdf">Hidden</a>','text/html')
+        def fail(i,status):
+            with self.db, intake.HTTPError('https://example.test/',status,'failure',{},None) as exc:
+                intake.failure(self.db,L.get(self.db,'sources',i),exc)
+            return L.get(self.db,'sources',i)
+        first=fail(2,404)
+        self.assertEqual(first['status'],'ready')
+        self.assertEqual(first['attempts'],1)
+        self.assertGreaterEqual(first['due']-first['last'],1800)
+        self.assertEqual(fail(2,404)['status'],'failed')
+        self.assertEqual(fail(3,403)['status'],'failed')
+        self.assertEqual(fail(parent,404)['status'],'failed')
+        self.assertEqual(fail(self.route('file','https://example.test/unlisted.pdf'),404)['status'],'failed')
+
     def test_sources(self):
         i = self.route('json','https://example.test/feed',{'field':'items.*.Attachments.*'})
         result = self.poll(i,b'{"items":[{"Attachments":["/annual.docx","/ignore.png"]}]}','application/json')
@@ -189,6 +205,33 @@ class Workflow(unittest.TestCase):
         else:
             body['source_only']=True
         return review.submit(self.db,agent,body)
+
+    def test_unverified_transfer_stops_only_that_file_before_reading(self):
+        import collect
+        self.poll(self.route('file',URL),fixture())
+        item=L.get(self.db,'items',1)
+        receipt=process.capture(self.db,item)
+        def replace(saved):
+            path=L.save_bytes(L.encode(saved).encode(),'.json')
+            with self.db:
+                self.db.execute("update links set proof=? where item=1",(L.encode(dict(transfer_receipt=str(path))),))
+        # A 200 and matching bytes alone cannot establish public access.
+        replace(dict(http_status=200,sha256=item['sha'],url=item['url'],observed_at=receipt['observed_at']))
+        with patch.object(process,'extract_candidate') as read:
+            with self.assertRaisesRegex(ValueError,'Missing public capture evidence'):
+                collect.do_work(self.db,'process',item,'original')
+            read.assert_not_called()
+        self.assertEqual(L.get(self.db,'items',1)['step'],'repair')
+        missing=dict(receipt)
+        del missing['authentication']
+        replace(dict(capture=missing,observed_at=receipt['observed_at']))
+        with self.assertRaisesRegex(ValueError,'public access'):
+            process.capture(self.db,item)
+        replace(dict(capture=receipt,observed_at=receipt['observed_at']))
+        self.assertEqual(process.capture(self.db,item),receipt)
+        self.poll(self.route('file','https://example.test/files/b.pdf'),fixture()+b'\n')
+        collect.do_work(self.db,'process',L.get(self.db,'items',2),'original')
+        self.assertEqual(L.get(self.db,'items',2)['step'],'initial')
 
     def test_pipeline_and_readback(self):
         get = lambda:L.get(self.db,'items',1)

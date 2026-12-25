@@ -50,7 +50,7 @@ def text_scope(item, initial):
 def nonempty(v):
     return isinstance(v,str) and bool(v.strip())
 
-def valid_label(b,item,*,undated_context=False):
+def valid_label(b,item,*,undated_context=False,information_years=()):
     L.require(b.get('decision') in ('retain','exclude','unable_to_judge'),'Missing decision')
     L.require(nonempty(b.get('reason')) and nonempty(b.get('evidence')) and isinstance(b.get('uncertainty'),str),
               'Provide reason, exact source reference and uncertainty')
@@ -72,7 +72,11 @@ def valid_label(b,item,*,undated_context=False):
         if len(v)>4:
             date.fromisoformat(v)
     year = int(b['dates'][b['year_field']][:4])
-    L.require(2020<=year<=date.today().year+1,'Outside collection period')
+    # Historical originals can supply independently verified, in-period context.
+    # They cannot close an annual gap or establish a newer governing date.
+    contextual = year<2020 and not b['coverage'] and any(
+        2020<=y<=date.today().year+1 for y in information_years)
+    L.require(2020<=year<=date.today().year+1 or contextual,'Outside collection period')
     L.require(isinstance(b['coverage'],dict) and b['coverage'].keys()<=COVERAGE.keys(),'Unknown coverage claim')
     for fact,claim in occurrences(b['coverage']):
         L.require(isinstance(claim,dict) and set(claim)=={'date_field','evidence'}

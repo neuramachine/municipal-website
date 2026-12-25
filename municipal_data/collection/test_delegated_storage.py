@@ -187,3 +187,59 @@ class StorageTest(TestCase):
 
     def restore(self):
         self.saved.backup(self.db)
+
+    def test_register_subdomain_and_recovery(self):
+        url='https://api.example.test//media/meeting.pdf'
+        self.case.poll(self.register,('<a href="'+url+'">Meeting</a>'
+            '<a href="https://api.example.test.evil.test/x.pdf">Other</a>'
+            '<a href="https://api.example.test/%2e%2e/x.pdf">Traversal</a>'
+            '<a href="http://api.example.test/x.pdf">Plain HTTP</a>').encode(),'text/html')
+        i=self.db.execute('SELECT id FROM sources WHERE url=?',(url,)).fetchone()[0]
+        self.assertEqual(L.get(self.db,'sources',i)['status'],'ready')
+        self.assertEqual(self.db.execute("SELECT count(*) FROM sources WHERE status='check'").fetchone()[0],3)
+        with self.db:
+            self.db.execute("UPDATE sources SET status='check' WHERE id=?",(i,))
+        self.assertEqual(storage.recover(self.db),1)
+        self.assertEqual(storage.recover(self.db),0)
+        self.assertEqual(self.poll(i)['step'],'process')
+        item=L.get(self.db,'items',1)
+        self.assertEqual(attribution.publisher(self.db,item)['file'],url)
+        self.assertEqual(evidence.origin(1)[1]['url'],url)
+        with self.db:
+            self.db.execute("UPDATE sources SET proof=json_set(proof,'$.pointer.ordinal',999) WHERE id=?",(i,))
+        self.assertIsNone(attribution.publisher(self.db,item))
+        with self.assertRaises(ValueError):
+            self.poll(i)
+
+    def test_object_storage_exact_link_and_private_destination(self):
+        url='https://bucket.s3.eu-west-1.amazonaws.com/files/council.pdf'
+        self.case.poll(self.register,('<a href="'+url+'">Council</a>').encode(),'text/html')
+        i=self.db.execute('SELECT id FROM sources WHERE url=?',(url,)).fetchone()[0]
+        with patch.object(intake.socket,'getaddrinfo',return_value=[(None,None,None,None,('127.0.0.1',443))]):
+            with self.assertRaisesRegex(ValueError,'public Internet'):
+                intake.poll(self.db,L.get(self.db,'sources',i))
+        self.assertEqual(self.poll(i)['step'],'process')
+        self.assertEqual(self.poll(self.a,url+'?signature=secret',data=self.raw+b' ')['step'],'process')
+        capture=process.capture(self.db,L.get(self.db,'items',2))
+        self.assertNotIn('secret',L.encode(capture))
+        self.assertTrue(attribution.publisher(self.db,L.get(self.db,'items',2)))
+
+    def test_existing_directory_recovers_only_covered_pending_links(self):
+        for i,name in [(self.a,'one'),(self.b,'two')]:
+            self.assertIn('storage_pending',self.poll(i,ROOT+name+'.pdf'))
+        storage.approve(self.db,self.a,ROOT,EVIDENCE)
+        self.assertEqual(L.get(self.db,'sources',self.b)['status'],'ready')
+        self.assertEqual(self.poll(self.b,ROOT+'two.pdf')['step'],'process')
+
+    def test_no_automatic_redirect_through_unknown_or_conflicting_sources(self):
+        url='https://bucket.s3.amazonaws.com/council.pdf'
+        self.case.poll(self.register,b'<a href="/file.pdf?target=other">Other</a>','text/html')
+        i=self.db.execute("SELECT id FROM sources WHERE url LIKE '%?target=other'").fetchone()[0]
+        self.assertIn('storage_pending',self.poll(i,url))
+        self.assertEqual(self.followed,[])
+        with self.db:
+            self.db.execute("insert into authorities values('Other',2,'','https://api.example.test',?,'{}',0,0)",
+                            (L.encode(['api.example.test']),))
+        self.assertIn('storage_pending',self.poll(self.a,'https://api.example.test/council.pdf'))
+        self.assertEqual(self.followed,[])
+        self.assertEqual(storage.recover(self.db),0)

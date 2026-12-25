@@ -42,8 +42,11 @@ class OfflineCodex:
             # A preceding auto-approval can supply an eligible parent for the
             # next file. Assert the exact schema of the sealed original.
             expected=check.G.response_schema(self.policy)
+            data=json.loads(params['input'][0]['text'])
             if self.policy==check.G.source.V5:
-                publication=json.loads(params['input'][0]['text'])['source']['publication']
+                # A focused date correction omits the publication. Identify
+                # the only active fixture from the isolated controller.
+                publication={} if data.get('date_only') else data['source']['publication']
                 with closing(L.ledger('ro')) as local:
                     i,=local.execute('SELECT id FROM items WHERE url=?',(check.fixture_file(publication),)).fetchone()
                 with closing(check.A.open_managed(i)) as worker:
@@ -51,7 +54,6 @@ class OfflineCodex:
                 assert packet['agent_policy']==self.policy
                 if not packet['meeting_index'] and not packet.get('meeting_candidates'):
                     expected=check.G.OPTIONAL_SIGNATURE_SCHEMA
-            data = json.loads(params['input'][0]['text'])
             if self.policy==check.G.source.V5 and check.G.source.matched(packet):
                 from . import workflow
                 # Compare against the API question reconstructed at the same turn.
@@ -71,8 +73,9 @@ class OfflineCodex:
                 key = expected['properties']['findings']['items']['properties']['field']
                 fields = {x.split('/')[0] for x in data['required']}
                 key['enum'] = [x for x in key['enum'] if x in fields]
-            if self.policy==check.G.source.V5 and packet.get('information_dates') and data['role'] in check.G.C.READS:
-                expected=check.G.obj(**dict(expected['properties'],information_dates=check.G.information_dates.SCHEMA))
+            if (self.policy==check.G.source.V5 and not check.G.source.matched(packet)
+                    and packet.get('information_dates') and data['role'] in check.G.C.READS):
+                expected=check.G.obj(**dict(expected['properties'],information_dates=check.G.information_dates.schema(packet)))
             assert params['outputSchema']==expected
             self.calls+=1
             if self.fail=='lost':
@@ -167,6 +170,10 @@ class SignedIntegration(unittest.TestCase):
 
 class SignedAgent(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.dict(F.os.environ,OPENAI_API_KEY='',OPENAI_API_KEY2=''))
+        self.enterContext(patch.object(F.classification_keys,'_until',{}))
+        self.enterContext(patch.object(F.classification_keys,'_saved',
+            {'OPENAI_API_KEY2':(F.classification_keys.ORDER.stat().st_mtime_ns,None)}))
         self.db,self.arc,*_=self.enterContext(U.fixture())
         self.control=self.enterContext(closing(runs.database()))
         self.client=OfflineCodex(check.Script())
@@ -320,6 +327,23 @@ class SignedAgent(unittest.TestCase):
                     break
         for k in 'bd':
             self.assertEqual(L.get(self.db,'items',ids[k])['step'],'merge')
+
+    def test_failed_enrichment_keeps_the_original_and_only_counts_as_failed(self):
+        ids=self.legacy_files()
+        body=start()
+        body['spec'].update(lanes=['process','classify'],finishSaved=True,requireYear=True)
+        self.client.fail='malformed'
+        job=self.manager.command(self.db,body)['id']
+        for _ in range(25):
+            if not self.manager.tick(self.control):
+                break
+        work=dict(self.control.execute('SELECT item,status FROM field_work WHERE run=?',(job,)))
+        self.assertEqual(work,{ids[k]:'failed' for k in 'bd'})
+        self.assertFalse(runs.merge_queue.held_rows(self.db,self.control,self.arc))
+        for i in work:
+            self.assertEqual(L.get(self.db,'items',i)['stage'],'stored')
+        result=next(j for j in runs.activity(self.control)['runs'] if j['id']==job)
+        self.assertEqual((result['fieldCounts']['held'],result['fieldCounts']['failed']),(0,2))
 
     def test_matching_archive_and_new_files(self):
         ids=self.legacy_files()
@@ -502,7 +526,11 @@ class SignedAgent(unittest.TestCase):
         prepare=check.G.source.prepare
         def previous(*args,**kwargs):
             packet=prepare(*args,**kwargs)
+            packet.pop('focused_review',None)
             packet.pop('information_dates',None)
+            packet.pop('date_review',None)
+            packet.pop('workspace_version',None)
+            packet.pop('critical_review',None)
             return packet
         self.enterContext(patch.object(check.G.source,'prepare',previous))
 
@@ -625,6 +653,75 @@ class SignedAgent(unittest.TestCase):
         args.update(apiKey=paid.KEY,allowAPI=True,availableCents=1000)
         return args
 
+    def test_rotate_before_signed(self):
+        args=self.hybrid(500)
+        first='sk-'+'first'*6
+        self.manager.command(self.db,args)
+        seen=[]
+        def reply(api,*params):
+            seen.append(api._key)
+            if api._key==first:
+                raise F.transport.RemoteError(429,'credit_balance_exhausted','req_fixture')
+            return self.client.script.reply(*params)
+        with (patch.dict(F.os.environ,OPENAI_API_KEY2=first),
+              patch.object(F.Provider,'count',return_value=1000),
+              patch.object(F.Provider,'create_response',reply)):
+            for _ in range(20):
+                self.manager.tick(self.control)
+                if seen:
+                    break
+        row=self.control.execute('SELECT * FROM field_work').fetchone()
+        self.assertEqual(row['status'],'staged',row['message'])
+        self.assertEqual(seen,[first]+[args['apiKey']]*(len(seen)-1))
+        self.assertGreater(len(seen),1)
+        self.assertEqual(self.client.calls,0)
+        with closing(check.A.open_managed(row['item'])) as w:
+            self.assertEqual(w.execute('SELECT count(*) FROM retries WHERE cost=0').fetchone()[0],1)
+            check.A.worker_result.completed(w,row['item'])
+
+    def test_all_keys_exhausted_before_signed(self):
+        args=self.hybrid(500)
+        first='sk-'+'first'*6
+        self.manager.command(self.db,args)
+        seen=[]
+        def reject(api,*params):
+            seen.append(api._key)
+            raise F.transport.RemoteError(429,'credit_balance_exhausted','req_fixture')
+        with (patch.dict(F.os.environ,OPENAI_API_KEY2=first),
+              patch.object(F.Provider,'count',return_value=1000),
+              patch.object(F.Provider,'create_response',reject)):
+            for _ in range(20):
+                self.manager.tick(self.control)
+                if seen:
+                    break
+        self.assertEqual(seen,[first,args['apiKey']])
+        self.assertIsNone(F.classification_keys.available(seen))
+        self.assertGreater(self.client.calls,0)
+        row=self.control.execute('SELECT * FROM field_work').fetchone()
+        self.assertEqual((row['status'],row['spent'],row['held']),('staged',0,0),row['message'])
+        with closing(check.A.open_managed(row['item'])) as w:
+            self.assertEqual(w.execute('SELECT count(*) FROM retries WHERE cost=0').fetchone()[0],2)
+            check.A.worker_result.completed(w,row['item'])
+
+    def test_key_order_count_and_rate_limit(self):
+        key=self.hybrid()['apiKey']
+        first='sk-'+'first'*6
+        with patch.dict(F.os.environ,OPENAI_API_KEY2=first,OPENAI_API_KEY=key):
+            keys=F.classification_keys.keys(key)
+        self.assertEqual(keys,[first,key])
+        api=F.Provider(first,'2099-01-01')
+        api.remaining=keys
+        for error in (F.transport.RemoteError(429,'rate_limit_exceeded'),OSError('timeout'),
+                      F.transport.RemoteError(401,'invalid_api_key')):
+            with patch.object(F.transport.API,'count',side_effect=error),self.assertRaises(type(error)):
+                api.count({})
+            self.assertEqual(api._key,first)
+        with patch.object(F.transport.API,'count',side_effect=[F.transport.RemoteError(429,'insufficient_quota'),80]):
+            self.assertEqual(api.count({}),80)
+            self.assertEqual(api._key,key)
+        with patch.dict(F.os.environ,OPENAI_API_KEY2=key):
+            self.assertEqual(F.classification_keys.keys(key),[key])
+
     def test_expired_start_keeps_preference_and_recovers_without_repeating(self):
         args=self.hybrid(500)
         key=args.pop('apiKey')
@@ -673,6 +770,14 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual(dict(first),dict(self.control.execute("select * from field_work where item=?",(first['item'],)).fetchone()))
         self.assertGreater(runs.batch_budget(self.control,1)['spent'],0)
 
+    def test_paused_snapshot_reads_credit_once(self):
+        self.manager.command(self.db,self.hybrid(500))
+        self.manager.command(self.db,dict(action='pause',id=1,city='Ashdod'))
+        with patch.object(runs,'api_credit',wraps=runs.api_credit) as credit:
+            snapshot=runs.activity(self.control)
+        self.assertEqual(credit.call_count,1)
+        self.assertEqual(snapshot['credit'],runs.api_credit(self.control))
+
     def test_connected_batch_uses_api_again_when_shared_credit_returns(self):
         self.manager.command(self.db,self.hybrid(500))
         update=dict(action='updateCredit',confirmed=True,grantUntil='')
@@ -704,6 +809,7 @@ class SignedAgent(unittest.TestCase):
 
     def test_signed_planner_fallback_does_not_create_a_phantom_api_reservation(self):
         args=self.hybrid(1)
+        args['spec']['grantUntil']='2001-01-01'
         args.update(startOnCodex=True,allowAPI=False,allowSearchFallback=True)
         args.pop('apiKey')
         args['spec'].update(provider='responses',model='gpt-5.4-mini',effort='low',investigator='gpt-5.4')
@@ -723,7 +829,7 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual(runs.api_credit(self.control)['held'],0)
         self.assertFalse(job['needsKey'])
 
-    def test_rejected_api_search_and_unsubmitted_count_can_use_authorized_codex(self):
+    def test_rejected_search_key_pauses_and_real_quota_exhaustion_switches(self):
         args=self.hybrid(100)
         args['spec'].update(provider='responses',model='gpt-5.4-mini',effort='low')
         args.update(allowSearchFallback=True)
@@ -733,12 +839,20 @@ class SignedAgent(unittest.TestCase):
               patch.object(codex_plan,'plan',return_value=dict(aliases=[],routes=[],tokens=10)) as signed):
             self.manager.tick(self.control)
             self.manager.tick(self.control)
-        self.assertEqual((api.call_count,signed.call_count),(1,1))
+        self.assertEqual((api.call_count,signed.call_count),(1,0))
+        self.assertEqual(runs.activity(self.control)['runs'][0]['status'],'paused')
         self.assertFalse(self.manager.keys)
         self.assertEqual(runs.batch_budget(self.control,1)['held'],0)
         self.manager.command(self.db,dict(action='budget',batch=1,previous=100,cents=100,source='apiFirst',
             previousSource='apiFirst',previousUntil=args['spec']['grantUntil'],allowAPI=True,
             apiKey=args['apiKey'],availableCents=100,creditRevision=1,connectAPI=True,shareOriginals=True))
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+        with (patch.object(runs.api_plan,'plan',side_effect=runs.api_plan.CreditExhausted('insufficient_quota')),
+              patch.object(runs.scope,'plan_inputs',return_value=(dict(registers=[],topics=['test']),{})),
+              patch.object(codex_plan,'plan',return_value=dict(aliases=[],routes=[],tokens=10)) as signed):
+            self.manager.tick(self.control)
+        self.assertEqual(signed.call_count,1)
+        self.assertEqual(runs.batch_budget(self.control,1)['held'],0)
         with (patch.object(F.transport.API,'count',side_effect=F.transport.RemoteError(429,'insufficient_quota')) as count,
               patch.object(F.Provider,'create_response',side_effect=AssertionError('No API inference'))):
             for _ in range(20):
@@ -749,6 +863,104 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual(count.call_count,1)
         self.assertEqual((first['status'],first['spent'],first['held']),('staged',0,0))
         self.assertGreater(self.client.calls,0)
+
+    def test_uncapped_start_and_keychain_restore_are_explicit_and_no_auto_resume(self):
+        import dashboard
+        args=self.hybrid(1)
+        args.update(unlimitedClassification=True,availableCents=0)
+        with self.assertRaisesRegex(ValueError,'Confirm uncapped'):
+            self.manager.command(self.db,args)
+        args.update(confirmUnlimited=True,restoreKey=True)
+        key=args.pop('apiKey')
+        ref='mac-'+'r'*43
+        args['tabRef']=ref
+        with patch.object(runs.mac_key,'lookup',return_value=key):
+            dashboard.tab_key(args)
+            self.manager.command(self.db,args)
+            self.manager.shutdown()
+            self.manager=runs.Manager(supervised_agent=True)
+            self.addCleanup(self.manager.shutdown)
+        data=runs.activity(self.control)
+        self.manager.funding_status(self.control,data)
+        job=data['runs'][0]
+        self.assertEqual(job['status'],'paused')
+        self.assertTrue(job['apiConnected'] and job['keyRestorable'] and not job['keyMissing'])
+        self.assertTrue(data['defaultUnlimitedClassification'])
+        self.assertTrue(data['budgets'][1]['unlimitedClassification'])
+        self.assertFalse(job['fundingReason'])
+        for sensitive in (ref,key):
+            self.assertNotIn(sensitive,L.encode(data))
+        self.assertNotIn(key,' '.join(self.control.iterdump()))
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+        with (patch.object(F.Provider,'count',return_value=2000),
+              patch.object(F.Provider,'create_response',side_effect=self.client.script.reply) as send):
+            for _ in range(20):
+                self.manager.tick(self.control)
+                if send.called:
+                    break
+        self.assertGreater(send.call_count,0)
+        self.assertEqual(self.client.calls,0)
+        self.assertGreater(runs.batch_budget(self.control,1)['spent'],0)
+
+    def test_missing_key_with_zero_balance_cannot_silently_use_codex(self):
+        args=self.hybrid(100)
+        with self.assertRaisesRegex(ValueError,'connected project key'):
+            self.manager.command(self.db,dict(args,allowAPI=False,startOnCodex=True,apiKey=''))
+        self.manager.command(self.db,args)
+        self.manager.command(self.db,dict(action='updateCredit',confirmed=True,grantUntil='',creditRevision=1,availableCents=0))
+        self.manager.keys.clear()
+        job=self.run_to_pause()
+        self.assertIn('API access',job['message'])
+        self.assertEqual(self.client.calls,0)
+        self.assertFalse(self.control.execute('SELECT 1 FROM field_work').fetchone())
+        with self.assertRaisesRegex(ValueError,'Confirm API access'):
+            self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+
+    def test_denied_preflight_never_uses_codex(self):
+        args=self.hybrid(500)
+        self.manager.command(self.db,args)
+        for status,code in [(401,'invalid_api_key'),(403,'permission_denied'),(429,'rate_limit_exceeded'),(402,'unknown')]:
+            with patch.object(F.transport.API,'count',side_effect=F.transport.RemoteError(status,code)):
+                job=self.run_to_pause()
+                self.assertIn(str(status),job['message'])
+                self.assertFalse(self.manager.keys)
+                self.assertEqual(self.client.calls,0)
+                self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod',apiKey=args['apiKey'],
+                    allowAPI=True,availableCents=500))
+
+    def test_preacceptance_auth_preserves_prefix_and_quota_switches_just_once(self):
+        args=self.hybrid(500)
+        self.manager.command(self.db,args)
+        def reject_second(*args):
+            if send.call_count==1:
+                return self.client.script.reply(*args)
+            raise F.transport.RemoteError(401,'invalid_api_key')
+        with (patch.object(F.Provider,'count',return_value=1000),
+              patch.object(F.Provider,'create_response',side_effect=reject_second) as send):
+            job=self.run_to_pause()
+        self.assertIn('401',job['message'])
+        self.assertEqual((send.call_count,self.client.calls),(2,0))
+        before=self.control.execute('SELECT * FROM field_work').fetchone()
+        self.assertEqual((before['calls'],before['held']),(1,0))
+        self.assertGreater(before['spent'],0)
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod',apiKey=args['apiKey'],
+            allowAPI=True,availableCents=500))
+        with (patch.object(F.Provider,'count',return_value=1000),
+              patch.object(F.Provider,'create_response',side_effect=F.transport.RemoteError(429,'insufficient_quota')) as send):
+            self.manager.tick(self.control)
+        row=self.control.execute('SELECT * FROM field_work').fetchone()
+        self.assertEqual((row['spent'],row['held'],row['status']),(before['spent'],0,'staged'),row['message'])
+        self.assertEqual(send.call_count,1)
+        self.assertGreater(self.client.calls,0)
+        with closing(check.A.open_managed(row['item'])) as w:
+            self.assertEqual(check.S.setting(w,'codex_from'),2)
+            self.assertEqual(w.execute('SELECT count(*) FROM retries WHERE cost=0').fetchone()[0],2)
+            *_,sources,_=check.A.worker_result.completed(w,row['item'])
+            self.assertEqual({v['mode'] for v in sources.values()},{'standard','codex'})
+        breakdown=runs.run_costs.breakdown(self.control,1,args['spec'],{},(row['spent'],0))
+        doc,=breakdown['documents']
+        self.assertEqual(doc['rejected_before_inference'],2)
+        self.assertEqual((doc['usd'],doc.get('unknown',0)),(row['spent'],0))
 
     def test_live_funding_and_optional_cutoff(self):
         args=self.hybrid(500)
@@ -957,6 +1169,175 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual((send.call_count,self.client.calls),(1,0))
         self.assertGreater(runs.batch_budget(self.control,1)['held'],0)
 
+    def locked_after_reply(self,failures):
+        """Hold a real second writer only after the provider's reply is durable."""
+        self.manager.command(self.db,self.hybrid(500))
+        self.control.execute('PRAGMA busy_timeout=35')
+        account=F.account
+        blocked=[]
+        def write(control,worker,item,**kw):
+            if len(blocked)<failures and worker.execute("SELECT 1 FROM requests WHERE state='done'").fetchone():
+                blocked.append(item)
+                with closing(runs.database()) as other:
+                    other.execute('BEGIN IMMEDIATE')
+                    return account(control,worker,item,**kw)
+            return account(control,worker,item,**kw)
+        with (patch.object(F,'account',write),patch.object(F.Provider,'count',return_value=2000),
+              patch.object(F.Provider,'create_response',side_effect=self.client.script.reply)):
+            for _ in range(15):
+                self.manager.tick(self.control)
+                if blocked:
+                    break
+        self.assertEqual(len(blocked),failures)
+        return blocked[0]
+
+    def test_transient_writer_retries_only_receipt_accounting(self):
+        i=self.locked_after_reply(1)
+        row=self.control.execute('select * from field_work where item=?',(i,)).fetchone()
+        self.assertEqual(row['status'],'staged')
+        self.assertEqual(row['held'],0)
+        self.assertEqual(row['calls'],len(self.client.script.sent))
+        self.assertEqual(self.client.calls,0)
+        self.assertEqual(len(set(self.client.script.sent)),row['calls'])
+
+    def test_persistent_writer_pauses_and_resumes_from_the_paid_reply(self):
+        i=self.locked_after_reply(2)
+        run=self.control.execute('select * from runs where id=1').fetchone()
+        self.assertEqual(run['status'],'paused')
+        self.assertIn(1,self.manager.keys)
+        self.assertEqual(self.control.execute("select status from steps where lane='classify' and ref=?",(i,)).fetchone()[0],'interrupted')
+        row=self.control.execute('select * from field_work where item=?',(i,)).fetchone()
+        self.assertEqual((row['calls'],row['held'],len(self.client.script.sent)),(1,0,1))
+        first=self.client.script.sent[0]
+        with closing(check.A.open_managed(i)) as worker:
+            self.assertEqual(row['spent'],F.W.spent(worker))
+            self.assertGreater(row['spent'],0)
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+        with (patch.object(F.Provider,'count',return_value=2000),
+              patch.object(F.Provider,'create_response',side_effect=self.client.script.reply)):
+            self.manager.tick(self.control)
+        self.assertEqual(self.client.script.sent.count(first),1)
+        self.assertEqual(self.client.calls,0)
+        self.assertEqual(self.control.execute('select status from field_work where item=?',(i,)).fetchone()[0],'staged')
+
+    def interrupted_controller(self):
+        i=self.locked_after_reply(2)
+        # Recreate the old crash between the worker commit and controller write.
+        with self.control:
+            self.control.execute("UPDATE runs SET status='failed',message='database is locked' WHERE id=1")
+            self.control.execute("UPDATE steps SET status='active' WHERE lane='classify' AND ref=?",(i,))
+            self.control.execute("""UPDATE field_work SET spent=0,calls=0,inputs=0,outputs=0,
+                held=100000000 WHERE item=?""",(i,))
+        return i
+
+    def test_reconcile_locked_legacy_review_once_and_restore_to_paused(self):
+        i=self.interrupted_controller()
+        with closing(check.A.open_managed(i)) as worker:
+            cost=F.W.spent(worker)
+        self.assertGreater(cost,0)
+        for _ in range(2):
+            self.manager.shutdown()
+            self.manager=runs.Manager(supervised_agent=True)
+            self.addCleanup(self.manager.shutdown)
+            run=runs.activity(self.control)['runs'][0]
+            self.assertTrue(run['restorable'])
+            self.assertEqual(run['status'],'failed')
+            self.assertEqual(tuple(self.control.execute(
+                'select spent,calls,held from field_work where item=?',(i,)).fetchone()),(cost,1,0))
+        self.manager.command(self.db,dict(action='restore',batch=1,ids=[1]))
+        run=runs.activity(self.control)['runs'][0]
+        self.assertEqual((run['status'],run['resumeBlocked']),('paused',''))
+        self.assertFalse(self.manager.tick(self.control))
+        self.assertEqual((len(self.client.script.sent),self.client.calls),(1,0))
+
+    def test_changed_saved_reply_keeps_reservation_and_blocks_legacy_restore(self):
+        i=self.interrupted_controller()
+        with closing(L.connect(check.A.managed_path(i))) as worker,worker:
+            worker.execute("UPDATE requests SET answer='{}' WHERE state='done'")
+        self.manager.shutdown()
+        self.manager=runs.Manager(supervised_agent=True)
+        self.addCleanup(self.manager.shutdown)
+        self.assertFalse(runs.activity(self.control)['runs'][0]['restorable'])
+        self.assertEqual(tuple(self.control.execute(
+            'select spent,calls,held,message from field_work where item=?',(i,)).fetchone()),
+            (0,0,100000000,'Check saved review and billing'))
+        self.assertEqual((len(self.client.script.sent),self.client.calls),(1,0))
+
+    def test_writer_blocking_final_state_does_not_repeat_unit_or_lose_key(self):
+        self.manager.command(self.db,self.hybrid(500))
+        self.control.execute('PRAGMA busy_timeout=2500')
+        with closing(runs.database()) as other:
+            def unit(*args):
+                other.execute('BEGIN IMMEDIATE')
+                blocked.append(runs.time.monotonic())
+                return 'paused','Operator pause',0
+            def release(_):
+                self.assertFalse(self.manager.lock.locked())
+                self.assertLess(runs.time.monotonic()-blocked[0],1)
+                self.assertIn(1,self.manager.cancels)
+                self.assertIn(1,self.manager.keys)
+                other.rollback()
+            blocked=[]
+            with (patch.object(self.manager,'unit',side_effect=unit) as work,
+                  patch.object(runs.time,'sleep',side_effect=release) as retry):
+                self.assertTrue(self.manager.tick(self.control))
+                work.assert_called_once()
+                retry.assert_called_once()
+        self.assertNotIn(1,self.manager.cancels)
+        self.assertIn(1,self.manager.keys)
+        self.assertEqual(self.control.execute('PRAGMA busy_timeout').fetchone()[0],2500)
+        self.assertEqual(tuple(self.control.execute("select status,message from runs where id=1").fetchone()),
+                         ('paused','Operator pause'))
+
+    def test_operator_pause_between_reply_and_usage_reconciles_without_restart(self):
+        self.manager.command(self.db,self.hybrid(500))
+        write=F.record_usage
+        def pause(control,worker,item,*args):
+            if worker.execute("SELECT 1 FROM requests WHERE state='done'").fetchone():
+                self.manager.command(self.db,dict(action='pause',id=1,city='Ashdod'))
+                raise F.Pause('Paused after saving the response')
+            return write(control,worker,item,*args)
+        with (patch.object(F,'record_usage',pause),patch.object(F.Provider,'count',return_value=2000),
+              patch.object(F.Provider,'create_response',side_effect=self.client.script.reply)):
+            for _ in range(15):
+                if not self.manager.tick(self.control):
+                    break
+        self.assertEqual(self.control.execute('select status from runs where id=1').fetchone()[0],'paused')
+        row=self.control.execute('select * from field_work where run=1').fetchone()
+        self.assertEqual((row['calls'],row['held'],len(self.client.script.sent)),(1,0,1))
+        with closing(check.A.open_managed(row['item'])) as worker:
+            self.assertEqual(row['spent'],F.W.spent(worker))
+            self.assertGreater(row['spent'],0)
+        self.assertIn(1,self.manager.keys)
+
+    def test_api_first_rechecks_funding_before_the_first_unsent_turn(self):
+        args=self.hybrid(500)
+        self.manager.command(self.db,args)
+        with (patch.object(F.Provider,'check',side_effect=F.NoFunds('API key disconnected')),
+              patch.object(F.agent_codex,'dispatch',side_effect=F.Pause('Interrupted before submission'))):
+            self.run_to_pause()
+        row=self.control.execute('select * from field_work').fetchone()
+        self.assertEqual((row['calls'],row['held'],row['spent']),(0,0,0))
+        data=runs.activity(self.control)
+        self.manager.funding_status(self.control,data)
+        self.assertEqual(data['runs'][0]['pausedReviews'],['unsent'])
+        with closing(check.A.open_managed(row['item'])) as w:
+            self.assertEqual(check.S.setting(w,'codex_from'),1)
+            self.assertFalse(w.execute('select 1 from jobs').fetchone())
+            for field in ('calls','held','spent'):
+                self.assertFalse(F.restore_unsent_api(w,self.control,row['item'],dict(row,**{field:1})))
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+        with (patch.object(F.Provider,'count',return_value=2000),
+              patch.object(F.Provider,'create_response',side_effect=self.client.script.reply) as send):
+            self.manager.tick(self.control)
+        self.assertGreater(send.call_count,0)
+        self.assertEqual(self.client.calls,0)
+        self.assertEqual(self.control.execute('select status from field_work').fetchone()[0],'staged')
+        with closing(check.A.open_managed(row['item'])) as w:
+            self.assertIsNone(check.S.setting(w,'codex_from'))
+            *_,sources,_=check.A.worker_result.completed(w,row['item'])
+            self.assertEqual({v['mode'] for v in sources.values()},{'standard'})
+
     def test_api_first_lost_signed_turn_never_restarts_api(self):
         args=self.hybrid(1)
         self.manager.command(self.db,args)
@@ -1020,6 +1401,42 @@ class SignedAgent(unittest.TestCase):
         item = self.control.execute("SELECT item FROM field_work").fetchone()[0]
         self.assertFalse(self.db.execute('select 1 from merge_proposals where item=?',(item,)).fetchone())
         self.assertEqual(self.control.execute("SELECT status FROM field_work").fetchone()[0],'failed')
+
+    def test_no_independent_read_after_invalid_date_is_a_failure_not_a_hold(self):
+        args=start()
+        args['spec']['catalogueModel']='gpt-6.2-sol'
+        def one_file(row,hosts):
+            raw,receipt=check.fetch(row,hosts)
+            return (b'<a href="b.pdf">Meeting 2025</a>' if row['kind']=='register' else raw),receipt
+        self.enterContext(patch.object(check.intake,'fetch',one_file))
+        def invalid_date(job,rid,body,mode):
+            data=check.request_data(body)
+            wire=body['text']['format']['schema']['properties']
+            ref=next(k for k in data['delivered'] if k.startswith('t'))
+            answer=check.T.reading()
+            for finding in answer['findings']:
+                finding['refs']=[ref]
+            answer['date_observations'][0].update(function='publication',refs=[ref])
+            if data.get('correction'):
+                answer['findings']=[x for x in answer['findings'] if x['field']=='date']
+            if 'information_dates' in wire:
+                answer['information_dates']=[]
+            if 'topic_findings' in wire:
+                answer['findings']=[x for x in answer['findings'] if x['field']!='topic']
+                answer['topic_findings']={k:[] for k in wire['topic_findings']['properties']}
+            return dict(output=[dict(content=[dict(text=L.encode(answer))])]),rid
+        self.client.script.reply=invalid_date
+        self.manager.command(self.db,args)
+        for _ in range(12):
+            self.manager.tick(self.control)
+            if self.client.calls:
+                break
+        work=self.control.execute('SELECT * FROM field_work').fetchone()
+        self.assertEqual(self.client.turns,['initial']*3,(work['message'],self.control.execute('SELECT message FROM runs').fetchone()[0]))
+        self.assertEqual((work['calls'],work['status']),(3,'failed'))
+        self.assertIn('Independent review did not start',work['message'])
+        self.assertFalse(self.db.execute('SELECT 1 FROM merge_proposals WHERE item=?',(work['item'],)).fetchone())
+        self.assertFalse(runs.merge_queue.held_rows(self.db,self.control,self.arc))
 
     def test_expired_sign_in(self):
         self.manager.command(self.db,start())
@@ -1200,7 +1617,10 @@ class SignedAgent(unittest.TestCase):
             self.control.execute("UPDATE runs SET spec=json_set(spec,'$.grantUntil','2001-01-01')")
         self.manager=runs.Manager(supervised_agent=True)
         self.addCleanup(self.manager.shutdown)
-        job=runs.activity(self.control)['runs'][0]
+        data=runs.activity(self.control)
+        self.manager.funding_status(self.control,data)
+        job=data['runs'][0]
+        self.assertEqual(job['pausedReviews'],['codex'])
         self.assertTrue(job['codexAfterCutoff'])
         self.assertFalse(job['needsKey'])
         with patch.object(F,'Provider',side_effect=AssertionError('No API access')):

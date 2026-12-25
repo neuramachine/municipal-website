@@ -1,7 +1,9 @@
 """One short-lived App Server per classification slot. Never share reader transcripts."""
 from contextlib import contextmanager, ExitStack
 from contextvars import ContextVar
+from functools import lru_cache
 from threading import Lock
+from types import MappingProxyType
 import time
 
 import codex_plan
@@ -20,7 +22,7 @@ class Batch:
         self.reset()
 
     def reset(self):
-        self.key=self.server=self.register=None
+        self.key=self.server=None
         self.documents=self.turns=self.last=0
         self.stack.close()
 
@@ -78,14 +80,19 @@ def session():
         yield batch.acquire()
 
 
-def register(raw,base,host):
-    """Only reuse parsing after the caller rechecks the publisher and bytes."""
+def _parse_register(raw,base,host):
     from document_links_2020 import extract
-    batch=current.get()
-    key=(L.sha(raw),base,host)
-    if batch and batch.register and batch.register[0]==key:
-        return batch.register[1]
     result=extract(raw,base,[host])
-    if batch and len(raw)<=1_000_000:
-        batch.register=key,result
-    return result
+    result['items']=tuple(MappingProxyType(item) for item in result['items'])
+    return MappingProxyType(result)
+
+
+# The same public register may be checked once per page receipt, including
+# during API approval with no signed-in batch. Keep one immutable parse only.
+_last_register=lru_cache(maxsize=1)(_parse_register)
+
+
+def register(raw,base,host):
+    """Reuse only the parse. The caller still authenticates every source and pointer."""
+    parse=_last_register if len(raw)<=4_000_000 else _parse_register
+    return parse(raw,base,host)

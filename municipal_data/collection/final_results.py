@@ -98,6 +98,17 @@ def enrichment(payload,meta,signature,run,item):
                 reviewedDate=(claims.get('date') or {}).get('value'))
 
 
+def year_summary(years):
+    """Compress consecutive years only. Never bridge a gap in the observations."""
+    spans=[]
+    for year in sorted(set(map(int,years))):
+        if spans and spans[-1][1]+1==year:
+            spans[-1][1]=year
+        else:
+            spans.append([year,year])
+    return ', '.join(str(a) if a==b else f'{a}–{b}' for a,b in spans)
+
+
 def row_view(db,control,arc,run,item,group,proposal):
     ident=item['id']
     base=dict(id=ident,group=group)
@@ -116,6 +127,7 @@ def row_view(db,control,arc,run,item,group,proposal):
     reason=item_reason(item)
     proposed={}
     notes=[]
+    partial=evidence.get('partial_measurements')
     if proposal:
         payload=json.loads(proposal['payload'])
         valid=merge_queue.digest(payload)==proposal['signature'] and payload['item']['sha']==item['sha']
@@ -132,6 +144,9 @@ def row_view(db,control,arc,run,item,group,proposal):
         if record and valid and (meta.get('collection_approval') or {}).get('signature')==proposal['signature']:
             resolution=payload.get('field_review',{}).get('resolution',{})
             notes=[n['reason'] for n in resolution.get('date_notes',[]) if n.get('reason')]
+            if 'proposed_measurements' not in resolution.get('readings',{}).get('initial',{}):
+                partial=partial or any(r.get('unresolved_measurements')
+                                      for r in resolution.get('readings',{}).values())
         if valid and step in ('merge','meeting_skip','rejected','approved_storage'):
             proposed=payload
             if step=='merge':
@@ -157,8 +172,16 @@ def row_view(db,control,arc,run,item,group,proposal):
     dates=meta.get('verified_source_dates') or meta.get('reviewed_source_dates') or {}
     dates={k:v for k,v in dates.items() if v and k!='catalogue_year'}
     year=evidence.get('context_year') or proposed.get('field_review',{}).get('resolution',{}).get('context_year')
-    if not dates and evidence.get('information_years'):
-        dates={'information_years':', '.join(map(str,evidence['information_years']))}
+    if evidence.get('information_years') and (not dates or any(
+            g.get('kind')!='document' for g in meta.get('information_dates',[]))):
+        intervals=meta.get('information_dates',[])
+        if dates.get('reporting') and any(g.get('kind')=='document' and
+                any(d['value'][:4]==dates['reporting'] for d in g['dates']) for g in intervals):
+            dates['document_year']=dates.pop('reporting')
+        dates={'information_years':year_summary(evidence['information_years']),**dates}
+    if partial:
+        dates['measurement_coverage']='Partial'
+        notes.append('Unconfirmed observations were withheld from year search.')
     if not dates and year:
         dates={'context_year_only':str(year)}
     if not dates and meta.get('catalog_date'):

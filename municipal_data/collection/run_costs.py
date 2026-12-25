@@ -92,11 +92,20 @@ def opinion_progress(db):
                 creditUnits=cost.get('creditUnits'),usd=cost.get('usd'),unknown=cost['unknown'],awaiting=awaiting)
 
 
-@lru_cache(maxsize=512)
+@lru_cache(maxsize=8192)
 def _receipts(path, timestamp, size):
     """Cache only sums. An active worker may change between two polls."""
     by_stage=defaultdict(Counter)
     with closing(L.connect(path,'ro')) as worker:
+        # A pre-acceptance refusal can precede a replacement or a signed-in turn.
+        # Its job no longer owns a request. Count it separately from model calls.
+        for detail, in worker.execute("""SELECT j.detail FROM jobs j
+                WHERE j.remote IS NULL AND j.state='received'
+                AND json_extract(j.detail,'$.refused_stage') IS NOT NULL
+                AND NOT EXISTS (SELECT 1 FROM requests r WHERE r.job=j.id)"""):
+            info=json.loads(detail)
+            if info['last_error']['http'] in workflow.REJECTED_BEFORE_ACCEPTANCE:
+                by_stage[info['refused_stage']]['rejected_before_inference']+=1
         for row in worker.execute("""SELECT r.*,j.detail job_detail,j.state job_state,j.remote FROM requests r
                 JOIN jobs j ON j.id=r.job WHERE r.job IS NOT NULL"""):
             counts=by_stage[row['stage']]

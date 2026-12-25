@@ -5,11 +5,12 @@ from pathlib import Path
 import re
 
 import ledger as L
+import document_investigation as investigation
 import attribution
 import process
 import scope
 import review_source
-from . import evidence as E, formats, pricing
+from . import date_evidence, evidence as E, formats, pricing
 
 LEGACY = 'source-agent-1'
 V2 = 'source-agent-2'
@@ -35,7 +36,14 @@ V47 = 'source-agent-4.7'
 V48 = 'source-agent-4.8'
 V49 = 'source-agent-4.9'
 POLICY = V5
-INFORMATION_DATE_VERSION = 4
+INFORMATION_DATE_VERSION = 6
+DATE_REVIEW_VERSION = 2
+DELIVERY_VERSION = 2
+WORKSPACE_VERSION = 2
+CRITICAL_REVIEW_VERSION = 4
+SCOPE_INVESTIGATION = 2
+SCOPE_TEXT_VERSION = 2
+RELEVANCE_VERSION = 1
 # The isolated cache trials have different date contracts. Keep their sealed inputs intact.
 CACHE_TRIALS = (V47, V48, V49)
 SPECIFIC_SUBJECT_POLICIES = (V49, V5)
@@ -54,6 +62,9 @@ MAX_VIEWS = 6
 CATALOGUE_VIEWS = 16
 MAX_CHARS = 24000
 MAX_TOOLS = 24
+# A text reader has four bounded inspection turns. A complete original
+# fitting that allowance can be sent once instead of cycling through samples.
+DOCUMENT_CHARS = 4 * MAX_CHARS
 
 
 def active(p):
@@ -66,7 +77,7 @@ def ordered(p):
 
 
 def sol_text(p):
-    """Keep mixed and local OCR documents on the existing scan workflow."""
+    """Identify native text for evidence handling, independently of the reader model."""
     return (catalogue(p) and p['review_format']==SOL_FORMAT and p.get('catalogue_model')==pricing.SOL
             and not p['coverage']['ocr'] and not p.get('local_ocr_sha'))
 
@@ -138,14 +149,35 @@ def text_pdf(p):
             and any(c.isalnum() for t in p['excerpts'].values() for c in t))
 
 
-def authenticated(b):
-    """E.origin has already replayed capture and the chain of official links."""
-    record = b.get('published')
+def authenticated(b, *, external=False):
+    """External evidence authorizes investigation, never municipal attribution."""
+    record=b.get('published')
+    if external and b.get('external_publication'):
+        if record or b['archive']:
+            return False
+        record=b['external_publication']
+        if (not isinstance(record,dict) or not record.get('registered_name')
+                or not record.get('publisher_host') or record['publisher_host']!=L.domain(b['url'])
+                or not record['publisher_host'].endswith('.gov.il') or not b['url'].startswith('https://')):
+            return False
+        identity=record.get('candidate')
+    else:
+        identity=record.get('municipality') if isinstance(record,dict) else None
     return (isinstance(record, dict) and bool(b.get('city') and b.get('url') and b.get('sha'))
-            and record.get('municipality') == b['city'] and record.get('file') == b['url']
+            and identity == b['city'] and record.get('file') == b['url']
             and record.get('sha256') == b['sha'] and (not b['archive'] or E.completing(b))
             and not b['other_editions'] and not b['other_archive']
             and all(v['city'] == b['city'] for v in b['links']))
+
+
+def authority_named(name,text):
+    """A citation anchor only. A match in a contact address proves nothing."""
+    return re.search(r'(?<!\w)'+re.escape(' '.join(name.split()))+r'(?!\w)',' '.join(text.split())) is not None
+
+
+def external_pdf(p):
+    return (p.get('agent_policy')==V5 and p.get('review_format')==SOL_FORMAT and p.get('format')=='.pdf'
+            and p.get('catalogue_model')==pricing.SOL and bool(p['bound'].get('external_publication')))
 
 
 PDF_REVIEW_VERSION = 1
@@ -193,10 +225,25 @@ def pdf_layout(item, packet):
         packet['number_rows'] = hints
 
 
+def archive_index(packet):
+    """Keep the full archive review, with the same native addresses as new PDFs."""
+    if (packet['agent_policy']!=V5 or not packet['bound']['archive'] or packet['format']!='.pdf'
+            or packet['coverage']['ocr'] or not any(t.strip() for t in packet['excerpts'].values())):
+        return
+    doc=investigation.Document(packet['bound']['sha'],packet['coverage']['pages'],
+                               {int(n):v for n,v in packet['excerpts'].items()})
+    if len(doc.text)==doc.count:
+        packet['archive_index']=dict(investigation=investigation.VERSION,source_index=doc.binding())
+
+
 def prepare(i, *, policy=POLICY, ocr_mode="after", catalogue_model=''):
     item, bound = E.origin(i)
+    if bound.get('external_publication'):
+        L.require(policy==V5 and catalogue_model==pricing.SOL,'External originals require independent PDF review')
     try:
-        packet = build(item, bound, policy=policy, ocr_mode=ocr_mode)
+        packet = build(item, bound, policy=policy, ocr_mode=ocr_mode, prefer_cells=True,
+                       publisher_register=policy==V5 and not bound['archive'],
+                       register_caption=policy==V5 and not bound['archive'])
     except ValueError as exc:
         if (policy!=V5 or bound['archive'] or not str(exc).startswith('Source preparation failed.')
                 or E.original_extraction(item)['extension']!='.xlsx'):
@@ -206,7 +253,14 @@ def prepare(i, *, policy=POLICY, ocr_mode="after", catalogue_model=''):
         # An empty index explicitly disables relationship claims on this source.
         packet['meeting_index'] = []
         if not bound['archive']:
+            packet['focused_review'] = 1
             packet['information_dates'] = INFORMATION_DATE_VERSION
+            if INFORMATION_DATE_VERSION==6:
+                packet['date_review'] = DATE_REVIEW_VERSION
+                packet['workspace_version'] = WORKSPACE_VERSION
+                packet['critical_review'] = CRITICAL_REVIEW_VERSION
+                if packet['format']!='.pdf':
+                    packet['unit_delivery']=1
         # Existing runs without a catalogue choice keep their full review.
         if catalogue_model and packet['format']=='.pdf' and not bound['archive']:
             L.require(catalogue_model in (pricing.SOL, pricing.LUNA, pricing.TERRA, scope.AGENT_CODEX_MODEL), 'Unknown catalogue model')
@@ -214,10 +268,18 @@ def prepare(i, *, policy=POLICY, ocr_mode="after", catalogue_model=''):
             L.require(text_pdf(packet), 'No readable text after local OCR. Inspect the original locally.')
         version = SOL_FORMAT if catalogue_model==pricing.SOL else CATALOGUE_FORMAT
         packet['review_format'] = version if catalogue_model and text_pdf(packet) else 2
+        archive_index(packet)
         if catalogue(packet):
             packet['catalogue_model'] = catalogue_model
+            if version==SOL_FORMAT:
+                packet['sol_all_pdfs']=True
+                packet['investigation_version']=investigation.VERSION
+                packet['delivery_version']=DELIVERY_VERSION
+            if version==SOL_FORMAT and packet.get('information_dates')==6:
+                packet['relevance_review']=RELEVANCE_VERSION
             if sol_text(packet) and not bound['archive']:
                 pdf_layout(item, packet)
+                date_evidence.supplement(item, packet)
     if policy in DIRECT_DATE_POLICIES and not item.get('doc'):
         import meetings
         index = meetings.catalogue(item) if policy == V5 else None
@@ -237,19 +299,31 @@ def prepare(i, *, policy=POLICY, ocr_mode="after", catalogue_model=''):
     return packet
 
 
-def build(item, bound, *, policy=POLICY, ocr_mode="after", cells=False):
+def build(item, bound, *, policy=POLICY, ocr_mode="after", cells=False, prefer_cells=False,
+          publisher_register=False,register_caption=False):
     path = L.original(item)
-    L.require(policy in POLICIES and authenticated(bound) and item['city'] == bound['city'],
+    L.require(policy in POLICIES and authenticated(bound,external=policy==V5) and item['city'] == bound['city'],
               'Missing publisher or conflicting original')
     doc = E.original_extraction(item)
     ext = doc['extension']
     texts = doc['sections']
+    if external:=bound.get('external_publication'):
+        L.require(ext=='.pdf' and any(authority_named(external['registered_name'],t) for t in texts.values()),
+                  'No citable municipal name in this government original. Verify jurisdiction before classification.')
     flags, headings, images = {}, {}, {}
+    direct=None
+    if prefer_cells and ext=='.xlsx' and policy==V5 and not bound['archive']:
+        # A print converter can move the same heading on successive renders.
+        # Use the actual sheet and cell addresses when no print evidence is needed.
+        direct=formats.original_cells(path,complete=True)
     if ext == '.pdf':
         flags, headings = E.layout(path, doc)
         for n in doc['ocr']:
             flags.setdefault(n, []).append('OCR')
         pages = len(texts)
+    elif direct:
+        texts=direct
+        pages=0
     elif cells:
         L.require(ext=='.xlsx' and policy==V5 and not bound['archive'],'Invalid workbook fallback')
         texts=formats.original_cells(path)
@@ -274,8 +348,10 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after", cells=False):
                 coverage=dict(units=len(texts), pages=pages, ocr=doc['ocr'], headings=headings,
                               flags={str(k): v for k, v in flags.items()}),
                 render=E.renderer(bound))
-    if cells:
+    if cells or direct:
         packet['literal_cells']=True
+        if direct:
+            packet['direct_cells']=1
     if ocr_mode != 'after' and ext == '.pdf':
         import local_ocr
         import pymupdf
@@ -286,7 +362,11 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after", cells=False):
             packet['scan'] = dict(mode=ocr_mode, pages=pages)
     if policy in REGISTER_POLICIES and ext == '.pdf':
         with closing(L.ledger('ro')) as db:
-            register = attribution.register_date(db, item, whole_row=policy in DATE_POLICIES)
+            register = attribution.register_date(db, item, whole_row=policy in DATE_POLICIES,
+                                                 include_caption=register_caption)
+            if not register and publisher_register and (bound.get('published') or {}).get('anchorSha256'):
+                register=attribution.register_date(db,item,whole_row=True,publication=bound['published'],
+                                                   include_caption=register_caption)
         if register:
             packet['register_date'] = register
     return packet
@@ -294,27 +374,79 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after", cells=False):
 
 def rebuild(item, packet):
     original = build(item, packet['bound'], policy=packet['agent_policy'], cells=packet.get('literal_cells',False),
+                     prefer_cells='direct_cells' in packet,
+                     publisher_register=bool(packet.get('register_date',{}).get('anchorSha256')),
+                     register_caption=packet.get('critical_review')==4,
                      ocr_mode=packet.get('scan', {}).get('mode', 'after'))
     if packet['agent_policy'] in SCOPE_POLICIES and 'scope_years' in packet:
         original['scope_years']=packet['scope_years']
         if packet.get('require_year') and packet['agent_policy'] in REGISTER_POLICIES:
             original['require_year']=True
-    if packet.get('information_dates') in (1,2,3,4) and packet['agent_policy']==V5 and not packet['bound']['archive']:
+    if packet.get('information_dates') in (1,2,3,4,5,6) and packet['agent_policy']==V5 and not packet['bound']['archive']:
+        if 'focused_review' in packet:
+            original['focused_review'] = 1
         original['information_dates'] = packet['information_dates']
+        if packet.get('date_review') in (1,DATE_REVIEW_VERSION) and packet['information_dates']==6:
+            original['date_review'] = packet['date_review']
+            if 'workspace_version' in packet:
+                version=packet['workspace_version']
+                L.require(type(version) is int and version in (1,WORKSPACE_VERSION),'Unknown evidence workspace')
+                original['workspace_version'] = version
+                if 'critical_review' in packet and version==2:
+                    critical=packet['critical_review']
+                    L.require(type(critical) is int and critical in (1,2,3,CRITICAL_REVIEW_VERSION),
+                              'Unknown critical field review')
+                    original['critical_review']=critical
+                if 'unit_delivery' in packet and version==2 and original['format']!='.pdf':
+                    original['unit_delivery']=1
     if ordered(packet):
         original['review_format'] = packet['review_format']
+    if 'archive_index' in packet:
+        archive_index(original)
     if catalogue(packet) and packet['review_format'] >= 8 and 'local_ocr_sha' in packet:
         local_pdf_text(item, original, saved=packet['local_ocr_sha'])
     if catalogue(packet):
         original['catalogue_model'] = packet.get('catalogue_model')
+        if 'sol_all_pdfs' in packet and original.get('review_format')==SOL_FORMAT:
+            original['sol_all_pdfs']=True
+            if 'investigation_version' in packet:
+                original['investigation_version']=investigation.VERSION
+                if 'delivery_version' in packet:
+                    version=packet['delivery_version']
+                    L.require(type(version) is int and version in (1,DELIVERY_VERSION),'Unknown investigation delivery')
+                    original['delivery_version']=version
+        if 'relevance_review' in packet and original.get('information_dates')==6 and original.get('review_format')==SOL_FORMAT:
+            original['relevance_review']=RELEVANCE_VERSION
         if efficient_pdf(packet):
             pdf_layout(item, original)
+            date_evidence.supplement(item, original, replay=True, saved=packet.get("date_ocr_sha"))
+            if packet.get('delivery_version')==2 and 'graphic_page' in packet:
+                # Only the page number is a navigation hint. Replay the exact
+                # sealed image, without depending on the current OCR installation.
+                n=packet['graphic_page']
+                L.require(type(n) is int and n in (1,original['coverage']['pages']),'Invalid graphic date page')
+                original['graphic_page']=n
     if packet['agent_policy']==V5 and 'meeting_index' in packet:
         original['meeting_index']=packet['meeting_index']
     if 'meeting_candidates' in packet:
         # Frozen hints are part of the authenticated request. Recheck the chosen parent at storage.
         original['meeting_candidates']=packet['meeting_candidates']
+    if packet.get('scope_investigation'):
+        seal_scope(original, item['id'], previous=packet)
     return original
+
+
+def seal_scope(packet, i, *, previous=None):
+    if not (packet.get('delivery_version') and packet.get('relevance_review')
+            and packet.get('scope_years') and packet.get('require_year')):
+        return
+    packet['scope_investigation']=(1 if previous and previous.get('scope_investigation')==1
+                                   else SCOPE_INVESTIGATION)
+    if previous is None or 'scope_text_version' in previous:
+        packet['scope_text_version']=(1 if previous and previous.get('scope_text_version')==1
+                                      else SCOPE_TEXT_VERSION)
+    import publisher_context
+    publisher_context.attach(packet, i, previous=previous)
 
 
 def current_catalogue(p):
@@ -329,7 +461,7 @@ def current(p):
     return (active(p) and p['revision'] == E.REVISION and p['classification_mode'] == 'verify'
             and (current_catalogue(p) if catalogue(p) else 'catalogue_model' not in p)
             and p['selective'] and p['source_review'] and p['proof_needed']
-            and authenticated(p['bound']) and p['extraction'] == p['bound']['saved']
+            and authenticated(p['bound'],external=external_pdf(p)) and p['extraction'] == p['bound']['saved']
             and p['coverage']['units'] == len(p['excerpts'])
             and not {'resolution_policy', 'investigation_policy', 'read_policy'}.intersection(p)
             and p['render'] == E.renderer(p['bound']))
@@ -337,8 +469,14 @@ def current(p):
 
 class Source:
     """An address selects exact offsets. A display boundary never establishes meaning."""
-    def __init__(self, packet):
+    def __init__(self, packet, *, role='initial'):
         self.p = packet
+        if 'archive_index' in packet:
+            rebuilt=dict(packet)
+            del rebuilt['archive_index']
+            archive_index(rebuilt)
+            L.require(rebuilt.get('archive_index') and rebuilt['archive_index']==packet['archive_index'],
+                      'Changed archive index')
         self.catalogue = catalogue(packet)
         self.text_first = self.catalogue and packet['review_format'] >= 8
         # Format 8 sends text first and permits focused visual follow-ups only.
@@ -347,6 +485,59 @@ class Source:
             self.view_limit = 2
         self.pdf = packet['format'] == '.pdf'
         self.pages = packet['coverage']['pages']
+        self.role = role
+        self.workspace = 'workspace_version' in packet
+        if 'critical_review' in packet:
+            L.require(type(packet['critical_review']) is int and packet['critical_review'] in (1,2,3,CRITICAL_REVIEW_VERSION)
+                      and packet.get('workspace_version')==2 and packet.get('information_dates')==6,
+                      'Unknown critical field review')
+        if 'caption' in packet.get('register_date',{}):
+            L.require(packet.get('critical_review')==4 and packet['register_date']['document']==packet['bound']['sha'],
+                      'Register caption must match the reviewed file')
+        self.unit_delivery='unit_delivery' in packet
+        if 'direct_cells' in packet:
+            L.require(type(packet['direct_cells']) is int and packet['direct_cells']==1
+                      and packet['format']=='.xlsx' and packet.get('literal_cells') is True
+                      and self.unit_delivery and not self.pages and not packet['images'],
+                      'Invalid direct workbook evidence')
+        if self.unit_delivery:
+            L.require(not self.pdf and packet.get('workspace_version')==2
+                      and type(packet['unit_delivery']) is int and packet['unit_delivery']==1,
+                      'Unknown text unit delivery')
+        if self.workspace:
+            L.require(type(packet['workspace_version']) is int and packet['workspace_version'] in (1,WORKSPACE_VERSION)
+                      and packet.get('date_review')==DATE_REVIEW_VERSION and packet['agent_policy']==V5
+                      and not packet['bound']['archive'], 'Unknown evidence workspace')
+        self.document = None
+        self.unit_index = None
+        self.compact = False
+        if 'delivery_version' in packet:
+            L.require(type(packet['delivery_version']) is int and packet['delivery_version'] in (1,DELIVERY_VERSION)
+                      and 'investigation_version' in packet,
+                      'Unknown investigation delivery')
+        if 'graphic_page' in packet:
+            n=packet['graphic_page']
+            L.require(packet.get('critical_review')!=4 and packet.get('delivery_version')==2 and efficient_pdf(packet) and self.pdf
+                      and type(n) is int and n in (1,self.pages) and str(n) in packet['excerpts'],
+                      'Invalid graphic date page')
+        if 'investigation_version' in packet:
+            L.require(packet['investigation_version']==investigation.VERSION and self.text_first
+                      and self.pdf and packet.get('sol_all_pdfs'), 'Unknown document investigation')
+            self.document = investigation.Document(packet['bound']['sha'], self.pages,
+                {int(n):t for n,t in packet['excerpts'].items()}, ocr=packet['coverage']['ocr'])
+            self.lines = {str(n):x for n,x in self.document.offsets.items()}
+            self.sizes = {u:len(x)-1 for u,x in self.lines.items()}
+            self.compact = 'delivery_version' in packet and (
+                self.whole_date_review() or bool(packet.get('scope_investigation')))
+            return
+        if self.workspace and not self.pdf and packet['excerpts']:
+            # Office text units and printed pages have unrelated numbers. Reuse the
+            # shared interval workspace without granting a print view for a text unit.
+            units={int(n):text for n,text in packet['excerpts'].items()}
+            self.unit_index=investigation.Document(packet['bound']['sha'],max(units),units,width=MAX_CHARS)
+            self.lines={str(n):x for n,x in self.unit_index.offsets.items()}
+            self.sizes={u:len(x)-1 for u,x in self.lines.items()}
+            return
         self.lines = {}
         for unit, text in packet['excerpts'].items():
             offsets = [0]
@@ -354,7 +545,8 @@ class Source:
                 end = offsets[-1] + len(line)
                 if packet['agent_policy'] != LEGACY:
                     # Even a single unwrapped article must be possible to inspect.
-                    width = MAX_CHARS // MAX_TOOLS if self.text_first else MAX_CHARS
+                    width = (investigation.LINE_WIDTH if 'archive_index' in packet
+                             else MAX_CHARS // MAX_TOOLS if self.text_first else MAX_CHARS)
                     offsets.extend(range(offsets[-1]+width,end,width))
                 offsets.append(end)
             self.lines[unit] = offsets
@@ -366,12 +558,57 @@ class Source:
                     headings=c['headings'], layout_hints=c['flags'], ocr=c['ocr'],
                     publication=self.p['bound']['published'])
 
+    def compact_units(self):
+        """Supply a bounded original as one source, independent of paragraph count."""
+        if self.unit_delivery and self.unit_index:
+            # A paragraph is a text address, not an extra tool invocation.
+            # Bound both source and address overhead. Text-only workbooks get
+            # the same maximum full-text allowance as complete PDF openings.
+            sizes=sorted(self.sizes.items(),key=lambda pair:int(pair[0]))
+            keys=[f't{u}:1-{n}' for u,n in sizes if n]
+            if (len(keys)<=512 and sum(self.sizes.values())<=2048
+                    and sum(map(len,self.p['excerpts'].values()))<=self.unit_budget()):
+                return keys
+            return []
+        if (not self.unit_index or self.pages>self.view_limit or
+                sum(map(len,self.p['excerpts'].values()))>MAX_CHARS):
+            return []
+        keys=[f't{u}:1-{n}' for u,n in self.sizes.items() if n]
+        return keys if len(keys)+self.pages<=MAX_TOOLS else []
+
+    def unit_budget(self):
+        return DOCUMENT_CHARS if self.unit_delivery and not self.pages else MAX_CHARS
+
+    def inspection(self, ref):
+        """Clip an inspection to real lines. Citations always use strict location()."""
+        key=self.address(ref)
+        m=re.fullmatch(r't([1-9]\d*):([1-9]\d*)-([1-9]\d*)',key)
+        if m and int(m[2])<=self.sizes.get(m[1],0)<int(m[3]):
+            return f't{m[1]}:{m[2]}-{self.sizes[m[1]]}'
+        return key
+
+    def date_correction(self):
+        return self.p.get('date_review') and (self.text_first or self.unit_index and not self.pages)
+
+    def displayed(self, ref, keys):
+        """Only exact views or completely contained line intervals count as delivered."""
+        key=self.address(ref)
+        if key in keys:
+            return True
+        match=re.fullmatch(r't([1-9]\d*):([1-9]\d*)-([1-9]\d*)',key)
+        if not match:
+            return False
+        unit,a,b=match.groups()
+        return int(a)<=int(b) and contains(keys,unit,int(a),int(b))
+
     def address(self, ref):
         """Expand exact shorthand only. This neither opens nor grants a citation."""
         key = ref.strip()
         if re.fullmatch(r'p[1-9]\d*', key):
             return key + '.image'
         if re.fullmatch(r't[1-9]\d*', key) and key[1:] in self.sizes:
+            if self.unit_delivery and not self.sizes[key[1:]]:
+                return key
             return key + ':1-' + str(self.sizes[key[1:]])
         if re.fullmatch(r't[1-9]\d*:[1-9]\d*', key):
             return key + '-' + key.split(':')[1]
@@ -424,6 +661,8 @@ class Source:
         unit, first, last = match.groups()
         a, b = int(first), int(last)
         L.require(unit in self.lines and a <= b <= self.sizes[unit], 'Unknown text range')
+        if self.document:
+            return self.document.locate(int(unit),a,b)
         start, end = self.lines[unit][a-1], self.lines[unit][b]
         return dict(source=unit, page=int(unit) if self.pdf else None, start=start, end=end,
                     text=self.p['excerpts'][unit][start:end])
@@ -433,6 +672,11 @@ class Source:
         L.require(m and int(m[1]) <= self.pages and (self.pdf or not m[2]), 'Unknown original view')
         if not self.pdf:
             return self.p['images'][key]
+        # Keep a second reader from checking the same downsampled digits.
+        # This changes the resolution of an existing view, never the page set.
+        if not m[2] and (self.p.get('graphic_page')==int(m[1]) or
+                         self.p.get('critical_review')==4 and self.role=='independent' and self.document):
+            return dict(page=int(m[1]))
         if self.catalogue and not m[2]:
             return dict(page=int(m[1]), preview=True)
         return dict(page=int(m[1]), **(dict(region=int(m[2])) if m[2] else {}))
@@ -447,10 +691,20 @@ class Source:
             return list(dict.fromkeys(f'p{page}.image' for page in pages))[:MAX_VIEWS]
         return missing[:MAX_VIEWS if self.pages else MAX_TOOLS]
 
-    def open(self, commands):
+    def open(self, commands, *, budget=None):
         """Only results included in the next receipted input grant citation rights."""
         texts, views, searches, errors = {}, {}, {}, []
-        left = MAX_CHARS
+        # Retain the bounded original when a reader adds a view or search.
+        # Otherwise successive calls can keep displacing each other's pages.
+        whole = self.text_opening() if budget is None and self.whole_date_review() else []
+        complete = bool(whole) and set(whole).issubset(commands)
+        left = (DOCUMENT_CHARS if self.document else 60000) if complete else (budget or MAX_CHARS)
+        limit = len(whole) + MAX_TOOLS if complete else MAX_TOOLS
+        if self.unit_delivery and budget is None:
+            units=self.compact_units()
+            if units and commands[:len(units)]==units:
+                limit=len(units)+MAX_TOOLS
+                left=self.unit_budget()
         paginate = self.p['agent_policy'] == V5
         remaining = []
         meetings = {}
@@ -475,7 +729,7 @@ class Source:
             texts[key] = [[n if self.p['agent_policy']==LEGACY else f't{unit}:{n}',
                            text[offsets[n-1]:offsets[n]]] for n in range(start,end+1)]
 
-        for key in commands[:MAX_TOOLS]:
+        for key in commands[:limit]:
             try:
                 if self.p['agent_policy'] != LEGACY:
                     key = self.address(key)
@@ -486,6 +740,15 @@ class Source:
                     hits = [r for r in self.p.get('meeting_index',[]) if term in r['title'].casefold()]
                     meetings[key] = dict(total=len(hits), rows=[
                         {k:r[k] for k in ('title','date','parent')} for r in hits[:12]])
+                    continue
+                if self.document and key.startswith('context:'):
+                    hits = [f't{n}:{a}-{b}' for n,a,b in self.document.contexts(key[8:].strip())]
+                    searches[key] = hits
+                    for hit in hits:
+                        if len(texts)>=limit:
+                            remaining.append(hit)
+                        else:
+                            read(hit)
                     continue
                 if key.startswith('find:'):
                     q = key[5:].strip().casefold()
@@ -522,6 +785,8 @@ class Source:
                         continue
                     key = 't' + unit
                 if re.fullmatch(r't[1-9]\d*', key) and key[1:] in self.lines:
+                    if self.unit_delivery:
+                        L.require(self.sizes[key[1:]],'Empty text unit. Use a nonempty address in results.')
                     key += ':1-' + str(self.sizes[key[1:]])
                 read(key)
             except ValueError as exc:
@@ -530,21 +795,153 @@ class Source:
         if meetings:
             out['meetings'] = meetings
         if paginate:
-            remaining.extend(commands[MAX_TOOLS:])
+            remaining.extend(commands[limit:])
             if remaining:
                 out['remaining'] = list(dict.fromkeys(remaining))
         elif len(commands) > MAX_TOOLS:
             errors.append(['limit', 'Some commands omitted'])
         return out, views
 
-    def text_opening(self):
-        """Give both readers the same bounded selection of complete text intervals."""
+    def focused_scope(self):
+        # The eligibility reader saw every page and identified a concern.
+        # Start catalogue readers on original ranges around that concern.
+        return (self.p.get('scope_text_version')==2 and self.document is not None
+                and bool(self.p['coverage']['ocr']) and bool(getattr(self,'scope_pages',None))
+                and sum(map(len,self.document.text.values()))>MAX_CHARS)
+
+    def whole_date_review(self):
+        # A sampled old document can hide a later contract or budget. Include
+        # all pages of moderate-size works when a year rejection is possible.
+        selected = self.p.get('scope_years')
+        if self.document:
+            return (not self.focused_scope() and self.pages<=64 and len(self.document.text)==self.pages
+                    and sum(map(len,self.document.text.values()))<=(
+                        MAX_CHARS if self.p.get('scope_investigation')==1 else DOCUMENT_CHARS))
+        if not (self.text_first and self.pdf and self.p.get('information_dates')==6
+                and selected and self.pages<=36):
+            return False
+        text = self.p['excerpts'].values()
+        return sum(map(len,text))<=60000 and (bool(self.p.get('date_warnings')) or
+                not any(str(year) in page for year in selected for page in text))
+
+    def relevance_review(self):
+        return (self.p.get('relevance_review')==RELEVANCE_VERSION and self.p.get('require_year')
+                and bool(self.p.get('scope_years')))
+
+    def incomplete_original(self, seen):
+        if self.document:
+            return len(self.coverage(seen)['complete'])!=self.pages
+        return any(f'p{n}.image' not in seen and
+                   (not text.strip() or self.address(f't{n}') not in seen)
+                   for n,text in self.p['excerpts'].items())
+
+    @staticmethod
+    def intervals(refs):
+        return [tuple(map(int,m.groups())) for ref in refs
+                if (m:=re.fullmatch(r't(\d+):(\d+)-(\d+)',ref))]
+
+    def restore(self, output, seen, opening, *, chars=60000):
+        """Keep original evidence in this reader's context, without sharing votes."""
+        if self.workspace:
+            # A draft can cite part of an earlier delivery. Never widen it across
+            # a gap, or use a search hit or another role's citation as permission.
+            opening=[key for key in opening if self.displayed(key,seen)]
+        previous = self.intervals(dict.fromkeys([*opening,*sorted(seen)]))
+        current = self.intervals(output['text'])
+        index=self.document or self.unit_index
+        windows=index.workspace(current,previous,chars=chars,limit=2*MAX_TOOLS)
+        if self.workspace:
+            # Restore large spans first so a cited subrange appears just once.
+            windows.sort(key=lambda w:w[1]-w[2])
+        for n,a,b in windows:
+            key=f't{n}:{a}-{b}'
+            if self.workspace and self.displayed(key,output['text']):
+                continue
+            if key not in output['text'] and (key in seen or self.workspace and self.displayed(key,seen)):
+                output['text'][key]=[[key,self.location(key)['text']]]
+
+    def cited_text(self, refs):
+        """Use cited text first. A page hint can locate text, never grant pixels."""
+        text = [r for r in refs if r.startswith('t')]
+        for ref in refs:
+            page = re.fullmatch(r'p([1-9]\d*)\..+', ref)
+            if page and self.sizes.get(page[1]):
+                text.append('t'+page[1])
+        return self.reopen(text)
+
+    def with_context(self, refs, budget):
+        """Allow for headings and continuations across page breaks on long works."""
+        if sum(map(len,self.document.text.values())) <= MAX_CHARS:
+            if self.p.get('delivery_version')==2 and self.whole_date_review():
+                full=self.text_opening()
+                gap=sum(len(self.location(k)['text']) for k in full if not self.displayed(k,refs))
+                if full and gap<=MAX_CHARS//6:
+                    return full
+            return refs
+        cited = self.intervals(refs)
+        pages = {n for n,_,_ in cited}
+        adjacent = sorted({p for n in pages for p in (n-1,n+1)
+                           if p not in pages and self.sizes.get(str(p))})
+        neighbors = [(n,1,self.sizes[str(n)]) for n in adjacent]
+        windows = self.document.workspace(cited, neighbors, chars=budget, limit=MAX_TOOLS)
+        return [f't{n}:{a}-{b}' for n,a,b in windows]
+
+    def coverage(self, seen):
+        ranges = self.intervals(seen)
+        images = {int(m[1]) for ref in seen if (m:=re.fullmatch(r'p(\d+)\.image',ref))}
+        return self.document.coverage(ranges,images)
+
+    def year_passages(self, pages):
+        # Navigation only. Reserve at most a third of the normal opening for
+        # context around selected years. Keep real line addresses for citations.
+        years=set(map(str,self.p['scope_years']))
+        result=[]
+        for n in pages:
+            page=self.p['excerpts'][str(n)]
+            lines=self.lines[str(n)]
+            for hit in re.finditer(r'(?<!\d)[12]\d{3}(?!\d)',page):
+                if hit[0] not in years:
+                    continue
+                center=bisect_right(lines,hit.start())
+                start=end=center
+                while start>1 and lines[end]-lines[start-2]<=500:
+                    start-=1
+                while end<len(lines)-1 and lines[end+1]-lines[start-1]<=1000:
+                    end+=1
+                result.append(f't{n}:{start}-{end}')
+                if len(result)>=MAX_TOOLS//3:
+                    return result
+                break
+        return result
+
+    def text_opening(self, role=None):
+        """Preserve historical deliveries and keep new readers' searches independent."""
         pages = [n for n in range(1, self.pages+1) if self.p['excerpts'][str(n)].strip()]
-        if len(pages) > MAX_TOOLS:
-            pages = [pages[i*(len(pages)-1)//(MAX_TOOLS-1)] for i in range(MAX_TOOLS)]
-        if sum(self.lines[str(n)][-1] for n in pages) <= MAX_CHARS:
+        if self.whole_date_review():
             return [self.address(f't{n}') for n in pages]
-        remaining = MAX_CHARS
+        if self.document:
+            terms=list(map(str,self.p.get('scope_years',())))
+            if self.p.get('scope_investigation')==2 and terms:
+                # The shared index locates compact endpoints. Also offer exact
+                # OCR literals split across lines, without changing any offsets.
+                from .relevance import split_dates
+                terms.extend(split_dates(self.document.text.values(),max(terms)))
+            if self.focused_scope():
+                # Literal anchors only guide navigation. Do not expose votes.
+                terms.extend(self.document.text[n] for n in sorted(self.scope_pages))
+            windows = self.document.opening(terms,chars=MAX_CHARS,limit=MAX_TOOLS,
+                backwards=(role or self.role)=='independent')
+            return [f't{n}:{a}-{b}' for n,a,b in windows]
+        focus=[]
+        if self.relevance_review() and (len(pages)>MAX_TOOLS or
+                sum(self.lines[str(n)][-1] for n in pages)>MAX_CHARS):
+            focus=self.year_passages(pages)
+        limit=MAX_TOOLS-len(focus)
+        if len(pages) > limit:
+            pages = [pages[i*(len(pages)-1)//(limit-1)] for i in range(limit)]
+        remaining = MAX_CHARS-sum(len(self.location(k)['text']) for k in focus)
+        if sum(self.lines[str(n)][-1] for n in pages) <= remaining:
+            return list(dict.fromkeys([self.address(f't{n}') for n in pages]+focus))
         result = []
         for i, n in enumerate(pages):
             lines = self.lines[str(n)]
@@ -552,12 +949,12 @@ class Source:
             if end and self.p['excerpts'][str(n)][:lines[end]].strip():
                 result.append(f't{n}:1-{end}')
                 remaining -= lines[end]
-        return result
+        return list(dict.fromkeys(result+focus))
 
-    def required(self, seen):
+    def required(self, seen, *, role=None):
         """Catalogue findings require inspected originals, not a full-text certification."""
         if self.text_first:
-            return [k for k in self.text_opening() if k not in seen]
+            return [k for k in self.text_opening(role) if k not in seen]
         if self.catalogue:
             return [f'p{n}.image' for n in self.catalogue_pages() if f'p{n}.image' not in seen]
         return self.missing(seen)

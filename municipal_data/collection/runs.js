@@ -32,7 +32,7 @@ const catalogueEligible=select=>select.value==='agent'&&(agentProvider(select).v
 const matchedReaders=d=>d?.catalogueReviewFormat>=9
 const defaultReader=d=>d?.catalogueReviewFormat>=10&&d.catalogueModel==='gpt-6.2-sol'?'gpt-6.2-sol':
  matchedReaders(d)&&d.catalogueModel==='gpt-6.1-terra'?'gpt-6.1-terra':'gpt-6-luna'
-const classificationName=s=>s.catalogueModel==='gpt-6.2-sol'?'Sol Low for searchable PDFs · Up to one Astra Low check per PDF for critical conflicts · Terra and Luna for scans':
+const classificationName=s=>s.catalogueModel==='gpt-6.2-sol'?'Sol Low for all PDFs, including scans · Up to one Astra Low check per PDF for critical conflicts':
  s.catalogueModel==='gpt-6.1-terra'?'Terra Low first, Luna Medium second, Terra Low verification · Sol Low for other files':
  s.catalogueModel==='gpt-6-luna'?'Luna Medium first and second, Terra Low verification · Sol Low for other files':
  s.agentReview?'Sol Low':
@@ -50,7 +50,7 @@ const fieldChoice=(id,d=runsData)=>'<label '+(d?.fieldRuns||d?.supervisedAgent?'
   '<option value="codex" disabled>Signed-in Codex · Restart Collection Desk to enable</option>')+'</select></label>'+
  (catalogueAvailable(d)?'<label class="choice" hidden><input type="checkbox" checked id="'+id+'Catalogue"><span>Read PDF text first<small>For new PDFs, send extracted text or local OCR. Readers can request a page image to resolve unclear evidence. '+(matchedReaders(d)?'The same readers continue on either provider.':'Signed-in Codex uses Sol Low.')+' Unresolved conflicts stay in Review. Uncheck for full review with Sol Low.</small></span></label>':'')+
  (d?.catalogueReviewFormat>=8?'<label hidden>'+(d.catalogueReviewFormat>=10?'PDF review':matchedReaders(d)?'First PDF reader':'First API reader')+'<select id="'+id+'FirstReader">'+
-  (d.catalogueReviewFormat>=10?'<option value="gpt-6.2-sol">Sol Low · Searchable PDFs</option>':'')+
+  (d.catalogueReviewFormat>=10?'<option value="gpt-6.2-sol">Sol Low · All PDFs, including scans</option>':'')+
   '<option value="gpt-6-luna">Luna Medium · Lower cost</option><option value="gpt-6.1-terra">Terra Low</option></select><small></small></label>':'')+
  (d?.codexFallback?'<label class="choice" hidden><input type="checkbox" id="'+id+'Background"><span>Discounted background review<small>40% lower API token rates. Each request targets 8 hours. OpenAI temporarily stores responses and cache savings can vary. Keep the Desk running.</small></span></label>':'')+
  (d?.localOcr?'<label class="choice" hidden><input type="checkbox" id="'+id+'Ocr"><span>Save local OCR for search'+
@@ -100,7 +100,7 @@ function signedWorkflow(select){
   const label=first.closest('label')
   label.hidden=!catalogueEligible(select)||!catalogue?.checked||provider.value==='codex'&&!matchedReaders(runsData)
   label.querySelector('small').textContent=first.value==='gpt-6.2-sol'
-   ?'Sol Low reads twice and verifies. Only conflicting dates, types or reversed headline numbers can trigger one Astra Low check per PDF. Scans use Terra Low and Luna Medium.'
+   ?'Sol Low reads and verifies native text and local OCR. Only conflicting dates, types or reversed headline numbers can trigger one Astra Low check per PDF.'
    :first.value==='codex:gpt-6.2-sol'?'Sol Low handles all readings.':'Luna Medium reads the PDF independently. Terra Low verifies the proposed fields.'
  }
  const background=$('#'+select.id+'Background')
@@ -159,6 +159,7 @@ function costParts(t,reserved=0){
  if(t.usd)parts.push('$'+(t.usd/1e9).toFixed(4)+' API')
  if(t.webUSD)parts.push('$'+(t.webUSD/1e9).toFixed(4)+' Brave')
  if(t.serper!=null)parts.push(fmt(t.serper)+' Serper credits')
+ if(t.rejected_before_inference)parts.push(fmt(t.rejected_before_inference)+' refused before inference ($0)')
  if(t.unknown)parts.push(t.unpriced?fmt(t.unpriced)+' tokens unpriced':'Usage incomplete')
  if(reserved)parts.push('$'+(reserved/1e9).toFixed(4)+' reserved')
  return parts.join(' · ')||'No metered usage recorded'
@@ -205,7 +206,11 @@ function fieldProgress(jobs){
   jobs.filter(j=>j.reviewRemaining!=null).map(j=>'<small>#'+j.id+' · '+(j.reviewRemaining?fmt(j.reviewRemaining)+' classifications left before automatic pause':'Classification limit reached')+'</small>').join('')
 }
 const usesAPI=s=>s.provider==='responses'||paidClass(s)||!!s.paidOcr
-const fallbackNote='Each new document tries the API first. If the next request cannot fit, signed-in Codex finishes that document. Its allowance is separate from the API limit. Unconfirmed requests are never repeated automatically.'
+const fallbackNote='Each new document tries the API first. Signed-in Codex can take over when funding runs out or a stop time is reached. A missing or rejected key pauses work. Unconfirmed requests are never repeated automatically.'
+const uncappedNote='No classification spend limit. API classification can exceed both the Desk estimate and the batch limit, including purchased credit. Stop times still apply. Search and paid OCR stay capped.'
+function uncapChoice(id,enabled){
+ return '<label class="choice"><input type="checkbox" id="'+id+'" '+(enabled?'checked':'')+'> '+uncappedNote+' Remember this choice for future API-first previews.</label>'
+}
 const cutoffInput=value=>value?.length===10?value+'T00:00':value||''
 const cutoffText=value=>cutoffInput(value).replace('T',' ')+' Israel time'
 const backgroundNote='Discounted API review targets eight hours per request. OpenAI temporarily stores responses. Keep the Desk running to retrieve them.'
@@ -437,6 +442,11 @@ function attachCredit(scopeKey,reserve){
   input.value=''
   input.placeholder=ref?'Saved project key':'sk-…'
   mac.hidden=!!ref
+  const restore=$('#restoreStart')
+  if(restore){
+   restore.closest('label').hidden=!ref?.startsWith('mac-')
+   restore.checked=!!ref?.startsWith('mac-')
+  }
   $('#keyTools summary').textContent=ref?'Manage saved key':'Save key for future collections'
   button.textContent=ref?'Forget key':'Keep for this tab only'
   info.textContent=ref?.startsWith('mac-')?'Mac Keychain connected. Forget key deletes the saved copy.':
@@ -506,9 +516,9 @@ function launchPanel(r,s){
  ${s.spec.scanOcr&&!r.fundingReason?'<p>'+scanSummary(s.spec)+'</p>':''}
  ${codexClass(s.spec.classModel)?'<p><b>'+esc(s.spec.agentReview?'Source Agent '+agentVersion(runsData)+' · Codex · '+classificationName(s.spec):(s.spec.classModel==='codex'?'Codex · account default':s.spec.classModel)+' · '+s.spec.classEffort)+'</b><br>'+(s.spec.agentReview?agentAccountNote+' Public originals and extracted text go to OpenAI.':codexNote)+'</p>':''}
  ${r.fundingReason?'<p>Classification · '+esc(classificationName(s.spec))+'</p><p>Use <b>Funding</b> on the Work card to connect API access later. No OpenAI API requests until you connect.</p>':api&&count?`<section class="creditCheck">
- <h3>$${(s.spec.budgetCents/100).toFixed(2)} batch limit</h3>
+ <h3>${s.unlimitedClassification?'Uncapped API classification':'$'+(s.spec.budgetCents/100).toFixed(2)+' batch limit'}</h3>
  <small>Minimum to start $${(r.reserve/100).toFixed(2)} · ${s.spec.grantUntil?'Stop at '+esc(cutoffText(s.spec.grantUntil)):'No batch date cutoff'}</small>
- ${s.spec.codexFallback?'<p><label class="choice"><input type="checkbox" id="startSigned"> Start with signed-in Codex and connect the API later in Funding</label></p>':''}
+ ${s.unlimitedClassification?'<p><label class="choice"><input type="checkbox" id="confirmUncapped"> I authorize uncapped API classification for this batch. Search and paid OCR keep the $'+(s.spec.budgetCents/100).toFixed(2)+' limit.</label></p>':''}
  ${r.reserve>s.spec.budgetCents?'<strong>Over budget. Reduce the selection or raise the limit.</strong>':''}
  ${paidClass(s.spec)?`<p><b>${s.spec.agentReview?'Supervised classification':'Automatic classification'} · ${esc(classificationName(s.spec))}</b></p>
  <small>Public originals and extracted content go to OpenAI. ${s.spec.codexFallback?fallbackNote:s.spec.fieldReview?'Each request is reserved separately. A budget pause preserves completed checks.':'An incomplete check gets one automatic review within your limit.'}</small>
@@ -518,7 +528,7 @@ function launchPanel(r,s){
  ${s.spec.backgroundReview?'<small>'+backgroundNote+'</small>':''}
  <details><summary>How the estimate works</summary>
  ${paidClass(s.spec)&&!s.spec.fieldReview?`<p>${s.spec.lanes.includes('file')?'New downloads and incomplete archived PDFs.':'Eligible local documents.'} Up to four regular calls per section, plus one replacement per failed check. Long files can require several sections.</p>`:''}
- <p>The batch limit caps estimated spending. Each paid step checks the remaining budget and estimated credit. A document may need more than the minimum to start. Update the balance after spending elsewhere.</p></details>
+ <p>${s.unlimitedClassification?uncappedNote:'The batch limit caps estimated spending. Each paid step checks the remaining budget and estimated credit. A document may need more than the minimum to start. Update the balance after spending elsewhere.'}</p></details>
  <p><a target="_blank" rel="noopener noreferrer" href="https://platform.openai.com/settings/organization/billing/credit-grants">Check remaining grant</a> · <a target="_blank" rel="noopener noreferrer" href="https://platform.openai.com/api-keys">Project API keys</a></p>
  <label>${runsData?.credit?.revision?'Estimated API credit before reservations':'Current API credit from OpenAI Billing'} (USD)<input type="number" id="grantBalance" min="${(r.reserve/100).toFixed(2)}" step="0.01" placeholder="Enter your current balance"></label>
  ${runsData?.credit?.revision?'<button class="link" type="button" id="editPreviewCredit">Update balance</button>':runsData?.credit?'<small>Starting saves this balance for the Desk. The date applies to this batch only.</small>':''}
@@ -527,6 +537,7 @@ function launchPanel(r,s){
  <button type="button" class="secondary" id="saveMacKey">Save in Mac Keychain</button>
  <button type="button" class="secondary" id="rememberKey">Keep for this tab only</button>
  <small id="keyStatus" role="status">Optional. Keep this key in server memory for 12 hours or until the desk restarts.</small></details>
+ ${s.spec.codexFallback?'<label class="choice" hidden><input id="restoreStart" type="checkbox"> Reconnect this saved Mac Keychain key after Desk restarts. Paused jobs stay paused.</label>':''}
  <label class="choice"><input type="checkbox" id="grantVerified">I checked the linked organization, balance and expiry.</label><small id="creditHint" role="alert"></small></section>`:
  '<p>'+(api&&!count?'Edit your selection and preview again.':r.turns?'Up to '+r.turns+' Codex turns · Uses Codex allowance':s.spec.webProvider?'':codexClass(s.spec.classModel)?'Search and extraction stay local.':'Local collection only')+'</p>'}
  ${s.spec.webProvider?'<p class="destination">'+esc(webNotice(s.spec,count))+'<small id="previewWebBalance"></small></p>':''}
@@ -605,8 +616,8 @@ function schedulePanel(d,controls=false){
   const next=paused?'Paused · no automatic start':planned?'Next eligible start · '+scheduleDate(j.due):waiting?'Next eligible start · '+new Date(j.due*1000).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'long'}):
    last?'Final pass · no more repeats':'Next check follows completion of the current pass'
   const s=j.spec
-  const usage=[s.budgetCents?'Shared API limit $'+(s.budgetCents/100).toFixed(2):'',
-   s.codexFallback||codexClass(s.classModel)||s.model&&s.provider!=='responses'?'Uses signed-in Codex allowance':'',
+  const usage=[d.budgets?.[j.batch]?.unlimitedClassification?'Uncapped API classification · Search and paid OCR limit $'+(s.budgetCents/100).toFixed(2):s.budgetCents?'Shared API limit $'+(s.budgetCents/100).toFixed(2):'',
+   s.codexFallback?'API first, then signed-in Codex':codexClass(s.classModel)||s.model&&s.provider!=='responses'?'Uses signed-in Codex allowance':'',
    s.paidOcr?'Paid OCR':'',s.webProvider?'External search':'',archivePolicy(s)].filter(Boolean)
   rows.push('<div class="estimate"><b>'+esc(j.city)+' · #'+j.id+'</b> · '+esc(j.status)+' · Pass '+j.pass+
    '<div>'+esc(next)+'</div><small>'+esc(rule.end)+(rule.total===1?'':' · '+fmt(rule.minutes)+' min between passes')+
@@ -882,6 +893,7 @@ function runForm(d){
     <details><summary id="classReserve"></summary><small id="classPricing"></small></details>
    </div>
    <div id="paidSettings" hidden>
+   ${uncapChoice('unlimitedStart',d.defaultUnlimitedClassification)}
    <div class="runGrid"><label>Batch limit (USD)<input id="apiBudget" type="number" min="0.01" step="0.01" max="100000" value="10"></label>
    <label>Stop API for this batch (optional, Israel time)<input type="datetime-local" id="grantUntil"></label></div>
    <small id="apiScope">Shared by all municipalities, search and classification.</small>
@@ -1000,7 +1012,8 @@ function runSpec(){
    budgetCents:Math.round($('#apiBudget').valueAsNumber*100),investigator:$('#investigator').value,
    excerpt:!!$('#investigator').value&&$('#shareExcerpt').checked,effort:$('#apiEffort').value,grantUntil:$('#grantUntil').value})
  }
- return {spec:s,cities:[...selectedCities],homepages:$('#eachHome').checked}
+ return {spec:s,cities:[...selectedCities],homepages:$('#eachHome').checked,
+  ...(s.codexFallback?{unlimitedClassification:$('#unlimitedStart').checked}:{})}
 }
 function renderModels(model='',effort=''){
  const names=Object.fromEntries(modelChoices.map(m=>[m.name,m.name]))
@@ -1086,8 +1099,12 @@ function formState(save=true){
  const paid=scan||classify&&!signed||$('#planner').value==='responses'
  $('#apiScope').textContent=scan?'Includes paid scan checks across all selected municipalities. '+(signed?'Classification uses Codex.':''):classify&&signed?'The API budget covers discovery only. Classification uses Codex.':'Shared by all municipalities using the API.'
  $('#paidSettings').hidden=$('#apiBudget').disabled=$('#grantUntil').disabled=!paid
+ const first=classify&&$('#classificationWorkflow').value==='agent'&&agentProvider($('#classificationWorkflow')).value==='apiFirst'
+ $('#unlimitedStart').closest('label').hidden=!first
+ const uncapped=first&&$('#unlimitedStart').checked
+ if(uncapped)$('#apiScope').textContent='This limit covers search and paid OCR. Classification is uncapped.'
  const destination=classify&&$('#classificationWorkflow').value==='agent'?($('#classificationWorkflowArchive').value==='manual'?'Review first':'Automatic approval'):$('#mergeMode').hidden?'No database writes':$('#reviewBeforeMerge').checked?'Review first':'Automatic import'
- $('#configSummary').textContent=[modes[mode],destination,classify&&signed?'Codex':'',paid?'$'+($('#apiBudget').value||'0')+' batch limit':''].filter(Boolean).join(' · ')
+ $('#configSummary').textContent=[modes[mode],destination,classify&&signed?'Codex':'',uncapped?'Uncapped API classification':paid?'$'+($('#apiBudget').value||'0')+' batch limit':''].filter(Boolean).join(' · ')
  $('#classSettings').hidden=!classify
  $('#noClassification').hidden=classify
  if(classify&&!signed&&!verified){
@@ -1521,17 +1538,35 @@ function editCredit(){
  }
 }
 const fundingNames={api:'OpenAI API only',apiFirst:'API first, then signed-in Codex',codex:'Signed-in Codex only'}
+function pausedReviewLine(jobs){
+ const states=jobs.flatMap(j=>j.pausedReviews||[])
+ const counts=Object.entries({codex:'on signed-in Codex',api:'on the API',unsent:'awaiting first request',
+  saved:'with a saved result',unknown:'with unverified provider'}).flatMap(([key,label])=>{
+   const n=states.filter(s=>s===key).length
+   return n?[fmt(n)+' '+label]:[]
+  })
+ return counts.length?'Paused reviews · '+counts.join(' · '):''
+}
 function fundingLine(jobs,b,batch){
+ jobs=jobs.filter(openJob)
  const active=jobs.filter(j=>j.activeFunding)
- const live=[...new Set(active.map(j=>j.activeFunding==='codex'?'Codex':'API'))].join(' + ')
- const reason=active.find(j=>j.switchReason)?.switchReason
+ const api=active.filter(j=>j.activeFunding==='api').length
+ const signed=active.filter(j=>j.activeFunding==='codex')
+ const connected=b.source!=='codex'&&jobs.length&&jobs.every(j=>j.apiConnected&&!j.keyMissing)
+ const earlier=connected&&signed.filter(j=>j.switchReason==='API key disconnected').length
+ const live=[connected&&'API connected',api&&fmt(api)+' API',
+  signed.length&&fmt(signed.length)+' Codex'+(earlier?' ('+(earlier===signed.length?'':fmt(earlier)+' ')+'previously started)':'')].filter(Boolean).join(' · ')
+ const reason=signed.find(j=>j.switchReason&&!(connected&&j.switchReason==='API key disconnected'))?.switchReason
  const reasons=[...new Set(jobs.map(j=>j.fundingReason).filter(Boolean))]
- const next=b.source==='codex'?'Signed-in Codex only'+(!b.limit?' · $0 API limit':''):reasons.length?
+ const missing=jobs.some(j=>j.keyMissing)
+ const next=b.source==='codex'?'Signed-in Codex only'+(!b.limit?' · $0 API limit':''):missing?
+  'API key needed. Reconnect in Funding before continuing. '+reasons.join(' / '):reasons.length?
   (b.source==='apiFirst'?'API first → Codex':'API unavailable')+' · '+reasons.join(' / '):
-  (b.source==='apiFirst'?'API first for new documents':'API only')
- const showLive=live&&!(b.source==='codex'&&live==='Codex')
- return '<small class="fundingStatus">'+(showLive?'<b>Classifying with '+live+'</b> · ':'')+(reason?esc(reason)+' · ':'')+esc(next)+
-  ' <button class="link" data-control="budget" data-batch="'+batch+'">Funding</button></small>'
+  (b.source==='apiFirst'?'API first for new documents':'API only')+(jobs.some(j=>j.keyRestorable)?' · Keychain reconnect enabled':'')
+ const paused=pausedReviewLine(jobs)
+ return '<small class="fundingStatus">'+(live?'<b>'+live+'</b> · ':'')+(reason?'Codex switch reason · '+esc(reason)+' · ':'')+esc(next)+
+  ' <button class="link" data-control="budget" data-batch="'+batch+'">Funding</button>'+
+  (paused?'<br>'+esc(paused):'')+'</small>'
 }
 function budgetLine(batch,inGroup=false){
  const b=runsData.budgets[batch]
@@ -1546,41 +1581,49 @@ function budgetLine(batch,inGroup=false){
 function editBudget(batch){
  const b=runsData.budgets[batch],credit=runsData.credit
  const disconnected=batchRows(batch).some(j=>j.apiConnected===false)
- const refresh=!credit?.revision||(!b.unlimitedClassification&&credit.available<1e7)
+ const refresh=!credit?.revision||credit.expired||credit.available<1e7
  const ref=keyRef()
  openDialog('Batch #'+batch,`<h2>Budget and funding</h2>
  <p>Applies to every municipality in this batch. Paused work stays paused.</p>
  ${b.source?`<label>Classification credit source<select id="batchFunding">${Object.entries(fundingNames).map(([k,v])=>'<option value="'+k+'" '+(b.source===k?'selected':'')+'>'+v+'</option>').join('')}</select></label>
  <small>Applies to new documents. Started documents keep their provider and any authorized fallback. Search and paid OCR keep their own settings.</small>`:''}
- ${b.source?'<label class="choice"><input type="checkbox" id="unlimitedClass" '+(b.unlimitedClassification?'checked':'')+'> No classification spend limit. Paid API requests can exceed the Desk credit estimate and batch limit. Date cutoffs still apply.</label>':''}
+ ${b.source?uncapChoice('unlimitedClass',b.unlimitedClassification):''}
  <p>API spend ${money(b.spent)} · Reserved ${money(b.held)}</p>
- <div class="runGrid"><label>Standard API limit (USD)<input id="newBudget" type="number" step="0.01" max="100000" value="${(b.limit/100).toFixed(2)}" required></label>
+ <div class="runGrid"><label><span id="budgetScope">Standard API limit (USD)</span><input id="newBudget" type="number" step="0.01" max="100000" value="${(b.limit/100).toFixed(2)}" required></label>
  <label>Stop API for this batch (Israel time)<input id="batchUntil" type="datetime-local" value="${esc(cutoffInput(b.until))}"></label></div>
  <button type="button" class="link" id="clearBatchUntil">Remove date cutoff</button>
  <small>Leave blank to follow the Desk stop time. The earlier of the two stops applies.</small>
- <p id="switchBalance">${credit?.expired?'The Desk stopped API use at '+esc(cutoffText(credit.until))+'. Check OpenAI for the actual balance.':(credit?.revision?money(credit.available)+' estimated API credit available across the Desk':'Desk balance unknown')+(credit?.until?' · Desk stop '+esc(cutoffText(credit.until)):'')}</p>
+ <p id="switchBalance">${credit?.expired?'The Desk stopped API use at '+esc(cutoffText(credit.until))+'. Check OpenAI for the actual balance.':(credit?.revision?money(credit.available)+' estimated API credit available across the Desk':'Desk balance unknown')+(credit?.until?' · Desk stop '+esc(cutoffText(credit.until)):'')}<span id="estimateScope" hidden> · This estimate does not limit classification.</span></p>
  <label class="choice" id="reconnectLabel" hidden><input type="checkbox" id="reconnectAPI"> ${disconnected?'Reconnect API for this batch':'Update API access'}</label>
  <div id="switchAPI" hidden>
- ${refresh?`<p>Check ${billingLinks}. To restore API access, update the shared estimate. This applies to all connected batches.</p>
+ ${refresh?`<div id="refreshEstimate"><p>Check ${billingLinks}. To restore API access, update the shared estimate. This applies to all connected batches.</p>
  <div class="runGrid"><label>Current API credit (USD)<input id="fundBalance" type="number" step="0.01" min="0.01" required></label>
- <label>Stop all API use (Israel time)<input id="fundUntil" type="datetime-local" value="${esc(cutoffInput(credit?.until))}"></label></div>`:''}
+ <label>Stop all API use (Israel time)<input id="fundUntil" type="datetime-local" value="${esc(cutoffInput(credit?.until))}"></label></div></div>`:''}
  <label>${ref?'Saved API key selected · Optional override':'Project API key'}<input type="password" id="switchKey" autocomplete="off"></label>
+ <label class="choice"><input type="checkbox" id="saveFundingKey" ${ref?.startsWith('mac-')?'checked':''}> Use Mac Keychain and reconnect after Desk restarts. A newly entered key is saved separately.</label>
  ${batchRows(batch).some(j=>j.spec.paidOcr)?'<small>Reconnecting also enables the paid scan checks selected for this batch.</small>':''}
  <small>OpenAI may charge purchased credits after the grant runs out. Only enable API use if that is acceptable.</small></div>
  <label class="choice" id="switchConsent" hidden><input type="checkbox" id="confirmFunding"><span></span></label>
  <p id="budgetError" role="alert"></p><button class="primary" id="applyBudget">Save settings</button>`)
  const source=()=>$('#batchFunding')?.value||'', field=$('#newBudget'),until=$('#batchUntil')
+ const needsEstimate=()=>refresh&&(!$('#unlimitedClass')?.checked||credit?.expired)
  function update(){
   const changed=source()!==b.source,api=!!source()&&source()!=='codex'
+  const uncapped=api&&$('#unlimitedClass')?.checked
+  $('#budgetScope').textContent=uncapped?'Search and paid OCR limit (USD)':'Standard API limit (USD)'
+  $('#estimateScope').hidden=!uncapped||!!credit?.expired
   $('#reconnectLabel').hidden=!api||changed
   const paid=api&&(changed||$('#reconnectAPI').checked)
+  if($('#unlimitedClass'))$('#unlimitedClass').closest('label').hidden=!api
+  if(refresh)$('#refreshEstimate').hidden=!needsEstimate()
   field.min=source()==='codex'&&!b.limit?'0':'0.01'
   $('#switchAPI').hidden=!paid
   $('#switchConsent').hidden=!changed&&!paid
   $('#confirmFunding').checked=false
-  $('#switchConsent span').textContent=(paid&&refresh?'I checked the new Desk balance and stop time. ':'')+'I authorize sending public originals for classification using '+fundingNames[source()]+'.'
+  $('#switchConsent span').textContent=(paid&&needsEstimate()?'I checked the new Desk balance and stop time. ':'')+'I authorize sending public originals for classification using '+fundingNames[source()]+'.'
  }
  if(b.source)$('#batchFunding').onchange=update
+ if($('#unlimitedClass'))$('#unlimitedClass').onchange=update
  $('#reconnectAPI').onchange=update
  update()
  $('#clearBatchUntil').onclick=()=>{until.value=''}
@@ -1596,17 +1639,33 @@ function editBudget(batch){
     if(!$('#confirmFunding').checked)throw Error('Confirm the classification source and balance.')
     Object.assign(args,{shareOriginals:true,allowCodex:source()!=='api'})
     if(source()!=='codex'){
-     if(refresh&&(!$('#fundBalance').reportValidity()||!$('#fundUntil').reportValidity()))return
+     if(needsEstimate()&&(!$('#fundBalance').reportValidity()||!$('#fundUntil').reportValidity()))return
      const apiKey=$('#switchKey').value.trim()
      if(!apiKey&&!ref)throw Error('Enter your API project key.')
-     Object.assign(args,{connectAPI:true,allowAPI:true,availableCents:refresh?Math.round($('#fundBalance').valueAsNumber*100):Math.floor(credit.available/1e7),
-      creditRevision:credit.revision,tabRef:ref||'',apiKey})
-     if(refresh)Object.assign(args,{confirmed:true,refreshCredit:true,deskUntil:$('#fundUntil').value})
+     if(ref!==keyRef())throw Error('The saved key changed. Open Funding again.')
+     button.disabled=true
+     const restoreKey=$('#saveFundingKey').checked
+     if(restoreKey&&!apiKey&&!ref?.startsWith('mac-'))throw Error('Enter your project key to save it in Mac Keychain.')
+     let tabRef=ref||''
+     if(restoreKey&&apiKey){
+      const saved=await postRun({action:'saveMacKey',apiKey})
+      tabRef=saved.tabRef
+      localStorage.setItem(macRef,tabRef)
+      localStorage.removeItem(balanceKey)
+      $('#switchKey').value=''
+     }
+     Object.assign(args,{connectAPI:true,allowAPI:true,availableCents:needsEstimate()?Math.round($('#fundBalance').valueAsNumber*100):Math.floor((credit.available||0)/1e7),
+      creditRevision:credit.revision,tabRef,restoreKey,apiKey:restoreKey?'':apiKey})
+     if(needsEstimate())Object.assign(args,{confirmed:true,refreshCredit:true,deskUntil:$('#fundUntil').value})
     }
    }
    button.disabled=true
    await postRun(args)
    drawer.close()
+   if(args.source==='apiFirst'&&uncapped!==b.unlimitedClassification&&!followup&&!previewKey&&$('#unlimitedStart')){
+    $('#unlimitedStart').checked=uncapped
+    formState()
+   }
    await refreshRuns()
   }catch(e){error.textContent=e.message;button.disabled=false}
  }
@@ -1895,7 +1954,7 @@ function renderHistory(){
    <span class="runTotals">${progress}</span></div>
    ${costSummary([j],ctl)}
    ${j.linksReport?.unresolved?'<small>'+fmt(j.linksReport.unresolved)+' discovered links need attention · See Documents</small>':''}
-   ${j.outside?'<small>'+fmt(j.outside)+' outside the selected date settings · '+ctl('skippedReviews','View skipped')+'</small>':''}
+   ${j.outside?'<small>'+fmt(j.outside)+' outside the collection scope · '+ctl('skippedReviews','View skipped')+'</small>':''}
    <details data-run="${j.id}" ${expanded.has(String(j.id))?'open':''}>
     <summary>Details</summary>
    ${fieldProgress([j])}
@@ -2147,9 +2206,11 @@ function confirmContinue(body){
  const fields=target||limited?{}:Object.fromEntries(Object.entries(jobs[0].editableModels||{}).filter(
   ([k,v])=>jobs.every(j=>j.editableModels?.[k]===v)))
  const pinned=jobs.filter(j=>j.pinnedModel).map(j=>'#'+j.pinnedModel.item+' · '+j.pinnedModel.model+' / '+j.pinnedModel.effort)
+ const pausedReviews=pausedReviewLine(jobs)
  openDialog('Continue · #'+id,
   '<h2>'+name+'?</h2><p class="resumeLead">'+esc(scope)+'</p>'+filterFields+limitFields+
   (jobs.some(j=>j.codexAfterCutoff)?'<p>API cutoff reached. Classification continues with signed-in Codex. Paid API scan checks remain off.</p>':'')+
+  (pausedReviews?'<p><b>'+esc(pausedReviews)+'</b><br>Reviews that already used signed-in Codex stay on it. Saved replies are kept.</p>':'')+
   (jobs.length>1?'<div class="resumeCities">'+cityList+'</div>':'')+
   (target?'<section class="resumePlan" id="diagnosisPlan"><b>Only document #'+target.item+' · Pages '+esc(target.span)+'</b>'+
    '<p>GPT-5.4 ('+esc(target.effort)+') will compare the two readings with the original pages and extracted text. If the source is unclear, the file stays held.</p>'+
@@ -2203,7 +2264,8 @@ function confirmContinue(body){
   (needsKey?'<p><label>Available credit (USD)<input id="resumeCredit" type="number" min="0.01" step="0.01" required></label></p>'+
    (replaceKey?'<p class="flagged">OpenAI rejected the previous key (401). Enter a valid key for this project. Completed replies are saved. By default, this change applies only to the runs you continue.</p>':'')+
    '<p><label>'+(replaceKey?'Replacement project key':tabRef?'Saved key selected · Optional override':'Project key')+'<input id="resumeKey" type="password" autocomplete="off"></label></p>'+
-   (replaceKey?'<label class="check"><input type="checkbox" id="saveReplacement"> '+(tabRef?.startsWith('mac-')?'Replace the saved Mac Keychain key':'Save this key in Mac Keychain')+' for future collections</label>':''):'')+
+   (replaceKey?'<label class="check"><input type="checkbox" id="saveReplacement"> '+(tabRef?.startsWith('mac-')?'Replace the saved Mac Keychain key':'Save this key in Mac Keychain')+' for future collections and reconnect after Desk restarts</label>':
+    budget?.source==='apiFirst'?'<label class="check"><input type="checkbox" id="resumeRestore" '+(tabRef?.startsWith('mac-')?'checked':'')+'> Use Mac Keychain and reconnect after Desk restarts. A newly entered key is saved separately.</label>':''):'')+
   '<p id="resumeError" role="alert"></p><div class="flex"><button class="primary" id="confirmContinue">'+name+'</button>'+
   '<button id="cancelContinue" class="secondary">Cancel</button></div>')
  if(downloads.length){
@@ -2276,9 +2338,12 @@ function confirmContinue(body){
     const balance=$('#resumeCredit'),key=$('#resumeKey')
     if(!balance.reportValidity()||((replaceKey||!tabRef)&&!key.value.trim()))throw Error('Enter the available credit and a project key.')
     if(balance.dataset.revision)args.creditRevision=Number(balance.dataset.revision)
-    if($('#saveReplacement')?.checked){
+    const replace=!!$('#saveReplacement')?.checked
+    args.restoreKey=replace||!!$('#resumeRestore')?.checked
+    if(args.restoreKey&&!key.value.trim()&&!tabRef?.startsWith('mac-'))throw Error('Enter your project key to save it in Mac Keychain.')
+    if(args.restoreKey&&key.value.trim()){
      if(keyRef()!==tabRef)throw Error('The saved key changed. Open Continue again.')
-     const saved=await postRun({action:'saveMacKey',tabRef,replaceSaved:true,apiKey:key.value.trim()})
+     const saved=await postRun({action:'saveMacKey',tabRef,replaceSaved:replace,apiKey:key.value.trim()})
      localStorage.setItem(macRef,saved.tabRef)
      localStorage.removeItem(balanceKey)
      sessionStorage.removeItem(refKey)
@@ -2353,8 +2418,8 @@ async function renderRuns(n){
  <section id="workDesk" hidden>
  <div class="workHeading"><h2>Current work</h2><span id="deskStatus"></span></div>
  <div id="workNotice" role="status"></div>
- <section id="batchList" aria-label="Current tasks"></section>
- <details id="workSettings"><summary>Usage &amp; settings</summary>
+ <details id="workSettings"><summary>Usage &amp; settings · Parallel limits</summary>
+ <p class="sub">Change either limit while jobs run. Lowering a limit lets active steps finish. For more simultaneous classifications, raise both limits.</p>
  <section id="switches" class="panel runStrip">
  <div><strong id="queueCounts"></strong><small id="deskSpace"></small></div>
  <div><h3>Recorded usage</h3><p id="usageTotals" class="runTotals"></p>
@@ -2363,6 +2428,7 @@ async function renderRuns(n){
  <label class="workerSetting" hidden>Parallel classifications<select id="classificationLimit"></select><small>Shared by API and signed-in Codex · One per municipality</small></label></div>
  </section>
  <button class="link" data-control="pauseAll" id="disableCollection">Disable collection</button></details>
+ <section id="batchList" aria-label="Current tasks"></section>
  </section>
  <section id="resultsDesk" hidden>
  <section class="panel" id="history"><div class="panelHead"><h2>Results by municipality</h2><button class="link" data-control="console">Terminal</button></div>
@@ -2544,6 +2610,8 @@ async function renderRuns(n){
    restoreFollowup(saved)
   }else if(saved&&saved.cities.every(city=>catalog[city])){
    selectedCities=new Set(saved.cities)
+   if(saved.spec.codexFallback&&typeof saved.unlimitedClassification==='boolean')
+    $('#unlimitedStart').checked=saved.unlimitedClassification
    useSettings(saved.spec,saved.homepages,true)
    if(Object.hasOwn(goals,saved.preset)&&$('#preset option[value="build"]')){
     $('#preset').value=saved.preset
@@ -2580,7 +2648,7 @@ function followupSpec(){
  applyFields(spec,$('#finishWorkflow'))
  if(spec.agentReview&&$('#finishArchiveOnly')?.checked)spec.archiveOnly=true
  if(codexClass(spec.classModel)&&!spec.paidOcr)Object.assign(spec,{economy:false,budgetCents:0,grantUntil:''})
- return {spec,cities,homepages:false}
+ return {spec,cities,homepages:false,...(spec.codexFallback?{unlimitedClassification:$('#unlimitedFinish').checked}:{})}
 }
 function resetFollowup(){
  followup.version++
@@ -2684,6 +2752,7 @@ function reprocess(jobs,origin,defaults={}){
  <label>Reasoning<select id="finishEffort">${$('#classEffort').innerHTML}</select></label></div>
  <button type="button" class="link" id="finishAccess">Load Codex models</button>
  <label class="choice"><input type="checkbox" id="finishEconomy" checked> Economy · Reserve one section at a time</label>
+ ${uncapChoice('unlimitedFinish',runsData.defaultUnlimitedClassification)}
  <div class="runGrid"><label>New batch limit (USD)<input type="number" id="finishBudget" required min="0.01" step="0.01" max="100000"></label>
  <label>Stop API for this batch (optional, Israel time)<input type="datetime-local" id="finishUntil"></label></div></details>
  <label class="choice"><input type="checkbox" id="finishHold" ${hold?'checked':''}> Review before database import</label>
@@ -2717,6 +2786,7 @@ function reprocess(jobs,origin,defaults={}){
   classReasoning($('#finishModel'),$('#finishEffort'))
   $('#finishEconomy').closest('label').hidden=verified||!!signed
   const hideAPI=!!signed&&!hybridScan($('#finishWorkflow'))
+  $('#unlimitedFinish').closest('label').hidden=$('#finishWorkflow').value!=='agent'||agentProvider($('#finishWorkflow')).value!=='apiFirst'
   $('#finishBudget').closest('.runGrid').hidden=hideAPI
   $('#finishBudget').disabled=$('#finishUntil').disabled=hideAPI
   if($('#finishCount'))$('#finishCount').textContent=form.querySelectorAll('[name=target]:checked').length+' of '+targets.length+' municipalities selected'
@@ -2856,7 +2926,7 @@ async function commandRun(action,id,batch){
    const count=readyCities.length
    if(!count||!previewKey||previewInput!==JSON.stringify(followup?followupSpec():runSpec()))throw Error('Preview the current settings first.')
    const selection=JSON.parse(previewKey),s=selection.spec
-   const startOnCodex=!!s.codexFallback&&!!($('#startSigned')?.checked||$('#fundingNotice'))
+   const startOnCodex=!!s.codexFallback&&!!$('#fundingNotice')
    const store=s.lanes.includes('store')||!!s.classModel,api=usesAPI(s)&&!startOnCodex
    if(startOnCodex)body.startOnCodex=true
    if(s.codexFallback&&s.provider==='responses')body.allowSearchFallback=true
@@ -2869,6 +2939,11 @@ async function commandRun(action,id,batch){
    if(s.paidOcr)body.allowPaidOcr=true
    if(s.excerpt)body.allowExcerpt=true
    if(api){
+    if(selection.unlimitedClassification){
+     if(!$('#confirmUncapped')?.checked)throw Error('Confirm uncapped API classification or edit the spending limit.')
+     body.confirmUnlimited=true
+    }
+    body.restoreKey=!!$('#restoreStart')?.checked
     const balance=$('#grantBalance')
     reservation=Number(balance.dataset.reserve)
     if(balance.dataset.revision)body.creditRevision=Number(balance.dataset.revision)
@@ -2903,7 +2978,7 @@ async function commandRun(action,id,batch){
     followup?'Start processing saved files for '+count+' '+(count===1?'municipality':'municipalities')+' from '+sourceName(s.history)+'? Saved files only.':'Start '+count+' of '+selection.cities.length+' municipalities? '+modeLabel(s)+'.',
     s.workflow!=='calendar'&&repeatPolicy(s)?repeatSummary(s):'',
     repeatPolicy(s)?'Future runs use these permissions without another confirmation. Pause or stop them in Work.':'',
-    api?'API limit $'+(s.budgetCents/100).toFixed(2)+'. Purchased credits may be used if the grant runs out.':'',
+    api?selection.unlimitedClassification?uncappedNote:'API limit $'+(s.budgetCents/100).toFixed(2)+'. Purchased credits may be used if the grant runs out.':'',
     startOnCodex?'Use signed-in Codex now. The OpenAI API stays off until connected in Funding.':s.paidOcr?scanSummary(s):'',
     s.codexFallback&&!startOnCodex?fallbackNote:'',
     body.allowSearchFallback?'If the API is unavailable, Codex Sol Low can plan search. Optional API follow-up is skipped.':'',

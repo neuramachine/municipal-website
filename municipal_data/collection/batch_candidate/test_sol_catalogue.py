@@ -8,6 +8,60 @@ from . import test_catalogue as catalogue
 
 
 class SolCatalogueTests(TestCase):
+    def test_external_context_requires_both_readers_and_printed_municipal_evidence(self):
+        from . import approval
+        p=deepcopy(self.p)
+        p['pdf_review']=1
+        p['excerpts']['1']='Meeting 2025-06-12\nAshdod district improvement plan'
+        b=p['bound']
+        url='https://example.gov.il/file.pdf'
+        b.update(published=None,url=url,external_publication=dict(registered_name='Ashdod',candidate=b['city'],
+            file=url,sha256=b['sha'],publisher_host='example.gov.il'))
+        a=deepcopy(self.left)
+        for row in a['findings']:
+            if row['field']=='relationship':
+                row.update(value='external_context',reason='The project concerns Ashdod')
+            elif row['field']=='issuer':
+                row.update(value='District commission')
+        first,_=run(p)
+        self.assertEqual(catalogue.payload(first)['source']['publication']['candidate_municipality'],'Ashdod')
+        step,result=run(p,a,a)
+        self.assertIsNone(step)
+        self.assertEqual(result['state'],'pending_approval',result['issues'])
+        self.assertEqual(result['label']['publisher'],'example.gov.il')
+        self.assertEqual(result['claims']['municipality']['verified_by'],list(agent.C.READS))
+        self.assertEqual(approval.eligible(p,result),[])
+        self.assertFalse(agent.review.source_review_allowed(result))
+        excluded=deepcopy(a)
+        for row in excluded['findings']:
+            if row['field']=='decision':
+                row.update(value='exclude',reason='The project governs a different authority')
+            elif row['field']=='relationship':
+                row.update(value='',status='absent',reason='Only the contractor address is local')
+        step,negative=run(p,excluded,excluded)
+        self.assertIsNone(step)
+        self.assertEqual(negative['state'],'skipped')
+        self.assertFalse(negative['merge_authorized'])
+        self.assertEqual(set(negative['scope']['external_exclusion']),set(agent.C.READS))
+        step,split=run(p,excluded,a)
+        self.assertFalse(split and split['state']=='skipped')
+        unclear=deepcopy(excluded)
+        next(row for row in unclear['findings'] if row['field']=='use').update(status='ambiguous')
+        step,uncertain=run(p,excluded,unclear)
+        self.assertFalse(uncertain and uncertain['state']=='skipped')
+        disputed=deepcopy(result['readings'])
+        disputed['independent']['rows']['decision']['status']='ambiguous'
+        self.assertNotIn('municipality',agent.review.provenance(p,disputed))
+        for kind in ['municipal','absent','conflict']:
+            changed=deepcopy(result)
+            changed['readings']['independent']['rows']['relationship'].update(value=kind)
+            with self.assertRaises(ValueError):
+                approval.eligible(p,changed)
+        p['excerpts']['1']='Meeting 2025-06-12\nAshdodon district improvement plan'
+        row=next(r for r in a['findings'] if r['field']=='relationship')
+        with self.assertRaisesRegex(ValueError,'jurisdiction'):
+            agent.review.validate(source.Source(p),row,['t1:1-2'],judging=False)
+
     def setUp(self):
         self.p,self.left=catalogue.CatalogueTests().sample()
         self.p.update(review_format=source.SOL_FORMAT,catalogue_model=pricing.SOL)
@@ -74,6 +128,24 @@ class SolCatalogueTests(TestCase):
         self.assertNotIn(agent.FIELD_CHECKS,body['instructions'])
         self.assertEqual([x['type'] for x in body['input'][0]['content']],['input_text'])
         self.assertEqual(catalogue.payload(step)['source']['publication'],{'municipality':'Ashdod'})
+
+    def test_new_scans_use_sol_without_losing_ocr_evidence(self):
+        right=deepcopy(self.left)
+        for row in right['findings']:
+            if row['field']=='role':
+                row['value']='committee_minutes'
+        for pages in ([1],[1,2,3]):
+            p=dict(self.p,sol_all_pdfs=True,local_ocr_sha='scan',
+                   coverage=dict(self.p['coverage'],ocr=pages))
+            self.assertFalse(source.sol_text(p))
+            self.assertEqual(workflow.review_models(p),workflow.sol_models())
+            for mode in ('standard','8h','codex'):
+                for prior,expected in [((),pricing.SOL),((self.left,),pricing.SOL),
+                                       ((self.left,self.left),pricing.SOL),((self.left,right),pricing.ASTRA)]:
+                    step,_=run(p,*prior)
+                    body=agent.for_transport(p,step[2],mode)
+                    self.assertEqual([body['model'],body['reasoning']['effort']],[expected,'low'])
+                    self.assertEqual(catalogue.payload(step)['source']['ocr_pages'],pages)
 
     def test_conflicts_only_once_across_both_providers(self):
         right=deepcopy(self.left)

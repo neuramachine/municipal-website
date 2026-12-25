@@ -17,6 +17,35 @@ import verification
 import attribution
 
 
+class Register(unittest.TestCase):
+    def test_register_reuse_requires_the_same_bytes_base_and_host(self):
+        import document_links_2020
+        codex_batch._last_register.cache_clear()
+        self.addCleanup(codex_batch._last_register.cache_clear)
+        base = 'https://example.test/public/'
+        host = 'example.test'
+        raw = '<p>שירותים</p><a href="original.pdf">Original</a>'.encode()
+        with patch.object(document_links_2020, 'extract', wraps=document_links_2020.extract) as parse:
+            first = codex_batch.register(raw, base, host)
+            self.assertEqual(first['items'][0]['source_byte_offset'], raw.index(b'<a '))
+            with self.assertRaises(TypeError):
+                first['items'][0]['source_byte_offset'] = 0
+            with self.assertRaises(TypeError):
+                first['base_url'] = 'https://other.test/'
+            self.assertEqual(codex_batch.register(raw, base, host), first)
+            self.assertEqual(parse.call_count, 1)
+            second = codex_batch.register(b' '+raw, base, host)
+            self.assertEqual(second['items'][0]['source_byte_offset'], first['items'][0]['source_byte_offset']+1)
+            codex_batch.register(b' '+raw, base+'other/', host)
+            codex_batch.register(b' '+raw, base+'other/', 'another.test')
+            codex_batch.register(raw, base, host)
+            self.assertEqual(parse.call_count, 5)
+        with patch.object(codex_batch, '_parse_register', return_value={}) as parse:
+            for _ in range(2):
+                codex_batch.register(b'x'*4_000_001, base, host)
+            self.assertEqual(parse.call_count, 2)
+
+
 class Agents(unittest.TestCase):
     def setUp(self):
         t=self.t=test_verification.AdvancedReview()

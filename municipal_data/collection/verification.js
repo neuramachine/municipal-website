@@ -182,9 +182,10 @@ function subjectEvidence(f){
 const archiveName=k=>({context_only:'Context only',verified:'Verified',held:'Held'})[k]||''
 function informationDates(groups){
  if(!groups?.length)return ''
- return '<details><summary>Information dates</summary>'+groups.map(g=>
+ const ordered=[...groups.filter(g=>g.kind==='event'),...groups.filter(g=>g.kind!=='event')]
+ return '<details><summary>Information dates</summary>'+ordered.map(g=>
   '<p dir="auto"><b>'+esc(g.subject)+'</b></p>'+
-  line(human(g.scope)+' · '+human(g.kind),g.dates.map(d=>d.value).join(g.kind==='period'?' – ':', '))+
+  line(human(g.scope)+' · '+human(g.kind),g.dates.map((d,i)=>g.kind==='term'&&i===1?d.printed:d.value).join(g.kind==='period'?' – ':', '))+
   line('Source',g.refs.join(', '))).join('')+'</details>'
 }
 function agentDetails(f){
@@ -202,7 +203,7 @@ function agentDetails(f){
   (f.context_year?line('Document year',f.context_year+' · Document dateline only. Governing date unverified. Excluded from decisions.'):'')+
   (f.classification.relationship==='hosted_only'?line('Attribution','Municipal hosting verified. The author and affiliation are unknown.'):'')+
   (f.source_limits||[]).map(reason=>line('Source limitation',reason)).join('')+
-  (f.unresolved?.length?line('Unresolved',f.unresolved.map(human).join(', ')):'')+
+  (f.unresolved?.length?line('Unresolved',f.unresolved.map(k=>k==='date'?'Governing date':human(k)).join(', ')):'')+
   (f.issues?.length?line('Storage blocked',f.issues.join(' · ')):'')+
   (f.date_notes?.length?'<details><summary>Date evidence and uncertainty</summary>'+f.date_notes.map(n=>
    '<p><b>'+esc(human(n.stage)+' · '+human(n.status))+'</b> '+esc([n.value,n.printed,n.refs.join(', ')].filter(Boolean).join(' · '))+'<br>'+esc(n.reason)+'</p>'+
@@ -223,10 +224,11 @@ function documentCharge(id){
 function fieldEvidence(f){
  const d=f.governing_date,location=p=>p?'Page '+p.page+' · '+p.start+'–'+p.end:'Location unavailable'
  const host=f.claims?.publisher?.verified_by?.includes('provenance')
+ const government=host&&f.claims.publisher.evidence?.publisher?.publisher_host
  const withheld=Object.entries(f.withheld).sort(([a],[b])=>a.localeCompare(b,'en',{numeric:true}))
  return '<section class="fieldReview" aria-label="Classification evidence">'+
   (f.agent_policy?agentDetails(f)+line('Workflow',f.agent_policy.replace('source-agent-','Source Agent ')+' · Supervised'):'')+
-  (host?line('Authenticated municipal host',f.classification.publisher):'')+
+  (host?line(government?'Authenticated government host':'Authenticated municipal host',f.classification.publisher):'')+
   line('Document type',human(f.classification.role)||'Unresolved')+line('Issuer',f.classification.issuer||'Unknown')+
   line('Subtype',human(f.classification.subtype)||'Unresolved')+line('Purpose',f.classification.purpose||'Unresolved')+
   line('Model',f.model+' · '+f.effort)+line('Approval',human(f.approval))+
@@ -1018,7 +1020,7 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   (notice?'<p role="status">'+esc(notice)+'</p>':'')+
   (pending?'<section class="opinionBatch" id="reviewBatch" role="status" hidden></section><p role="status" id="reviewNotice"></p>':'')+'<div class="deskViews" id="reviewStates" style="flex-wrap:wrap" role="group" aria-label="Review status">'+
   Object.entries(names).map(([key,label])=>'<button data-review-state="'+key+'" aria-pressed="'+(key===status)+'">'+label+'</button>').join('')+'</div>'+
-  '<p><small>'+({pending:'Open a proposal to see what approval will save. Rejecting keeps existing records and local files unchanged.',skipped:'The document or a related meeting fell outside the selected years, or a required year was missing.',held:'Open a file to check the evidence or reclassify it. Other files can continue.',rejected:'Open a rejected proposal to reconsider it.',storage:'Already approved. Open a file to retry storage without another model call.',approved:'Stored after manual approval or an authorized run policy.'})[status]+'</small></p>'+
+  '<p><small>'+({pending:'Open a proposal to see what approval will save. Rejecting keeps existing records and local files unchanged.',skipped:'A year was outside the selection, a required year was missing, or both readers excluded an unrelated government document.',held:'Open a file to check the evidence or reclassify it. Other files can continue.',rejected:'Open a rejected proposal to reconsider it.',storage:'Already approved. Open a file to retry storage without another model call.',approved:'Stored after manual approval or an authorized run policy.'})[status]+'</small></p>'+
   (pending&&runsData?.workerErrors&&Object.keys(runsData.workerErrors).length?sub('Worker results blocked before review',runsData.workerErrors):'')+
   '<div class="reviewFilters"><label class="proposalSearch">Find a result<input type="search" id="proposalQuery" dir="auto" placeholder="Municipality, run, ID, type or title"></label>'+
   (pending?'<label>Additional opinion<select id="compareFilter"><option value="">All results</option><option value="flags">Differences or uncertain</option><option value="agreement">Agreement</option><option value="none">No additional opinion</option></select></label></div><div class="flex reviewTools"><label id="bulkReading" hidden>Save on approval<select id="pickedReading"><option value="original">Original</option><option value="additional">Additional opinion</option><option value="mixed" disabled>Mixed choices</option></select></label><button class="primary" id="approvePicked" disabled>Approve selected</button><button class="link" id="comparePicked" disabled>Request additional opinion</button><button class="link" id="pickAll">Select all</button><button class="link" id="pickUnreviewed"></button><button class="link" id="removePicked" disabled>Remove selected</button><button class="link" id="stopCompare" hidden>Stop review</button></div><small id="bulkNotice" role="status"></small><small id="opinionTerms" hidden>Requesting a new opinion uses Codex allowance or API credits. Comparing saved readings is free.</small>':'</div>')+

@@ -20,6 +20,7 @@ import console_log
 import intake
 import ledger as L
 import local_ocr
+import mac_key
 import meetings
 import ocr_review
 import scope
@@ -29,7 +30,7 @@ import reader
 import reclassify
 from batch_candidate import approval, collection_run as fields, pricing, workflow as field_workflow
 
-MAX_WORKERS = 8
+MAX_WORKERS = 20
 DEFAULT_WORKERS = 4
 
 SCHEMA = fields.SCHEMA + ocr_review.SCHEMA + """
@@ -42,6 +43,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_active ON runs(city)
 CREATE TABLE IF NOT EXISTS classification_routes(
  run INTEGER,item INTEGER,model TEXT,fallback INTEGER,PRIMARY KEY(run,item));
 CREATE TABLE IF NOT EXISTS batches(run INTEGER PRIMARY KEY,batch INTEGER);
+CREATE TABLE IF NOT EXISTS run_keychain(run INTEGER PRIMARY KEY,ref TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS batch_group ON batches(batch);
 CREATE TABLE IF NOT EXISTS api_usage(run INTEGER PRIMARY KEY,input_tokens INTEGER,output_tokens INTEGER);
 INSERT OR IGNORE INTO api_usage SELECT id,json_extract(plan,'$.input_tokens'),json_extract(plan,'$.output_tokens')
@@ -59,7 +61,16 @@ CREATE TABLE IF NOT EXISTS skipped_urls(run INTEGER,source INTEGER,PRIMARY KEY(r
 """
 
 def database():
-    return L.connect(L.STATE/'runs.sqlite3','rwc')
+    db=L.connect(L.STATE/'runs.sqlite3','rwc')
+    db.execute('PRAGMA synchronous=FULL')
+    return db
+
+def prepare_control(db):
+    # Work and History keep a consistent read snapshot while assembling results.
+    # Let workers commit receipts during that read. Only the local run ledger
+    # changes journal mode. Budget reservations still serialize on BEGIN IMMEDIATE.
+    mode=db.execute('PRAGMA journal_mode=WAL').fetchone()[0]
+    L.require(mode=='wal','Collection run ledger requires SQLite WAL on local storage.')
 
 def completed_reviews(db,run):
     # One durable row per original. An interrupted review still consumes a place
@@ -354,6 +365,23 @@ def source_choice(spec):
     return 'apiFirst' if spec.get('codexFallback') else 'api'
 
 
+def bind_access(db,ids,body):
+    """An explicit temporary replacement also revokes any old restart binding."""
+    if not ids:
+        return
+    db.executemany('DELETE FROM run_keychain WHERE run=?',((i,) for i in ids))
+    if body.get('_macRef'):
+        db.executemany('INSERT INTO run_keychain VALUES(?,?)',((i,body['_macRef']) for i in ids))
+
+
+def default_uncapped(db):
+    row=db.execute("SELECT value FROM desk_settings WHERE name='default-uncapped'").fetchone()
+    if row:
+        return bool(row[0])
+    # Honor a previous explicit opt-in on older Desks. This is a preview preference only.
+    return bool(db.execute("SELECT 1 FROM desk_settings WHERE name LIKE 'unlimited-classification-%'").fetchone())
+
+
 def funding_reason(credit,budget,*,connected=True,minimum=1,classification=False):
     """Why a new API request cannot start. Exact reservations still apply at dispatch."""
     reasons=[]
@@ -396,7 +424,6 @@ def adjust_budget(db,body):
     current=batch_budget(db,batch,editing=True)
     L.require(current and current['editable'],'No editable API batch found.')
     L.require(body.get('previous')==current['limit'],'Budget changed. Refresh before editing.')
-    L.require(amount*10_000_000>=current['spent']+current['held'],'Limit below spent or reserved amount.')
     until=body.get('grantUntil',current['until'])
     choice=body.get('source',current['source'])
     L.require(amount or (choice=='codex' and not current['limit']),'Enter a positive API limit.')
@@ -406,6 +433,8 @@ def adjust_budget(db,body):
     if until!=current['until']:
         api_plan.check_expiry(until)
     unlimited=body.get('unlimitedClassification',current['unlimitedClassification']) is True and choice!='codex'
+    L.require(amount*10_000_000>=current['spent']+current['held'] or
+              unlimited and amount==current['limit'],'Limit below spent or reserved amount.')
     if unlimited!=current['unlimitedClassification']:
         L.require(body.get('previousUnlimited') is current['unlimitedClassification'],
                   'Classification limit changed. Refresh before editing.')
@@ -416,6 +445,8 @@ def adjust_budget(db,body):
             db.execute('INSERT INTO desk_settings VALUES(?,1)',(name,))
         else:
             db.execute('DELETE FROM desk_settings WHERE name=?',(name,))
+        if choice=='apiFirst':
+            db.execute("INSERT OR REPLACE INTO desk_settings VALUES('default-uncapped',?)",(int(unlimited),))
     changed=choice!=current['source']
     connect=body.get('connectAPI') is True
     if changed:
@@ -527,7 +558,7 @@ def completed_response(db,ident,spec,lane):
     except (KeyError,ValueError,TypeError,AttributeError,IndexError):
         return None
 
-def resume_check(db,ident,spec,plan,*,legacy_auth=False):
+def resume_check(db,ident,spec,plan,*,legacy_auth=False,credit=None):
     """Use the same eligibility rules in history and in the locked Resume command."""
     if db.execute("""SELECT 1 FROM runs WHERE city=? AND status IN
             ('running','queued','waiting','pausing','stopping')""",(spec['city'],)).fetchone():
@@ -551,7 +582,7 @@ def resume_check(db,ident,spec,plan,*,legacy_auth=False):
                     recovered=combined_plan(plan,receipt)
             if not recovered:
                 return 'Planning was interrupted. Review usage and use settings to authorize a new run.',None
-    if (needs_key(spec,recovered or plan) or pinned_api(db,ident)) and not can_run_signed(db,ident,spec,recovered or plan):
+    if (needs_key(spec,recovered or plan) or pinned_api(db,ident)) and not can_run_signed(db,ident,spec,recovered or plan,credit=credit):
         try:
             api_plan.check_expiry(spec['grantUntil'])
         except ValueError as exc:
@@ -607,10 +638,19 @@ def change_models(db,job,spec,plan,pending,body,models):
         db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',
                    (job['id'],time.time(),'Models changed',L.encode(diff)))
 
-def restorable(job):
+def restorable(db,job):
     # The previous controller marked innocent peers failed on a local validation error.
     # Never revive a user stop, an unrelated failure, or an unverified planning request.
-    if job['status']!='failed' or job['spec'].get('provider')!='responses':
+    if job['status']!='failed':
+        return False
+    if job['message']=='database is locked' and job['spec'].get('fieldReview'):
+        # Earlier controllers could also fail to log a lock after saving the
+        # response. Only offer Restore after reconciliation, never auto-resume.
+        return bool(db.execute("""SELECT 1 FROM field_work f JOIN steps s
+            ON s.run=f.run AND s.ref=f.item WHERE f.run=? AND f.status='active'
+            AND f.held=0 AND coalesce(f.message,'')!='Check saved review and billing'
+            AND s.lane='classify' AND s.status='interrupted'""",(job['id'],)).fetchone())
+    if job['spec'].get('provider')!='responses':
         return False
     return job['message'] in (api_plan.LEGACY_AUTH,'Unknown Codex register',
             'Batch halted after API error. Review usage and start a fresh run.',
@@ -907,8 +947,8 @@ def activity(db,city='',ident=0):
             # full archive completeness check off the polling path.
             with closing(L.ledger('ro')) as ledger:
                 job['heldReviews']=len(merge_queue.queue(ledger,job['id'],control=db,status='held'))
-        candidate=restorable(job)
-        issue,recovered=resume_check(db,r['id'],job['spec'],job['plan'],legacy_auth=candidate and job['message']==api_plan.LEGACY_AUTH) if r['status']=='paused' or candidate else ('',None)
+        candidate=restorable(db,job)
+        issue,recovered=resume_check(db,r['id'],job['spec'],job['plan'],legacy_auth=candidate and job['message']==api_plan.LEGACY_AUTH,credit=credit) if r['status']=='paused' or candidate else ('',None)
         job['restorable']=candidate and not issue
         if r['status']!='paused':
             issue,recovered='',None
@@ -939,8 +979,9 @@ def activity(db,city='',ident=0):
                                                    (interrupted['id'],)).fetchone())
         job['budgetDeferred']=db.execute("SELECT count(*) FROM steps WHERE run=? AND status IN ('deferred','budget_retry')",
                                          (r['id'],)).fetchone()[0]
-        job['needsKey']=not issue and (needs_key(job['spec'],recovered or job['plan']) or pinned_api(db,r['id']))
-        if job['needsKey'] and can_run_signed(db,r['id'],job['spec'],recovered or job['plan']):
+        job['needsKey']=(r['status'] in ('running','paused','queued','waiting','pausing') and not issue and
+                         (needs_key(job['spec'],recovered or job['plan']) or pinned_api(db,r['id'])))
+        if job['needsKey'] and can_run_signed(db,r['id'],job['spec'],recovered or job['plan'],credit=credit):
             job['needsKey']=False
             job['codexAfterCutoff']=bool(credit.get('expired') or api_plan.cutoff_reached(job['spec'].get('grantUntil','')))
         plan=job['plan'] or {}
@@ -1025,6 +1066,7 @@ def activity(db,city='',ident=0):
         AND (?='' OR r.city=?) AND (?=0 OR r.id=?)
         ORDER BY s.value DESC,r.id DESC""",(city,city,ident,ident))]
     return dict(usage=usage,usageCosts=run_costs.reported(db),credit=credit,budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),classificationLimit=worker_limit(db,"classificationLimit"),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
+                defaultUnlimitedClassification=default_uncapped(db),
                 key=pause_key() if paused else '',free=shutil.disk_usage(L.STATE).free//2**30,
                 reserve=intake.DOWNLOAD_DISK_RESERVE//2**30,
                 active=db.execute("SELECT count(*) FROM runs WHERE status IN ('queued','waiting','running','pausing','stopping')").fetchone()[0])
@@ -1135,15 +1177,13 @@ def drained(db,ledger,job):
     return 'finished','Available work exhausted.'+(' Inspect recorded errors and Issues.' if errors else ''),0
 
 def reconnect_first(db,ident,spec):
-    """A restart is not evidence that promotional credit ran out."""
+    """Only an explicit stop time permits starting API-first work with no key."""
     if source_choice(spec)!='apiFirst':
         return False
-    batch=db.execute('SELECT batch FROM batches WHERE run=?',(ident,)).fetchone()
-    budget=batch_budget(db,batch[0]) if batch else None
-    return bool(budget and not funding_reason(api_credit(db),budget,classification=True))
+    return not (api_plan.cutoff_reached(spec.get('grantUntil','')) or api_credit(db).get('expired'))
 
 
-def can_run_signed(db,ident,spec,plan):
+def can_run_signed(db,ident,spec,plan,*,credit=None):
     """Resume authorized classification without reopening API access."""
     if not spec.get('agentReview') or not (spec.get('codexFallback') or codex_review.agent(spec['classModel'])):
         return False
@@ -1155,8 +1195,8 @@ def can_run_signed(db,ident,spec,plan):
     if db.execute("""SELECT 1 FROM classification_routes r JOIN field_work f USING(run,item)
             WHERE r.run=? AND f.status='active' AND r.model='gpt-6.2-sol' AND NOT r.fallback""",(ident,)).fetchone():
         return False
-    return bool(spec.get('codexFallback') or api_plan.cutoff_reached(spec.get('grantUntil',''))
-                or api_credit(db).get('expired'))
+    return bool(api_plan.cutoff_reached(spec.get('grantUntil','')) or
+                (credit if credit is not None else api_credit(db)).get('expired'))
 
 
 def pinned_api(db,ident):
@@ -1197,7 +1237,18 @@ class Manager:
         self.scans=local_ocr.Indexer()
         self.codex_batch=codex_batch.Batch()
         with closing(database()) as db, db:
+            prepare_control(db)
             db.executescript(SCHEMA+console_log.SCHEMA)
+            # Only restore explicitly bound runs. Never scan for a default project key.
+            for ref, in db.execute("""SELECT DISTINCT ref FROM run_keychain JOIN runs ON id=run
+                    WHERE status IN ('paused','running','queued','waiting','pausing')""").fetchall():
+                try:
+                    key=mac_key.lookup(ref)
+                    api_plan.check_key(key)
+                except (OSError,ValueError):
+                    continue
+                self.keys.update((i,key) for i, in db.execute("""SELECT run FROM run_keychain JOIN runs ON id=run
+                    WHERE ref=? AND status IN ('paused','running','queued','waiting','pausing')""",(ref,)))
             # Restore durable schedules only at a safe boundary. A stale running step could
             # have committed to the archive before the control database saw its receipt.
             for row in db.execute("SELECT * FROM runs WHERE status IN ('running','queued','waiting','pausing','stopping')").fetchall():
@@ -1210,7 +1261,7 @@ class Manager:
                 if safe and spec.get('workflow') in REPEAT and not needs_key(spec,plan):
                     continue
                 reason='Desk restarted. Inspect the last step before resuming.'
-                if needs_key(spec,plan):
+                if needs_key(spec,plan) and row['id'] not in self.keys:
                     reason=('Desk restarted. Reconnect API first on Continue.' if reconnect_first(db,row['id'],spec) else
                             'Desk restarted. Resume with Codex or reconnect the API in Funding.'
                             if can_run_signed(db,row['id'],spec,plan) else 'Desk restarted. Confirm API access on resume.')
@@ -1326,6 +1377,11 @@ class Manager:
         base = body.get('spec')
         L.require(isinstance(base,dict),'Missing collection settings')
         self.check_workflow(base)
+        subset=body.get('historyItems')
+        if 'historyItems' in body:
+            L.require(base.get('history') and base.get('agentReview') is True and 'reviewFile' not in base
+                      and isinstance(subset,list) and subset and all(type(i) is int and i>0 for i in subset)
+                      and len(set(subset))==len(subset),'Select distinct saved originals from one collection.')
         if 'reviewFile' in base:
             # Build the scope here. A single-file approval never authorizes a
             # city-wide search, more downloads, or an automatic archive write.
@@ -1362,6 +1418,13 @@ class Manager:
                     L.require(row['status'] in ('paused','finished','failed','stopped') or row['city'] not in cities,
                               'Wait for the selected source run to finish or pause it.')
                     members.setdefault(row['city'],set()).update(history_ids(control,row['id']))
+            if subset:
+                # Narrow the authenticated source history before applying the
+                # normal duplicate, prior-work and eligibility checks.
+                L.require(set(subset)<=set().union(*(members.get(city,set()) for city in cities)),
+                          'Saved original outside selected collection.')
+                for ids in members.values():
+                    ids.intersection_update(subset)
         result = []
         for city in cities:
             params = dict(base,city=city)
@@ -1380,6 +1443,9 @@ class Manager:
                         prior={r[0] for r in control.execute("SELECT item FROM field_work WHERE status='failed' OR ?",
                                                              (checked['fieldReview'],))}
                     checked['_items']=sorted(members[city]-{r['item'] for r in held}-prior)
+                    if subset:
+                        L.require(checked['_items'] and len(checked['_items'])==len(members[city]),
+                                  'Selected original already reviewed or held. Preview again.')
                     # Pin distinct originals before dispatch. A failed step or a
                     # restart must never grow the paid selection beyond the cap.
                     if checked['workflow']=='quick':
@@ -1391,7 +1457,7 @@ class Manager:
                 raise ValueError(f'{city} · {exc}') from None
         return result
 
-    def preview(self,ledger,specs):
+    def preview(self,ledger,specs,*,uncapped=False):
         searches={}
         with closing(database()) as db:
             claimed=claimed_reviews(db,ledger)
@@ -1424,11 +1490,14 @@ class Manager:
                              largest=max(r.get('largest',0)*class_reserve(s),initial_reserve(s) if r.get('topicCount') else 0),
                              unreadable=r.get('unreadable',0)))
         count=sum(not x['skip'] for x in rows)
-        reserve=start_reserve(specs[0],count)
+        reserve=0 if uncapped else start_reserve(specs[0],count)
         reason=''
         if specs[0].get('codexFallback') and count:
             with closing(database()) as db:
-                reason=funding_reason(api_credit(db),dict(left=specs[0]['budgetCents']*10_000_000,until=specs[0]['grantUntil']))
+                credit=api_credit(db)
+                if credit.get('expired') or api_plan.cutoff_reached(specs[0]['grantUntil']):
+                    reason=funding_reason(credit,dict(left=specs[0]['budgetCents']*10_000_000,until=specs[0]['grantUntil'],
+                                                      unlimitedClassification=uncapped),classification=True)
         if specs[0]['workflow']!='advanced':
             maximum=None
         return dict(rows=rows,counts=counts,archiveScope=specs[0].get('_archiveScope'),archiveUpdates=sum(r['archiveUpdates'] for r in rows if not r['skip']),turns=turns,maximum=maximum,sample=sample,reserve=reserve,fundingReason=reason)
@@ -1460,7 +1529,7 @@ class Manager:
                 if state in ('queued','running','waiting'):
                     state='active'
                 elif state!='paused' and not (state=='failed' and key in targets and
-                                              restorable(dict(row,spec=json.loads(row['spec'])))):
+                                              restorable(db,dict(row,spec=json.loads(row['spec'])))):
                     continue
                 L.require(targets.get(key)==state,'Current work changed. Refresh and check the selected runs.')
                 selected.append(row)
@@ -1502,7 +1571,7 @@ class Manager:
             if action=='restore' and state=='failed':
                 L.require('batch' in body and isinstance(body.get('ids'),list),'Select the failed batch.')
                 spec=json.loads(job['spec'])
-                if ident not in body['ids'] or not restorable(dict(job,spec=spec)):
+                if ident not in body['ids'] or not restorable(db,dict(job,spec=spec)):
                     continue
                 legacy_auth=job['message']==api_plan.LEGACY_AUTH
                 plan=json.loads(job['plan'] or '{}')
@@ -1667,6 +1736,7 @@ class Manager:
                     self.codex_batch.release(ident)
                 if action=='stop':
                     self.keys.pop(ident,None)
+                    bind_access(db,[ident],{})
                     if not busy and json.loads(job['spec']).get('fieldReview'):
                         with closing(L.ledger('ro')) as ledger:
                             fields.settle(db,ledger,ident,True)
@@ -1681,6 +1751,7 @@ class Manager:
         L.require(not limits and not filters,'Paused jobs changed. Open Continue again.')
         if editing:
             L.require(set(edited)==body['modelSnapshot'].keys(),'Paused jobs changed. Open Continue again.')
+        bind_access(db,restored,body)
         self.keys.update(restored)
         self.retries.update(retries)
         return dict(changed=changed,skipped=skipped)
@@ -1799,14 +1870,17 @@ class Manager:
                         if body.get('diagnoseSections') is True and selection.get('sectional'):
                             selection['diagnoseSections']=True
             spec = specs[0]
+            uncapped=body.get('unlimitedClassification') is True
+            L.require(not uncapped or (source_choice(spec)=='apiFirst' and not spec.get('reviewFile')),
+                      'Uncapped starts require API-first Source Agent classification.')
             if action=='preview':
                 if 'cities' in body:
-                    return self.preview(ledger,specs)
+                    return self.preview(ledger,specs,uncapped=uncapped)
                 with closing(database()) as control:
                     claimed=claimed_reviews(control,ledger) if spec.get('fieldReview') else None
                 result=scope.preview(ledger,spec,seen=claimed)
                 if class_reserve(spec) or spec['provider']=='responses':
-                    result['reserve']=start_reserve(spec)
+                    result['reserve']=0 if uncapped else start_reserve(spec)
                 return result
             if spec.get('archiveMode','manual')!='manual':
                 L.require(body.get('authorizeArchive')==spec['archiveMode'] and spec.get('agentReview'),
@@ -1818,6 +1892,13 @@ class Manager:
                 L.require(body.get('allowSearch')==spec['webProvider'],'Confirm the external search provider.')
                 web_discovery.key(spec['webProvider'])
             fallback_start=body.get('startOnCodex') is True
+            if fallback_start:
+                with closing(database()) as control:
+                    L.require(api_credit(control).get('expired') or api_plan.cutoff_reached(spec['grantUntil']),
+                              'API first requires a connected project key. Choose signed-in Codex only to skip the API.')
+                uncapped=False
+            L.require(not uncapped or body.get('confirmUnlimited') is True,
+                      'Confirm uncapped classification charges.')
             L.require(not fallback_start or spec.get('codexFallback') and not body.get('allowAPI'),
                       'Starting without API access requires API first and signed-in Codex.')
             if spec.get('codexFallback'):
@@ -1837,7 +1918,7 @@ class Manager:
             if spec['provider']=='responses' or class_reserve(spec):
                 L.require(not class_reserve(spec) or (body.get('shareOriginals') is True and body.get('allowStore') is (not spec['reviewBeforeMerge'])),
                           'Confirm sending original documents for classification and the selected merge mode.')
-                reserve=start_reserve(spec,len(specs))
+                reserve=0 if uncapped else start_reserve(spec,len(specs))
                 # Legacy clients omitted the limit. They only authorized the exact initial reservation.
                 budget=spec['budgetCents'] if 'budgetCents' in body['spec'] else reserve
                 for settings in specs:
@@ -1845,6 +1926,7 @@ class Manager:
                 L.require(reserve<=budget,'Batch exceeds the API spending limit. Reduce its scope or change the limit.')
                 L.require(not spec.get('excerpt') or body.get('allowExcerpt') is True,'Confirm sending a document excerpt')
                 if not fallback_start:
+                    api_plan.check_expiry(spec['grantUntil'])
                     key = api_plan.authorize(body,reserve)
             if spec['model'] and spec['provider']!='responses':
                 L.require(body.get('allowCodex') is True and any(
@@ -1887,6 +1969,12 @@ class Manager:
                     except sqlite3.IntegrityError:
                         raise ValueError(s['city']+' is active. Preview again before starting.') from None
                 db.executemany('INSERT INTO batches(run,batch) VALUES(?,?)',[(i,ids[0]) for i in ids])
+                if key:
+                    bind_access(db,ids,body)
+                    if spec.get('codexFallback') and 'unlimitedClassification' in body:
+                        db.execute("INSERT OR REPLACE INTO desk_settings VALUES('default-uncapped',?)",(int(uncapped),))
+                    if uncapped:
+                        db.execute('INSERT INTO desk_settings VALUES(?,1)',(f'unlimited-classification-{ids[0]}',))
                 db.commit()
                 if key:
                     self.keys.update(dict.fromkeys(ids,key))
@@ -1913,6 +2001,7 @@ class Manager:
                 result['credit']=api_credit(db)
             elif action=='budget':
                 renewed=adjust_budget(db,body)
+                bind_access(db,renewed,body)
                 for ident, in db.execute('SELECT run FROM batches WHERE batch=?',(body['batch'],)):
                     self.deferred.pop(ident,None)
                 for ident in renewed:
@@ -1978,6 +2067,11 @@ class Manager:
         """Show the current document separately from the policy for the next one."""
         with self.lock:
             connected=set(self.keys)
+        saved={i for i, in db.execute('SELECT run FROM run_keychain')}
+        paused={}
+        for run,item in db.execute("""SELECT f.run,f.item FROM field_work f JOIN runs r ON r.id=f.run
+                                      WHERE f.status='active' AND r.status='paused'"""):
+            paused.setdefault(run,[]).append(item)
         for job in data['runs']:
             ident=job['id']
             job['keyMissing']=job['needsKey'] and ident not in connected
@@ -1985,10 +2079,26 @@ class Manager:
             if not budget or not budget['source'] or job['status'] not in ('running','paused','queued','waiting','pausing'):
                 continue
             job['apiConnected']=ident in connected
+            job['keyRestorable']=ident in saved and ident in connected
+            if ident in paused:
+                job['pausedReviews']=[]
+                for item in paused[ident]:
+                    try:
+                        with closing(approval.open_managed(item)) as worker:
+                            if worker.execute('SELECT 1 FROM docs WHERE id=? AND result IS NOT NULL',(item,)).fetchone():
+                                state='saved'
+                            elif not worker.execute('SELECT 1 FROM jobs').fetchone():
+                                state='unsent'
+                            else:
+                                signed=fields.W.mode(worker)=='codex' or fields.S.setting(worker,'codex_from') is not None
+                                state='codex' if signed else 'api'
+                    except (OSError,sqlite3.Error,ValueError):
+                        state='unknown'
+                    job['pausedReviews'].append(state)
             if budget['source']!='codex':
                 job['fundingReason']=funding_reason(data['credit'],budget,connected=ident in connected,classification=True)
                 if (job['status']=='paused' and budget['source']=='apiFirst' and ident not in connected
-                        and not funding_reason(data['credit'],budget,classification=True)):
+                        and not data['credit'].get('expired') and not api_plan.cutoff_reached(budget['until'])):
                     job['keyMissing']=job['needsKey']=True
             if job['status'] in ('running','pausing'):
                 row=db.execute("""SELECT ref FROM steps WHERE run=? AND lane='classify'
@@ -2103,6 +2213,7 @@ class Manager:
         cutoff_token=api_plan.live_cutoff.set(lambda: db.execute(
             "SELECT json_extract(spec,'$.grantUntil') FROM runs WHERE id=?",(ident,)).fetchone()[0])
         status,reason,due = 'failed','Unexpected interruption',0
+        busy=False
         try:
             with closing(L.ledger()) as ledger:
                 status,reason,due = self.unit(db,ledger,job)
@@ -2120,12 +2231,41 @@ class Manager:
                 if partial:
                     reason+=f' Scan search incomplete on {partial} document(s). See Search scanned pages.'
         except (Exception,SystemExit) as exc:
-            reason = str(exc)[:400] or 'Operation failed'
+            busy=fields.locked(exc) and job['spec'].get('fieldReview')
+            if busy:
+                status,reason,due='paused','Database busy. Paused to preserve the saved review and billing.',0
+            else:
+                reason = str(exc)[:400] or 'Operation failed'
         finally:
             L.cancelled.reset(token)
             api_plan.live_cutoff.reset(cutoff_token)
             L.run_id.reset(run_token)
-            with self.lock, db:
+            # A second busy writer must not strand a running job or discard its
+            # key. Only retry the final local transaction, never the work unit.
+            while True:
+                try:
+                    status=self.finish_tick(db,job,status,reason,due,cancel,busy)
+                    break
+                except sqlite3.OperationalError as exc:
+                    if self.closed or not fields.locked(exc):
+                        raise
+                    time.sleep(.1)
+            if status!='queued' or self.closed:
+                self.codex_batch.release(ident)
+        return True
+
+    def finish_tick(self,db,job,status,reason,due,cancel,busy):
+        ident=job['id']
+        with self.lock:
+            with db:
+                # Never spend SQLite's busy timeout holding the scheduler lock.
+                # If another writer won, the caller waits outside this lock.
+                timeout=db.execute('PRAGMA busy_timeout').fetchone()[0]
+                try:
+                    db.execute('PRAGMA busy_timeout=0')
+                    db.execute('BEGIN IMMEDIATE')
+                finally:
+                    db.execute(f'PRAGMA busy_timeout={timeout}')
                 current = db.execute('SELECT status FROM runs WHERE id=?',(job['id'],)).fetchone()[0]
                 if current=='stopping':
                     status,reason = 'stopped','Stopped. Completed work is preserved.'
@@ -2136,6 +2276,8 @@ class Manager:
                     status,reason='failed','Batch halted after API error. Review usage before a fresh run.'
                 elif cancel.is_set() or L.paused():
                     status,reason = 'paused','Paused. Resume to continue from the last saved operation.'
+                elif current=='pausing' and status=='queued':
+                    status,reason = 'paused','API access paused. Completed search saved. Check Funding before continuing.'
                 elif status=='limit':
                     # An operator can extend the limit while the final document is in flight.
                     stop=db.execute("SELECT json_extract(spec,'$._agentStop') FROM runs WHERE id=?",(ident,)).fetchone()[0]
@@ -2143,18 +2285,25 @@ class Manager:
                         status,reason='queued','Continuing with the increased classification limit.'
                     else:
                         status='paused'
+                if busy:
+                    db.execute("""UPDATE steps SET status='interrupted',detail=?
+                        WHERE run=? AND lane='classify' AND status='active'""",
+                        (L.encode(dict(reason='Database busy')),ident))
+                if status=='paused' and job['spec'].get('fieldReview') and (busy or cancel.is_set()):
+                    with closing(L.ledger('ro')) as ledger:
+                        fields.settle(db,ledger,ident)
                 if status in ('finished','stopped','failed'):
-                    self.keys.pop(job['id'],None)
-                self.halted.discard(ident)
-                self.cancels.pop(ident)
-                self.slots.pop(ident,None)
-                if status!='queued':
-                    self.deferred.pop(ident,None)
-                    self.retries.pop(ident,None)
+                    bind_access(db,[ident],{})
                 set_state(db,ident,status,reason,due)
-            if status!='queued' or self.closed:
-                self.codex_batch.release(ident)
-        return True
+            if status in ('finished','stopped','failed'):
+                self.keys.pop(ident,None)
+            self.halted.discard(ident)
+            self.cancels.pop(ident)
+            self.slots.pop(ident,None)
+            if status!='queued':
+                self.deferred.pop(ident,None)
+                self.retries.pop(ident,None)
+        return status
 
     def web_search(self,db,ledger,job):
         # Reserve the one request durably before dispatch. A restart cannot bill it twice.
@@ -2311,7 +2460,11 @@ class Manager:
                     batch=db.execute('SELECT batch FROM batches WHERE run=?',(job['id'],)).fetchone()[0]
                     budget=batch_budget(db,batch)
                     needed=api_plan.RATES[s['model']][2]
-                    reason=funding_reason(api_credit(db),budget,connected=job['id'] in self.keys,minimum=needed)
+                    credit=api_credit(db)
+                    connected=job['id'] in self.keys
+                    if not connected and not (credit.get('expired') or api_plan.cutoff_reached(budget['until'])):
+                        return 'paused','API key disconnected. Reconnect in Funding, then continue.',0
+                    reason=funding_reason(credit,budget,connected=connected,minimum=needed)
                     if reason:
                         if not s.get('_searchFallback'):
                             return 'paused',reason+'. Edit funding and resume.',0
@@ -2329,7 +2482,15 @@ class Manager:
                 if is_api:
                     with self.lock:
                         L.running()
-                        key = self.keys[job['id']]
+                        key=self.keys.get(job['id'])
+                        if not key or db.execute("SELECT 1 FROM runs WHERE id=? AND status='pausing'",(job['id'],)).fetchone():
+                            # A peer's credential was refused between reserving and sending.
+                            # This intent never left the Desk, so it is safe to reconnect.
+                            reason='API access paused before sending. Check Funding before continuing.'
+                            with db:
+                                db.execute("UPDATE steps SET status='auth_rejected',detail=? WHERE id=?",
+                                           (L.encode(dict(error=reason)),step))
+                            return 'paused',reason,0
                     def record_usage(inputs,outputs):
                         with db:
                             table='extra_usage' if follow else 'api_usage'
@@ -2337,16 +2498,20 @@ class Manager:
                     record_usage.trace=lambda event,data: console_log.record(db,job['id'],event,data)
                     try:
                         plan = api_plan.plan(s,packet,key,record_usage)
-                    except (api_plan.AuthenticationError,api_plan.AccessRejected) as exc:
+                    except api_plan.CreditExhausted as exc:
                         if not s.get('_searchFallback'):
                             raise
-                        # No generation on an explicit rejection. Never replay an ambiguous submission.
                         with self.lock,db:
                             db.execute("UPDATE steps SET status='auth_rejected',detail=? WHERE id=?",
                                        (L.encode(dict(error=str(exc))),step))
-                            if self.keys.get(job['id'])==key:
-                                self.keys.pop(job['id'],None)
-                        return 'queued','API access declined. Continuing with signed-in Codex.',0
+                            if follow:
+                                plan=combined_plan(job['plan'],dict(aliases=[],routes=[],skipped=str(exc)))
+                                db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(plan),job['id']))
+                                return 'queued','Skipped API follow-up. '+str(exc),0
+                            s=dict(s,provider='codex',model=scope.AGENT_CODEX_MODEL.removeprefix('codex:'),effort='low')
+                            is_api=False
+                            step=log(db,job,task,None,scope.AGENT_CODEX_MODEL,'active',dict(model=s['model'],effort='low',packet=packet))
+                        plan=codex_plan.plan(s,packet)
                     if (follow or not s.get('investigator')) and not class_reserve(s):
                         with self.lock:
                             self.keys.pop(job['id'],None)
@@ -2359,19 +2524,14 @@ class Manager:
                     combined=combined_plan(job['plan'],plan)
                     db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(combined),job['id']))
                     db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(plan),step))
-            except api_plan.AuthenticationError:
-                # Only a definite HTTP 401 can be retried without a usage receipt.
+            except (api_plan.AuthenticationError,api_plan.AccessRejected) as exc:
+                # Only a definite pre-generation rejection may be resumed without a receipt.
+                reason=str(exc)
                 with self.lock,db:
                     db.execute("UPDATE steps SET status='auth_rejected',detail=? WHERE id=?",
-                               (L.encode(dict(error=api_plan.AUTH_PAUSE)),step))
-                    self.keys.pop(job['id'],None)
-                    for peer, in db.execute("""SELECT run FROM batches JOIN runs ON runs.id=batches.run
-                            WHERE batch=? AND status IN ('queued','waiting')""",(batch,)):
-                        if self.keys.get(peer)==key and peer not in self.cancels:
-                            self.keys.pop(peer)
-                            self.deferred.pop(peer,None)
-                            set_state(db,peer,'paused',api_plan.AUTH_PAUSE)
-                return 'paused',api_plan.AUTH_PAUSE,0
+                               (L.encode(dict(error=reason)),step))
+                    self.pause_access(db,batch,job['id'],key,reason,invalid=isinstance(exc,api_plan.AuthenticationError))
+                return 'paused',reason,0
             except (Exception,SystemExit) as exc:
                 self.failed_step(db,step,exc)
                 with self.lock,db:
@@ -2508,11 +2668,12 @@ class Manager:
                         if s.get('fieldReview'):
                             fields.claim(db,job['id'],row,complete=scope.archive_work(s),spec=s)
                             key=self.keys.get(job['id']) if class_reserve(s) else None
-                            if key and s.get('codexFallback'):
+                            if s.get('codexFallback'):
                                 # Preserve the key for receipt reconciliation on an existing review.
                                 held=db.execute("SELECT held FROM field_work WHERE item=?",(ref,)).fetchone()[0]
                                 job['fundingReason']=funding_reason(api_credit(db),batch_budget(db,batch),classification=True)
                                 if not held and job['fundingReason']:
+                                    job['fundingUnavailable']=True
                                     key=None
                         else:
                             fields.exclude_active(db,ref)
@@ -2642,18 +2803,15 @@ class Manager:
             except fields.SharedFailure as exc:
                 self.failed_step(db,step,exc)
                 with self.lock,db:
-                    for peer, in db.execute('SELECT run FROM batches WHERE batch=?',(batch,)):
-                        self.keys.pop(peer,None)
-                        if peer!=job['id'] and peer in self.cancels:
-                            self.cancels[peer].set()
-                        db.execute("UPDATE runs SET status='paused',message=? WHERE id=? AND status IN ('queued','waiting')",
-                                   (str(exc),peer))
+                    self.pause_access(db,batch,job['id'],key,str(exc),invalid=isinstance(exc,fields.CredentialFailure))
                 return 'paused',str(exc),0
             except (verification.ReviewPause,fields.Pause) as exc:
                 with db:
                     db.execute("UPDATE steps SET status='interrupted',detail=? WHERE id=?",(L.encode(dict(reason=str(exc))),step))
                 return 'paused',str(exc),0
             except (Exception,SystemExit) as exc:
+                if lane=='classify' and s.get('fieldReview') and fields.locked(exc):
+                    raise
                 self.failed_step(db,step,exc)
                 L.running()
                 if lane=='classify' and s.get('fieldReview'):
@@ -2679,6 +2837,29 @@ class Manager:
                 if lane in ('register','file'):
                     L.cancelled.get().wait(1.25)
         return 'queued','Checking the next eligible step',0
+
+    def pause_access(self,db,batch,ident,key,reason,*,invalid):
+        # A replacement connected while the request was in flight must survive its rejection.
+        for peer,status in db.execute("""SELECT run,status FROM batches JOIN runs ON runs.id=batches.run
+                 WHERE batch=? AND status IN ('running','queued','waiting','paused','pausing')""",(batch,)):
+            if self.keys.get(peer)!=key or (status=='paused' and not invalid):
+                continue
+            if invalid:
+                bind_access(db,[peer],{})
+            if invalid or not db.execute('SELECT 1 FROM run_keychain WHERE run=?',(peer,)).fetchone():
+                self.keys.pop(peer,None)
+            if peer!=ident and peer in self.cancels:
+                # One planner step issues a single request. Let an accepted
+                # response settle, then pause before any subsequent work.
+                if key and db.execute("""SELECT 1 FROM steps WHERE run=? AND lane IN ('codex','investigate')
+                                AND status='active'""",(peer,)).fetchone():
+                    db.execute("UPDATE runs SET status='pausing',message=? WHERE id=? AND status='running'",
+                               (reason,peer))
+                else:
+                    self.cancels[peer].set()
+            if status in ('queued','waiting'):
+                self.deferred.pop(peer,None)
+                set_state(db,peer,'paused',reason)
 
     def failed_step(self,db,step,exc):
         with db:

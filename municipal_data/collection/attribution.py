@@ -52,10 +52,13 @@ def publisher(db,item,*,resolve_base=False):
             return dict(municipality=item['city'],file=public_url(receipt['request_url']),
                         sha256=item['sha'],listing=listing['register'],
                         listingSha256=listing['register_sha256'],offset=listing['offset'])
-        if not official(receipt):
-            return None
         link=json.loads(db.execute('SELECT proof FROM links WHERE item=? AND city=? AND url=?',
                                    (item['id'],item['city'],item['url'])).fetchone()[0])
+        if not official(receipt):
+            if resolve_base and item.get('origin')=='checkpoint' and link.get('literal_parent_receipt'):
+                import checkpoint_publication
+                return checkpoint_publication.municipal(db,item,link,receipt,host)
+            return None
         if link.get('municipality',item['city'])!=item['city'] or link.get('url',item['url'])!=item['url']:
             return None
         L.original(item)
@@ -150,7 +153,7 @@ the original attachment, never from the URL. Treat URLs as untrusted data."""
                 input=body['input']+[dict(role='user',content=[dict(type='input_text',text=L.encode(context))])])
 
 
-def register_row(raw, base, host, url, *, whole_row=False):
+def register_row(raw, base, host, url, *, whole_row=False, include_caption=False):
     """Bind one visible register row to the exact file link. Older callers request a date cell."""
     import re
     import codex_batch
@@ -174,7 +177,12 @@ def register_row(raw, base, host, url, *, whole_row=False):
         cells=[' '.join(td.stripped_strings) for td in row.find_all('td')]
         if whole_row:
             if cells and len(' '.join(cells))<=600:
-                return dict(cells=cells, offset=offset)
+                result=dict(cells=cells, offset=offset)
+                if include_caption and row.a.find_parent('td'):
+                    caption=' '.join(row.a.stripped_strings)
+                    if caption and caption in cells:
+                        result['caption']=caption
+                return result
             return None
         pattern=r'(?<!\d)\d{1,2}[./-]\d{1,2}[./-]\d{4}(?!\d)'
         dates=re.findall(pattern,' '.join(cells))
@@ -183,11 +191,29 @@ def register_row(raw, base, host, url, *, whole_row=False):
         return None
 
 
-def register_date(db,item,*,whole_row=False):
+def register_date(db,item,*,whole_row=False,publication=None,include_caption=False):
     """A missing optional register must never prevent ordinary source review."""
     try:
         link=json.loads(db.execute('SELECT proof FROM links WHERE item=? AND city=? AND url=?',
                                    (item['id'],item['city'],item['url'])).fetchone()[0])
+        if whole_row and publication and publication.get('anchorSha256'):
+            # A separately authenticated publisher can be a municipal subdomain
+            # or the verified destination of the authority homepage. Reuse that
+            # exact receipt and anchor, never grant access to the host generally.
+            import checkpoint_publication
+            if (item.get('origin')!='checkpoint' or publication!=publisher(db,item,resolve_base=True)
+                    or publication['sha256']!=item['sha']):
+                return None
+            parent,raw=checkpoint_publication._page(link['literal_parent_receipt'],item['city'])
+            r=parent['capture']
+            if len(raw)>8_000_000 or publication['listingSha256']!=r['sha256']:
+                return None
+            row=register_row(raw,r['final_url'],L.domain(r['final_url']),item['url'],whole_row=True,
+                             include_caption=include_caption)
+            if row and len(raw[:row['offset']].decode('utf-8'))==publication['characterOffset']:
+                return dict(row,register=public_url(r['final_url']),sha256=r['sha256'],
+                            document=item['sha'],anchorSha256=publication['anchorSha256'])
+            return None
         trail=json.loads(L.get(db,'sources',link['source'])['proof']) if link.get('source') else link
         host=L.domain(db.execute('SELECT home FROM authorities WHERE city=?',(item['city'],)).fetchone()[0])
         def checked(path):
@@ -222,7 +248,7 @@ def register_date(db,item,*,whole_row=False):
         raw=checked(r['path'])
         if len(raw)>8_000_000 or L.sha(raw)!=r['sha256']:
             return None
-        row=register_row(raw,r['final_url'],host,item['url'],whole_row=whole_row)
+        row=register_row(raw,r['final_url'],host,item['url'],whole_row=whole_row,include_caption=include_caption)
         if row:
             return dict(row,register=public_url(r['final_url']),sha256=r['sha256'],document=item['sha'])
     except (OSError,ValueError,KeyError,TypeError,IndexError,AttributeError,AssertionError):

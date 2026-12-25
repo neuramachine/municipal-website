@@ -48,6 +48,11 @@
 #disableCollection{margin-top:12px}
 #pastCosts{margin:0 20px 12px}
 #pastCosts #historyBudgets{padding:0}
+#detail:has(#applyBudget) .runGrid{grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:12px;align-items:end}
+#detail:has(#applyBudget) label:not(.choice){display:grid;gap:5px;min-width:0}
+#detail:has(#applyBudget) :is(input:not([type=checkbox]),select){width:100%;min-width:0;max-width:100%;margin:0}
+#detail:has(#applyBudget) label.choice:not([hidden]){display:flex;align-items:flex-start;gap:9px;margin:14px 0;cursor:pointer;font-weight:500}
+#detail:has(#applyBudget) input[type=checkbox]{flex:none;margin:3px 0 0;min-height:0;width:16px;height:16px;accent-color:var(--main)}
 #showSetup{min-height:40px;padding:8px 16px;border-radius:9px;background:var(--main);font-weight:600;color:white}
 #showSetup[aria-pressed=true]{color:var(--main);background:#e4edea}
 #deskNav .deskCommands{gap:10px}

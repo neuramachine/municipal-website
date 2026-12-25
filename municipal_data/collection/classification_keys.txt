@@ -1,0 +1,4 @@
+# API-first Collection Desk classification, in priority order.
+# Names only. Never put secret values here.
+OPENAI_API_KEY2
+OPENAI_API_KEY

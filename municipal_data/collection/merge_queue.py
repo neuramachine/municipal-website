@@ -55,8 +55,9 @@ def held_rows(db,control,arc,city='',members=(),*,skipped=False):
     outside=skipped_ids(control)
     unchanged=unchanged_ids(control)
     # Updating an existing record must not quarantine the archived original.
+    # As for new files, execution failures belong in Results only.
     for job in control.execute("""SELECT item,run,revision,sha,message FROM field_work
-        WHERE status IN ('held','failed','outside') AND (?='' OR item IN (SELECT value FROM json_each(?)))""",
+        WHERE status IN ('held','outside') AND (?='' OR item IN (SELECT value FROM json_each(?)))""",
         (city,selected)):
         if job['item'] in unchanged or (job['item'] in outside)!=skipped:
             continue
@@ -104,12 +105,16 @@ def review_reasons(control,rows,skipped):
             continue
         row['run']=job['run']
         if not skipped:
-            if approval.agent.LIMIT_STOP in row['detail']:
+            if row['detail'].startswith(approval.agent.INVESTIGATE):
+                row['reason']=row['detail']
+            elif approval.agent.LIMIT_STOP in row['detail']:
                 row['reason']='Inspection limit reached. Pause the source run and open the title to check saved progress.'
             elif 'Repeated inspection without progress' in row['detail']:
                 row['reason']='A reviewer repeated the same inspection. Open the title to check recovery options.'
             elif 'Use restriction or unresolved' in row['detail']:
                 row['reason']='Use restricted or unclear. Open the title for review details.'
+            elif reason:=approval.earlier_hold_reason(row['detail']):
+                row['reason']=reason
             continue
         try:
             spec=json.loads(job['spec'])
@@ -117,8 +122,11 @@ def review_reasons(control,rows,skipped):
                 result=json.loads(worker.execute('SELECT result FROM docs WHERE id=?',(row['item'],)).fetchone()[0])
             label=result['label']
             basis=label.get('year_field')
+            if result.get('scope',{}).get('external_exclusion'):
+                row['reason']=label['uncertainty']
+                continue
             if groups:=result.get('information_dates'):
-                observed=approval.information_dates.years(groups)
+                observed=approval.information_dates.catalogue_years(result)
                 if not spec.get('gap') and not any(spec['start']<=y<=spec['end'] for y in observed):
                     row['reason']="Information years "+', '.join(map(str,observed))+f" · Outside {spec['start']}–{spec['end']}"
                 continue
@@ -130,6 +138,8 @@ def review_reasons(control,rows,skipped):
                 basis,date=result['scope']['date'].split(':',1)
             elif spec.get('requireYear'):
                 row['reason']=f"No verified year · Required for {spec['start']}–{spec['end']}"
+                if row.get('detail')==approval.agent.INSUFFICIENT_DATES:
+                    row['reason']='Insufficient date evidence after two readings · '+row['reason']
                 continue
             else:
                 continue

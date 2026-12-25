@@ -65,7 +65,10 @@ def review_models(p):
     """The sealed per-document configuration, independent of the funding route."""
     first = p.get('catalogue_model')
     if agent_source.catalogue(p) and first==pricing.SOL:
-        return sol_models() if agent_source.sol_text(p) else catalogue_models(text_first=True, first=pricing.TERRA)
+        # Only pre-change scan receipts retain the original Terra/Luna contract.
+        if 'sol_all_pdfs' not in p and not agent_source.sol_text(p):
+            return catalogue_models(text_first=True, first=pricing.TERRA)
+        return sol_models()
     if agent_source.catalogue(p) and first in (pricing.LUNA, pricing.TERRA):
         return catalogue_models(text_first=p['review_format'] >= 8, first=first)
     return models()
@@ -1060,6 +1063,10 @@ def dispatch(db,api,verify=recheck,*,one=False,admit=None):
                 if S.setting(db,'paused'):
                     break
                 responses.send(db,api,row[0],json.loads(row[1])['body'],verify)
+                if one and admit and getattr(api,'fallback',False) and S.setting(db,'paused'):
+                    # Let the Desk settle a definite pre-acceptance refusal before
+                    # advance() turns a provider problem into a document failure.
+                    return
                 if S.setting(db,'opening'):
                     saved=db.execute('SELECT state,cost, response FROM requests WHERE id=?',(row[0],)).fetchone()
                     L.require(saved['state']=='done' and saved['cost'] is not None
