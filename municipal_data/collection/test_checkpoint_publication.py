@@ -4,6 +4,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 import attribution
+import catalogue_download
 import checkpoint_publication as historical
 import ledger as L
 import process
@@ -72,6 +73,139 @@ class CheckpointPublication(TestCase):
     def publication(self):
         return attribution.publisher(self.db,self.item,resolve_base=True)
 
+    def catalogue(self):
+        folder=Path(self.transfer).parent
+        entity,fid='records_26','entries_2'
+        portal='https://library.example.test/#/item-details/'+entity+'?from=search-results'
+        url='https://download.example.test/api/Files/'+entity+'/'+fid+'/UrlFull'
+        dest='https://bucket.example.test/data/'+entity+'/file.pdf'
+        site='https://example.test/public'
+        html=folder/'list.html'
+        html.write_text('<a href="'+portal+'">record</a>')
+        page=self.capture(site,html,'text/html')
+        Path(self.parent).write_text(L.encode(dict(lead=dict(city=T.CITY,url=site),capture=page,
+            observed_at='2025-01-01T00:00:00Z',failure=None,capture_receipt=self.parent)))
+        def response(name,data):
+            path=folder/(name+'.json')
+            call=dict(isSuccess=True,methodName=name,parameters=dict(safeId=entity),callResult=dict(data=data))
+            path.write_text(L.encode(dict(isSuccess=True,calls=[call])))
+            return str(path)
+        file=dict(fileName='file.pdf',fileSize=len(self.pdf),isAccessCopy=True,accessLevel=0,
+                  mimeType='application/pdf',fileId='entries/2',entityId='records/26')
+        rec=dict(entity=entity,record_url=portal,register_capture_receipt=self.parent,register_sha256=page['sha256'])
+        lead=dict(city=T.CITY,url=url,publisher_capture_receipt=self.parent,publisher_catalogue_record=rec)
+        observed='2025-01-03T00:00:00Z'
+        saved=dict(url=url,portal_record_url=portal,publisher_filename='file.pdf',mime_type=file['mimeType'],
+            register_listed_bytes=len(self.pdf),path=str(self.file),sha256=L.sha(self.pdf),http_status=200,
+            media=file['mimeType'],received_media=file['mimeType'],bytes=len(self.pdf),failure=None,final_url=dest,
+            observed_at='2025-01-02T00:00:00Z',visible_catalogue_receipt=response('getEntityFilesForEntry',[file]),
+            entity_readback=response('getEntityView',dict(entity=dict(id=file['entityId']),isBlockEntityForCurrentUser=False)),
+            catalogue_route_response_sha256='a'*64)
+        link=self.insert(lead,saved,dict(candidate=lead,capture=saved,failure=None),literal_parent_receipt=self.parent)
+        Path(self.transfer).write_text(L.encode(saved))
+        guest=dict(id=self.item['id'],listing=portal,entity=entity,fileId=fid,parent_sha256=page['sha256'],
+                   guest=dict(getSystemSettings='1'*64,getEntityView='2'*64,getEntityFilesForEntry='3'*64),
+                   endpoint=url,route_sha256='4'*64,target_sha256='5'*64,http_status=200,body_sha256=L.sha(self.pdf),
+                   bytes=len(self.pdf),authentication='none',request_method='GET',observed_at=observed,
+                   final_url=dest,received_media=file['mimeType'])
+        return link,saved,guest
+
+    def test_catalogue_needs_a_new_matching_public_transfer(self):
+        link,old,guest=self.catalogue()
+        self.assertIsNone(self.publication())
+        for changes in (dict(authentication='session'),dict(observed_at=old['observed_at']),dict(http_status=302),
+                        dict(guest={}),dict(fileId='other'),dict(id=0),dict(bytes=0),dict(body_sha256='0'*64),
+                        dict(final_url=guest['final_url']+'?token=untrusted'),dict(endpoint=guest['listing'])):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                historical.catalogue_check(self.db,self.item,link,dict(guest,**changes))
+        proof=historical.catalogue_check(self.db,self.item,link,guest)
+        L.event(self.db,'item',self.item['id'],'catalogue_rechecked',proof)
+        self.assertEqual(process.capture(self.db,self.item)['observed_at'],guest['observed_at'])
+        self.assertEqual(self.publication()['file'],guest['final_url'])
+        self.assertIsNone(attribution.publisher(self.db,self.item))
+        self.assertEqual(L.read(self.transfer),old)
+        proof['download']['route_sha256']='0'*64
+        self.db.execute("UPDATE events SET info=? WHERE action='catalogue_rechecked'",(L.encode(proof),))
+        self.assertIsNone(self.publication())
+
+    def test_catalogue_replays_permission_record_and_original(self):
+        link,old,guest=self.catalogue()
+        proof=historical.catalogue_check(self.db,self.item,link,guest)
+        L.event(self.db,'item',self.item['id'],'catalogue_rechecked',proof)
+        path=Path(old['visible_catalogue_receipt'])
+        raw=path.read_bytes()
+        changed=L.read(path)
+        changed['calls'][0]['callResult']['data'][0]['accessLevel']=1
+        path.write_text(L.encode(changed))
+        self.assertIsNone(self.publication())
+        path.write_bytes(raw)
+        self.assertIsNotNone(self.publication())
+        self.file.write_bytes(b'changed')
+        self.assertIsNone(self.publication())
+        self.file.write_bytes(self.pdf)
+        Path(L.read(self.parent)['capture']['path']).write_text('<a href="https://different.test">changed</a>')
+        self.assertIsNone(self.publication())
+
+    def test_online_processing_verifies_once_and_archive_replay_stays_offline(self):
+        link,_,guest=self.catalogue()
+        with self.db:L.change(self.db,self.item['id'],'downloaded','process','')
+        x=L.get(self.db,'items',self.item['id'])
+        with patch.object(catalogue_download,'_observe',return_value=guest) as visitor:
+            with self.assertRaisesRegex(ValueError,'public catalogue recheck'):
+                process.capture(self.db,x)
+            visitor.assert_not_called()
+            first=process.capture(self.db,x,check_catalogue=True)
+            self.assertIn('catalogue_sha256',first)
+            self.assertEqual(process.capture(self.db,x,check_catalogue=True),first)
+            self.assertEqual(process.capture(self.db,x),first)
+            visitor.assert_called_once_with(self.db,x,link)
+        self.assertTrue(self.publication())
+
+    def test_catalogue_file_has_to_match_the_exact_historical_route(self):
+        link,old,guest=self.catalogue()
+        path=Path(old['visible_catalogue_receipt'])
+        rows=L.read(path)
+        files=rows['calls'][0]['callResult']['data']
+        files.append(dict(files[0],fileId='entries/3'))
+        path.write_text(L.encode(rows))
+        self.assertEqual(historical.catalogue_record(self.db,self.item,link)[0]['fileId'],guest['fileId'])
+        files.append(files[0])
+        path.write_text(L.encode(rows))
+        with self.assertRaises(ValueError):
+            historical.catalogue_record(self.db,self.item,link)
+
+    def test_anonymous_transfer_binds_bytes_without_persisting_a_temporary_url(self):
+        link,old,guest=self.catalogue()
+        url=old['final_url']+'?temporary=never-save-this'
+        self.enterContext(patch.object(catalogue_download.storage,'automatic_target',return_value=True))
+        self.enterContext(patch.object(catalogue_download.intake,'check_public'))
+        self.enterContext(patch.object(catalogue_download,'_visible',return_value=guest['guest']))
+        for target,payload,media in [(url,self.pdf,'application/pdf'),(url,self.pdf[::-1],'application/pdf'),
+                                     (url,self.pdf,'text/html'),(url+'#changed',b'','text/html'),
+                                     (url.replace('bucket','different'),self.pdf,'application/pdf')]:
+            responses=[(L.encode(target).encode(),None),(payload,media)]
+            with patch.object(catalogue_download,'_request',side_effect=responses) as calls:
+                if target==url and payload==self.pdf and media==guest['received_media']:
+                    proof=catalogue_download.verify(self.db,self.item,link)
+                    self.assertNotIn('never-save-this',L.encode(proof))
+                    self.assertEqual(proof['download']['target_sha256'],L.sha(url.encode()))
+                    self.assertEqual(calls.call_count,2)
+                else:
+                    with self.assertRaisesRegex(ValueError,'confirm anonymous'):
+                        catalogue_download.verify(self.db,self.item,link)
+                    if target!=url:self.assertEqual(calls.call_count,1)
+        with patch.object(catalogue_download,'_request',side_effect=OSError(url)):
+            with self.assertRaises(ValueError) as err:
+                catalogue_download.verify(self.db,self.item,link)
+            self.assertNotIn('never-save-this',str(err.exception))
+
+    def test_ordinary_link_cannot_supply_catalogue_proof(self):
+        link,_,_=self.catalogue()
+        link['capture']=dict(self.capture(link['url'],self.file),observed_at=123,catalogue_sha256='a'*64)
+        self.db.execute('UPDATE links SET proof=? WHERE item=?',(L.encode(link),self.item['id']))
+        with self.assertRaisesRegex(ValueError,'Unverified catalogue'):
+            process.capture(self.db,self.item)
+
     def test_subdomain_requires_matching_bytes_and_literal_anchor(self):
         lead,r=self.register(date='17/06/2026')
         self.assertIsNone(attribution.publisher(self.db,self.item))
@@ -97,6 +231,58 @@ class CheckpointPublication(TestCase):
         self.register()
         with self.db:
             self.db.execute('INSERT INTO links VALUES(?,?,?,?)',(self.item['id'],'Elsewhere',T.URL,'{}'))
+        self.assertIsNone(self.publication())
+
+    def test_recorded_transient_retry_must_point_to_same_failed_lead(self):
+        lead,r=self.register()
+        previous=str(self.file.with_name('failure.json'))
+        new=dict(lead,prior_transient_failure_receipt=previous)
+        self.record(self.transfer,new,r)
+        self.assertIsNone(self.publication())
+        before=dict(lead=lead,capture_receipt=previous,observed_at=100,capture={},failure='Timeout')
+        def save(record):
+            Path(previous).write_text(L.encode(record))
+        save(before)
+        self.assertEqual(self.publication()['file'],lead['url'])
+        for changed in (dict(lead=dict(lead,city='Elsewhere')),dict(capture=r),dict(failure=None),
+                        dict(capture_receipt='unrelated')):
+            save(dict(before,**changed))
+            self.assertIsNone(self.publication())
+        save(before)
+        self.record(self.transfer,dict(new,route='different'),r)
+        self.assertIsNone(self.publication())
+
+    def test_external_archive_requires_a_direct_unique_municipal_pointer(self):
+        page='https://committee.example.test/list'
+        url='https://storage.test/public/04.pdf'
+        raw=f'<a href="{url}">document</a>'.encode()
+        html=L.DATA/'index.html'
+        html.write_bytes(raw)
+        self.record(self.parent,dict(city=T.CITY,url=page),self.capture(page,html,'text/html'))
+        ptr,=extract(raw,page,['committee.example.test'])['items']
+        locator=dict(publisher_page=page,publisher_receipt=self.parent,literal_link=ptr)
+        rel='literal_register_attachment'
+        evidence=dict(register_capture=self.parent,relationship=rel,original_literal=url)
+        lead=dict(city=T.CITY,url=url,domain='storage.test',discovery_evidence=evidence)
+        receipt=self.capture(url,self.file)
+        original=dict(municipality=T.CITY,url=url,path=str(self.file),authority_code=1,
+                      media='application/pdf',sha256=receipt['sha256'],relation=rel,http_status=200,
+                      failure=None,register_locator=locator,literal_register_reference=url)
+        self.insert(lead,receipt,original,relationship=rel,literal_parent_receipt=self.parent)
+        self.assertIsNone(attribution.publisher(self.db,self.item))
+        self.assertEqual(self.publication()['file'],url)
+        self.assertFalse(L.allowed(url,['example.test']))
+        for changed in (dict(final_url=url+'?different'),dict(redirects=[{}]),dict(authentication='login')):
+            self.record(self.transfer,lead,dict(receipt,**changed))
+            self.assertIsNone(self.publication())
+        self.record(self.transfer,lead,receipt)
+        for changed in (dict(authority_code=2),dict(literal_register_reference=url+'?different'),
+                        dict(register_locator=dict(locator,literal_link=dict(ptr,source_character_offset=11)))):
+            Path(self.intake).write_text(L.encode(dict(items=[dict(original,capture_receipt=self.transfer,**changed)])))
+            self.assertIsNone(self.publication())
+        Path(self.intake).write_text(L.encode(dict(items=[dict(original,capture_receipt=self.transfer)])))
+        with self.db:
+            self.db.execute('INSERT INTO links VALUES(?,?,?,?)',(self.item['id'],'Elsewhere',url,'{}'))
         self.assertIsNone(self.publication())
 
     def test_only_new_authenticated_links_can_be_left_out_of_a_sealed_review(self):
@@ -190,6 +376,40 @@ class CheckpointPublication(TestCase):
             self.record(self.transfer,dict(lead,url=wrong),dict(r,request_url=wrong))
             with self.assertRaisesRegex(ValueError,'Public receipt'):
                 process.capture(self.db,self.item)
+
+    def test_single_candidate_requires_bound_search_response_and_independent_jurisdiction(self):
+        url='https://example.gov.il/file.pdf'
+        delivery=self.capture(url,self.file)
+        self.enterContext(patch.object(L,'FINAL',self.file.parent/'finalization'))
+        root=self.file.parent/'brave'
+        root.mkdir(exist_ok=True)
+        receipt=root/'search.receipt.json'
+        body=root/'search.json'
+        body.write_text(L.encode(dict(web=dict(results=[dict(url=url)]))))
+        receipt.write_text(L.encode(dict(status='success',evidence_role='discovery_only',sha256=L.digest(body))))
+        lead=dict(url=url,city=T.CITY,domain='example.gov.il',route='attachment',
+                  direct_official_publisher_receipt=str(receipt),title_hint='Public file')
+        row=dict(state='original_needs_scope_review',url=url,path=str(self.file),sha256=delivery['sha256'],
+                 leads=[dict(municipality=T.CITY,title='Public file',brave_receipt=str(receipt))])
+        self.insert(lead,delivery,row,relationship='national_original_candidate_municipality_requires_source_review',
+                    brave_receipt=str(receipt))
+        def binding():
+            return evidence.origin(self.item['id'])[1]
+        self.assertIsNone(self.publication())
+        b=binding()
+        self.assertFalse(agent_source.authenticated(b))
+        self.assertTrue(agent_source.authenticated(b,external=True))
+        self.assertNotIn('municipality',b['external_publication'])
+        for update in (dict(city='Other'),dict(direct_official_publisher_receipt='different'),
+                       dict(discovery_evidence=[]),dict(url=url+'?different')):
+            if 'url' in update:
+                body.write_text(L.encode(dict(web=dict(results=[update]))))
+                self.assertNotIn('external_publication',binding())
+                receipt.write_text(L.encode(dict(status='success',evidence_role='discovery_only',sha256=L.digest(body))))
+            else:
+                self.record(self.transfer,dict(lead,**update),delivery)
+            self.assertNotIn('external_publication',binding())
+            self.record(self.transfer,lead,delivery)
 
     def test_nonmunicipal_publisher_binds_no_municipality(self):
         url='https://example.gov.il/file.pdf'

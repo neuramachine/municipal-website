@@ -562,6 +562,11 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
                 and r['date_context']['page'] not in p['date_warnings']) and not any(
                 g['kind']!='document' and not set(information_dates.years([g])).isdisjoint(years)
                 for g in r.get('information_dates',[])):
+            # A final reader may have linked two matching original-page
+            # observations to the same fact. This can only exclude the work.
+            if (p.get('compact_review')==4 and set(years)==set(p.get('scope_years',()))
+                    and agent.outside_after_readings(agent_source.Source(p),r['readings'])):
+                raise ScopeHold('Verified year outside selected scope')
             raise ScopeHold('Unreliable date text. Check the original before excluding or using a cover date.')
         if p.get('relevance_review') and p.get('require_year'):
             # Do not turn a partial reading into a verified negative.
@@ -622,6 +627,14 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
     return data
 
 
+def needs_type_review(result):
+    catalogue=result.get('catalogue_review',{})
+    options=catalogue.get('role_options')
+    resolution=catalogue.get('role_resolution')
+    return bool(options and not (resolution and resolution.get('value') in options
+                and resolution==agent.review.role_resolution(result)))
+
+
 def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsider=None,consent=None,recover=False):
     authorize_desk(db,worker,ident)
     with L.desk_slot(),L.worker_write(db):
@@ -646,7 +659,7 @@ def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsi
         if attachment:=data['field_review'].get('meeting_attachment'):
             meetings.remember(db,item,attachment)
         result=queue.stage(db,item,run=run,update=data)
-        if r.get('catalogue_review',{}).get('role_options'):
+        if needs_type_review(r):
             return dict(result,detail='Readers proposed different document types. Check the original in Review before approval.')
         if not consent or reconsider is not None and not recover:
             return result

@@ -1,6 +1,7 @@
 """Local structure and display evidence. Never recalculate workbook formulas."""
 from decimal import Decimal, ROUND_HALF_UP
 from datetime import date, datetime
+import json
 import re
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -77,6 +78,30 @@ def populated_rows(sheet):
         yield row
 
 
+def compact_rows(cells):
+    """Address short runs of adjacent cells once. Keep every displayed literal in order."""
+    from openpyxl.utils.cell import coordinate_to_tuple
+    run=[]
+    def encode():
+        explicit='\t'.join(addr+': '+value for addr,value in run)
+        values=json.dumps([v for _,v in run],ensure_ascii=False,separators=(',',':'))
+        block=f'{run[0][0]}:{run[-1][0]} (column order) {values}'
+        return min(explicit,block,key=len)
+    previous=None
+    for addr,cell in cells.items():
+        shown=cell['visible']
+        if not shown or not shown.strip():
+            continue
+        row,col=coordinate_to_tuple(addr)
+        if run and (previous!=(row,col-1) or len(run)>=128):
+            yield encode()
+            run.clear()
+        run.append((addr,shown))
+        previous=(row,col)
+    if run:
+        yield encode()
+
+
 def original_cells(path, *, complete=False):
     """Read literals without calculation. Prefer a print if any visible evidence needs it."""
     with ZipFile(path) as book:
@@ -110,6 +135,10 @@ def original_cells(path, *, complete=False):
         visible={k:'Sheet: '+info[k]['name']+'\n'+v for k,v in visible.items()}
         if sum(map(len,visible.values()))>240000:
             return None
+    elif sum(map(len,visible.values()))>240000:
+        # Only the last-resort literal review. Preserve every existing packet
+        # and never let a smaller encoding replace a required print review.
+        visible={k:'\n'.join(compact_rows(info[k]['cells'])) for k in visible}
     L.require(visible and sum(map(len,visible.values()))<=240000,
               'No bounded visible cell review possible. Inspect the original workbook.')
     return visible

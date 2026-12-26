@@ -788,6 +788,7 @@ class Handler(BaseHTTPRequestHandler):
                     data['deliveryVersion']=runs.approval.agent_source.DELIVERY_VERSION
                     data['workspaceVersion']=runs.approval.agent_source.WORKSPACE_VERSION
                     data['criticalReviewVersion']=runs.approval.agent_source.CRITICAL_REVIEW_VERSION
+                    data['compactReviewVersion']=runs.approval.agent_source.COMPACT_REVIEW_VERSION
                     data['scopeInvestigationVersion']=runs.approval.agent_source.SCOPE_INVESTIGATION
                     data['scopeTextVersion']=runs.approval.agent_source.SCOPE_TEXT_VERSION
                     data['solAllPdfs']=True

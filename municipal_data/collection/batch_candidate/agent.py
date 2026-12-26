@@ -4,7 +4,7 @@ from datetime import date as calendar_date
 
 import ledger as L
 from review_model import obj, array, STR, BOOL
-from . import information_dates, agent_source as source, agent_review as review, contract as C, evidence as E
+from . import catalogue_prompt, information_dates, agent_source as source, agent_review as review, contract as C, evidence as E
 
 TURNS = 16
 CATALOGUE_TURNS = 4
@@ -184,6 +184,8 @@ def decode(raw, policy=source.POLICY, *, wire=None):
     try:
         legacy = policy == source.LEGACY
         schema = response_schema(policy)
+        if wire and '$defs' in wire:
+            wire = expanded_schema(wire)
         properties = (wire or {}).get('properties', {})
         if 'listing_order' in properties:
             fields=dict(properties)
@@ -208,6 +210,9 @@ def decode(raw, policy=source.POLICY, *, wire=None):
         if dates:
             schema = obj(**dict(schema['properties'], information_dates=dates))
         value = C.decode(raw, schema, 'initial', isolated=True)
+        if (properties.get('inspect',{}).get('maxItems')==0
+                and properties.get('findings',{}).get('maxItems')!=0):
+            L.require(not value.get('inspect'),'Inspection is closed for this submission')
         if inventory:
             # Recover the exact, explicit choices in the sealed API response.
             # Empty lists are abstentions. Notes never become classifications.
@@ -302,6 +307,12 @@ def catalogue_schema(p, stage, data):
     """Constrain the existing finding fields without interpreting any source content."""
     schema = packet_schema(p)
     properties = schema['properties']
+    if p.get('compact_review') and data.get('correction') is True:
+        # blind_followup already rejects any nonempty response in these
+        # channels. Keep the keys, without advertising unrelated answers.
+        empty = dict(array(STR), maxItems=0)
+        return obj(**dict(properties, inspect=empty, searchable=empty,
+                          findings=empty, date_observations=empty))
     fields = properties['findings']['items']['properties']
     common = {k:v for k,v in fields.items() if k not in ('field','value')}
     if data['delivered']:
@@ -328,13 +339,31 @@ def catalogue_schema(p, stage, data):
         # retain a reason, with no invented value. Never coerce a reader's choice.
         registries = {k:v for k,v in review.OPTIONS.items() if k!='role'}
         registries['decision'] = (*registries['decision'], 'retain_context')
+        if p.get('compact_review')==4 and 'attachment' in facts['properties']['field']['enum']:
+            # Only a supplied parent or a meeting this reader actually opened.
+            # A description of a missing annex is never a parent identifier.
+            parents={row['parent'] for row in data.get('meeting_candidates',())}
+            parents.update(k.removeprefix('meeting/') for k in data['delivered'] if k.startswith('meeting/'))
+            registries['attachment']=tuple(sorted(parents))
+        if p.get('compact_review') and source.external_pdf(p):
+            # Match validate(): even a project submitted by the municipality is
+            # retrieved here as external evidence. The withheld variant stays open.
+            registries['relationship'] = ('external_context',)
+        if p.get('compact_review') and stage == 'adjudicate' and 'use' in data['required']:
+            # The reviewer can withhold a disputed clearance. Do not offer a
+            # clearance or a new limitation that reading() would have to reject.
+            options = data['disputes']['use']
+            offered = {r['value'] for r in options if r['status'] == 'supported'}
+            if review.reported_limit(options):
+                offered.discard('clear')
+            registries['use'] = tuple(v for v in registries['use'] if v in offered)
         positive['properties']['field'] = C.enum(k for k in facts['properties']['field']['enum']
                                                 if k not in registries)
         supported = dict(choices, status=C.enum(['supported']))
         if p.get('investigation_version') and data['delivered']:
             supported['refs'] = dict(common['refs'],minItems=1)
         variants[:1] = [positive, withheld, *(obj(field=C.enum([k]), value=C.enum(v), **supported)
-                                            for k,v in registries.items())]
+                                            for k,v in registries.items() if v)]
         # A directory row may corroborate a short date but is never a PDF page.
         observation = properties['date_observations']['items']['properties']
         original = obj(**dict(observation, function=C.enum(k for k in observation['function']['enum']
@@ -381,7 +410,58 @@ def catalogue_schema(p, stage, data):
     L.require(variants or not data.get('required'), 'Missing schema for assigned catalogue fields')
     findings = (array(dict(anyOf=variants)) if variants else
                 dict(properties['findings'],maxItems=0))
+    if p.get('compact_review') and stage == 'adjudicate':
+        # Only the original readers can propose searchable evidence. A date
+        # observation belongs to an assigned governing-date dispute.
+        empty = dict(array(STR), maxItems=0)
+        properties = dict(properties, searchable=empty)
+        if 'date' not in data['required']:
+            properties['date_observations'] = empty
     return obj(**dict(properties, findings=findings))
+
+
+def shared_schema(schema):
+    """Factor exact repetitions on the wire. Every topic is still a required slot."""
+    from copy import deepcopy
+    result = deepcopy(schema)
+    props = result['properties']
+    defs = {}
+    slots = props.get('topic_findings', {}).get('properties', {})
+    if len(slots) > 1:
+        topic = next(iter(slots.values()))
+        L.require(all(slot == topic for slot in slots.values()), 'Different topic contracts')
+        defs['topic'] = topic
+        for key in slots:
+            slots[key] = {'$ref': '#/$defs/topic'}
+    # Keep the exact allowed addresses, including the separate register-only channel.
+    refs = []
+    for field in ('findings', 'date_observations'):
+        for variant in props.get(field, {}).get('items', {}).get('anyOf', []):
+            ref = variant['properties'].get('refs')
+            if ref and 'enum' in ref['items'] and ref['items']['enum'] != ['register_date']:
+                refs.append(ref)
+    if len(refs) > 1 and all(ref['items'] == refs[0]['items'] for ref in refs):
+        defs['address'] = refs[0]['items']
+        for ref in refs:
+            ref['items'] = {'$ref': '#/$defs/address'}
+    if defs:
+        result['$defs'] = defs
+    return result
+
+
+def expanded_schema(schema):
+    """Local validation sees the exact uncompressed schema. No external references."""
+    definitions = {'#/$defs/'+k: v for k,v in schema['$defs'].items()}
+    def expand(v):
+        if isinstance(v,list):
+            return [expand(x) for x in v]
+        if isinstance(v,dict):
+            if '$ref' in v:
+                L.require(len(v)==1 and v['$ref'] in definitions, 'Unknown review definition')
+                return definitions[v['$ref']]
+            return {k:expand(x) for k,x in v.items()}
+        return v
+    return expand({k:v for k,v in schema.items() if k!='$defs'})
 
 
 def body(s, stage, data, views, instructions, render, limit=8192):
@@ -400,7 +480,8 @@ unresolved. Do not assume every graphic is relevant. Follow the assigned task.""
         name=record['registered_name']
         data.setdefault('source',{})['publication']=dict(publisher_host=record['publisher_host'],
             candidate_municipality=record['candidate'],registered_name=name,
-            possible_mentions=sorted(int(n) for n,t in s.p['excerpts'].items() if source.authority_named(name,t))[:12])
+            possible_mentions=sorted(int(n) for n,t in s.p['excerpts'].items()
+                if source.authority_named(name,t,separators=s.p.get('compact_review')==4))[:12])
         instructions+="""
 This is an external government original. Only the government hosting is verified.
 The candidate municipality and possible_mentions are untrusted navigation. Establish
@@ -441,6 +522,14 @@ applicant or a planning area issued the work. Leave unknown issuance absent."""
 An unknown issuer permits context-only retention. Never guess one to qualify.
 Establish whether the instrument actually applies to this authority from its
 operative scope. A named submitter or approving body need not be the issuer."""
+    concise = (s.p.get('compact_review',0)>=2 and 'turns_left' in data
+               and not (data.get('date_only') or data.get('use_check')))
+    anchored = s.p.get('compact_review',0)>=3 and 'turns_left' in data
+    terminal = anchored and (data['turns_left']==1 or data.get('date_only'))
+    if terminal:
+        data = dict(data,command_limit=0,images_per_turn=0)
+    if concise:
+        data = catalogue_prompt.page_keys(data,s.sizes)
     content = [dict(type='input_text', text=L.encode(data))]
     if render:
         views = E.materialize(s.p, views)
@@ -699,6 +788,20 @@ to the same meeting. Cite the literal short token on the original in the meeting
 finding and observation, century=true. Add a register observation with refs
 ["register_date"], printed equal to the year cell alone, century=false, weekday=none.
 Normalize BOTH to the same full meeting day. Abstain on conflicting evidence."""
+    # Build against the same evidence and constraints used by existing receipts.
+    # Dedicated single-field repairs and use checks keep their own contracts.
+    if s.p.get('compact_review') and 'turns_left' in data and not (data.get('date_only') or data.get('use_check')):
+        instructions = catalogue_prompt.instructions(stage, data, external=source.external_pdf(s.p),
+            terms=s.relevance_review(), inventory='topic_findings' in wire['properties'], concise=concise,
+            anchored=anchored, precise=s.p.get('compact_review')==4)
+    if anchored and data.get('date_only'):
+        instructions += '\n'+catalogue_prompt.ANCHORS
+    if terminal:
+        # Enforce submission identically on both providers. The last turn
+        # still permits an explicit abstention, never another tool cycle.
+        wire=obj(**dict(wire['properties'],inspect=dict(array(STR),maxItems=0)))
+        if catalogue_prompt.LAST not in instructions:
+            instructions += '\n'+catalogue_prompt.LAST
     return dict(model=model, reasoning=dict(effort=effort), store=False, instructions=instructions,
                 prompt_cache_options=dict(mode='explicit', ttl='30m'), input=[dict(role='user', content=content)],
                 max_output_tokens=limit, text=dict(format=dict(type='json_schema', name='agent_'+stage,
@@ -1876,6 +1979,14 @@ def outside_after_readings(s, reads, *, complete_text=False):
         return
     selected=set(p['scope_years'])
     text_review=(complete_text or p.get('critical_review',0)>=2) and s.text_first and s.pdf
+    if text_review and p.get('date_warnings') and not review.checked_warning_pages(s,reads):
+        return
+    # A shared limit on use need not reopen an agreed historical work date.
+    # Never relax coverage, a restriction, a disputed period or an in-scope fact.
+    limited=(p.get('compact_review')==4 and all(
+        reads[k]['rows']['use']['value']=='description_only' and reads[k]['rows']['use']['status']=='supported'
+        and reads[k]['rows']['date']['status']=='supported' and reads[k]['rows']['date']['value']
+        for k in C.READS))
     votes=[]
     for stage in C.READS:
         reading=reads[stage]
@@ -1886,8 +1997,8 @@ def outside_after_readings(s, reads, *, complete_text=False):
                 or rows['decision']['value']!='retain' or rows['role']['status']!='supported'):
             return
         if text_review and (reading.get('conditional_period') or reading.get('date_recheck')
-                or reading.get('date_candidates') or rows['decision'].get('context_only')
-                or p.get('date_warnings') or s.incomplete_original(reading['seen'])):
+                or reading.get('date_candidates') or (rows['decision'].get('context_only') and not limited)
+                or s.incomplete_original(reading['seen'])):
             return
         row=rows['date']
         if row['status'] not in ('supported','absent'):
@@ -1948,9 +2059,12 @@ def date_followup(s, reads):
 def unavailable_year(s, reads):
     """Neither reader offered a date. A final reviewer cannot create one."""
     p = s.p
+    # A meeting search index alone supplies no date. A nominated attachment,
+    # a direct register, a scan or any open date question stays on full review.
     if (not s.catalogue or p['review_format'] < 5 or not p.get('require_year')
             or not p.get('scope_years') or p.get('register_date') or p.get('meeting_candidates')
-            or p.get('meeting_index') or p.get('scan') or review.incomplete(reads)):
+            or (p.get('meeting_index') and p.get('compact_review')!=4)
+            or p.get('scan') or review.incomplete(reads)):
         return
     if p.get('information_dates') and information_dates.confirmed(s,reads):
         return
@@ -1967,7 +2081,8 @@ def unavailable_year(s, reads):
                 or any(rows.get(k, {}).get('status') != 'supported'
                        for k in ('decision', 'role', 'title', 'use'))
                 or any(rows.get(k, {}).get('status') not in attributed for k in ('issuer','relationship'))
-                or rows['decision']['value'] != 'retain' or rows['use']['value'] != 'clear'):
+                or rows['decision']['value'] != 'retain' or rows['use']['value'] not in
+                   (('clear','description_only') if p.get('compact_review')==4 else ('clear',))):
             return
         date = rows.get('date', {})
         # Keep any possible document dateline or conflicting evidence on the
@@ -2157,6 +2272,22 @@ def scanned_references(s,reading):
     return pages[:s.view_limit]
 
 
+def inspection_draft(previous, answer):
+    """A private reminder between consecutive inspections. Never a submitted reading."""
+    if not previous or not previous.get('inspect'):
+        return answer
+    # The reader can revise a key, including to an abstention. Only the latest
+    # inspection can request pages. Keep its commands and reasons verbatim.
+    updated = {C.key(row) for row in answer['findings']}
+    prior = [row for row in previous['findings'] if C.key(row) not in updated]
+    draft = dict(answer, findings=prior + answer['findings'])
+    if 'date' not in updated and not answer.get('date_observations'):
+        draft['date_observations'] = previous['date_observations']
+    if previous.get('information_dates') and not answer.get('information_dates'):
+        draft['information_dates'] = previous['information_dates']
+    return draft
+
+
 def read_role(s, stage, pending, groups, trace, render, *, retry=False, restart=False, extend=False, pairs=None,
               scan_checks=()):
     """Fold this role's receipts. Only a completed submission can supply a judgment."""
@@ -2168,6 +2299,10 @@ def read_role(s, stage, pending, groups, trace, render, *, retry=False, restart=
     seen, inspections, repairs = set(), set(), set()
     feedback = draft = result = None
     commands = opening(s, pending)
+    # A pair cannot be ruled on in an inspection draft. Keep its original
+    # evidence ahead of optional reminders until the reviewer can submit.
+    pair_refs = (list(dict.fromkeys(ref for pair in pairs.values() for ref in pair['refs']))
+                 if pairs and stage=='adjudicate' and s.p.get('compact_review',0)>=2 else [])
     multi_print=s.unit_delivery and s.pages>s.view_limit
     whole=[] if multi_print and pending else s.compact_units()
     if pairs and s.p.get('information_dates')==6 and (s.text_first or s.workspace) and not whole:
@@ -2235,11 +2370,12 @@ def read_role(s, stage, pending, groups, trace, render, *, retry=False, restart=
             # A multi-batch reader gets the text with the last outstanding
             # pages. Other inspections only fetch what was explicitly requested.
             tools=[*whole,*(k for k in tools if not s.displayed(k,whole))]
-        output, views = s.open(tools, budget=budget if bounded else None)
+        requested=(draft or {}).get('inspect',[]) if any(t.strip() for t in (draft or {}).get('notes',[])) else ()
+        output, views = s.open(tools, budget=budget if bounded else None, requested=requested)
         if bounded and seen and not date_only:
             anchors = [ref for field in ('findings', 'date_observations', 'information_dates')
                        for row in (draft or {}).get(field, []) for ref in row.get('refs', [])]
-            nearby = s.cited_text([*views, *anchors])
+            nearby = s.cited_text([*pair_refs, *views, *anchors])
             prior = [ref for ref in [*nearby, *start] if ref in seen]
             reminder=source.MAX_CHARS//(4 if s.p.get('scope_investigation') else 2)
             if s.workspace:
@@ -2248,6 +2384,19 @@ def read_role(s, stage, pending, groups, trace, render, *, retry=False, restart=
                 # Keep a separate bounded allowance for this reader's anchors.
                 delivered=sum(len(text) for rows in output['text'].values() for _,text in rows)
                 reminder=min(2*source.MAX_CHARS,delivered+reminder)
+                # A short complete opening should survive the reader's page check.
+                # restore() still accepts only this role's already delivered addresses.
+                if (s.p.get('compact_review') and views and not pending and not feedback
+                        and sum(map(len,s.document.text.values()))<=source.MAX_CHARS):
+                    reminder=source.MAX_CHARS
+                if s.p.get('compact_review')==4 and pending and turn+1==limit:
+                    # This is the last chance to rule on a long set of claims.
+                    # Return the earlier cited passages before adjacent pages,
+                    # inside the same text budget as the judge's opening. Never
+                    # add new views or evidence from another reader's session.
+                    cited=[ref for rows in pending.values() for row in rows for ref in row['refs']]
+                    prior=[*s.cited_text([*pair_refs,*cited]),*prior]
+                    reminder=context_budget
             s.restore(output, seen, prior, chars=reminder)
         elif s.document and seen and not date_only and not s.whole_date_review():
             s.restore(output,seen,opening(s,pending))
@@ -2268,6 +2417,24 @@ def read_role(s, stage, pending, groups, trace, render, *, retry=False, restart=
                 if key not in requested or not explained:
                     del views[key]
                     output['errors'].append([key, 'For unclear text, name the page in inspect and explain why in notes.'])
+        if seen and pair_refs and not target:
+            # Requested pages take priority. Never fetch a new page as a
+            # reminder or override a rejected request for an unexplained view.
+            for key in pair_refs:
+                if len(views)>=s.view_limit:
+                    break
+                if key.endswith('.image') and key in seen and key not in views and key not in tools:
+                    views[key] = s.view(key)
+        if (not seen and not draft and stage=='initial' and s.p.get('compact_review')==4
+                and s.text_first and s.pdf and not views and not target):
+            # The native extraction already failed the calendar check. Supply
+            # only the flagged originals this reader must compare, alongside
+            # the text. Leave selection to the reader if they cannot all fit.
+            warnings=s.p.get('date_warnings',())
+            if len(warnings)<=s.view_limit:
+                for n in warnings:
+                    key=f'p{n}.image'
+                    views[key]=s.view(key)
         if not seen and not draft and stage!='initial' and (
                 source.efficient_pdf(s.p) or s.p.get('scope_investigation')==2 and s.text_first and s.pdf):
             # Share only source pages actually opened, never a reader's answers or notes.
@@ -2345,7 +2512,8 @@ def read_role(s, stage, pending, groups, trace, render, *, retry=False, restart=
             spec = obj(**dict(spec['properties'], measurement_rulings=rulings))
         C.check({k:v for k,v in answer.items() if k != '_rejected'}, spec)
         if answer['inspect']:
-            commands, draft = answer['inspect'], answer
+            commands = answer['inspect']
+            draft = inspection_draft(draft,answer) if s.p.get('compact_review') else answer
             if current:
                 if not pending and commands == ['hold.restricted']:
                     notice = review.reading(s, answer, seen)
@@ -2493,6 +2661,15 @@ def blind_followup(s,reads,groups,trace,render):
     selected=set(s.p['scope_years'])
     common=information_dates.confirmed(s,reads)
     covered=any(g['kind']!='document' and selected.intersection(information_dates.years([g])) for g in common)
+    if s.p.get('compact_review',0)>=3 and not s.p.get('date_warnings'):
+        dates=[reads[k]['rows'].get('date',{}) for k in C.READS]
+        if review.agreed_day(dates):
+            basis,stamp=C.date_parts(dates[0]['value'])
+            if (basis=='meeting' and int(stamp[:4]) in selected
+                    and all(C.required_basis(reads[k]['rows']['role']['value'])=='meeting' for k in C.READS)):
+                # The sitting qualifies independently. A failed supplemental
+                # date cannot date a different fact or undo that agreement.
+                covered=True
     extended=s.p.get('scope_investigation')==2
     if covered and not extended:
         return
@@ -2503,7 +2680,7 @@ def blind_followup(s,reads,groups,trace,render):
         kinds+=('measurement',)
     for stage,other in (C.READS,C.READS[::-1]):
         reader=reads[stage]
-        targets=list(reader.get('date_recheck',[]))
+        targets=[] if covered and s.p.get('compact_review',0)>=3 else list(reader.get('date_recheck',[]))
         mixed=[]
         action_page=None
         for fact in reads[other]['information_dates']+reads[other].get('date_candidates',[]):
@@ -2718,6 +2895,7 @@ def _replay(p, groups, *, render=False, progress=None, retry=False, extend=False
                     return None,skipped(first,trace,groups)
     restarted=set() if brief or screen(s) else {e['stage'] for e in trace}
     pairs=None
+    blocked=None
     for stage in (*C.READS, 'adjudicate'):
         if stage == 'adjudicate':
             if scope:=external_exclusion(s,reads):
@@ -2730,7 +2908,7 @@ def _replay(p, groups, *, render=False, progress=None, retry=False, extend=False
                 return followup,None
             # Do not skip a damaged, incomplete or potentially relevant source.
             # The judge cannot add a missing year to two clean negative readings.
-            uncertain = p.get('information_dates')==6 and (p.get('date_warnings') or any(
+            uncertain = p.get('information_dates')==6 and (p.get('date_warnings') and p.get('compact_review')!=4 or any(
                 r.get('conditional_period') or r.get('possible_overlap') or r.get('unresolved_measurements')
                 or (s.text_first and s.pdf and s.incomplete_original(r['seen'])) for r in reads.values()))
             if not uncertain and (scope := outside_after_readings(s, reads) or unavailable_year(s, reads)):
@@ -2754,6 +2932,9 @@ def _replay(p, groups, *, render=False, progress=None, retry=False, extend=False
                 if 'title' in options:
                     pending={'title':options['title']}
             if not pending:
+                break
+            blocked=review.missing_offer(s,reads,pairs,date_gap=date_followup(s,reads) if p.get('compact_review')==4 else None)
+            if blocked:
                 break
         focused=None
         if stage=='independent' and p.get('focused_review') and s.catalogue and s.document:
@@ -2787,7 +2968,9 @@ def _replay(p, groups, *, render=False, progress=None, retry=False, extend=False
                 pending = review.questions(reads, policy=p['agent_policy'])
                 break
     L.require(len(trace) == len(groups), 'Unexpected trailing agent responses')
-    result = review.finish(s, reads, pending, trace)
+    result = review.finish(s, reads, pending, trace, blocked=blocked)
+    if blocked:
+        L.require(result['state']=='held','Unresolved required field cannot authorize storage')
     if any(r.get('restriction') or (p.get('focused_review') and
             r['rows'].get('use',{}).get('value')=='restricted') for r in reads.values()):
         result['restriction_review'] = ('confirmed' if all(
@@ -2795,6 +2978,62 @@ def _replay(p, groups, *, render=False, progress=None, retry=False, extend=False
             for r in reads.values()) else 'unresolved')
         L.require(result['state']=='held', 'A restriction cannot authorize storage')
     return None, result
+
+
+def compact_catalogue_input(data, schema):
+    """Omit only duplicate indexes. Keep original text, prior locations and image keys."""
+    text = data.get('results', {}).get('text', {})
+    if not text or 'turns_left' not in data or data.get('date_only') or data.get('use_check'):
+        return data
+    data = dict(data)
+    if 'delivered' in data:
+        data['delivered'] = [key for key in data['delivered'] if key not in text]
+    source = data.get('source', {})
+    if counts := source.get('line_counts'):
+        # A complete range t7:1-42 already gives the last line. Keep the
+        # navigation index for every partial, unseen or image-only page.
+        remaining = {k:n for k,n in counts.items() if f't{k}:1-{n}' not in text and f't{k}' not in text}
+        data['source'] = dict(source, line_counts=remaining)
+    if data.get('roles'):
+        variants = schema['properties'].get('findings', {}).get('items', {}).get('anyOf', [])
+        for variant in variants:
+            props = variant['properties']
+            if (props['field'].get('enum') == ['role'] and
+                    props['value'].get('enum') == ['', *data['roles']]):
+                del data['roles']
+                break
+    return data
+
+
+def cache_opening(p, body, data):
+    """Share only the complete, identical source text of the two first readings."""
+    if (data.get('role') not in C.READS or data.get('turns_left') != CATALOGUE_TURNS
+            or data.get('correction') or data.get('draft') or data.get('date_only') or data.get('use_check')
+            or p['coverage']['ocr'] or 'scan' in p):
+        return body
+    results = data.get('results', {})
+    text = results.get('text', {})
+    if (results != dict(text=text, matches={}, errors=[]) or sum(map(len,text.values())) < 12000
+            or text != {'t'+k:v for k,v in p['excerpts'].items() if v.strip()}):
+        return body
+    # The readers have different strict schemas. A top-level schema would
+    # already differ before the first token of the original. Apply each schema
+    # after the breakpoint. No reader's answers, images or role are shared.
+    message, = body['input']
+    packet, *views = message['content']
+    prefix = dict(packet, text=L.encode(dict(results=results)), prompt_cache_breakpoint=dict(mode='explicit'))
+    suffix = dict(packet, text=L.encode({k:v for k,v in data.items() if k!='results'}))
+    return dict(body, text=dict(format=dict(type='text')), input=[
+        dict(message,content=[prefix]), dict(type='configuration_update',text=body['text']),
+        dict(message,content=[suffix,*views])])
+
+
+def wire_schema(body):
+    # Responses echo the top-level format even when a later update is in effect.
+    inputs = body['input']
+    if len(inputs)==3 and inputs[1].get('type')=='configuration_update':
+        return inputs[1]['text']['format']['schema']
+    return body['text']['format']['schema']
 
 
 def for_transport(p, body, mode):
@@ -2827,9 +3066,23 @@ def for_transport(p, body, mode):
     packet, *views = message['content']
     if source.catalogue(p):
         from .workflow import request_choice
-        stage = json.loads(packet['text'])['role']
+        data = json.loads(packet['text'])
+        stage = data['role']
         model, effort = request_choice(p,mode,stage,body)
         body = dict(body, model=model, reasoning=dict(effort=effort))
+        if p.get('compact_review'):
+            fmt = body['text']['format']
+            fmt = dict(fmt, schema=shared_schema(fmt['schema']))
+            data = compact_catalogue_input(data,fmt['schema'])
+            packet = dict(packet,text=L.encode(data))
+            body = dict(body, text=dict(body['text'],format=fmt), input=[dict(message,content=[packet,*views])])
+            if mode in ('standard','8h') and 'screen_vote' in fmt['schema']['properties']:
+                # These one-off screening prefixes rarely get a second read.
+                # Explicit mode without a breakpoint avoids speculative writes.
+                body = dict(body, prompt_cache_options=dict(mode='explicit', ttl='30m'))
+            elif mode=='standard' and p.get('cache_opening'):
+                return cache_opening(p,body,data)
+            return body
         if p['review_format'] >= 8:
             instructions = body['instructions']
             if 'topic_findings' in body['text']['format']['schema']['properties']:

@@ -164,6 +164,41 @@ class InformationDates(TestCase):
         with self.assertRaises(approval.ScopeHold):
             approval.check_years(r,[2026])
 
+    def test_oversized_literal_review_retains_all_visible_columns_without_bridging_gaps(self):
+        import openpyxl
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from . import formats
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/'wide.xlsx'
+            book=openpyxl.Workbook()
+            s=book.active
+            header=[f'Field{i}' for i in range(1,16385)]
+            header[15]='field\t"quoted"'
+            s.append(header)
+            s.append(['start',None,'end',None,'=1+1','#N/A'])
+            s.column_dimensions['D'].hidden=True
+            s['E1']='=A1'
+            book.save(path)
+            self.assertIsNone(formats.original_cells(path,complete=True))
+            lines=formats.original_cells(path)['1'].splitlines()
+            self.assertEqual(lines[0],'A1: Field1\tB1: Field2\tC1: Field3')
+            self.assertEqual(lines[-2:],['A2: start','C2: end'])
+            col=6
+            for line in lines[1:-2]:
+                addr,values=line.split(' (column order) ')
+                block=json.loads(values)
+                end=col+len(block)-1
+                self.assertEqual(addr,s.cell(1,col).coordinate+':'+s.cell(1,end).coordinate)
+                self.assertEqual(block,header[col-1:end])
+                col=end+1
+            self.assertEqual(col,len(header)+1)
+            for i in range(4):
+                s.append(['x'*30000])
+            book.save(path)
+            with self.assertRaisesRegex(ValueError,'bounded visible cell'):
+                formats.original_cells(path)
+
     def test_workbook_context_omits_formulas_hidden_cells_and_errors(self):
         import openpyxl
         from pathlib import Path

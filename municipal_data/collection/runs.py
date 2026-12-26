@@ -2767,8 +2767,12 @@ class Manager:
                         with L.worker_write(ledger):
                             ledger.execute('BEGIN IMMEDIATE')
                             outcome=merge_queue.stage(ledger,row,job['id'])
-                    elif lane=='process' and s.get('completeArchive') and (row['media'] or '').startswith('application/pdf'):
-                        outcome=collect.do_work(ledger,lane,row,'original' if s.get('agentReview') else 'auto')
+                    elif lane=='process':
+                        pages=()
+                        if s.get('completeArchive') and (row['media'] or '').startswith('application/pdf'):
+                            pages='original' if s.get('agentReview') else 'auto'
+                        online=('file' in s['lanes'] and not s.get('archiveOnly') and row.get('origin')=='checkpoint')
+                        outcome=collect.do_work(ledger,lane,row,pages,check_catalogue=online)
                     else:
                         outcome = collect.do_work(ledger,lane,row)
                 if lane=='file' and s.get('completeArchive') and outcome.get('unchanged'):

@@ -1495,7 +1495,9 @@ class SignedAgent(unittest.TestCase):
         def invalid_date(job,rid,body,mode):
             data=check.request_data(body)
             wire=body['text']['format']['schema']['properties']
-            ref=next(k for k in data['delivered'] if k.startswith('t'))
+            # Current text keys are printed beside their passages. Only
+            # previously opened ranges need a separate citation index.
+            ref=next(k for k in (*data['results']['text'],*data['delivered']) if k.startswith('t'))
             answer=check.T.reading()
             for finding in answer['findings']:
                 finding['refs']=[ref]

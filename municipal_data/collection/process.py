@@ -15,19 +15,43 @@ from acquire import detect_format
 from document_investigation import pdf_text, rtl_lines
 from formats_2020 import identify_extra, pptx_pages, xlsx_pages
 
-def capture(db, item):
+def capture(db, item, *, check_catalogue=False):
     proof = db.execute('SELECT proof FROM links WHERE item=? AND city=? AND url=?',
                        (item['id'],item['city'],item['url'])).fetchone()
     L.require(proof,'Missing publisher pointer')
     link = json.loads(proof[0])
     receipt = link.get('capture')
     requested=item['url']
+    rechecked=False
     if not receipt:
         L.require(link.get('transfer_receipt'),'Missing publisher transfer receipt')
         saved = L.read(link['transfer_receipt'])
-        L.require(isinstance(saved,dict) and isinstance(saved.get('capture'),dict) and saved.get('observed_at'),
-                  'Missing public capture evidence in transfer receipt. Verify the original download before classification.')
-        receipt = dict(saved['capture'],observed_at=saved['observed_at'])
+        if (item.get('origin')=='checkpoint' and isinstance(saved,dict)
+                and 'capture' not in saved and saved.get('visible_catalogue_receipt')):
+            import checkpoint_publication
+            if (check_catalogue and item['step']=='process' and not db.execute(
+                    "SELECT 1 FROM events WHERE entity='item' AND ref=? AND action='catalogue_rechecked'",
+                    (item['id'],)).fetchone()):
+                import catalogue_download
+                # No database write lock during the public check. Only insert
+                # a receipt for the exact unmodified pointer and original.
+                verified=catalogue_download.verify(db,item,link)
+                with L.worker_write(db):
+                    db.execute('BEGIN IMMEDIATE')
+                    current=L.get(db,'items',item['id'])
+                    L.require(all(current[k]==item[k] for k in ('city','step','revision','url','sha','path'))
+                              and db.execute('SELECT proof FROM links WHERE item=? AND city=? AND url=?',
+                                  (item['id'],item['city'],requested)).fetchone()[0]==proof[0],
+                              'Changed catalogue item')
+                    L.event(db,'item',item['id'],'catalogue_rechecked',verified)
+                    receipt=checkpoint_publication.catalogue_capture(db,item,link)
+            else:
+                receipt=checkpoint_publication.catalogue_capture(db,item,link)
+            rechecked=True
+        else:
+            L.require(isinstance(saved,dict) and isinstance(saved.get('capture'),dict) and saved.get('observed_at'),
+                      'Missing public capture evidence in transfer receipt. Verify the original download before classification.')
+            receipt = dict(saved['capture'],observed_at=saved['observed_at'])
         if receipt.get('request_url')!=requested and not requested.isascii():
             import checkpoint_publication
             try:
@@ -37,6 +61,7 @@ def capture(db, item):
                 pass  # The strict URL comparison below still applies.
     L.require(isinstance(receipt,dict) and receipt.get('authentication')=='none',
               'Download receipt does not establish public access without authentication.')
+    L.require(rechecked==('catalogue_sha256' in receipt),'Unverified catalogue capture')
     L.require(receipt.get('http_status')==200 and receipt.get('sha256')==item['sha']
               and receipt.get('request_url')==requested and receipt.get('observed_at')
               and isinstance(receipt.get('path'),str) and Path(receipt['path']).resolve()==Path(item['path']).resolve(),
@@ -146,13 +171,13 @@ def candidate(item):
     L.require(doc['sha256']==item['sha'],'Wrong extraction original')
     return doc
 
-def process(db,item,ocr=()):
+def process(db,item,ocr=(),*,check_catalogue=False):
     L.running()
     L.require(item['step'] in ('process','text_check','initial','repair') and not item['doc'],
               'Item cannot be processed in its current state')
     L.require(not item['owner'] or (item['expires'] or 0)<time.time(),'Review in progress')
     path = L.original(item)
-    receipt = capture(db,item)
+    receipt = capture(db,item,check_catalogue=check_catalogue)
     # The opt-in reader can inspect scans directly. Keep any existing extraction unmodified.
     if ocr=='original' and item['extraction']:
         saved,doc=Path(item['extraction']),candidate(item)

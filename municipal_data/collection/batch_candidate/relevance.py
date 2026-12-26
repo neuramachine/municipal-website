@@ -67,12 +67,17 @@ def inspect(s, brief, answer, stage, groups, trace, render):
         for key,view in views.items():
             url='data:image/jpeg;base64,'+view if isinstance(view,str) else 'offline:'+L.encode(view)
             content.extend([dict(type='input_text',text=key),dict(type='input_image',image_url=url,detail='high')])
+        schema=dates.screen_schema(brief)
+        if s.p.get('compact_review')==4:
+            # The scope follow-up is also a final submission. An unresolved
+            # question goes to both readers rather than another screen.
+            schema['properties']['inspect']['maxItems']=0
         message=dict(model=model,reasoning=dict(effort=effort),store=False,
                      instructions=dates.screen_rules(brief)+
                      '\nThese are focused follow-ups to your complete reading. Use the page NUMBER as ref.',
                      input=[dict(role='user',content=content)],max_output_tokens=512,
                      text=dict(format=dict(type='json_schema',name='agent_'+stage,
-                                           strict=True,schema=dates.screen_schema(brief))))
+                                           strict=True,schema=schema)))
         return (sid,stage,message),None
     L.require(set(groups[sid])=={stage},'Unexpected scope investigator')
     trace.append(dict(section=sid,stage=stage,scope_check=True,brief=True,structural_correction=repair,

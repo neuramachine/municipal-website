@@ -43,13 +43,13 @@ def schedule(db,kind,city):
                     AND (? IS NULL OR city=?) ORDER BY priority,due,id LIMIT 1""",(time.time(),city,city)).fetchone()
     return dict(row) if row else None
 
-def do_work(db,kind,row,pages=()):
+def do_work(db,kind,row,pages=(),*,check_catalogue=False):
     L.running()
     L.require(shutil.disk_usage(L.STATE).free>=intake.DOWNLOAD_DISK_RESERVE,'Archive disk reserve reached')
     try:
         with db:
             if kind=='process':
-                return process.process(db,row,pages)
+                return process.process(db,row,pages,check_catalogue=check_catalogue)
             if kind=='store':
                 with L.worker_write(db):
                     return review.store(db,row)

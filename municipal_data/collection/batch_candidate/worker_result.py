@@ -8,7 +8,8 @@ from . import contract as C, store as S, workflow as W, resolution as R
 
 def rendered(p,body):
     """Rebuild the submitted bytes from a currently authenticated physical source."""
-    content=list(body['input'][0]['content'])
+    # A shared source prefix has no images. Views stay in the private message.
+    content=list(body['input'][-1]['content'])
     images={content[j-1]['text']:json.loads(part['image_url'][8:]) for j,part in
             enumerate(content) if part['type']=='input_image' and part['image_url'].startswith('offline:')}
     if not images:
@@ -17,7 +18,7 @@ def rendered(p,body):
     for j,part in enumerate(content):
         if part['type']=='input_image' and part['image_url'].startswith('offline:'):
             content[j]=dict(part,image_url='data:image/jpeg;base64,'+views[content[j-1]['text']])
-    return dict(body,input=[dict(body['input'][0],content=content)])
+    return dict(body,input=[*body['input'][:-1],dict(body['input'][-1],content=content)])
 
 
 def receipt(db,p,row,*,verified_bound=None):
@@ -95,7 +96,7 @@ def receipt(db,p,row,*,verified_bound=None):
               and W.usage(model,result,mode)==row['cost'] is not None
               and row['cost']<=W.pricing.committed(db,row,mode),'Invalid worker response')
     if agent:
-        answer=W.agent.decode(text,p['agent_policy'],wire=fmt['schema'])
+        answer=W.agent.decode(text,p['agent_policy'],wire=W.agent.wire_schema(body))
     else:
         answer=C.decode(text,fmt['schema'],stage,isolated=True)
         if stage=='adjudicate':
@@ -106,7 +107,7 @@ def receipt(db,p,row,*,verified_bound=None):
         source['rendered_sha256']=detail['rendered_sha256']
     if agent:
         source.update(usage=W.receipt(model,result,mode),stage=stage,
-                      images=sum(c['type']=='input_image' for c in body['input'][0]['content']),
+                      images=sum(c['type']=='input_image' for c in body['input'][-1]['content']),
                       counted=row['counted'],reserved=W.pricing.committed(db,row,mode))
     return answer,source
 

@@ -142,6 +142,37 @@ def printed_month_span(entries, texts):
                 [a['value'],b['value']]==[f'{m[3]}-{int(n):02d}' for n in (m[1],m[2])])
 
 
+def printed_year_span(entries, texts, views):
+    """A reader may cite one literal range twice. Never supply a missing endpoint."""
+    if len(entries)!=2:
+        return False
+    a,b=entries
+    token=C.norm(a['printed'])
+    ends=re.fullmatch(r'([12]\d{3})\s*[-–—]\s*([12]\d{3})',token)
+    return bool(ends and token==C.norm(b['printed']) and a['value']<b['value']
+                and [a['value'],b['value']]==sorted(ends.groups())
+                and (views or any(anchored(token,t) for t in texts)))
+
+
+DAY_SPAN=re.compile(r'(\d{1,2})\s*[-–—]\s*(\d{1,2})\s*[./]\s*(\d{1,2})\s*[./]\s*([12]\d{3})')
+
+
+def printed_day_span(entries, texts, views):
+    """Two days with a shared printed month and full year. No century inference."""
+    if len(entries)!=2:
+        return False
+    a,b=entries
+    token=C.norm(a['printed'])
+    m=DAY_SPAN.fullmatch(token)
+    if not m or C.norm(b['printed'])!=token or int(m[1])>=int(m[2]):
+        return False
+    try:
+        days=[date(int(m[4]),int(m[3]),int(m[n])).isoformat() for n in (1,2)]
+    except ValueError:
+        return False
+    return [a['value'],b['value']]==days and (bool(views) or any(anchored(token,t) for t in texts))
+
+
 def calendar_literal(value, token):
     """Validate proposed calendar components only. Never guess their ownership."""
     if token.startswith('(') and token.endswith(')'):
@@ -213,6 +244,12 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
                 and printed_month_span(group['dates'],texts)):
             result.append(dict(group,refs=refs))
             continue
+        if (source.p.get('compact_review')==4 and group['kind']=='period'
+                and (printed_year_span(group['dates'],texts,views) or
+                     printed_day_span(group['dates'],texts,views) or
+                     not views and named_span(group['dates'],texts))):
+            result.append(dict(group,refs=views or refs))
+            continue
         if group['kind']=='term':
             # Both readers must supply the printed start and the duration.
             # The final reader independently verifies the unit and linkage.
@@ -246,6 +283,10 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
         pending = []
         for entry in group['dates']:
             value, token = entry['value'], C.norm(entry['printed'])
+            if source.p.get('compact_review')==4 and DAY_SPAN.fullmatch(token):
+                # The complete interval is validated above. Do not rescue its
+                # trailing digits as a separate event or observation.
+                continue
             if (source.p.get('information_dates')==6 and group['kind']=='document'
                     and not views and any(date_evidence.calendar_match(value,token,t) for t in texts)):
                 dates[value[:4]]=dict(value=value[:4],printed=entry['printed'])
@@ -292,6 +333,12 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
         if pending:
             rejected.append(dict(group,refs=views or refs,dates=pending))
         if group['kind']=='period' and (len(dates)!=2 or len(group['dates'])!=2):
+            # A missing endpoint never establishes an interval. Keep a single
+            # literal only as a question for a separately supported boundary.
+            if (source.p.get('compact_review')==4 and rejected is not None
+                    and group['scope']=='fact' and len(group['dates'])==len(dates)==1
+                    and len(refs)==1 and not views and not season(next(iter(dates)))):
+                rejected.append(dict(group,kind='boundary',refs=refs))
             continue
         if dates:
             result.append(dict(group, refs=views or refs, dates=[dates[k] for k in sorted(dates)]))
@@ -403,7 +450,8 @@ def confirmed(source, readings):
             kind=pair.get('kind','measurement')
             if 'roles' in pair:
                 kind=pair['roles'][ruling['heading']]
-                if sum(r['pair']==ruling['pair'] for r in judge['measurement_rulings'])!=1:
+                if (kind=='boundary'
+                        or sum(r['pair']==ruling['pair'] for r in judge['measurement_rulings'])!=1):
                     continue
             if pair.get('short_year'):
                 # Bind the explanation to an independently confirmed, full year
@@ -561,9 +609,16 @@ def brief(s):
     selected=set(map(str,p['scope_years']))
     # A short table may carry both an edition and a measurement year.
     # A number can route to investigation but never authorize an exclusion.
-    mixed=(p.get('scope_investigation') and set(hints)-selected
-           and sum(map(len,p['excerpts'].values()))<=6000)
+    size=sum(map(len,p['excerpts'].values()))
+    short=size<=6000
+    mixed=p.get('scope_investigation') and set(hints)-selected and short
     if not hints or (selected.intersection(hints) and (ocr or not mixed)) or len(hints)>80:
+        return
+    # A separate cheap year check is useful on short historical originals.
+    # When a full reading gets the very same pages, avoid a second delivery
+    # of long text or a mixed-year precheck. Both blind reviews still run.
+    if (p.get('compact_review')==4 and not ocr and s.whole_date_review()
+            and (not short or selected.intersection(hints))):
         return
     if p.get('information_dates')==6:
         # Never authorize exclusion from an opening sample or OCR guess.
@@ -574,7 +629,7 @@ def brief(s):
             maximum=DOCUMENT_CHARS
         if (p.get('date_warnings') or len(p['excerpts'])!=s.pages
                 or any(not v.strip() for v in p['excerpts'].values())
-                or sum(map(len,p['excerpts'].values()))>maximum):
+                or size>maximum):
             return
         data=dict(selected=p['scope_years'],pages=s.pages,excerpts=p['excerpts'],
                   numeric_hints=hints,complete=True)
@@ -782,7 +837,14 @@ def review_pairs(source, readings, left, right):
         for j,b in enumerate(right+candidates[1]):
             roles={a['kind'],b['kind']}
             different=len(roles)==2 and roles<={'deadline','event','effective'}
-            if different:
+            boundary=(source.p.get('compact_review')==4 and 'boundary' in roles
+                      and bool(roles & {'deadline','effective'}))
+            if boundary:
+                # Do not broaden the review to another fact on a related page.
+                if (a['scope']!=b['scope'] or a['scope']!='fact' or a['refs']!=b['refs']
+                        or a['dates']!=b['dates'] or len(a['dates'])!=1):
+                    continue
+            elif different:
                 if a['scope']!='fact' or b['scope']!='fact' or a['dates']!=b['dates']:
                     continue
             elif roles not in ({'measurement'},{'term'}) or (i<len(left) and j<len(right)):
@@ -796,7 +858,9 @@ def review_pairs(source, readings, left, right):
                 if a['dates']==b['dates']:
                     pairs[f'words-{i}-{j}']=dict(pair,kind='term',dates=a['dates'],check_original=True)
                 continue
-            if different:
+            if different or boundary:
+                if boundary:
+                    pair['single_bound']=True
                 pairs[f'role-{i}-{j}']=dict(pair,roles=dict(left=a['kind'],right=b['kind']),dates=a['dates'])
                 continue
             common={d['value'] for d in b['dates']}

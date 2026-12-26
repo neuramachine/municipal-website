@@ -54,6 +54,15 @@ def publisher(db,item,*,resolve_base=False):
                         listingSha256=listing['register_sha256'],offset=listing['offset'])
         link=json.loads(db.execute('SELECT proof FROM links WHERE item=? AND city=? AND url=?',
                                    (item['id'],item['city'],item['url'])).fetchone()[0])
+        if 'catalogue_sha256' in receipt:
+            # capture() reserves this field for an independently replayed recheck.
+            if not resolve_base:
+                return None
+            import checkpoint_publication
+            page=checkpoint_publication._record(link['literal_parent_receipt'])['capture']
+            return dict(municipality=item['city'],file=public_url(receipt['final_url']),sha256=item['sha'],
+                        listing=public_url(page['final_url']),listingSha256=page['sha256'],
+                        catalogueSha256=receipt['catalogue_sha256'])
         if not official(receipt):
             if resolve_base and item.get('origin')=='checkpoint' and link.get('literal_parent_receipt'):
                 import checkpoint_publication

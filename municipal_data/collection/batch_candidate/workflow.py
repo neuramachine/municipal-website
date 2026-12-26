@@ -32,7 +32,10 @@ def estimate(body):
     fields={k:v for k,v in body.items() if k!='input'}
     size=len(L.encode(fields).encode())
     images=0
-    for part in body['input'][0]['content']:
+    # Optional cached source and reader-specific schema precede the message.
+    for item in body['input'][:-1]:
+        size+=len(L.encode(item).encode())
+    for part in body['input'][-1]['content']:
         if part['type']=='input_image':
             images+=1
         else:
@@ -335,7 +338,7 @@ def receive(db,job,line,verify=recheck):
                       and row['model']==body['model']==model,
                       'Unexpected classification model or effort')
         if agent_source.active(packet):
-            parsed=agent.decode(text,packet['agent_policy'],wire=body['text']['format']['schema'])
+            parsed=agent.decode(text,packet['agent_policy'],wire=agent.wire_schema(body))
         else:
             parsed=C.decode(text,body['text']['format']['schema'],row['stage'],
                             isolated=bool(packet.get('classification_mode')))

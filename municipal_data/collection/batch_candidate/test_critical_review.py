@@ -1,7 +1,9 @@
 """Mechanical review gates on synthetic originals. No provider or archive writes."""
+import json
 from copy import deepcopy
 from unittest import TestCase
 
+import ledger as L
 from . import agent, agent_source as source, approval, collection_run, information_dates as dates, pricing
 from .test_agent import run, submit
 from . import test_catalogue
@@ -475,6 +477,28 @@ class CriticalReview(TestCase):
         approval.check_years(r,[2024])
         with self.assertRaises(approval.ScopeHold):
             approval.check_years(r,[2025])
+
+    def test_saved_government_sources_follow_the_reader_not_sorted_json_keys(self):
+        self.government_action()
+        refs = ['t1:2-2', 't1:1-2']
+        self.field('relationship')['refs'] = refs
+        _, live = run(self.p, self.a, self.a)
+        saved = json.loads(L.encode(live))
+        self.assertEqual(saved['claims']['municipality']['sources'], refs)
+        self.assertEqual(approval.eligible(self.p, saved), [])
+        for change in ('sources', 'missing', 'altered', 'duplicated'):
+            bad = deepcopy(saved)
+            row = bad['readings']['initial']['rows']['relationship']
+            if change == 'sources':
+                bad['claims']['municipality']['sources'].reverse()
+            elif change == 'missing':
+                del row['evidence'][refs[0]]
+            elif change == 'altered':
+                row['evidence'][refs[0]]['text'] = 'Other city'
+            else:
+                row['refs'].append(refs[0])
+            with self.assertRaises(ValueError):
+                approval.eligible(self.p, bad)
 
     def test_government_issuer_abstention_never_supplies_missing_provenance(self):
         self.government_action()

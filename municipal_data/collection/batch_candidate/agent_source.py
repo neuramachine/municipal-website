@@ -2,6 +2,7 @@
 from bisect import bisect_right
 from contextlib import closing
 from pathlib import Path
+import os
 import re
 
 import ledger as L
@@ -41,6 +42,7 @@ DATE_REVIEW_VERSION = 2
 DELIVERY_VERSION = 2
 WORKSPACE_VERSION = 2
 CRITICAL_REVIEW_VERSION = 4
+COMPACT_REVIEW_VERSION = 4
 SCOPE_INVESTIGATION = 2
 SCOPE_TEXT_VERSION = 2
 RELEVANCE_VERSION = 1
@@ -170,8 +172,14 @@ def authenticated(b, *, external=False):
             and all(v['city'] == b['city'] for v in b['links']))
 
 
-def authority_named(name,text):
+def authority_named(name,text,*,separators=False):
     """A citation anchor only. A match in a contact address proves nothing."""
+    if separators:
+        # Retain every letter and every word boundary. Publishers can typeset
+        # a multi-word name with a space, a hyphen or a Hebrew maqaf.
+        def words(value):
+            return re.sub(r'(?<=\w)\s*[-‐‑–־]\s*(?=\w)', ' ', value)
+        name,text=words(name),words(text)
     return re.search(r'(?<!\w)'+re.escape(' '.join(name.split()))+r'(?!\w)',' '.join(text.split())) is not None
 
 
@@ -277,6 +285,11 @@ def prepare(i, *, policy=POLICY, ocr_mode="after", catalogue_model=''):
                 packet['delivery_version']=DELIVERY_VERSION
             if version==SOL_FORMAT and packet.get('information_dates')==6:
                 packet['relevance_review']=RELEVANCE_VERSION
+                packet['compact_review']=COMPACT_REVIEW_VERSION
+                # Opt in only for a measured API trial. Seal the choice so a
+                # restart or a change in the environment cannot alter receipts.
+                if os.environ.get('COLLECTION_CACHE_OPENINGS') == '1':
+                    packet['cache_opening'] = 1
             if sol_text(packet) and not bound['archive']:
                 pdf_layout(item, packet)
                 date_evidence.supplement(item, packet)
@@ -308,7 +321,8 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after", cells=False, prefer_c
     ext = doc['extension']
     texts = doc['sections']
     if external:=bound.get('external_publication'):
-        L.require(ext=='.pdf' and any(authority_named(external['registered_name'],t) for t in texts.values()),
+        L.require(ext=='.pdf' and any(authority_named(external['registered_name'],t,separators=policy==V5)
+                                     for t in texts.values()),
                   'No citable municipal name in this government original. Verify jurisdiction before classification.')
     flags, headings, images = {}, {}, {}
     direct=None
@@ -417,6 +431,11 @@ def rebuild(item, packet):
                     original['delivery_version']=version
         if 'relevance_review' in packet and original.get('information_dates')==6 and original.get('review_format')==SOL_FORMAT:
             original['relevance_review']=RELEVANCE_VERSION
+        if 'compact_review' in packet:
+            L.require(valid_review(packet), 'Unknown compact review contract')
+            original['compact_review']=packet['compact_review']
+            if 'cache_opening' in packet:
+                original['cache_opening'] = 1
         if efficient_pdf(packet):
             pdf_layout(item, original)
             date_evidence.supplement(item, original, replay=True, saved=packet.get("date_ocr_sha"))
@@ -458,7 +477,7 @@ def current_catalogue(p):
 
 
 def current(p):
-    return (active(p) and p['revision'] == E.REVISION and p['classification_mode'] == 'verify'
+    return (active(p) and valid_review(p) and p['revision'] == E.REVISION and p['classification_mode'] == 'verify'
             and (current_catalogue(p) if catalogue(p) else 'catalogue_model' not in p)
             and p['selective'] and p['source_review'] and p['proof_needed']
             and authenticated(p['bound'],external=external_pdf(p)) and p['extraction'] == p['bound']['saved']
@@ -467,9 +486,23 @@ def current(p):
             and p['render'] == E.renderer(p['bound']))
 
 
+def valid_review(p):
+    # Pre-existing workers keep the precise questions their receipts authenticate.
+    if 'cache_opening' in p and not (
+            p.get('compact_review') in (2,3,4) and type(p['cache_opening']) is int and p['cache_opening'] == 1):
+        return False
+    return 'compact_review' not in p or (
+        type(p['compact_review']) is int and p['compact_review'] in (1,2,3,COMPACT_REVIEW_VERSION)
+        and p.get('format')=='.pdf' and 'graphic_page' not in p
+        and catalogue(p) and p['review_format']==SOL_FORMAT and p.get('catalogue_model')==pricing.SOL
+        and p.get('information_dates')==6 and p.get('workspace_version')==2
+        and p.get('critical_review')==4 and p.get('delivery_version')==2 and p.get('relevance_review')==1)
+
+
 class Source:
     """An address selects exact offsets. A display boundary never establishes meaning."""
     def __init__(self, packet, *, role='initial'):
+        L.require(valid_review(packet),'Unknown compact review contract')
         self.p = packet
         if 'archive_index' in packet:
             rebuilt=dict(packet)
@@ -691,7 +724,7 @@ class Source:
             return list(dict.fromkeys(f'p{page}.image' for page in pages))[:MAX_VIEWS]
         return missing[:MAX_VIEWS if self.pages else MAX_TOOLS]
 
-    def open(self, commands, *, budget=None):
+    def open(self, commands, *, budget=None, requested=()):
         """Only results included in the next receipted input grant citation rights."""
         texts, views, searches, errors = {}, {}, {}, []
         # Retain the bounded original when a reader adds a view or search.
@@ -706,6 +739,14 @@ class Source:
                 limit=len(units)+MAX_TOOLS
                 left=self.unit_budget()
         paginate = self.p['agent_policy'] == V5
+        # The normal two views are sufficient for comparisons. An explicitly
+        # requested group of textless pages may otherwise exceed the three
+        # inspection turns even on a short work. Never add pages to a request.
+        view_limit = self.view_limit
+        if self.text_first and self.pdf and self.p.get('compact_review')==4 and requested:
+            pages={self.address(k) for k in requested if k.startswith('p')}
+            if len(pages)>=3 and all(k.endswith('.image') and self.sizes.get(k[1:-6])==0 for k in pages):
+                view_limit=3
         remaining = []
         meetings = {}
 
@@ -768,11 +809,11 @@ class Source:
                     searches[key] = hits
                     continue
                 if key.startswith('p'):
-                    if paginate and len(views) >= self.view_limit:
+                    if paginate and len(views) >= view_limit:
                         self.view(key)
                         remaining.append(key)
                         continue
-                    L.require(len(views) < self.view_limit, 'Request remaining views next turn')
+                    L.require(len(views) < view_limit, 'Request remaining views next turn')
                     views[key] = self.view(key)
                     if not self.pdf or not key.endswith('.image'):
                         continue

@@ -39,6 +39,9 @@ def receipt(p,row,job,body,actual):
     rid=row['id']
     seal=C.digest(p)
     model,effort=W.request_choice(p,'codex',row['stage'],body)
+    isolated = True if p.get('compact_review') else None
+    L.require(detail.get('isolated_review') is isolated and reply.get('isolated_review') is isolated,
+              'Changed signed-in review isolation')
     L.require(p.get('agent_policy') in agent_source.SUBJECT_CHECKS and row['seal']==seal
               and job['id']=='codex_'+rid and reply['request']==rid and reply['provider']=='codex'
               and reply['thread']==detail['thread'] and reply['thread'] and reply['turn']==job['remote']
@@ -106,6 +109,8 @@ def dispatch(db,control,p):
     L.require(body['model']==model and body['reasoning']['effort']==effort,'Changed rendered Codex request')
     spec=dict(model=model,effort=effort,serviceTier='default')
     detail=dict(rendered_sha256=C.digest(body))
+    if p.get('compact_review'):
+        detail['isolated_review']=True
 
     def record_intent(thread):
         L.running()
@@ -139,7 +144,7 @@ def dispatch(db,control,p):
         codex_plan.signed_in(client)
         text,tokens=client.turn(cwd,spec,codex_review.turn_inputs(body,keep_detail=True),
                                 rules=body['instructions'],schema=body['text']['format']['schema'],
-                                before_turn=record_intent,raw=True)
+                                before_turn=record_intent,raw=True,isolated=bool(p.get('compact_review')))
         turn=client.review_turn
     reply=dict(provider='codex',request=rid,turn=turn,tokens=tokens,text=text,**spec,**detail)
     detail['response_sha256']=C.digest(reply)
