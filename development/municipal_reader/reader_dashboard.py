@@ -16,4 +16,9 @@ def archive_availability(body):
     # Only adapt that exact template hook, before the script policy is hashed.
     old = b"el('span',row.snippet||'"
     new = "el('span',row.snippet||(Number(row.text_pages)>0&&'ניתן לחפש בטקסט של המסמך.')||'"
-    return body.replace(old, new.encode(), 1)
+    # Preserve the edition of the dashboard's own presentation fetch. The
+    # parent Reader and Unified load their catalogues independently.
+    target = b"document.getElementById('decision-collection').textContent="
+    identity = (b"document.getElementById('decision-collection').dataset.edition="
+                b"response.headers.get('X-Municipal-Edition')||'';")
+    return body.replace(old, new.encode(), 1).replace(target, identity + target, 1)

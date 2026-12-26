@@ -13,6 +13,8 @@ class ReaderPages:
         data = json.loads(resources.get('/api/presentation', b'{}'))
         hebrew = data.get('hebrew_presentation', {}).get('records', {})
         corrections = data.get('item_source_passages', {}).get('presentation_corrections', {})
+        comparisons = json.loads(resources.get('/api/resident-content', b'{}')).get('comparisons', {})
+        conflicts = comparisons.get('conflicts', comparisons.get('warnings', []))
         self.records = {}
         for row in data.get('episodes', []):
             if row.get('municipality_id') != city or not row.get('is_protocol_decision'):
@@ -24,6 +26,10 @@ class ReaderPages:
             title = text.get('subject') or row.get('subject')
             correction = corrections.get('record:' + key, {})
             summary = correction.get('final_text_he') or text.get('summary') or row.get('summary')
+            if key in conflicts:
+                step = comparisons.get('steps', {}).get(key, {})
+                title = step.get('title') or (title if step.get('warning') else 'נדרש בירור')
+                summary = step.get('warning') or 'יש לבדוק את המקורות ואת ההחלטה שנמסרה למבקש.'
             if not title or not summary:
                 continue
             url = self.home + '?' + urlencode(dict(municipality=city, view='records',

@@ -255,6 +255,9 @@ def run(root, verification=False, *, candidate=None, slot=None, channel=None):
         if path.is_file() or not verification:
             resources[route] = path.read_bytes()
             json.loads(resources[route])
+    if 'resident/content.json' in data['files']:
+        import resident_content
+        resources[resident_content.ROUTE] = resident_content.packaged(site, data)
     aliases = json.loads((site / 'resident/evidence-aliases.json').read_text())
     tunnel_config = root / 'config/cloudflared.json'
     tunnel = bool(settings.get('hostname') and tunnel_config.is_file())

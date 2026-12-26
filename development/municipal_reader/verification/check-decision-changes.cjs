@@ -93,6 +93,8 @@ async function verifyEdition(){
   const {indexChanges}=await import('../site/progress-timeline/decision-changes.js');
   const get=async url=>(await fetch(home+url)).json();
   const [collection,data]=await Promise.all([get('api/presentation?research=1&progress_preview=1'),get('progress-timeline/reviewed.json')]);
+  const book=await get('api/resident-content');
+  data.editorial={book,conflicts:Object.keys(book.comparisons.conflicts)};
   const matched=indexChanges(collection,data);
   assert.equal(matched.size,24);
   for(const {comparison,chain} of matched.values())assert.ok(comparison && chain.length);

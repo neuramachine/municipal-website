@@ -812,7 +812,8 @@ def build(catalog, signature, publications):
             CREATE VIRTUAL TABLE IF NOT EXISTS lookup USING fts5(title, body, variants);
         """)
         done = dict(db.execute('SELECT doc,sha FROM files'))
-        docs = {d:p['sha256'] for d,p in publications.items() if p['mime'] in MEDIA}
+        docs = {d:p['sha256'] for d,p in publications.items() if p['mime'] in MEDIA
+                and catalog.rows[d]['retrieval_status']!='excluded_preview_metadata'}
         if any(docs.get(d) != digest for d,digest in done.items()):
             raise ValueError('Unfinished index belongs to another publication')
         for d,digest in sorted(docs.items(), key=lambda item: catalog.rows[item[0]]['retrieval_status'] == 'image_only_needs_text'):

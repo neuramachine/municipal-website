@@ -1,0 +1,994 @@
+{
+  "format": 2,
+  "municipality": "municipality-katzrin",
+  "comparisons": {
+    "steps": {
+      "intake-kz-yovel-447-april": {
+        "date": "2024-04-14",
+        "sha": "e577f7ce5c417f31fa0bca7f2573448b262fa639b2dd706b0a3c1c68674dc492",
+        "page": 29,
+        "label": "דחיית תוספת הדירה",
+        "status": "דחיית תוכנית",
+        "date_role": "meeting_date",
+        "event_role": "meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-e577f7ce5c417f31fa0b:intake-kz-yovel-447-april",
+        "review_ref": "katzrin-public-investment/batra-planning/validation.json#B1",
+        "review_revision": "cf485eb31d55d3d4a4f2667af9878dee95cca8ca7911cda9253db1b40528cb33",
+        "decision_revision": "bb497d24c658de69a665c71b789698e62c7f013b2b962305c6fe7a6a842c2849"
+      },
+      "intake-kz-yovel-447-july": {
+        "date": "2024-07-10",
+        "sha": "4710b169e3bf5ec2845a1e825694ba1ccbabda40747d7c0c798f21279f2d924d",
+        "page": 3,
+        "label": "דחיית התוכנית המתוקנת",
+        "status": "דחיית תוכנית",
+        "date_role": "meeting_date",
+        "event_role": "meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-4710b169e3bf5ec2845a:intake-kz-yovel-447-july",
+        "review_ref": "katzrin-public-investment/batra-planning/validation.json#B1",
+        "review_revision": "cf485eb31d55d3d4a4f2667af9878dee95cca8ca7911cda9253db1b40528cb33",
+        "decision_revision": "433615328b065cb27cf189b9029c6ebd21758dd08710cec63977802b0d90cb06"
+      },
+      "intake-kz-yovel-447-ancillary": {
+        "date": "2025-05-05",
+        "sha": "5c3be240b3019e29e58c1c51e44e972bbe85aa380bf4ce55f8880ede35d675ca",
+        "page": 4,
+        "label": "אישור הבקשה לבית עם יחידת סמך",
+        "status": "אישור בתנאים",
+        "onlyPage": true,
+        "date_role": "licensing_meeting_date",
+        "event_role": "licensing_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-5c3be240b3019e29e58c:intake-kz-yovel-447-ancillary",
+        "review_ref": "katzrin-public-investment/batra-planning/validation.json#B2",
+        "review_revision": "3d9a021f5a5c67007d2b6ce57b625374a1c3e6c8eb85a2f74c17acdf40d69b3e",
+        "decision_revision": "6f0075b1107325f69bbd0b2a9cecc27b0995c73d46c4874de446b843c0aa5f25"
+      },
+      "intake-kz-culture-square-cancellation": {
+        "date": "2025-06-18",
+        "sha": "ca6d94136b9ce1a5bb6754e9eff202b2020d2af82821f659266acd9bcfdaf6a0",
+        "page": 2,
+        "label": "ראש המועצה קיבל את המלצת הפסילה",
+        "status": "פסילת המכרז",
+        "date_role": "meeting_date",
+        "event_role": "קבלת המלצת ועדת המכרזים",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-ca6d94136b9ce1a5bb67:intake-kz-culture-square-cancellation",
+        "review_ref": "katzrin-context-followup/validation.json#A01",
+        "review_revision": "d6d3a43c61885fde05d61e8bd1e0cd16e4d87726e18b8f95410adf120f135f13",
+        "decision_revision": "0d4ff111ede2179864a900ea180cb19370ec47ef8427e41645203757520397dc"
+      },
+      "intake-kz-culture-square-selection": {
+        "date": "2025-07-17",
+        "sha": "a7eaefed08efdbfebd0ec59b44559d558be794074fbcf5e1a5858fc17837a407",
+        "page": 2,
+        "label": "ועדת המכרזים בחרה בהצעה הזולה",
+        "status": "בחירת ההצעה הזולה",
+        "date_role": "meeting_date",
+        "event_role": "ישיבת ועדת המכרזים",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-a7eaefed08efdbfebd0e:intake-kz-culture-square-selection",
+        "review_ref": "katzrin-context-followup/validation.json#A01",
+        "review_revision": "d6d3a43c61885fde05d61e8bd1e0cd16e4d87726e18b8f95410adf120f135f13",
+        "decision_revision": "dec628a8d1a7a8cb4c150fea60679e78f862536097ebfa691afb6b7daaf082ce"
+      },
+      "intake-kz-school-capital-august-2025": {
+        "date": "2025-08-26",
+        "sha": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+        "page": 12,
+        "label": "אישור עדכון תקציבי הפיתוח",
+        "status": "אישור תקציבי",
+        "date_role": "plenary_meeting_date",
+        "event_role": "ישיבת מליאת המועצה",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-066d2395d2faefa0eed7:intake-kz-school-capital-august-2025",
+        "review_ref": "katzrin-context-followup/validation.json#B02",
+        "review_revision": "00ef021748a92c13f7292585a8199e4eace19e69339daa4e138ee2222034eb16",
+        "decision_revision": "adf86f854828e79845ae2a3a3fd9fdca1b686fc6fbc656ddaf641651bc9b6dbb"
+      },
+      "intake-kz-licensing-5302-1-2018-0219": {
+        "date": "2019-02-03",
+        "sha": "8e7359d505e3326be3c2892d4a5932af6f49600a6dd81d31e698146cb1a174e7",
+        "page": 25,
+        "label": "דחייה בשל הזמן שנותר לבקרה",
+        "status": "דחיית הבקשה",
+        "date_role": "licensing_meeting_date",
+        "event_role": "licensing_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-8e7359d505e3326be3c2:intake-kz-licensing-5302-1-2018-0219",
+        "review_ref": "katzrin-public-investment/industry-permits/validation.json#I1",
+        "review_revision": "41e2e75214d44036da39096e905a75128857b2641c0d2f69f3e9573cd663e05e",
+        "decision_revision": "a49b54a5d6df2f848e695f382c3bef44433415bd3aa8b9deabefe5808addf33c"
+      },
+      "intake-kz-licensing-5302-1-2018-0519": {
+        "date": "2019-04-14",
+        "sha": "894ca5c67653059ee985089997155f5e476cf560fa91d6ff61285626e95e88e7",
+        "page": 12,
+        "label": "דיון חוזר לאחר תיקונים",
+        "status": "החזרה לתיקונים",
+        "date_role": "licensing_meeting_date",
+        "event_role": "licensing_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-894ca5c67653059ee985:intake-kz-licensing-5302-1-2018-0519",
+        "review_ref": "katzrin-public-investment/industry-permits/validation.json#I1",
+        "review_revision": "41e2e75214d44036da39096e905a75128857b2641c0d2f69f3e9573cd663e05e",
+        "decision_revision": "45acbbbbbd1565d8abba879fcc2319f2fc80cecce635b91f59d562280ccff843"
+      },
+      "intake-kz-licensing-5302-1-2018-0819": {
+        "date": "2019-07-11",
+        "sha": "b379deb1907e50979eec95f4e3681ad552160e7690e74c36a03f3377c9fc5f15",
+        "page": 18,
+        "label": "אישור בתנאים למפעל ליקרים",
+        "status": "אישור בתנאים",
+        "date_role": "licensing_meeting_date",
+        "event_role": "licensing_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-b379deb1907e50979eec:intake-kz-licensing-5302-1-2018-0819",
+        "review_ref": "katzrin-public-investment/industry-permits/validation.json#I1",
+        "review_revision": "41e2e75214d44036da39096e905a75128857b2641c0d2f69f3e9573cd663e05e",
+        "decision_revision": "a6a1a687863c63932705bbff71f8f1cbd36c9992ebade7f496d19a92df58ec99"
+      },
+      "intake-kz-licensing-5302-1-2018-1524": {
+        "date": "2024-12-22",
+        "sha": "bdfb184272543628d3554bdfaa739a6a2d33d1c17395a958ddb56ac4ab781f16",
+        "page": 8,
+        "label": "דיון במפעל לריבות וליקר",
+        "status": "סתירה בין המקורות",
+        "title": "מגרש 318 · הבקשה למפעל ריבות וליקר בדרך היין",
+        "warning": "לגבי אותה בקשה ואותה ישיבה, בפרוטוקול נרשם אישור בתנאים ובמרשם נרשמה דחייה. דרוש מכתב ההחלטה שנמסר למבקש.",
+        "date_role": "licensing_meeting_date",
+        "event_role": "licensing_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-bdfb184272543628d355:intake-kz-licensing-5302-1-2018-1524",
+        "review_ref": "katzrin-public-investment/industry-permits/validation.json#I2",
+        "review_revision": "f533c46cded72adb5023fb6ac058a5a54cfd47ff1cbf3e0dab83556d513cd7ef",
+        "decision_revision": "f399934eb3ab2577e8915ac347abc069164a0007b198eefb2fdeda01639966db"
+      },
+      "intake-kz-removed-4902-4-2023": {
+        "date": "2023-12-17",
+        "sha": "cc4d7f9e8a16c58fc5e917214156122a38fe0ce5e05bde8423f37c886604d6be",
+        "page": 59,
+        "label": "הסרת הדיון בגובה לבקשת המבקש",
+        "status": "הסרה מסדר היום",
+        "date_role": "planning_meeting_date",
+        "event_role": "planning_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-cc4d7f9e8a16c58fc5e9:intake-kz-removed-4902-4-2023",
+        "review_ref": "katzrin-housing-allocation/validation.json#A900",
+        "review_revision": "8ad91ff2ef08b4633c155a0938695f9d44b8b24d3212fbff7d4bbe4370dd7413",
+        "decision_revision": "607895d5065442691b0d7276666495c7d59aded78233037f23d74132d5833d1e"
+      },
+      "intake-kz-planning-4902-4-2023": {
+        "date": "2024-12-22",
+        "sha": "a6a8a229fb5b5f476c971c420e535dab23290828474966f374964c964816ffe4",
+        "page": 58,
+        "label": "דיון בהגדלת מספר הדירות",
+        "status": "סתירה בין המקורות",
+        "warning": "בפרוטוקול מופיע אישור בתנאים ל־128 דירות בשבעה בניינים. במרשם אותה בקשה מסומנת כנדחית ומתוארות 115 דירות בחמישה בניינים. נדרשות גרסאות הבקשה החתומות.",
+        "date_role": "planning_meeting_date",
+        "event_role": "planning_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-a6a8a229fb5b5f476c97:intake-kz-planning-4902-4-2023",
+        "review_ref": "katzrin-housing-allocation/validation.json#A900",
+        "review_revision": "8ad91ff2ef08b4633c155a0938695f9d44b8b24d3212fbff7d4bbe4370dd7413",
+        "decision_revision": "1faadb2277fca6e6669fc3dcdd154bfea80dc728e709ff82b3c08495de7d1a40"
+      },
+      "intake-kz-licensing-4902-5-2024": {
+        "date": "2025-09-11",
+        "sha": "e5e01b8820b5f2021d3d5dc1b2ee3cc23481c30be8f1f2076c847a48b42f01c8",
+        "page": 8,
+        "label": "חזרה ל־112 דירות ושמירת ההקלה במרפסות",
+        "status": "אישור שינוי בבקשה",
+        "date_role": "licensing_meeting_date",
+        "event_role": "licensing_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-e5e01b8820b5f2021d3d:intake-kz-licensing-4902-5-2024",
+        "review_ref": "katzrin-housing-allocation/validation.json#A900",
+        "review_revision": "8ad91ff2ef08b4633c155a0938695f9d44b8b24d3212fbff7d4bbe4370dd7413",
+        "decision_revision": "f3ace0a6a977eb8c9c6f29787e12cee3706c82be2df218d73ec2b781223bbf7a"
+      },
+      "intake-kz-return-5741-4-2024": {
+        "date": "2024-05-19",
+        "sha": "e141761d99bc45c68920cd8fcb08a7755b48bd604c6eb19381415f0ddb475fa5",
+        "page": 12,
+        "label": "מגרש 500 · המשך הדיון במועד אחר",
+        "status": "דחיית הדיון",
+        "date_role": "planning_meeting_date",
+        "event_role": "planning_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-e141761d99bc45c68920:intake-kz-return-5741-4-2024",
+        "review_ref": "katzrin-housing-relief/validation.json#L500",
+        "review_revision": "6ff28ec65db87abf3a9f89900eedb56a667955e2c51448c468a6ce6a37db944e",
+        "decision_revision": "86c648ff51df4732c352582a0cdb52c5aedcbd735254f37b64327cc11b7685da"
+      },
+      "intake-kz-planning-5741-4-2024": {
+        "date": "2024-07-10",
+        "sha": "4710b169e3bf5ec2845a1e825694ba1ccbabda40747d7c0c798f21279f2d924d",
+        "page": 7,
+        "label": "מגרש 500 · ההחלטה בעניין 32 דירות",
+        "status": "סתירה בין המקורות",
+        "title": "מגרש 500 · בקשה להגדלה מ־27 ל־32 דירות",
+        "warning": "במגרש 500 הוועדה דחתה את ההתנגדות ואישרה את הבקשה בתנאים לפי הפרוטוקול. במרשם הבקשה עצמה מסומנת כנדחית. נדרש בירור בתיק הבקשה.",
+        "date_role": "planning_meeting_date",
+        "event_role": "planning_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-4710b169e3bf5ec2845a:intake-kz-planning-5741-4-2024",
+        "review_ref": "katzrin-housing-relief/validation.json#L500",
+        "review_revision": "6ff28ec65db87abf3a9f89900eedb56a667955e2c51448c468a6ce6a37db944e",
+        "decision_revision": "c65b97fa3cbfbf8ac08f37019cb3b070e3326f59a86ca7bf90c9ec83b8e6e549"
+      },
+      "intake-kz-licensing-5741-6-2025": {
+        "date": "2025-09-11",
+        "sha": "e5e01b8820b5f2021d3d5dc1b2ee3cc23481c30be8f1f2076c847a48b42f01c8",
+        "page": 10,
+        "label": "מגרש 500 · עבודות עד הרצפה הראשונה",
+        "status": "אישור בתנאים",
+        "date_role": "licensing_meeting_date",
+        "event_role": "licensing_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-e5e01b8820b5f2021d3d:intake-kz-licensing-5741-6-2025",
+        "review_ref": "katzrin-housing-relief/validation.json#L500",
+        "review_revision": "6ff28ec65db87abf3a9f89900eedb56a667955e2c51448c468a6ce6a37db944e",
+        "decision_revision": "5f3df4ce6950d8a15e2cbbe9a30ac0e56010a075dc648f1363db5431920a8def"
+      },
+      "intake-kz-planning-5866-1-2023": {
+        "date": "2023-12-17",
+        "sha": "cc4d7f9e8a16c58fc5e917214156122a38fe0ce5e05bde8423f37c886604d6be",
+        "page": 33,
+        "label": "מגרש 501 · תוספת חמש דירות",
+        "status": "אישור בתנאים",
+        "date_role": "planning_meeting_date",
+        "event_role": "planning_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-cc4d7f9e8a16c58fc5e9:intake-kz-planning-5866-1-2023",
+        "review_ref": "katzrin-housing-supply/validation.json#m09-4",
+        "review_revision": "859be527382517aaa0bdcf2485b6060a3fcd76a4f2da9fb1245f56fcca2a3a92",
+        "decision_revision": "9be9805d23472b5e67f73031d2a1aac5771529225246da50a973eee09724b286"
+      },
+      "intake-kz-licensing-5742-3-2024": {
+        "date": "2024-09-02",
+        "sha": "fdb202dca87b46ed124fcd20ac50c07532b388f9871a8d0686222525d59948bd",
+        "page": 5,
+        "label": "מגרש 501 · אישור לעבודות יסוד",
+        "status": "אישור בתנאים",
+        "date_role": "licensing_meeting_date",
+        "event_role": "licensing_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-fdb202dca87b46ed124f:intake-kz-licensing-5742-3-2024",
+        "review_ref": "katzrin-public-investment/housing-delivery/validation.json#H1",
+        "review_revision": "0e1dd7e07c75e83de5cfe36b6663a68a7c5cf89cef092dfda96af84545aa1393",
+        "decision_revision": "296e413575e63ea926ef59aced0d4db32743c107652c7d85405ad26bf8a50f0b"
+      },
+      "intake-kz-return-5749-3-2024": {
+        "date": "2024-05-19",
+        "sha": "e141761d99bc45c68920cd8fcb08a7755b48bd604c6eb19381415f0ddb475fa5",
+        "page": 14,
+        "label": "מגרש 509 · המשך הדיון במועד אחר",
+        "status": "דחיית הדיון",
+        "date_role": "planning_meeting_date",
+        "event_role": "planning_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-e141761d99bc45c68920:intake-kz-return-5749-3-2024",
+        "review_ref": "katzrin-housing-relief/validation.json#L509",
+        "review_revision": "2da0904836bb105ee3650be1813bb73d086b563d7948fe2ae41ed7896e917768",
+        "decision_revision": "32c0c940bc2db67e83d50b1ab8330a5b98d2222921b307a44feb517b0d018bed"
+      },
+      "intake-kz-planning-5749-3-2024": {
+        "date": "2024-07-10",
+        "sha": "4710b169e3bf5ec2845a1e825694ba1ccbabda40747d7c0c798f21279f2d924d",
+        "page": 9,
+        "label": "מגרש 509 · ההחלטה בעניין 32 דירות",
+        "status": "סתירה בין המקורות",
+        "title": "מגרש 509 · בקשה להגדלה מ־27 ל־32 דירות",
+        "warning": "במגרש 509 הוועדה דחתה את ההתנגדות ואישרה את הבקשה בתנאים לפי הפרוטוקול. במרשם הבקשה עצמה מסומנת כנדחית. נדרש בירור בתיק הבקשה.",
+        "date_role": "planning_meeting_date",
+        "event_role": "planning_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-4710b169e3bf5ec2845a:intake-kz-planning-5749-3-2024",
+        "review_ref": "katzrin-housing-relief/validation.json#L509",
+        "review_revision": "2da0904836bb105ee3650be1813bb73d086b563d7948fe2ae41ed7896e917768",
+        "decision_revision": "d18bb2741c88c0d8223e58d8fbabe71b080fd6330c1fb250b2216797519914a6"
+      },
+      "intake-kz-licensing-5749-4-2025": {
+        "date": "2025-09-11",
+        "sha": "e5e01b8820b5f2021d3d5dc1b2ee3cc23481c30be8f1f2076c847a48b42f01c8",
+        "page": 13,
+        "label": "מגרש 509 · עבודות עד הרצפה הראשונה",
+        "status": "אישור בתנאים",
+        "date_role": "licensing_meeting_date",
+        "event_role": "licensing_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-e5e01b8820b5f2021d3d:intake-kz-licensing-5749-4-2025",
+        "review_ref": "katzrin-housing-relief/validation.json#L509",
+        "review_revision": "2da0904836bb105ee3650be1813bb73d086b563d7948fe2ae41ed7896e917768",
+        "decision_revision": "29329d6098a04bb2d487c4b0d47032c218b0d59046e9571224dd62a4aff7a175"
+      },
+      "intake-kz-return-5750-3-2024": {
+        "date": "2024-05-19",
+        "sha": "e141761d99bc45c68920cd8fcb08a7755b48bd604c6eb19381415f0ddb475fa5",
+        "page": 16,
+        "label": "מגרש 510 · המשך הדיון במועד אחר",
+        "status": "דחיית הדיון",
+        "date_role": "planning_meeting_date",
+        "event_role": "planning_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-e141761d99bc45c68920:intake-kz-return-5750-3-2024",
+        "review_ref": "katzrin-housing-relief/validation.json#L510",
+        "review_revision": "16a7c38d733b1a6b4a51251ae96132741672b7cf0c559c27c38f7db1e1b6b7e3",
+        "decision_revision": "75c7ad34aecd5a5fce6ddd949885cda3122178e3e290eca1a6e73fd190c3498a"
+      },
+      "intake-kz-planning-5750-3-2024": {
+        "date": "2024-07-10",
+        "sha": "4710b169e3bf5ec2845a1e825694ba1ccbabda40747d7c0c798f21279f2d924d",
+        "page": 11,
+        "label": "מגרש 510 · ההחלטה בעניין 32 דירות",
+        "status": "סתירה בין המקורות",
+        "title": "מגרש 510 · בקשה להגדלה מ־27 ל־32 דירות",
+        "warning": "במגרש 510 הוועדה דחתה את ההתנגדות ואישרה את הבקשה בתנאים לפי הפרוטוקול. במרשם הבקשה עצמה מסומנת כנדחית. נדרש בירור בתיק הבקשה.",
+        "date_role": "planning_meeting_date",
+        "event_role": "planning_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-4710b169e3bf5ec2845a:intake-kz-planning-5750-3-2024",
+        "review_ref": "katzrin-housing-relief/validation.json#L510",
+        "review_revision": "16a7c38d733b1a6b4a51251ae96132741672b7cf0c559c27c38f7db1e1b6b7e3",
+        "decision_revision": "567e25469bbcd4b82a2ed80e18c3730b95c218bcf70becae287abc5da9c571be"
+      },
+      "intake-kz-licensing-5750-4-2025": {
+        "date": "2025-09-11",
+        "sha": "e5e01b8820b5f2021d3d5dc1b2ee3cc23481c30be8f1f2076c847a48b42f01c8",
+        "page": 14,
+        "label": "מגרש 510 · עבודות עד הרצפה הראשונה",
+        "status": "אישור בתנאים",
+        "date_role": "licensing_meeting_date",
+        "event_role": "licensing_meeting_date",
+        "review_status": "independently_reviewed_codex",
+        "human_review": "not_performed",
+        "evidence_id": "citizen-source:progress-intake-kz-e5e01b8820b5f2021d3d:intake-kz-licensing-5750-4-2025",
+        "review_ref": "katzrin-housing-relief/validation.json#L510",
+        "review_revision": "16a7c38d733b1a6b4a51251ae96132741672b7cf0c559c27c38f7db1e1b6b7e3",
+        "decision_revision": "a5f8763f41d053a3b8b9894619fa31b6f7662b556f607e123a300a7e636f9c7e"
+      }
+    },
+    "conflicts": {
+      "intake-kz-licensing-5302-1-2018-1524": "1f4d9aaacd9b88c8bc10a16e594dcca0171c9b142e8d8d6672701ec4558c0689",
+      "intake-kz-planning-4902-4-2023": "ee4ac63a3ca1a251bab498855fc398b334c5ded768280df8ffb5e0024c44d89b",
+      "intake-kz-planning-5741-4-2024": "fa64e309c57d248ad8397824a159ccabf58a6c09d48f45ab8db631652dbeee81",
+      "intake-kz-planning-5749-3-2024": "de97d14eaaf161f4f1a3ff694ca3ce6875e0449f5111aceebc0b75e952960554",
+      "intake-kz-planning-5750-3-2024": "95a3bd2287fc63a2daf727d596a327c07fcd09426e12b3ebcac9594afd37ada9"
+    },
+    "chains": {
+      "yovel-447": {
+        "members": [
+          "intake-kz-yovel-447-april",
+          "intake-kz-yovel-447-july",
+          "intake-kz-yovel-447-ancillary"
+        ],
+        "binding": "0a1279f5387e478cc41dccd1730b6b296ec92c2733a83661f81b250244db1274"
+      },
+      "culture-square": {
+        "members": [
+          "intake-kz-culture-square-cancellation",
+          "intake-kz-culture-square-selection"
+        ],
+        "binding": "6facff4c9080012da8bf468458771ed7ecd14a91cf44a33311e0b28516e8e6c2"
+      },
+      "halls": {
+        "members": [
+          "intake-kz-school-capital-august-2025"
+        ],
+        "binding": "42998443c023f5012dc94439c89658b42c20a772989bfb0a16cf72f07876b22b"
+      },
+      "factory-318": {
+        "members": [
+          "intake-kz-licensing-5302-1-2018-0219",
+          "intake-kz-licensing-5302-1-2018-0519",
+          "intake-kz-licensing-5302-1-2018-0819",
+          "intake-kz-licensing-5302-1-2018-1524"
+        ],
+        "binding": "9041b8889f5c81aec1e7a2841e5fc22d00aa7a4e6a67a887804be176dd639f71"
+      },
+      "lot-900": {
+        "members": [
+          "intake-kz-removed-4902-4-2023",
+          "intake-kz-planning-4902-4-2023",
+          "intake-kz-licensing-4902-5-2024"
+        ],
+        "binding": "64173bcdf058424530ced77521d2da0e8c89b1d0680f21c7d69119ab5160c27e"
+      },
+      "lot-500": {
+        "members": [
+          "intake-kz-return-5741-4-2024",
+          "intake-kz-planning-5741-4-2024",
+          "intake-kz-licensing-5741-6-2025"
+        ],
+        "binding": "513d33f12fa04a87b460d75a72765ce04da822792eb23f171f58e085507788a3"
+      },
+      "lot-501": {
+        "members": [
+          "intake-kz-planning-5866-1-2023",
+          "intake-kz-licensing-5742-3-2024"
+        ],
+        "binding": "087ab2cc99a4e687929a814ecd4f4e1ddd54537e68f6bbf311238dd16914fb60"
+      },
+      "lot-509": {
+        "members": [
+          "intake-kz-return-5749-3-2024",
+          "intake-kz-planning-5749-3-2024",
+          "intake-kz-licensing-5749-4-2025"
+        ],
+        "binding": "b9b73c5ea8342496317f0cac847c5b67de36ef9455bb3e270c1dcb13a0cef0a9"
+      },
+      "lot-510": {
+        "members": [
+          "intake-kz-return-5750-3-2024",
+          "intake-kz-planning-5750-3-2024",
+          "intake-kz-licensing-5750-4-2025"
+        ],
+        "binding": "2977345e51bd8677ba9a02e9aadca06dd91a61141ee2248f2c0bea8e259590ba"
+      }
+    },
+    "groups": {
+      "yovel-447": {
+        "chains": [
+          "yovel-447"
+        ],
+        "lead": "במגרש 447 נדחתה פעמיים תוכנית לתוספת דירה. בהמשך ניתן היתר לבית אחד עם יחידת סמך לפי התוכנית הקיימת.",
+        "columns": [
+          "שינוי התוכנית · 2024",
+          "רישוי הבית · 2025"
+        ],
+        "rows": [
+          [
+            "מי דן בבקשה",
+            "מליאת הוועדה המקומית",
+            "רשות הרישוי"
+          ],
+          [
+            "מה התבקש",
+            "בגרסת יולי, בית דו־משפחתי",
+            "בית עם יחידת סמך בקומת הקרקע"
+          ],
+          [
+            "מה הוחלט",
+            "התוכנית נדחתה באפריל וביולי",
+            "אישור בתנאים במאי. היתר 5868 ניתן ב־1.12.2025"
+          ],
+          [
+            "מספר דירות",
+            "התבקשו שתי דירות עצמאיות",
+            "הותרה דירה אחת בלבד. אסור להשכיר חלק בנפרד"
+          ]
+        ],
+        "note": "הבקשה השתנתה. אין עדות שהוועדה חזרה בה מהדחייה. באפריל מופיעה גם שורת אישור סותרת, אך ההצבעה, ההחלטה בעמ׳ 29 ופרוטוקול יולי מתעדים דחייה.",
+        "sources": [
+          [
+            "הדיון באפריל",
+            "e577f7ce5c417f31fa0bca7f2573448b262fa639b2dd706b0a3c1c68674dc492",
+            28,
+            29
+          ],
+          [
+            "היתר 5868",
+            "88bfcf6242093c3e6c0c4eb6cfddb67f2321d7487548341e0c9d1298e8fc1209",
+            1,
+            2
+          ]
+        ],
+        "binding": "7a437ea74063cef04134fbdd59b95203ac8a21b39480f9f04a989e8c642f8c0c"
+      },
+      "culture-square": {
+        "chains": [
+          "culture-square"
+        ],
+        "lead": "במכרז החוזר לשיפוץ כיכר התרבות התקבלו שלוש הצעות במקום אחת. ההצעה הזולה הייתה נמוכה בכ־600 אלף ש״ח מההצעה בסבב הראשון.",
+        "columns": [
+          "מכרז 30/2025",
+          "מכרז 50/2025"
+        ],
+        "rows": [
+          [
+            "הצעות",
+            "אחת",
+            "שלוש"
+          ],
+          [
+            "אומדן כולל מע״מ",
+            "כ־10.20 מיליון ש״ח",
+            "כ־10.20 מיליון ש״ח"
+          ],
+          [
+            "ההצעה הזולה כולל מע״מ",
+            "כ־11.28 מיליון ש״ח",
+            "כ־10.68 מיליון ש״ח"
+          ],
+          [
+            "מעל האומדן",
+            "כ־10.6%",
+            "כ־4.7%"
+          ],
+          [
+            "התוצאה",
+            "המכרז נפסל בגלל הצעה יחידה ויקרה מהאומדן",
+            "הוועדה בחרה בהצעה הזולה"
+          ]
+        ],
+        "note": "זהו פער בין הצעות. כדי לברר כמה נחסך בפועל צריך לבדוק את החוזה, את השינויים בעבודה ואת החשבון הסופי.",
+        "sources": [
+          [
+            "פתיחת מכרז 30/2025",
+            "ca6d94136b9ce1a5bb6754e9eff202b2020d2af82821f659266acd9bcfdaf6a0",
+            1
+          ],
+          [
+            "פתיחת מכרז 50/2025",
+            "a7eaefed08efdbfebd0ec59b44559d558be794074fbcf5e1a5858fc17837a407",
+            1
+          ]
+        ],
+        "binding": "73a2e74cad3d89d7da443c3271cdfaf8a62fdfd3a76d1a3a110f2f3695e3385c"
+      },
+      "halls": {
+        "chains": [
+          "halls"
+        ],
+        "lead": "אומדן השיפוץ של אולם הספורט לבדו עלה בכ־355 אלף ש״ח לפני מע״מ (31.6%). הכמויות גדלו ונוספו עבודות. שיפוץ היכל התרבות מופיע רק במכרז המוקדם.",
+        "columns": [
+          "מאי 2026 · מכרז 57/2026",
+          "נובמבר 2026 · מכרז 122/2026"
+        ],
+        "rows": [
+          [
+            "אולם הספורט לפני מע״מ",
+            "1,123,742 ש״ח",
+            "1,478,652.40 ש״ח"
+          ],
+          [
+            "היכל התרבות לפני מע״מ",
+            "173,033 ש״ח",
+            "אינו מופיע"
+          ],
+          [
+            "החלקת קירות",
+            "120 מ״ר",
+            "1,200 מ״ר"
+          ],
+          [
+            "צביעה על בטון",
+            "300 מ״ר",
+            "1,300 מ״ר"
+          ],
+          [
+            "שילוט חוץ ובטיחות",
+            "ללא סעיפים נפרדים אלו",
+            "נוספו 150 אלף ש״ח לפני מע״מ"
+          ]
+        ],
+        "note": "המועצה אישרה מסגרת של 1.5 מיליון ש״ח לספורט. האומדנים אינם מעידים על הוצאה בפועל או על חריגה. חסרים פירוט המע״מ בתקציב, חוזה והחלטה על המשך השיפוץ בהיכל התרבות.",
+        "sources": [
+          [
+            "תקציב הספורט",
+            "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+            9
+          ],
+          [
+            "היקף מכרז 57",
+            "76ce4e99c82a9b7170492fef1ac95da4cd2c41c3e07107409ae609b32b94234f",
+            2
+          ],
+          [
+            "אומדן מאי",
+            "6fdc564ed4c9bfdd289704fab5638ab50623b5a5236f7082f8cc40810148254e",
+            6,
+            18
+          ],
+          [
+            "היקף מכרז 122",
+            "e9e5063aba3b5ae106ec922dc59bbdc346c88439bf3cdc3514ba3214d1393120",
+            2
+          ],
+          [
+            "אומדן נובמבר",
+            "785a0c5ffaa61f7874192f84b529bae5d1e702e801ec0c220b637986f5734531",
+            6,
+            15,
+            16
+          ]
+        ],
+        "binding": "8862e2ce0299df24c355822b03964361b8b5396dc62831e1aeeacaafa278771e"
+      },
+      "factory-318": {
+        "chains": [
+          "factory-318"
+        ],
+        "lead": "ב־2019 הבקשה במגרש 318 נדחתה, חזרה לתיקונים ואושרה בתנאים. לגבי ההחלטה בדצמבר 2024 המקורות סותרים זה את זה.",
+        "columns": [
+          "פרוטוקול רשות הרישוי",
+          "מרשם הבקשות"
+        ],
+        "rows": [
+          [
+            "מספר בקשה",
+            "5302-1/2018",
+            "5302-1/2018"
+          ],
+          [
+            "מועד הישיבה",
+            "22.12.2024",
+            "22.12.2024"
+          ],
+          [
+            "התוצאה הרשומה",
+            "אישור בכפוף למילוי הדרישות",
+            "דחייה באותה ישיבה"
+          ]
+        ],
+        "note": "באפריל 2019 עלו בין היתר בעיות בגישה לשירותים ובמספר התאים. אין פירוט שמאשר שכל בעיה תוקנה. ברישום המאוחר אין מספר היתר, ו־21.1.2026 מופיע כתאריך מתוכנן להפקת גיליון דרישות.",
+        "sources": [],
+        "binding": "fd91642b39751c0b7fbd633040e0f1b19d39418afac41199738891500973eee7"
+      },
+      "lot-900": {
+        "chains": [
+          "lot-900"
+        ],
+        "lead": "לפי הפרוטוקולים, במגרש 900 חזרו מ־128 ל־112 דירות. ההקלה במרפסות נשמרה. 131 הדירות שהופיעו בהודעה לציבור היו בקשה בלבד.",
+        "columns": [
+          "הוועדה המקומית · דצמבר 2024",
+          "רשות הרישוי · ספטמבר 2025"
+        ],
+        "rows": [
+          [
+            "בקשה",
+            "4902-4/2023",
+            "4902-5/2024"
+          ],
+          [
+            "דירות לפי ההחלטה",
+            "128 בתנאים",
+            "112"
+          ],
+          [
+            "לעומת התוכנית",
+            "תוספת של 16 דירות",
+            "ללא תוספת"
+          ],
+          [
+            "הבלטת מרפסות",
+            "2 מטרים",
+            "2 מטרים, ללא שינוי"
+          ]
+        ],
+        "note": "ב־2023 הוסר מסדר היום הדיון בגובה בלבד. במרשם יש סתירה לגבי בקשת 2023 שנדונה בדצמבר 2024. הפרסום על 131 דירות מתייחס לבקשה המאוחרת. ההחלטה עליה אינה הוכחה להנפקת היתר.",
+        "sources": [
+          [
+            "התוכנית ל־128 דירות",
+            "a6a8a229fb5b5f476c971c420e535dab23290828474966f374964c964816ffe4",
+            55,
+            56
+          ],
+          [
+            "הודעה על 131 דירות",
+            "4592648706e4b736fac87ca1266927ad07d6685219276161c8a15c7dd98b4fd4",
+            1
+          ]
+        ],
+        "binding": "724c4d2c25c2b7c2da23120de9e67041ba4438922a23654d023b14019d4164d0"
+      },
+      "housing-500-501": {
+        "chains": [
+          "lot-500",
+          "lot-501"
+        ],
+        "lead": "במגרשים 500 ו־501 ביקש אותו יזם להגדיל את מספר הדירות מ־27 ל־32 בכל מגרש. בשני הפרוטוקולים נרשם אישור בתנאים. ההיתרים שנמצאו מתייחסים לעבודות שונות.",
+        "columns": [
+          "מגרש 500",
+          "מגרש 501"
+        ],
+        "rows": [
+          [
+            "מסגרת תכנון",
+            "תמ״ל 1032",
+            "תמ״ל 1032"
+          ],
+          [
+            "מבנים",
+            "3 בניינים בני 5 קומות",
+            "3 בניינים בני 5 קומות"
+          ],
+          [
+            "החלטת הוועדה",
+            "יולי 2024 · 32 דירות בתנאים לפי הפרוטוקול",
+            "דצמבר 2023 · 32 דירות בתנאים"
+          ],
+          [
+            "עבודות בהיתר",
+            "5854 · חפירה, ביסוס ורצפה ראשונה",
+            "5796 · בניית 32 הדירות"
+          ],
+          [
+            "תיעוד נוסף",
+            "5854_1 · פיתוח והריסה לפי המרשם",
+            "אישור חתום לתחילת בניית הדירות"
+          ]
+        ],
+        "note": "במגרש 500 מרשם הבקשות סותר את פרוטוקול הוועדה בעניין הדירות. לא נמצא היתר מלא לבנייתן במסמכים שנבדקו. במגרש 501 אישור התחלת הבנייה אינו אישור אכלוס. אין די מידע להסביר את פערי ההתקדמות.",
+        "sources": [
+          [
+            "בקשת 500",
+            "4710b169e3bf5ec2845a1e825694ba1ccbabda40747d7c0c798f21279f2d924d",
+            6
+          ],
+          [
+            "בקשת 501",
+            "cc4d7f9e8a16c58fc5e917214156122a38fe0ce5e05bde8423f37c886604d6be",
+            32
+          ],
+          [
+            "תנאי התשתיות",
+            "4710b169e3bf5ec2845a1e825694ba1ccbabda40747d7c0c798f21279f2d924d",
+            25,
+            26
+          ],
+          [
+            "מרשם היתר 5854",
+            "b6bcd9963fa17d170f1231b6ce993434b7d2f61121507d46fc5949f033ca0229"
+          ],
+          [
+            "רשימת ההיתרים בגוש",
+            "159c40e9335d26a638cf2de9d61e6b8fc1fe6c3e75eb76dbc36ae60cb0e301f5"
+          ],
+          [
+            "היתר 5796",
+            "dd9e075361e32d721d3ed3f9ff20e421637cac5f1182642da808f87d961a2381",
+            1
+          ],
+          [
+            "תחילת בנייה",
+            "bb3eae14d431339f2035158a765b85f1ff74374973ba6cf1918298ed42360b85",
+            1
+          ]
+        ],
+        "external": [
+          "פרטי היתר 5854_1 באתר הוועדה · מסמך ההיתר לא צורף",
+          "https://qatzrin.erpgis.co.il/pub/rtl/VaadaMainPageRishuy?permit=5741-7.2026"
+        ],
+        "toggle": "השוואה בין המגרשים ומקורות",
+        "related": "july-joint-hearing",
+        "binding": "193d913d4009c696c11200b3e859fcf8e68f6987e766e7ab90cd0df990b053ce"
+      },
+      "neighbors-509-510": {
+        "chains": [
+          "lot-509",
+          "lot-510"
+        ],
+        "lead": "במגרשים 509 ו־510 נדחה הדיון במאי. ביולי נדחו ההתנגדויות ולפי הפרוטוקול אושרו הבקשות בתנאים. אחר כך נדונו עבודות היסוד בנפרד.",
+        "columns": [
+          "מגרש 509",
+          "מגרש 510"
+        ],
+        "rows": [
+          [
+            "בקשה להגדלת מספר הדירות",
+            "5749-3/2024",
+            "5750-3/2024"
+          ],
+          [
+            "לפי הפרוטוקול",
+            "32 במקום 27, בתנאים",
+            "32 במקום 27, בתנאים"
+          ],
+          [
+            "לפי המרשם",
+            "הבקשה נדחתה",
+            "הבקשה נדחתה"
+          ],
+          [
+            "שלב הרישוי הנפרד",
+            "עד הרצפה הראשונה",
+            "עד הרצפה הראשונה"
+          ]
+        ],
+        "note": "ההחלטה על עבודות היסוד אינה מיישבת את הסתירה לגבי הבנייה המלאה. הנספחים קובעים תנאים למבני ציבור ולמתקני ספורט. אין כאן הוכחה לביצועם.",
+        "sources": [
+          [
+            "תנאים משותפים",
+            "4710b169e3bf5ec2845a1e825694ba1ccbabda40747d7c0c798f21279f2d924d",
+            25,
+            26
+          ]
+        ],
+        "toggle": "השוואה בין המגרשים ומקורות",
+        "related": "july-joint-hearing",
+        "binding": "e869d2287c3933e0d196eb74f6ccd1f023c58ca4a638c79eb39cb744ef400d27"
+      }
+    },
+    "related": {
+      "july-joint-hearing": {
+        "members": [
+          "intake-kz-planning-5741-4-2024",
+          "intake-kz-planning-5749-3-2024",
+          "intake-kz-planning-5750-3-2024"
+        ],
+        "heading": "בקשות דומות באותה ישיבה",
+        "text": "אותו יזם ביקש להוסיף חמש דירות בכל מגרש. בשלושת המקרים נרשם בפרוטוקול אישור בתנאים ובמרשם נרשמה דחייה. יש לברר כל תיק בנפרד.",
+        "binding": "c5aa3fc4cda5e1db5ce0f7dc56c29480bdbe93e9d58ff01e43079c21e1a7e95f"
+      }
+    }
+  },
+  "decision_briefs": {
+    "intake-kz-licensing-6199-2-2026": {
+      "doc": "doc-6673bf962b6895ddd71e",
+      "page": 16,
+      "title": "מה אושר לבנייה במגרש 511 ברובע הנחלים?",
+      "what": "אושרו בתנאים עבודות חפירה, הנחת יסודות ויציקת הרצפה הראשונה ל־3 בנייני מגורים.",
+      "who": "לרוכשי דירות במגרש 511 ולמי שגר ליד אתר הבנייה.",
+      "why": "זה שלב הכנה בלבד. מהאישור הזה אי אפשר לדעת מתי הדירות יהיו מוכנות.",
+      "sha256": "6673bf962b6895ddd71e49065ccac288269256b847950896739e6894b6aa64e9",
+      "evidence_id": "citizen-source:progress-intake-kz-6673bf962b6895ddd71e:intake-kz-licensing-6199-2-2026",
+      "review_status": "independently_reviewed_codex",
+      "human_review": "not_performed",
+      "decision_revision": "837a7125bc1cd9f25e7901fdec63ef0dbc7ba2ea72768a2e2d4fe650f2b16a66",
+      "review_ref": "katzrin-housing-relief/validation.json#L511",
+      "review_revision": "fc5d594f8c6b0acfb842c29aec8e88486bd7636edeaadeee8adaabde83039133"
+    },
+    "intake-kz-licensing-6186-2-2026": {
+      "doc": "doc-6673bf962b6895ddd71e",
+      "page": 17,
+      "title": "מה אושר לבנייה במגרש 512 ברובע הנחלים?",
+      "what": "אושרו בתנאים עבודות חפירה, הנחת יסודות ויציקת הרצפה הראשונה ל־3 בנייני מגורים.",
+      "who": "לרוכשי דירות במגרש 512 ולמי שגר ליד אתר הבנייה.",
+      "why": "זה שלב הכנה בלבד. מהאישור הזה אי אפשר לדעת מתי הדירות יהיו מוכנות.",
+      "sha256": "6673bf962b6895ddd71e49065ccac288269256b847950896739e6894b6aa64e9",
+      "evidence_id": "citizen-source:progress-intake-kz-6673bf962b6895ddd71e:intake-kz-licensing-6186-2-2026",
+      "review_status": "independently_reviewed_codex",
+      "human_review": "not_performed",
+      "decision_revision": "eaaccabc114b555c3444b646734f80b2ee5f86c558b094accd99f945eaf10be0",
+      "review_ref": "katzrin-housing-relief/validation.json#L512",
+      "review_revision": "b41813b0acc78a073dd13607b99ed3461174527abddcc3ffb74c0f2e2ad22cc9"
+    },
+    "intake-kz-licensing-6230-2-2026": {
+      "doc": "doc-5e93f14351145ee33e01",
+      "page": 6,
+      "title": "מה אושר לבנייה במגרש 513 ברובע הנחלים?",
+      "what": "אושרו בתנאים עבודות חפירה, הנחת יסודות ויציקת הרצפה הראשונה ל־4 בנייני מגורים.",
+      "who": "לרוכשי דירות במגרש 513 ולמי שגר ליד אתר הבנייה.",
+      "why": "זה שלב הכנה בלבד. מהאישור הזה אי אפשר לדעת מתי הדירות יהיו מוכנות.",
+      "sha256": "5e93f14351145ee33e01804cfb793982c43d15b1ea5dfb3d0192cfaa1fcd700b",
+      "evidence_id": "citizen-source:progress-intake-kz-5e93f14351145ee33e01:intake-kz-licensing-6230-2-2026",
+      "review_status": "independently_reviewed_codex",
+      "human_review": "not_performed",
+      "decision_revision": "3a7d46367425783116df4af124e4af489927f9b137cca91f1dcc18cbabf17bcf",
+      "review_ref": "katzrin-housing-relief/validation.json#L513",
+      "review_revision": "7323fe32ec4274fd7e77514fd7a3ee7a14b9166ac78f8d8a5d800deb500d26fc"
+    },
+    "intake-kz-licensing-6153-2-2026": {
+      "doc": "doc-5e93f14351145ee33e01",
+      "page": 4,
+      "title": "מה אושר לבנייה במגרש 514 ברובע הנחלים?",
+      "what": "אושרו בתנאים עבודות חפירה, הנחת יסודות ויציקת הרצפה הראשונה ל־3 בנייני מגורים.",
+      "who": "לרוכשי דירות במגרש 514 ולמי שגר ליד אתר הבנייה.",
+      "why": "זה שלב הכנה בלבד. מהאישור הזה אי אפשר לדעת מתי הדירות יהיו מוכנות.",
+      "sha256": "5e93f14351145ee33e01804cfb793982c43d15b1ea5dfb3d0192cfaa1fcd700b",
+      "evidence_id": "citizen-source:progress-intake-kz-5e93f14351145ee33e01:intake-kz-licensing-6153-2-2026",
+      "review_status": "independently_reviewed_codex",
+      "human_review": "not_performed",
+      "decision_revision": "1f0b35de45e8f7f242a1321d90e6a86257cfa174de7a65fb57c6305f3c64b923",
+      "review_ref": "katzrin-housing-relief/validation.json#L514",
+      "review_revision": "34d80965e65b2ed6578ca56b8b0b38eb9d849e8872ce01d8a016ce748540d344"
+    },
+    "intake-kz-licensing-6151-2-2026": {
+      "doc": "doc-5e93f14351145ee33e01",
+      "page": 5,
+      "title": "מה אושר לבנייה במגרש 516 ברובע הנחלים?",
+      "what": "אושרו בתנאים עבודות חפירה, הנחת יסודות ויציקת הרצפה הראשונה ל־6 בנייני מגורים.",
+      "who": "לרוכשי דירות במגרש 516 ולמי שגר ליד אתר הבנייה.",
+      "why": "זה שלב הכנה בלבד. מהאישור הזה אי אפשר לדעת מתי הדירות יהיו מוכנות.",
+      "sha256": "5e93f14351145ee33e01804cfb793982c43d15b1ea5dfb3d0192cfaa1fcd700b",
+      "evidence_id": "citizen-source:progress-intake-kz-5e93f14351145ee33e01:intake-kz-licensing-6151-2-2026",
+      "review_status": "independently_reviewed_codex",
+      "human_review": "not_performed",
+      "decision_revision": "6e0abcc4543d3d1ad82677939c507387c78f7be4aa94c719f73ce50b8c029b3b",
+      "review_ref": "katzrin-housing-relief/validation.json#L516",
+      "review_revision": "5f6a67c064ec4fc048dbbb120dfbb9b5141854b5ffe8bead41647b6018ea9a0a"
+    },
+    "intake-kz-tender-lighting-disqualification": {
+      "doc": "doc-4ed060cb102f2b8841cc",
+      "page": 2,
+      "title": "מי יטפל בתאורת הרחוב?",
+      "what": "ראש המועצה קיבל את ההמלצה לפסול את המכרז לתחזוקת התאורה.",
+      "who": "לתושבים שמחכים לתיקון פנס ברחוב שלהם.",
+      "why": "במכרז הזה לא נבחר ספק. מההחלטה לבדה אי אפשר לדעת מי מטפל בתקלות עכשיו.",
+      "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+      "evidence_id": "citizen-source:progress-intake-kz-4ed060cb102f2b8841cc:intake-kz-tender-lighting-disqualification",
+      "review_status": "independently_reviewed_codex",
+      "human_review": "not_performed",
+      "decision_revision": "67cac2b4fed36e5fa35189d762d626f828352f0f8433bfacbd2a94cc809de256",
+      "review_ref": "katzrin_gap_review/validation.json#F7",
+      "review_revision": "79f8f60fe6ec6b09ccdc257ed947c051ea088530fe9a34236252a4e5bba9fbcc"
+    },
+    "intake-kz-jubilee-tax-arrears": {
+      "doc": "doc-690f5f26a89794eb9e80",
+      "page": 7,
+      "title": "האם חוב ארנונה ישן נמחק אוטומטית?",
+      "what": "לא. המועצה אישרה הסדר לבחינת בקשות אישיות להקלה בחוב.",
+      "who": "לתושבים עם חוב ארנונה שנצבר עד סוף 2025.",
+      "why": "לפי הדיון במועצה, כל בקשה נבדקת בנפרד על סמך מסמכים שמגישים בכתב או באופן מקוון.",
+      "sha256": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+      "evidence_id": "citizen-source:progress-intake-kz-690f5f26a89794eb9e80:intake-kz-jubilee-tax-arrears",
+      "review_status": "independently_reviewed_codex",
+      "human_review": "not_performed",
+      "decision_revision": "a0fe0ef8de1cddfe476ee55d0d99134c865c3a69a8bdab1c6fb4298a1375c258",
+      "review_ref": "katzrin_connections/validation.json#T2",
+      "review_revision": "9edfe8250f39c077b4798d583f9430e7912ba122a2d5de1a59e746fe4b897f8b"
+    },
+    "intake-kz-noam-wing-jan": {
+      "doc": "doc-f315e4bad4a1d4689097",
+      "page": 6,
+      "title": "מה מתוכנן באגף החדש של דרכי נעם?",
+      "what": "בינואר אושרה בתנאים בקשה להוסיף לבית הספר אגף בן שתי קומות ובו שני מרחבים מוגנים.",
+      "who": "לתלמידים ולאנשי הצוות שישתמשו באגף החדש.",
+      "why": "האישור מתאר את גודל האגף. הוא לא קובע כמה כיתות ייפתחו בו או מתי.",
+      "sha256": "f315e4bad4a1d46890978025e76c9ac6928ae95f2e59ad5450e97120ab8cd84c",
+      "evidence_id": "citizen-source:progress-intake-kz-f315e4bad4a1d4689097:intake-kz-noam-wing-jan",
+      "review_status": "independently_reviewed_codex",
+      "human_review": "not_performed",
+      "decision_revision": "76be214174263cd1b09e2c130eafca209eb997c3d4eb5b5a19b2dc8948dbe895",
+      "review_ref": "katzrin-public-investment/noam-wing/validation.json#N1",
+      "review_revision": "d67f131ef4edde6ec154e80a7928f8eeb9b158846dc8034278b30ec8fe778bf4"
+    },
+    "intake-kz-noam-wing-jul": {
+      "doc": "doc-5b34c5e7cb80a5465b68",
+      "page": 3,
+      "title": "האם גם הבניין הקיים בדרכי נעם יקבל מיגון?",
+      "what": "כן, לפי התכנון. בעקבות דרישת פיקוד העורף אושרה בתנאים גם תוספת מיגון לבניין הקיים.",
+      "who": "לילדים שלומדים היום בבניין הקיים ולצוות בית הספר.",
+      "why": "ההחלטה לא קובעת מתי המרחב המוגן יהיה מוכן לשימוש.",
+      "sha256": "5b34c5e7cb80a5465b68deb7332133f3f65765a22aed8b818d658f33bd938c98",
+      "evidence_id": "citizen-source:progress-intake-kz-5b34c5e7cb80a5465b68:intake-kz-noam-wing-jul",
+      "review_status": "independently_reviewed_codex",
+      "human_review": "not_performed",
+      "decision_revision": "4d8f22ac0b3f16202ffb91648bf0a2a99197ec2f757951f1c768924017a97d49",
+      "review_ref": "katzrin-public-investment/noam-wing/validation.json#N1",
+      "review_revision": "d67f131ef4edde6ec154e80a7928f8eeb9b158846dc8034278b30ec8fe778bf4"
+    },
+    "intake-kz-noam-wing-nov": {
+      "doc": "doc-65a7eaee1fe1c578c427",
+      "page": 14,
+      "title": "האם ייפתחו עוד כיתות לימוד בדרכי נעם?",
+      "what": "הבקשה להרחבת בית הספר אושרה בתנאים. שלוש הכיתות שנוספו לבקשה כבר משמשות לחוגים.",
+      "who": "לתלמידי דרכי נעם ולמשפחות שמחכות לפתיחת כיתות נוספות.",
+      "why": "ההחלטה לא קובעת כמה מקומות חדשים ייפתחו לתלמידים ומתי.",
+      "sha256": "65a7eaee1fe1c578c427a532b367a0bd9548a851bdf01ac567f7865429c9e2d0",
+      "evidence_id": "citizen-source:progress-intake-kz-65a7eaee1fe1c578c427:intake-kz-noam-wing-nov",
+      "review_status": "independently_reviewed_codex",
+      "human_review": "not_performed",
+      "decision_revision": "3bef9ffefdc0a6de118afd20bf341ffd6a2f1039926a9a367077e57a69475f7c",
+      "review_ref": "katzrin-public-investment/noam-wing/validation.json#N1",
+      "review_revision": "d67f131ef4edde6ec154e80a7928f8eeb9b158846dc8034278b30ec8fe778bf4"
+    }
+  }
+}

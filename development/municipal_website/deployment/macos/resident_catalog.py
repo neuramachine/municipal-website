@@ -12,6 +12,7 @@ from threading import Lock
 from zipfile import ZipFile
 
 
+PREVIEW_STATUS = 'excluded_preview_metadata'
 WORKBOOK_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 SOURCE_EXTENSIONS = {'application/pdf': 'pdf', 'text/html': 'html', 'application/xml': 'xml',
                      'application/json': 'json', 'text/plain': 'txt',
@@ -81,6 +82,7 @@ class ResidentCatalog:
         self.cache.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.lock = Lock()
         self.rows = {}
+        self.preview = {}  # Only the private Updates launcher binds verified metadata-only originals.
         self.page_lock = Lock()
         self.visibility = {}
         self.verified = {}
@@ -144,7 +146,10 @@ class ResidentCatalog:
             db.create_function('archive_hit',1,lambda d:int(d in additional))
             db.create_function('eligible',2,lambda doc,p: int(self.eligible(doc,[p])))
             db.create_function('published',1,lambda doc: int(not self.web or doc not in self.web.hidden))
-            filters, args = ["published(d.id)","d.retrieval_status NOT LIKE 'sealed%'", "d.retrieval_status NOT LIKE 'excluded%'"], []
+            db.create_function('preview',2,lambda d,h:int(self.preview.get(d)==h and h is not None))
+            filters, args = ["published(d.id)","d.retrieval_status NOT LIKE 'sealed%'",
+                             "(d.retrieval_status NOT LIKE 'excluded%' OR "
+                             "(d.retrieval_status=? AND preview(d.id,d.sha256)))"], [PREVIEW_STATUS]
             for date, op in ((start,'>='),(end,'<=')):
                 if date:
                     filters.append(f"json_extract(d.metadata_json,'$.catalog_date'){op}?")
@@ -154,11 +159,15 @@ class ResidentCatalog:
                 # before it fetches the text. CASE guarantees we reopen only
                 # matching originals, while still validating every returned hit.
                 title_match = "instr(lower(json_extract(d.metadata_json,'$.catalog_title')),lower(?))>0"
+                # Only catalogue metadata can match a reviewed role or topic code.
+                # Never manufacture a page hit or excerpt from these fields.
                 filters.append(f"""(archive_hit(d.id) OR {title_match}
+                        OR json_extract(d.metadata_json,'$.document_type')=?
+                        OR EXISTS (SELECT 1 FROM json_each(d.metadata_json,'$.source_topics') WHERE value=?)
                         OR EXISTS (SELECT 1 FROM pages p WHERE p.document_id=d.id
                                    AND CASE WHEN instr(lower(p.raw_text),lower(?))>0
                                             THEN eligible(d.id,p.page) ELSE 0 END))""")
-                args += [query,query]
+                args += [query,query,query,query]
             sql = 'WHERE ' + ' AND '.join(filters) if filters else ''
             total = db.execute(f'SELECT count(*) FROM documents d {sql}',args).fetchone()[0]
             order = "json_extract(d.metadata_json,'$.catalog_date') DESC,d.id"
@@ -197,13 +206,24 @@ class ResidentCatalog:
                 results.append(result)
         return {'total':total,'pages':max(1,(total+19)//20),'page':page,'results':results}
 
+    def view_source(self, identifier):
+        if identifier not in self.preview:
+            return self.source(identifier)
+        return self._source(identifier, preview=True)
+
     def source(self, identifier):
+        return self._source(identifier, preview=False)
+
+    def _source(self, identifier, *, preview):
         if self.web and identifier in self.web.hidden:
             raise KeyError(identifier)
         if self.web and identifier in self.web.paths:
             return self.web.source(identifier)
         row = self.rows[identifier]
-        if row['retrieval_status'].startswith(('sealed','excluded')):
+        if preview:
+            if row['retrieval_status']!=PREVIEW_STATUS or self.preview[identifier]!=row['sha256']:
+                raise KeyError(identifier)
+        elif row['retrieval_status'].startswith(('sealed','excluded')):
             raise KeyError(identifier)
         member = row['source_path']
         if member != identifier + '.' + SOURCE_EXTENSIONS[row['media_type']]:
@@ -224,4 +244,8 @@ class ResidentCatalog:
                     pending.unlink(missing_ok=True)
             elif path.is_symlink():
                 raise ValueError('Unexpected source cache link')
+        if preview:
+            with path.open('rb') as stream:
+                if file_digest(stream,'sha256').hexdigest()!=row['sha256']:
+                    raise ValueError('Preview original changed')
         return path, row['media_type'], row['sha256']

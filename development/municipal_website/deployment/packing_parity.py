@@ -230,6 +230,17 @@ def lookup(path, origin, **params):
         return json.load(response)
 
 
+def check_resident_content(origin, manifest):
+    # The editorial family has its own revision, independent of the historical
+    # packing reference for extracted records.
+    expected = manifest['files'].get('resident/content.json')
+    if expected:
+        with urlopen(origin + '/api/resident-content', timeout=20) as response:
+            if (response.headers.get('X-Municipal-Edition') != manifest['snapshot']
+                    or sha256(response.read()).hexdigest() != expected):
+                raise RuntimeError('Served decision briefs differ from the pinned resident edition')
+
+
 def served_content(origin, timeline=None, *, resident=False, source_versions=None):
     if timeline is None:
         timeline = lookup(TIMELINE, origin)

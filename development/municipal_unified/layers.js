@@ -79,15 +79,23 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
   }
   function primaryDocuments(info) {
     const {row}=info;
-    if(row.kind==="project")return (c.stages.get(row.id)||[]).flatMap(e=>refs.forEvent(e));
+    if(row.kind==="project"){
+      const stages=c.stages.get(row.id)||[];
+      return stages.length?stages.flatMap(e=>refs.forEvent(e)):overviewSources(info);
+    }
     if(row.fund)return row.fund.steps.flatMap(([, ,links])=>links.flatMap(([title,sha,page])=>refs.fromSource({title,sha,page})));
     if(row.actions)return officialSources(row);
     return refs.all(info);
   }
+  function overviewSources(info) {
+    const issue=info.issue;
+    const lead=issue?.source_overview&&issue.source_checks?.find(s=>s.id===issue.source_overview&&s.text===issue.status);
+    return lead?refs.part(lead):[];
+  }
   function stageSources(info,chosen) {
     const stages=c.stages.get(info.row.id)||[];
     const selected=stages[activeStage(stages,chosen)];
-    return selected?refs.forEvent(selected):[];
+    return selected?refs.forEvent(selected):overviewSources(info);
   }
   function firstSource(info,chosen) {
     const docs=info.row.kind==="project"?stageSources(info,chosen):primaryDocuments(info);

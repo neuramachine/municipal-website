@@ -453,7 +453,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.send(body, mime, digest)
 
     def source(self, ident, image_page=None):
-        file, kind, digest = self.server.edition.catalog.source(ident)
+        catalog = self.server.edition.catalog
+        file, kind, digest = getattr(catalog, 'view_source', catalog.source)(ident)
         if image_page is not None:
             if kind != 'application/pdf':
                 return self.send_error(404)

@@ -54,6 +54,8 @@ RESIDENT_RESOURCES = {
     '/question-answers.json': 'answers.json',
     '/municipality-menu.json': 'municipalities.json',
 }
+# Older editions and their preview tools load the mandatory resources above.
+RESOURCE_PATHS = RESIDENT_RESOURCES.keys() | {'/api/resident-content'}
 # Retain only fields used by the resident views. Source routes have separate
 # admission based on their registered Katzrin hash.
 QUERY_KEYS = set('v q id page sha record event scope view timeline from to x y radius '
@@ -69,7 +71,7 @@ READER_ASSETS = frozenset('/' + name for name in '''
 ask-layout.js mark.svg reader.css reader.js source-viewer.css source-viewer.js welcome.css
 progress-timeline/index.html progress-timeline/shell.js progress-timeline/timeline.js
 progress-timeline/duty-records.js progress-timeline/public-duties.js
-progress-timeline/decision-changes.js progress-timeline/change-cases.js
+progress-timeline/decision-changes.js
 progress-timeline/finance.js progress-timeline/finance-cases.js
 progress-timeline/question-header.js
 progress-timeline/city-questions.js progress-timeline/national-statistics.js
@@ -122,6 +124,21 @@ class Gateway(ThreadingHTTPServer):
         self.evidence = evidence or {}
         self.reader_sources = ReaderSources(resident, citations)
         self.resources = resources
+        self.resource_edition = snapshot
+        self.brief_titles = {}
+        self.content_headers = []
+        if '/api/resident-content' in resources:
+            raw = resources['/api/resident-content']
+            content = json.loads(raw)
+            checks = content['comparisons']
+            conflicts = checks.get('conflicts', checks.get('warnings', []))
+            if not all(re.fullmatch(r'[a-zA-Z0-9_.:-]+', key) for key in conflicts):
+                raise ValueError('Invalid conflict identity')
+            self.content_headers = [('X-Municipal-Content', sha256(raw).hexdigest()),
+                                    ('X-Municipal-Conflicts', ','.join(sorted(conflicts)))]
+            briefs = content['decision_briefs']
+            for key, brief in briefs.items():
+                self.brief_titles.setdefault(brief['title'], []).append(key)
         # Packaged Reader scripts and styles are immutable for this gateway's
         # lifetime. Keep one entry per admitted path, never per query or user.
         # Only a standalone, immutable preview uses this fallback. A gateway
@@ -139,7 +156,7 @@ class Gateway(ThreadingHTTPServer):
         # Account, search and personalized responses never enter this table.
         self.compressed = {key: gzip.compress(value, compresslevel=5, mtime=0)
                            for key, value in resources.items()
-                           if key in RESIDENT_RESOURCES and len(value) >= 1024}
+                           if key in RESOURCE_PATHS and len(value) >= 1024}
         self.snapshot = snapshot
         self.accounts = None
         self.public_activity = None
@@ -488,7 +505,7 @@ class Proxy(BaseHTTPRequestHandler):
                 public_origin.startswith('https://') == server.public_log):
             if path in (operation_log.REPORT,operation_log.SCRIPT):
                 return server.operations.browser(self,public_origin)
-            if path in POST | MAP_ROUTES | PAGES | ASSETS | READER_ASSETS | RESIDENT_RESOURCES.keys() or path in (
+            if path in POST | MAP_ROUTES | PAGES | ASSETS | READER_ASSETS | RESOURCE_PATHS or path in (
                 '/_account/login','/_account/register','/_account/google','/_account/google/callback',
                 '/_account/desk/submit','/_account/desk/collect','/_account/desk/cancel','/_account/desk/recover'):
                 self.diagnostics = server.operations
@@ -538,7 +555,7 @@ class Proxy(BaseHTTPRequestHandler):
         if posting:
             if path not in POST:
                 return self.reply(404)
-        elif (path not in PAGES | ASSETS | MAP_ROUTES | RESIDENT_RESOURCES.keys() | {
+        elif (path not in PAGES | ASSETS | MAP_ROUTES | RESOURCE_PATHS | {
                 '/', '/municipalities/api/source', '/question-source-page'} and
                 not (approved_source or approved_preview or narrative or reader_view)):
             return self.reply(404)
@@ -575,11 +592,17 @@ class Proxy(BaseHTTPRequestHandler):
         if (reader and self.cache_reader_asset() and path in server.reader_assets
                 and self.command in ('GET', 'HEAD') and (not query or self.versioned_asset())):
             return self.send_asset(*server.reader_assets[path])
-        if path in RESIDENT_RESOURCES:
+        if path in RESOURCE_PATHS:
+            if self.headers.get('X-Municipal-Edition',server.resource_edition) != server.resource_edition:
+                return self.reply(409)
             payload = server.resources.get(path)
             if payload is None:
                 return self.reply(404)
             headers = [('Content-Type', 'application/json; charset=utf-8'), ('Vary', 'Accept-Encoding')]
+            if path in ('/api/presentation', '/progress-timeline/reviewed.json'):
+                headers.extend(server.content_headers)
+            if not server.snapshot and server.resource_edition:
+                headers.append(('X-Municipal-Edition', server.resource_edition))
             if path in server.compressed and 'gzip' in {
                     part.strip().lower() for part in self.headers.get('Accept-Encoding', '').split(',')}:
                 payload = server.compressed[path]
@@ -754,6 +777,17 @@ class Proxy(BaseHTTPRequestHandler):
                 if path == '/context-api/ask':
                     outcome = 'address' if result.get('map_lookup') else result.get('status')
                     return 200, json.dumps(result).encode(), outcome
+                # Exact editorial titles are navigation aliases only. Never add them
+                # to generated answers, reviewed questions or the evidence index.
+                submitted = json.loads(body)
+                if (self.request_origin() in self.server.reader_origins
+                        and set(submitted) <= {'municipality', 'query'} and not result.get('reviewed')):
+                    title = submitted['query'].strip()
+                    for key in reversed(self.server.brief_titles.get(title, [])):
+                        if key in self.server.records:
+                            href = PAGE + '?' + urlencode(dict(municipality=CITY, view='records', record=key))
+                            result['results'] = [dict(kind='decision', title=title, href=href)] + [
+                                r for r in result['results'] if r.get('href') != href]
                 self.reply(200, json.dumps(result).encode(),
                            [('Content-Type', 'application/json; charset=utf-8')])
                 if (self.reader_activity and result.get('status') == 'answered' and result.get('reviewed')):

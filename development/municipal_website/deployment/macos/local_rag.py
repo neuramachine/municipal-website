@@ -2,7 +2,7 @@
 from contextlib import ExitStack, contextmanager
 from html import escape
 import argparse
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 from http.server import ThreadingHTTPServer
 import json
 import os
@@ -128,7 +128,7 @@ def reopen(origin=None):
 
 
 @contextmanager
-def application(edition, cities, ports, backend_port, model_port, *, dispatched=False):
+def application(edition, manifest, cities, ports, backend_port, model_port, *, dispatched=False):
     index = edition/'research.sqlite3'
     api = f'http://{host}:{model_port}/api/'
     os.environ.update(MUNICIPAL_SEARCH_STATE=str(state), MUNICIPAL_RESEARCH_INDEX=str(index),
@@ -148,6 +148,17 @@ def application(edition, cities, ports, backend_port, model_port, *, dispatched=
         backend.edition = app = resident.Edition()
         resources = {k:(edition/name).read_bytes() for k,name in gateway.RESIDENT_RESOURCES.items()}
         citations = {k:v['sha256'] for k,v in app.publications.items()}
+        from manage import snapshot_id
+        import resident_content as content
+        prepared = content.packaged(edition.parent, manifest)
+        if prepared is None:
+            # Managed development overlays only the retained pre-migration base.
+            # The authoring data and validators are in the worker source fingerprint.
+            checkout = Path(__file__).resolve().parents[4]
+            editorial = json.loads((checkout/content.EDITORIAL).read_bytes())
+            prepared = content.encoded(content.prepare(editorial, edition, citations))
+        resources[content.ROUTE] = prepared
+        edition_id = snapshot_id({**manifest['files'], content.FILE:sha256(prepared).hexdigest()})
         # This opt-in companion is local only. The signed release and research
         # index are still verified above and remain the rollback baseline.
         if selected:
@@ -172,6 +183,8 @@ def application(edition, cities, ports, backend_port, model_port, *, dispatched=
                  {'anonymous':True},citations,resources,app.aliases,local_reader=True,resident=edition,
                  dispatched=dispatched))
                  for port in ports]
+        for site in sites:
+            site.resource_edition = edition_id
         tools = None
         if selected == str(reviewed):
             from enrichment_desk import EnrichmentDesk
@@ -248,9 +261,9 @@ def check_models(api, pid):
 def admin_preview(open_browser):
     if open_browser and reopen():
         return
-    edition, _ = development_data()
+    edition, manifest = development_data()
     ports = [admin_port, admin_port+1]
-    with application(edition, {}, ports, admin_port+2, admin_port+3) as (backend, sites), \
+    with application(edition, manifest, {}, ports, admin_port+2, admin_port+3) as (backend, sites), \
             model_service(admin_port+3) as worker, ExitStack() as stack:
         check_models(os.environ['MUNICIPAL_OLLAMA_API'], worker.pid)
         for server in [backend,*sites]:

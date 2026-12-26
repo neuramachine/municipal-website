@@ -117,6 +117,13 @@ export function research(c,refs,sourceList){
     const stages=row.kind==="project"?c.stages.get(row.id)||[]:[];
     const focus=entry||stages[activeStage(stages,chosen)];
     let checks=editorial(info);
+    if(row.kind==="project"&&info.issue?.source_timeline){
+      for(const item of info.issue.source_checks||[]){
+        const docs=refs.part(item);
+        if(!docs.length||docs.length!==item.sources.reduce((n,s)=>n+s.pages.length,0))continue;
+        checks.push({title:item.title,docs,body:`<p class="u-conclusion">${displayValue(item.text)}</p>${sourceList(docs)}`});
+      }
+    }
     if(!checks.length)checks=corroboration(info,focus);
     if(!checks.length&&entry)checks=pairedDecisions(entry);
     const groups=[];

@@ -471,6 +471,7 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
     digest = sha256(body).hexdigest()
     if manifest is not None:
         require(digest == manifest['files']['resident/timeline.json'], 'Served question data differs from the release manifest')
+        packing_parity.check_resident_content(origin, manifest)
     data = json.loads(body)
     parity = None
     versions = {}

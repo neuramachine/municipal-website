@@ -427,7 +427,9 @@ export function mountTimeline(doc, data, nav) {
     if (!nativeRecords) {
       collection = JSON.parse(get('decision-collection').textContent);
       if (collection) {
-        changes=indexChanges(collection,data);
+        const edition=get('decision-collection').dataset.edition;
+        const same=edition===data.editorial?.identity.edition;
+        changes=indexChanges(collection,same?data:{...data,editorial:{...data.editorial,book:null}});
         changeCards=changeViews({changes,el,recordLink,copyLink,sourceLink});
         for(const {step,event} of changes.values()){
           events[event.id]={...event,heading:step.title||event.heading,pages:step.onlyPage?[step.page]:event.pages};
@@ -542,7 +544,7 @@ export function mountTimeline(doc, data, nav) {
   function stageSource(e, question=false) {
     const group = el('div', '', 'pt-source');
     const entry=changes.get(e.record);
-    const pages=entry?.event.id===e.id ? [entry.step.page] : e.pages;
+    const pages=entry?.step.page && entry.event.id===e.id ? [entry.step.page] : e.pages;
     markCitedPages(group,{title:e.source_title,sha:e.source.sha,pages,record:e.record});
     if (question) {
       const info = el('p','','rq-issuer');

@@ -1,4 +1,4 @@
-import {decisionBriefs,questionBriefs} from "./studies.js";
+import {questionBriefs} from "./studies.js";
 
 const icons={
  grid:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
@@ -85,7 +85,7 @@ import {dutyIndex} from "/progress-timeline/public-duties.js";
 import {names,roleSources} from "/progress-timeline/duty-records.js?v=2";
 import {timelineSearchRows,normalize} from "/progress-timeline/menu-search.js?v=5";
 import {withDateContext,indexDecisionHistory} from "/progress-timeline/decision-history.js";
-import {indexChanges} from "/progress-timeline/decision-changes.js";
+import {bindContent,identity,indexChanges,residentContent} from "/progress-timeline/decision-changes.js";
 
 export const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
@@ -140,20 +140,28 @@ export const one=items=>items?.length===1 ? items[0] : "";
 export const $=selector=>document.querySelector(selector);
 export const reader=location.origin+"/";
 
-export async function json(url) {
-  const response=await fetch(url,{signal:AbortSignal.timeout(15000)});
+async function resource(url,timeout=15000) {
+  const response=await fetch(url,{signal:AbortSignal.timeout(timeout)});
   if(!response.ok) throw Error("Reader unavailable");
-  return response.json();
+  return {data:await response.json(),...identity(response)};
+}
+
+export async function json(url) {
+  return (await resource(url)).data;
 }
 
 export async function load() {
-  const [reviewed,collection]=await Promise.all([
-    json("/progress-timeline/reviewed.json"),
-    json("/api/presentation?research=1&progress_preview=1")
+  const [reviewed,presentation,editorial]=await Promise.all([
+    resource("/progress-timeline/reviewed.json"),
+    resource("/api/presentation?research=1&progress_preview=1"),
+    residentContent()
   ]);
-  const data=withDateContext(reviewed);
+  const collection=presentation.data;
+  const data=withDateContext(reviewed.data);
   const municipality=data.cities[0];
   const city=municipality.id;
+  // A reload can straddle two workers. Only decorate decisions from one edition.
+  const briefs=bindContent(data,editorial,reviewed,presentation);
   const issues=index(data.issues.filter(i=>i.city===city));
   const records=index(data.records.filter(r=>issues.has(r.issue)));
   const event=id=>data.events[records.get(id)?.milestone];
@@ -187,9 +195,14 @@ export async function load() {
     const left=sortDate(a),right=sortDate(b);
     return left===right?a.seq-b.seq:left<right?-1:1;
   });
+  // The backend can supply a reviewed document timeline with no register decisions.
+  for(const item of issues.values()){
+    if(item.source_timeline===true&&stages.has(item.id)&&!byIssue.has(item.id))byIssue.set(item.id,[]);
+  }
   const projects=[...byIssue].map(([id,records],rank)=>{
     const item=issues.get(id);
-    return {kind:"project",id,title:item.title,records,detail:{},terms:[item.place,item.status].join(" "),rank};
+    const terms=[item.place,item.status,...(item.source_aliases||[])].join(" ");
+    return {kind:"project",id,title:item.title,records,detail:{},terms,rank};
   });
   const evidence=projectEvidence(data), projectList=[...issues.values()];
   const funds=financeIndex(data,collection,city);
@@ -253,8 +266,9 @@ export async function load() {
   // Use the plain question for discovery, keeping the original heading
   // searchable and the dated record intact in the timeline.
   for(const row of timeline){
-    const copy=decisionBriefs[row.id],entry=event(row.id);
-    if(!copy||changes.get(row.id)?.step.warning||data.source_copies[entry.source?.sha]!==copy.doc||
+    const copy=briefs?.[row.id],entry=event(row.id);
+    if(!copy||changes.get(row.id)?.step.warning||entry.source?.sha!==copy.sha256||
+      data.source_copies[copy.sha256]!==copy.doc||
       !entry.pages?.includes(copy.page))continue;
     row.brief=copy;
     displayTitle(row,copy);

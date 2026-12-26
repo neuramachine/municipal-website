@@ -71,7 +71,7 @@ class PageCacheTests(unittest.TestCase):
             views.copy_document(raw + b'!', digest)
 
     def test_copy_pages_are_images_bound_to_the_checked_source(self):
-        catalog = Mock()
+        catalog = Mock(spec_set=["source"])
         catalog.source.return_value = self.path, 'text/plain', self.digest
         publication = dict(sha256=self.digest, urls=[])
         previews = views.ReaderPreviews(self.path.parent, catalog, {'item': publication})
@@ -92,3 +92,15 @@ class PageCacheTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 previews.get('item', 1)
             render.assert_not_called()
+
+
+    def test_private_viewer_cannot_fall_back_to_research(self):
+        catalog = Mock(spec_set=['source', 'view_source'])
+        publication = dict(sha256=self.digest, urls=[])
+        previews = views.ReaderPreviews(self.path.parent, catalog, {'item': publication})
+        catalog.view_source.return_value = self.path, 'application/pdf', self.digest
+        self.assertEqual(previews.get('item', 1)[0], views.pdf_preview(self.path, 1, 2400))
+        catalog.view_source.side_effect = KeyError('revoked')
+        with self.assertRaises(KeyError):
+            previews.get('item', 1)
+        catalog.source.assert_not_called()

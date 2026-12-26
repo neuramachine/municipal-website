@@ -64,6 +64,9 @@ def main(root, first):
     register = {**manifest['citations'], **web_sources(site, manifest)}
     resources = {route:(resident/name).read_bytes() for route,name in RESIDENT_RESOURCES.items()
                  if (resident/name).is_file()}
+    if 'resident/content.json' in manifest['files']:
+        import resident_content
+        resources[resident_content.ROUTE] = resident_content.packaged(site, manifest)
     aliases = json.loads((resident/'evidence-aliases.json').read_bytes())
     options = dict(snapshot=manifest['snapshot'])
     if 'resident' in inspect.signature(Gateway).parameters:

@@ -75,7 +75,7 @@ class ReaderPreviews:
                     self.captures[row['sha256']] = path.parent / image
 
     def get(self, ident, page):
-        file, kind, digest = self.catalog.source(ident)
+        file, kind, digest = getattr(self.catalog, 'view_source', self.catalog.source)(ident)
         publication = self.publications.get(ident)
         if not publication and self.catalog.web and ident in self.catalog.web.paths:
             publication = dict(sha256=self.catalog.web.paths[ident][1], urls=[])

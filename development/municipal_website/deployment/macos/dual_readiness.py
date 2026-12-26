@@ -1173,6 +1173,8 @@ def map_rendered(page, origin, width, expected, phase, images, *, allow_local=Fa
 def verify(original, reader, manifest, *, browser=True, test_recovery=False, offline=False):
     expected = manifest['snapshot']
     paths = {path: manifest['files']['resident/' + filename] for path, filename in RESIDENT_RESOURCES.items()}
+    if 'resident/content.json' in manifest['files']:
+        paths['/api/resident-content'] = manifest['files']['resident/content.json']
     paths['/context-api/resident-geography?' + GEO_QUERY] = None
     paths['/context-api/context?' + GEO_QUERY + '&section=municipalities&view=records&record=' + CLALIT] = None
     paths['/context-api/corpus?' + GEO_QUERY] = None

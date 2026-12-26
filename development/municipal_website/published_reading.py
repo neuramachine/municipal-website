@@ -806,10 +806,7 @@ class PublishedReadings:
                     partial=intent == 'partial', arithmetic=ops))
 
 
-@lru_cache(maxsize=2)
-def _published(root, city, versions):
-    timeline = (root/'timeline.json').read_bytes()
-    data=json.loads(timeline)
+def edition_readings(root, city, data):
     geography=json.loads((root/'geography.json').read_bytes())
     # Dev serves a reviewed projection of the saved map. Use the same
     # revision and citation checks for retrieval and gateway approval.
@@ -819,7 +816,25 @@ def _published(root, city, versions):
         titles={q['id']:q['title'] for q in data['menu_questions']
                 if q['kind']=='map-question' and q.get('city')==city}
         reader_relationships.project_geography(geography,titles)
-    index = PublishedReadings(city, data, geography)
+    return PublishedReadings(city, data, geography)
+
+
+def add_panels(index, cards):
+    for key, (title, fields) in cards.items():
+        if CARD.fullmatch(key) and key.startswith(('official:', 'insight:', 'finance:')):
+            index.cards[key] = (title, [(f'panel:{n}', h, t) for n, (h, t) in enumerate(fields)], [])
+
+
+class PrivateReadings:
+    """In-process capability supplied by the verified private export, never request JSON."""
+    def __init__(self, city, index, guard):
+        self.city, self.index, self.guard = city, index, guard
+
+
+@lru_cache(maxsize=2)
+def _published(root, city, versions):
+    timeline = (root/'timeline.json').read_bytes()
+    index = edition_readings(root, city, json.loads(timeline))
     # Extra public panels are authored in JS. Only the same edition can use
     # this extract. The browser additionally checks each quoted field.
     path = Path(__file__).with_name('data')/'reader-panels.json'
@@ -827,13 +842,16 @@ def _published(root, city, versions):
         data = json.loads(path.read_bytes())
         if (data['city'] == city and data['timeline'] == sha256(timeline).hexdigest() and
                 data['presentation'] == sha256((root/'presentation.json').read_bytes()).hexdigest()):
-            for key, (title, fields) in data['cards'].items():
-                if CARD.fullmatch(key) and key.startswith(('official:', 'insight:', 'finance:')):
-                    index.cards[key] = (title, [(f'panel:{n}', h, t) for n, (h, t) in enumerate(fields)], [])
+            add_panels(index, data['cards'])
     return index
 
 
 def published(root, city):
+    if isinstance(root, PrivateReadings):
+        root.guard()
+        if city != root.city:
+            raise ValueError('Wrong private reading city')
+        return root.index
     return _published(root, city, tuple((root/name).stat().st_mtime_ns for name in
                                         ('timeline.json','geography.json','presentation.json')))
 

@@ -14,9 +14,10 @@ import subprocess
 import sys
 import tarfile
 from urllib.parse import parse_qs, urlsplit
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[i]) for i in (1, 3)]
+from macos import resident_content
 from macos.resident_catalog import SOURCE_EXTENSIONS
 from macos.manage import LOOKUPS, REVIEWED, check_lookups, reviewed_environment, snapshot_id
 from municipal_intelligence_refresh.resident_geography.local_maps import read_edition
@@ -627,7 +628,7 @@ def public_parameter(url, key, values):
             and re.fullmatch('[0-9a-zA-Z-]+', value) is not None)
 
 
-def add_verified_sources(directory, resident, sources, parity):
+def add_verified_sources(directory, resident, sources, parity, *, reproducible=False):
     """Import verified publisher copies and identified, reviewed excerpts."""
     if directory is None:
         return
@@ -682,7 +683,8 @@ def add_verified_sources(directory, resident, sources, parity):
                                         'reviewed_public_summary'}):
                     raise ValueError(f'Invalid source version provenance: {ident}')
                 metadata['source_version'] = version
-            archive.writestr(member, body)
+            # A private rebuild must not depend on the clock at insertion.
+            archive.writestr(ZipInfo(member) if reproducible else member, body, compress_type=ZIP_DEFLATED)
             db.execute('INSERT INTO documents VALUES (?,?,?,?,?,?,?)',
                        (ident, CITY_NAME, member, digest, mime, 'metadata_only', json.dumps(metadata)))
             db.execute('INSERT INTO source_urls VALUES (?,?)', (ident, row['url']))
@@ -815,6 +817,19 @@ def attach_questions(site, manifest, path, reference):
     reviewed_environment(site,manifest)
 
 
+def stage_content(resident, citations, checkout, commit, editorial=None):
+    site = resident.parent
+    # Code-only staging and historical commits do not opt into a new data family.
+    if not (site/MACOS/'resident_content.py').is_file():
+        if editorial is not None:
+            raise ValueError('The pinned Reader does not support decision briefs')
+        return
+    source = (editorial.read_bytes() if editorial is not None else subprocess.check_output(
+        ['git', '-C', checkout, 'show', f'{commit}:{resident_content.EDITORIAL}']))
+    content = resident_content.prepare(json.loads(source), resident, citations)
+    (site/resident_content.FILE).write_bytes(resident_content.encoded(content))
+
+
 def stage_archive(site, files, previous=None, *, verified=None):
     # Run the staged edition against its own local extracts. Add the raw pages
     # to the package inventory without changing the approved resident snapshot.
@@ -832,6 +847,7 @@ def main():
     parser.add_argument('package', type=Path)
     parser.add_argument('--release', required=True)
     parser.add_argument('--commit', required=True)
+    parser.add_argument('--decision-briefs', type=Path, help='Reviewed decision briefs and comparisons for the pinned Reader')
     parser.add_argument('--reviewed-reader-origin', help='Local Reader with the reviewed transport inventory')
     parser.add_argument('--original-commit', help='pinned original interface revision')
     parser.add_argument('--reader-commit', help='pinned Reader interface revision')
@@ -985,6 +1001,10 @@ def main():
         attach_research_index(args.research_index, resident, args.reviewed_web)
     if args.official_web:
         attach_official_web(args.official_web, resident)
+    if dual:
+        stage_content(resident, citations, args.checkout, args.commit, args.decision_briefs)
+    elif args.decision_briefs:
+        parser.error('--decision-briefs requires a Reader interface')
     check_lookups(resident.parent, citations, CITY)
     files = {str(path.relative_to(resident.parent)):sha(path) for path in sorted(resident.parent.rglob('*'))
              if path.is_file()}

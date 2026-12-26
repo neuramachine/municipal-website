@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website Updates · Katzrin</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/weekly.css">
+<link rel="stylesheet" href="/updates.css"><script defer src="/content.js"></script><script defer src="/updates.js"></script>
+</head>
+<body>
+<header><div class="wrap top"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#116452"/><path d="M7 26h22M10 22V12l8-4 8 4v10M14 22v-7m4 7v-7m4 7v-7" stroke="#fff" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>Katzrin</div>
+<span class="local">Private · 4100</span></div></header>
+<main class="wrap">
+<div class="intro line"><div><h1>Website Updates</h1>
+<div role="status" id="status">Loading…</div></div>
+<button class="primary" id="check" disabled>Check for updates</button></div>
+<div id="problem" role="alert" hidden></div>
+<div id="ready" hidden>
+<nav aria-label="Website updates"><button class="active">Changes</button><button>Processing</button><button>Website differences</button><button>Preview</button></nav>
+<div id="filter" class="line">
+<label>Collection run<select id="run"></select></label>
+<label>Find a document<input type="search" id="find" dir="auto" placeholder="Title, ID or topic"></label>
+<label>Document status<select id="state"><option value="">All statuses</option><option value="approval">Needs owner approval</option><option>held</option><option>rejected</option><option>revoked</option><option>eligible</option><option>proposed</option><option>pending</option><option>restricted</option><option>unavailable</option><option>preserved</option><option value="duplicates">Duplicates</option><option value="versions">Approved replacements</option></select></label>
+</div>
+<div id="view"></div></div>
+<footer>Retained local edition · Live edition unverified · Publication disabled</footer>
+</main></body></html>

@@ -1,6 +1,6 @@
 import {cityQuestions,insightUrl,insightRevision,sourceUrl} from './city-questions.js?v=4';
 import {withDateContext} from './decision-history.js?v=1';
-import {indexChanges} from './decision-changes.js?v=1';
+import {bindContent,identity,indexChanges,residentContent} from './decision-changes.js?v=1';
 import {reviewedMenu,reviewedLabel,reviewedTitle,decisionZones,questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, decisionIndex,reviewedDecisions,questionInterest,trackQuestionChoice} from './question-header.js?v=27';
 import {financeIndex,financeMatches} from './finance.js?v=1';
 import {normalize} from './menu-search.js?v=5';
@@ -71,6 +71,7 @@ function connectCityPicker(select,current){
   },true);
 }
 let home=document.getElementById('reader-home');
+const editorial=liveArchive?null:residentContent();
 let requested, moduleReady, pendingSearch, resumeHome, restoreSection, pendingPlace;
 async function readCatalogue(){
   // Retry only this read-only request. A failed attempt must never replay
@@ -78,7 +79,11 @@ async function readCatalogue(){
   for(let attempt=0;attempt<2;attempt++){
     try{
       const response=await fetch('./reviewed.json',{cache:'no-cache',signal:AbortSignal.timeout(22000)});
-      if(response.ok)return withDateContext(await response.json());
+      if(response.ok){
+        const data=withDateContext(await response.json());
+        bindContent(data,await editorial,identity(response));
+        return data;
+      }
       if(![502,503,504].includes(response.status))return null;
     }catch(error){
       if(!['TypeError','TimeoutError','AbortError'].includes(error.name))throw error;
@@ -2552,13 +2557,14 @@ async function startHome(){
   };
   note.textContent='טוענים החלטות…';
   try{
-    const feedData=Promise.all([fetch('/api/presentation?research=1&progress_preview=1').then(r=>r.json()),
+    const feedData=Promise.all([fetch('/api/presentation?research=1&progress_preview=1').then(async r=>[await r.json(),identity(r)]),
       fetch('/municipality-menu.json').then(r=>r.json()).catch(()=>({}))]);
     // Start the main document in parallel with the feed, even on a slow connection.
     prepareDashboard(current);
-    const [published,menu]=await feedData;
+    const [[published,presentation],menu]=await feedData;
     collection=published;
-    if(liveArchive||collection.episodes.some(r=>!r.date&&r.is_protocol_decision))data=await catalogue();
+    data=await catalogue();
+    if(data)bindContent(data,await editorial,presentation,data.editorial.identity);
     const cities=collection.municipalities.filter(c=>c.episode_count||(liveArchive&&c.source_count)||collection.episodes.some(r=>r.municipality_id===c.id));
     for(const c of cities)city.add(new Option(menu.municipalities?.[c.id]?.name_he||collection.hebrew_presentation?.municipalities?.[c.id]||c.name,c.id));
     if(!cities.some(c=>c.id===current))current=cities[0]?.id||current;

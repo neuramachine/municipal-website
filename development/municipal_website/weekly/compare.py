@@ -38,6 +38,14 @@ def inspect(folder):
     sources = defaultdict(list)
     counts = Counter()
     relations = {}
+    if 'resident/content.json' in files:
+        from resident_content import packaged
+        content = json.loads(packaged(site, manifest))
+        for key, brief in content['decision_briefs'].items():
+            relations['decision_brief:'+key] = brief['revision']
+        if content['format']==2:
+            from decision_comparisons import visible, revision
+            relations.update({'editorial:'+k:revision(v) for k,v in visible(content['comparisons']).items()})
     duplicates = Counter()
     with db(resident/'research.sqlite3') as research:
         settings = json.loads(research.execute('select data from settings').fetchone()[0])

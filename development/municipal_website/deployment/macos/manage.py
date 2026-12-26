@@ -217,6 +217,16 @@ def source_package(folder, *, manifest=None):
         if (item.resolve(strict=True) != item or not item.is_file()
                 or filehash(item) != digest):
             raise RuntimeError(f'Release file check failed for {member}')
+    if 'resident/content.json' in index:
+        if __package__:
+            from . import resident_content
+        else:
+            import resident_content
+        if str(SUPPORT/'resident_content.py') not in index:
+            raise RuntimeError('Missing release bindings for resident content')
+        prepared = json.loads(resident_content.packaged(site, data))
+        if prepared['format'] == 2 and str(SUPPORT/'decision_comparisons.py') not in index:
+            raise RuntimeError('Missing comparison validator')
     web_sources(site, data)
     reviewed_environment(site, data)
     return folder, data

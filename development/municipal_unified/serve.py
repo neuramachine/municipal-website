@@ -36,8 +36,8 @@ DASHBOARD = re.compile(
 )
 READ = re.compile(
     r"/(?:progress-timeline/(?:reviewed\.json|(?:question-header|evidence-map|menu-search|decision-history|"
-    r"decision-changes|change-cases|timeline-background|city-questions|national-statistics|finance|finance-cases|public-duties|duty-records)\.js)"
-    r"|reader\.js|api/presentation|_account/session|fonts/assistant-hebrew\.woff2"
+    r"decision-changes|timeline-background|city-questions|national-statistics|finance|finance-cases|public-duties|duty-records)\.js)"
+    r"|reader\.js|api/(?:presentation|resident-content)|_account/session|fonts/assistant-hebrew\.woff2"
     r"|context-api/(?:resident-geography|(?:reader|corpus)-source/doc-[a-f0-9]{20}"
     r"|map-(?:center|config|circle-points|object))"
     r"|vendor/ol\.(?:js|css)|local-osm\.json|govmap-focus\.html"
@@ -140,7 +140,7 @@ class Handler(BaseHTTPRequestHandler):
             upstream.close()
 
     def relay(self, body=None):
-        headers = {k: self.headers[k] for k in ("Accept", "Accept-Encoding", "Cookie", "X-Reader-Search") if k in self.headers}
+        headers = {k: self.headers[k] for k in ("Accept", "Accept-Encoding", "Cookie", "X-Reader-Search", "X-Municipal-Edition") if k in self.headers}
         dashboard = urlsplit(self.path).path == "/municipalities/ask"
         if dashboard:
             headers.pop("Accept-Encoding", None)
@@ -155,7 +155,7 @@ class Handler(BaseHTTPRequestHandler):
             res = upstream.getresponse()
             carry = [(k, v) for k, v in res.getheaders() if k.lower() in {
                 "content-security-policy", "content-disposition", "set-cookie", "x-municipal-edition",
-                "retry-after", "content-encoding", "x-account-refresh-after"
+                "retry-after", "content-encoding", "x-account-refresh-after", "x-municipal-content", "x-municipal-conflicts"
             }]
             content = res.read()
             if dashboard and res.status == 200:

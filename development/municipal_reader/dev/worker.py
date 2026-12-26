@@ -107,7 +107,8 @@ def serve(options):
     main = options['port']
     edition, manifest = local.development_data()
     ports = [port for port in channels if port != main+1]
-    with local.application(edition, options['cities'], ports, 0, main+2, dispatched=True) as (backend, sites), ExitStack() as stack:
+    with local.application(edition, manifest, options['cities'], ports, 0, main+2,
+                           dispatched=True) as (backend, sites), ExitStack() as stack:
         local.check_models(os.environ['MUNICIPAL_OLLAMA_API'], options['model'])
         # Internal requests stay with their originating worker until its last POST finishes.
         Thread(target=backend.serve_forever, daemon=True).start()
@@ -124,7 +125,8 @@ def serve(options):
             thread.start()
             threads.append(thread)
         web = getattr(backend.edition.catalog, 'web', None)
-        receipt = dict(release=manifest['release'], snapshot=manifest['snapshot'], web=getattr(web,'key',None))
+        receipt = dict(release=manifest['release'], snapshot=manifest['snapshot'],
+                       content_edition=sites[0].resource_edition, web=getattr(web,'key',None))
         (ROOT/'ready.tmp').write_text(json.dumps(receipt))
         (ROOT/'ready.tmp').replace(ROOT/'ready')
         for thread in threads:

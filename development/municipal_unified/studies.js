@@ -21,61 +21,6 @@ export const questionBriefs=[
   }
 ];
 
-// Short, resident-facing copy. Use it only with the decision's published page.
-// The original titles, conditions and references remain in the timeline.
-const october="doc-5e93f14351145ee33e01", earlyJuly="doc-6673bf962b6895ddd71e";
-function foundations(doc,page,lot,buildings) {
-  return {
-    doc,page,
-    title:`מה אושר לבנייה במגרש ${lot} ברובע הנחלים?`,
-    what:`אושרו בתנאים עבודות חפירה, הנחת יסודות ויציקת הרצפה הראשונה ל־${buildings} בנייני מגורים.`,
-    who:`לרוכשי דירות במגרש ${lot} ולמי שגר ליד אתר הבנייה.`,
-    why:"זה שלב הכנה בלבד. מהאישור הזה אי אפשר לדעת מתי הדירות יהיו מוכנות."
-  };
-}
-export const decisionBriefs={
-  "intake-kz-licensing-6199-2-2026":foundations(earlyJuly,16,511,3),
-  "intake-kz-licensing-6186-2-2026":foundations(earlyJuly,17,512,3),
-  "intake-kz-licensing-6230-2-2026":foundations(october,6,513,4),
-  "intake-kz-licensing-6153-2-2026":foundations(october,4,514,3),
-  "intake-kz-licensing-6151-2-2026":foundations(october,5,516,6),
-  "intake-kz-tender-lighting-disqualification":{
-    doc:"doc-4ed060cb102f2b8841cc",page:2,
-    title:"מי יטפל בתאורת הרחוב?",
-    what:"ראש המועצה קיבל את ההמלצה לפסול את המכרז לתחזוקת התאורה.",
-    who:"לתושבים שמחכים לתיקון פנס ברחוב שלהם.",
-    why:"במכרז הזה לא נבחר ספק. מההחלטה לבדה אי אפשר לדעת מי מטפל בתקלות עכשיו."
-  },
-  "intake-kz-jubilee-tax-arrears":{
-    doc:"doc-690f5f26a89794eb9e80",page:7,
-    title:"האם חוב ארנונה ישן נמחק אוטומטית?",
-    what:"לא. המועצה אישרה הסדר לבחינת בקשות אישיות להקלה בחוב.",
-    who:"לתושבים עם חוב ארנונה שנצבר עד סוף 2025.",
-    why:"לפי הדיון במועצה, כל בקשה נבדקת בנפרד על סמך מסמכים שמגישים בכתב או באופן מקוון."
-  },
-  "intake-kz-noam-wing-jan":{
-    doc:january,page:6,
-    title:"מה מתוכנן באגף החדש של דרכי נעם?",
-    what:"בינואר אושרה בתנאים בקשה להוסיף לבית הספר אגף בן שתי קומות ובו שני מרחבים מוגנים.",
-    who:"לתלמידים ולאנשי הצוות שישתמשו באגף החדש.",
-    why:"האישור מתאר את גודל האגף. הוא לא קובע כמה כיתות ייפתחו בו או מתי."
-  },
-  "intake-kz-noam-wing-jul":{
-    doc:july,page:3,
-    title:"האם גם הבניין הקיים בדרכי נעם יקבל מיגון?",
-    what:"כן, לפי התכנון. בעקבות דרישת פיקוד העורף אושרה בתנאים גם תוספת מיגון לבניין הקיים.",
-    who:"לילדים שלומדים היום בבניין הקיים ולצוות בית הספר.",
-    why:"ההחלטה לא קובעת מתי המרחב המוגן יהיה מוכן לשימוש."
-  },
-  "intake-kz-noam-wing-nov":{
-    doc:november,page:14,
-    title:"האם ייפתחו עוד כיתות לימוד בדרכי נעם?",
-    what:"הבקשה להרחבת בית הספר אושרה בתנאים. שלוש הכיתות שנוספו לבקשה כבר משמשות לחוגים.",
-    who:"לתלמידי דרכי נעם ולמשפחות שמחכות לפתיחת כיתות נוספות.",
-    why:"ההחלטה לא קובעת כמה מקומות חדשים ייפתחו לתלמידים ומתי."
-  }
-};
-
 const permit={
   label:"היתר",
   title:"מה עוד נדרש כדי להתחיל בבנייה?",

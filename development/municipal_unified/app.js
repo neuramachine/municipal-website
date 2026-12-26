@@ -566,7 +566,7 @@ function directory(t) {
 
 function warning(info) {
   if(!info.step?.step.warning)return "";
-  const message=info.step.register?info.step.step.warning:"עותק המרשם אינו זמין להשוואה. יש לבדוק את ההחלטה שנמסרה למבקש.";
+  const message=info.step.step.warning;
   return `<div class="check"><strong>יש לבדוק את המקורות</strong><p>${esc(message)}</p>${
     info.step.register?cite({doc:c.data.source_copies[info.step.step.register],title:"מרשם הבקשות"},"tiny","מרשם הבקשות"):""}</div>`;
 }
@@ -1318,6 +1318,18 @@ async function start() {
   };
   c=await load();
   refs=sources(c);
+  // Reviewed overviews can exist before the first event. Give these subjects
+  // the existing project view without adding entries to decision history.
+  for(const issue of c.issues.values()){
+    if(!issue.source_overview||c.byIssue.has(issue.id))continue;
+    const lead=issue.source_checks?.find(s=>s.id===issue.source_overview&&s.text===issue.status);
+    if(!lead?.sources?.length||!refs.part(lead).length)continue;
+    const row={kind:"project",id:issue.id,title:issue.title,records:[],detail:{},rank:c.projects.length,
+      terms:[issue.place,issue.status,...(issue.source_aliases||[])].join(" ")};
+    c.byIssue.set(row.id,row.records);
+    c.projects.push(row);
+    c.items.set(keyOf(row),row);
+  }
   follows=tracking(c,{watched,watchTile,toggle:toggleFollow,changed:updateFollows,
     openItem:(key,update)=>{
       closeModal();
