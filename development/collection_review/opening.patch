@@ -1,0 +1,14 @@
+--- a/municipal_data/collection/batch_candidate/agent.py
++++ b/municipal_data/collection/batch_candidate/agent.py
+@@ -2477,6 +2477,11 @@
+                 for n in warnings:
+                     key=f'p{n}.image'
+                     views[key]=s.view(key)
++        if not seen and not draft and stage=='initial' and not target and not views and s.p.get('local_pages'):
++            # Original page addresses only. Do not disclose the navigator's scores or share reader answers.
++            for n in s.p['local_pages']['pages']:
++                key=f'p{n}.image'
++                views[key]=s.view(key)
+         if not seen and not draft and stage!='initial' and (
+                 source.efficient_pdf(s.p) or s.p.get('scope_investigation')==2 and s.text_first and s.pdf):
+             # Share only source pages actually opened, never a reader's answers or notes.
