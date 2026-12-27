@@ -68,7 +68,7 @@ def inspect(s, brief, answer, stage, groups, trace, render):
             url='data:image/jpeg;base64,'+view if isinstance(view,str) else 'offline:'+L.encode(view)
             content.extend([dict(type='input_text',text=key),dict(type='input_image',image_url=url,detail='high')])
         schema=dates.screen_schema(brief)
-        if s.p.get('compact_review')==4:
+        if s.p.get('compact_review',0)>=4:
             # The scope follow-up is also a final submission. An unresolved
             # question goes to both readers rather than another screen.
             schema['properties']['inspect']['maxItems']=0

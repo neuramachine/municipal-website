@@ -2,6 +2,7 @@
 from collections import Counter
 import json
 
+import agent_inputs
 import codex_plan
 import codex_review
 import ledger as L
@@ -42,6 +43,9 @@ def receipt(p,row,job,body,actual):
     isolated = True if p.get('compact_review') else None
     L.require(detail.get('isolated_review') is isolated and reply.get('isolated_review') is isolated,
               'Changed signed-in review isolation')
+    developer = True if p.get('compact_review',0)>=5 else None
+    L.require(detail.get('developer_rules') is developer and reply.get('developer_rules') is developer,
+              'Changed signed-in review instruction placement')
     L.require(p.get('agent_policy') in agent_source.SUBJECT_CHECKS and row['seal']==seal
               and job['id']=='codex_'+rid and reply['request']==rid and reply['provider']=='codex'
               and reply['thread']==detail['thread'] and reply['thread'] and reply['turn']==job['remote']
@@ -87,6 +91,8 @@ def interrupted(db,p):
     expected=dict(thread=detail['thread'],rendered_sha256=C.digest(body))
     if p.get('compact_review'):
         expected['isolated_review']=True
+    if p.get('compact_review',0)>=5:
+        expected['developer_rules']=True
     return detail==expected
 
 
@@ -111,6 +117,8 @@ def dispatch(db,control,p):
     detail=dict(rendered_sha256=C.digest(body))
     if p.get('compact_review'):
         detail['isolated_review']=True
+    if p.get('compact_review',0)>=5:
+        detail['developer_rules']=True
 
     def record_intent(thread):
         L.running()
@@ -133,6 +141,7 @@ def dispatch(db,control,p):
                               'Codex request already started')
         finally:
             db.execute(f'PRAGMA busy_timeout={timeout}')
+        agent_inputs.capture(db,job,body)
 
     def check_running():
         # Finish a submitted turn even if Pause is clicked. The controller checks
@@ -144,7 +153,8 @@ def dispatch(db,control,p):
         codex_plan.signed_in(client)
         text,tokens=client.turn(cwd,spec,codex_review.turn_inputs(body,keep_detail=True),
                                 rules=body['instructions'],schema=body['text']['format']['schema'],
-                                before_turn=record_intent,raw=True,isolated=bool(p.get('compact_review')))
+                                before_turn=record_intent,raw=True,isolated=bool(p.get('compact_review')),
+                                developer_rules=bool(detail.get('developer_rules')))
         turn=client.review_turn
     reply=dict(provider='codex',request=rid,turn=turn,tokens=tokens,text=text,**spec,**detail)
     detail['response_sha256']=C.digest(reply)

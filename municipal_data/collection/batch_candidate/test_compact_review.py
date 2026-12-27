@@ -26,7 +26,8 @@ class CompactReview(TestCase):
         self.assertTrue(source.current(dict(self.p, compact_review=2)))
         self.assertTrue(source.current(dict(self.p, compact_review=3, cache_opening=1)))
         self.assertTrue(source.current(dict(self.p, compact_review=4, cache_opening=1)))
-        for changed in (dict(compact_review=True), dict(compact_review=5), dict(compact_review=None),
+        self.assertTrue(source.current(dict(self.p, compact_review=5, cache_opening=1)))
+        for changed in (dict(compact_review=True), dict(compact_review=8), dict(compact_review=None),
                         dict(critical_review=3), dict(catalogue_model=pricing.TERRA), dict(graphic_page=1),
                         dict(format='.docx'), dict(information_dates=5), dict(workspace_version=1)):
             p = dict(self.p, **changed)

@@ -269,7 +269,7 @@ class SolCatalogueTests(TestCase):
             if len(self.client.script.sent)==2:
                 text=response['output'][0]['content'][0]
                 answer=json.loads(text['text'])
-                next(v for v in answer['findings'] if v['field']=='role')['value']='notice'
+                signed.check.change_role(answer,'notice')
                 text['text']=signed.L.encode(answer)
             return response,request
 

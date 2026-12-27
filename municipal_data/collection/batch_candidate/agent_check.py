@@ -86,6 +86,26 @@ def fixture_file(publication):
         return L.get(db,'items',item)['url']
 
 
+def wire_answer(answer, properties):
+    """Emit the format assigned to this specific simulated turn."""
+    if 'claim' in properties['findings']['items'].get('properties',{}):
+        answer=dict(answer,findings=[
+            dict(claim={r['field']:r['value']},**{k:v for k,v in r.items() if k not in ('field','value')})
+            for r in answer['findings']])
+    return L.encode(answer)
+
+
+def change_role(answer,role):
+    for row in answer['findings']:
+        if 'role' in row.get('claim',{}):
+            row['claim']['role']=role
+            return
+        if row.get('field')=='role':
+            row['value']=role
+            return
+    raise AssertionError('Missing role in fixture')
+
+
 class Script:
     def __init__(self):
         self.sent = []
@@ -215,14 +235,16 @@ class Script:
                     inventory[r['value']].append({k:r[k] for k in ('status','essential','reason','refs')})
             answer = dict(answer, topic_findings=inventory,
                           findings=[r for r in answer['findings'] if r['field']!='topic'])
-            assert 'invalid' not in G.decode(L.encode(answer),wire=wire)
+        raw=wire_answer(answer,wire['properties'])
+        if 'topic_findings' in wire['properties']:
+            assert 'invalid' not in G.decode(raw,wire=wire)
         else:
-            assert G.decode(L.encode(answer),wire=wire)==answer
+            assert G.decode(raw,wire=wire)==answer
         result = {k:body[k] for k in ('model','instructions','text','reasoning','max_output_tokens',
                                       'store','prompt_cache_options')}
         result.update(id='resp_simulated_'+str(len(self.sent)),status='completed',
                       metadata=dict(desk_candidate=job,request=rid),background=mode=='8h',service_tier='default',
-                      output=[dict(type='message',content=[dict(type='output_text',text=L.encode(answer))])],
+                      output=[dict(type='message',content=[dict(type='output_text',text=raw)])],
                       usage=dict(input_tokens=1000,output_tokens=300,
                       input_tokens_details=dict(cached_tokens=100,cache_write_tokens=0)))
         if mode=='8h':

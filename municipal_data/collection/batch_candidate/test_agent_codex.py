@@ -1509,7 +1509,7 @@ class SignedAgent(unittest.TestCase):
             if 'topic_findings' in wire:
                 answer['findings']=[x for x in answer['findings'] if x['field']!='topic']
                 answer['topic_findings']={k:[] for k in wire['topic_findings']['properties']}
-            return dict(output=[dict(content=[dict(text=L.encode(answer))])]),rid
+            return dict(output=[dict(content=[dict(text=check.wire_answer(answer,wire))])]),rid
         self.client.script.reply=invalid_date
         self.manager.command(self.db,args)
         for _ in range(12):

@@ -42,6 +42,8 @@ DATE_REVIEW_VERSION = 2
 DELIVERY_VERSION = 2
 WORKSPACE_VERSION = 2
 CRITICAL_REVIEW_VERSION = 4
+# Latest enabled version for new work. Replaying a private candidate must
+# never turn it on for a running collection.
 COMPACT_REVIEW_VERSION = 4
 SCOPE_INVESTIGATION = 2
 SCOPE_TEXT_VERSION = 2
@@ -196,15 +198,19 @@ def efficient_pdf(p):
 
 
 def pdf_layout(item, packet):
-    """Bounded navigation hints. Preserve the exact original citation addresses."""
+    """Add navigation hints and report whether substantial opening text has word positions."""
     import pymupdf
     packet['pdf_review'] = PDF_REVIEW_VERSION
     hints = {}
+    positioned = True
     try:
         with pymupdf.open(L.original(item)) as doc:
             for page in range(min(2,len(doc))):
                 lines = {}
-                for x,y,right,_,word,*_ in doc[page].get_text('words')[:600]:
+                words = doc[page].get_text('words')
+                if not words and native_page(packet['excerpts'].get(str(page+1),'')):
+                    positioned = False
+                for x,y,right,_,word,*_ in words[:600]:
                     if re.fullmatch(r'[0-9./,:–-]+',word):
                         lines.setdefault(round(y),[]).append((x,right,word))
                 rows = []
@@ -228,9 +234,10 @@ def pdf_layout(item, packet):
                 if rows:
                     hints[str(page+1)] = rows
     except (ValueError, RuntimeError, OSError):
-        return
+        return False
     if hints:
         packet['number_rows'] = hints
+    return positioned
 
 
 def archive_index(packet):
@@ -283,15 +290,20 @@ def prepare(i, *, policy=POLICY, ocr_mode="after", catalogue_model=''):
                 packet['sol_all_pdfs']=True
                 packet['investigation_version']=investigation.VERSION
                 packet['delivery_version']=DELIVERY_VERSION
+            native = sol_text(packet) and not bound['archive']
+            positioned = native and pdf_layout(item, packet)
             if version==SOL_FORMAT and packet.get('information_dates')==6:
                 packet['relevance_review']=RELEVANCE_VERSION
-                packet['compact_review']=COMPACT_REVIEW_VERSION
+                # The shorter contract is for positioned PDF text. Keep the
+                # existing review for local OCR and scans that expose a long
+                # text alternative without selectable words. Replays keep
+                # the version sealed at preparation, even after a restart.
+                packet['compact_review']=COMPACT_REVIEW_VERSION if positioned else 4
                 # Opt in only for a measured API trial. Seal the choice so a
                 # restart or a change in the environment cannot alter receipts.
                 if os.environ.get('COLLECTION_CACHE_OPENINGS') == '1':
                     packet['cache_opening'] = 1
-            if sol_text(packet) and not bound['archive']:
-                pdf_layout(item, packet)
+            if native:
                 date_evidence.supplement(item, packet)
     if policy in DIRECT_DATE_POLICIES and not item.get('doc'):
         import meetings
@@ -489,10 +501,10 @@ def current(p):
 def valid_review(p):
     # Pre-existing workers keep the precise questions their receipts authenticate.
     if 'cache_opening' in p and not (
-            p.get('compact_review') in (2,3,4) and type(p['cache_opening']) is int and p['cache_opening'] == 1):
+            p.get('compact_review') in (2,3,4,5,6,7) and type(p['cache_opening']) is int and p['cache_opening'] == 1):
         return False
     return 'compact_review' not in p or (
-        type(p['compact_review']) is int and p['compact_review'] in (1,2,3,COMPACT_REVIEW_VERSION)
+        type(p['compact_review']) is int and p['compact_review'] in (1,2,3,4,5,6,7)
         and p.get('format')=='.pdf' and 'graphic_page' not in p
         and catalogue(p) and p['review_format']==SOL_FORMAT and p.get('catalogue_model')==pricing.SOL
         and p.get('information_dates')==6 and p.get('workspace_version')==2
@@ -740,12 +752,17 @@ class Source:
                 left=self.unit_budget()
         paginate = self.p['agent_policy'] == V5
         # The normal two views are sufficient for comparisons. An explicitly
-        # requested group of textless pages may otherwise exceed the three
+        # requested group of textless or damaged scans may exceed the three
         # inspection turns even on a short work. Never add pages to a request.
         view_limit = self.view_limit
-        if self.text_first and self.pdf and self.p.get('compact_review')==4 and requested:
+        if self.text_first and self.pdf and self.p.get('compact_review',0)>=4 and requested:
             pages={self.address(k) for k in requested if k.startswith('p')}
-            if len(pages)>=3 and all(k.endswith('.image') and self.sizes.get(k[1:-6])==0 for k in pages):
+            # Allow one complete comparison of a short scan, only if the
+            # reader specifically requested all three pages with a reason.
+            short_scan=(self.p['compact_review']>=5 and self.pages==3 and
+                        pages=={f'p{n}.image' for n in self.p['coverage']['ocr']})
+            if len(pages)>=3 and (short_scan or all(
+                    k.endswith('.image') and self.sizes.get(k[1:-6])==0 for k in pages)):
                 view_limit=3
         remaining = []
         meetings = {}

@@ -244,7 +244,7 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
                 and printed_month_span(group['dates'],texts)):
             result.append(dict(group,refs=refs))
             continue
-        if (source.p.get('compact_review')==4 and group['kind']=='period'
+        if (source.p.get('compact_review',0)>=4 and group['kind']=='period'
                 and (printed_year_span(group['dates'],texts,views) or
                      printed_day_span(group['dates'],texts,views) or
                      not views and named_span(group['dates'],texts))):
@@ -283,7 +283,7 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
         pending = []
         for entry in group['dates']:
             value, token = entry['value'], C.norm(entry['printed'])
-            if source.p.get('compact_review')==4 and DAY_SPAN.fullmatch(token):
+            if source.p.get('compact_review',0)>=4 and DAY_SPAN.fullmatch(token):
                 # The complete interval is validated above. Do not rescue its
                 # trailing digits as a separate event or observation.
                 continue
@@ -335,7 +335,7 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
         if group['kind']=='period' and (len(dates)!=2 or len(group['dates'])!=2):
             # A missing endpoint never establishes an interval. Keep a single
             # literal only as a question for a separately supported boundary.
-            if (source.p.get('compact_review')==4 and rejected is not None
+            if (source.p.get('compact_review',0)>=4 and rejected is not None
                     and group['scope']=='fact' and len(group['dates'])==len(dates)==1
                     and len(refs)==1 and not views and not season(next(iter(dates)))):
                 rejected.append(dict(group,kind='boundary',refs=refs))
@@ -617,7 +617,7 @@ def brief(s):
     # A separate cheap year check is useful on short historical originals.
     # When a full reading gets the very same pages, avoid a second delivery
     # of long text or a mixed-year precheck. Both blind reviews still run.
-    if (p.get('compact_review')==4 and not ocr and s.whole_date_review()
+    if (p.get('compact_review',0)>=4 and not ocr and s.whole_date_review()
             and (not short or selected.intersection(hints))):
         return
     if p.get('information_dates')==6:
@@ -837,7 +837,7 @@ def review_pairs(source, readings, left, right):
         for j,b in enumerate(right+candidates[1]):
             roles={a['kind'],b['kind']}
             different=len(roles)==2 and roles<={'deadline','event','effective'}
-            boundary=(source.p.get('compact_review')==4 and 'boundary' in roles
+            boundary=(source.p.get('compact_review',0)>=4 and 'boundary' in roles
                       and bool(roles & {'deadline','effective'}))
             if boundary:
                 # Do not broaden the review to another fact on a related page.

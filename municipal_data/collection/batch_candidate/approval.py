@@ -564,7 +564,7 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
                 for g in r.get('information_dates',[])):
             # A final reader may have linked two matching original-page
             # observations to the same fact. This can only exclude the work.
-            if (p.get('compact_review')==4 and set(years)==set(p.get('scope_years',()))
+            if (p.get('compact_review',0)>=4 and set(years)==set(p.get('scope_years',()))
                     and agent.outside_after_readings(agent_source.Source(p),r['readings'])):
                 raise ScopeHold('Verified year outside selected scope')
             raise ScopeHold('Unreliable date text. Check the original before excluding or using a cover date.')
