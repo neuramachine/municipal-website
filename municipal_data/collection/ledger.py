@@ -80,7 +80,10 @@ def connect(path, mode='rw'):
     return db
 
 def ledger(mode='rw'):
-    return connect(STATE / 'collection.sqlite3', mode)
+    db = connect(STATE / 'collection.sqlite3', mode)
+    if mode != 'ro':
+        db.execute('PRAGMA synchronous=FULL')
+    return db
 
 def paused():
     return [str(p) for p in STOPS if p.exists()]

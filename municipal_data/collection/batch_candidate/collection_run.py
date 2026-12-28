@@ -86,6 +86,10 @@ class Provider(transport.API):
             try:
                 return super().count(body)
             except transport.RemoteError as exc:
+                if exc.status in (401,403) and self.remaining is not None:
+                    if self.rotate():
+                        continue
+                    raise NoFunds(f'API access rejected at token count. {exc}') from exc
                 if not api_plan.exhausted(exc.status,exc.code):
                     raise
                 if not self.rotate():
@@ -368,7 +372,7 @@ def settle_decline(worker,control,i):
     if api_plan.exhausted(status,error.get('code')):
         raise NoFunds(reason+'. The API project reported exhausted credit.')
     if status in (401,403):
-        raise CredentialFailure(reason+'. Reconnect in Funding, then continue. Completed replies are saved.')
+        raise NoFunds(reason+'. API access rejected before acceptance.')
     raise SharedFailure(reason+'. API paused before acceptance. Check access or limits, then continue. Completed replies are saved.')
 
 
@@ -683,7 +687,7 @@ def execute(worker,control,ledger,job,item,api,admit):
                 if api.remaining is not None:
                     api._key=classification_keys.available(api.remaining)
                     if not api._key:
-                        raise NoFunds('All connected classification keys reported exhausted credit.')
+                        raise NoFunds('No classification key available after API access or credit refusals.')
                 W.dispatch(worker,api,one=True,admit=None if legacy else admit)
                 if fallback and not legacy:
                     try:

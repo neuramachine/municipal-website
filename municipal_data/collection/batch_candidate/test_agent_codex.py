@@ -711,12 +711,11 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual(keys,[first,key])
         api=F.Provider(first,'2099-01-01')
         api.remaining=keys
-        for error in (F.transport.RemoteError(429,'rate_limit_exceeded'),OSError('timeout'),
-                      F.transport.RemoteError(401,'invalid_api_key')):
+        for error in (F.transport.RemoteError(429,'rate_limit_exceeded'),OSError('timeout')):
             with patch.object(F.transport.API,'count',side_effect=error),self.assertRaises(type(error)):
                 api.count({})
             self.assertEqual(api._key,first)
-        with patch.object(F.transport.API,'count',side_effect=[F.transport.RemoteError(429,'insufficient_quota'),80]):
+        with patch.object(F.transport.API,'count',side_effect=[F.transport.RemoteError(401,'invalid_api_key'),80]):
             self.assertEqual(api.count({}),80)
             self.assertEqual(api._key,key)
         with patch.dict(F.os.environ,OPENAI_API_KEY2=key):
@@ -829,7 +828,7 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual(runs.api_credit(self.control)['held'],0)
         self.assertFalse(job['needsKey'])
 
-    def test_rejected_search_key_pauses_and_real_quota_exhaustion_switches(self):
+    def test_rejected_search_key_and_classification_quota_switch(self):
         args=self.hybrid(100)
         args['spec'].update(provider='responses',model='gpt-5.4-mini',effort='low')
         args.update(allowSearchFallback=True)
@@ -839,18 +838,7 @@ class SignedAgent(unittest.TestCase):
               patch.object(codex_plan,'plan',return_value=dict(aliases=[],routes=[],tokens=10)) as signed):
             self.manager.tick(self.control)
             self.manager.tick(self.control)
-        self.assertEqual((api.call_count,signed.call_count),(1,0))
-        self.assertEqual(runs.activity(self.control)['runs'][0]['status'],'paused')
-        self.assertFalse(self.manager.keys)
-        self.assertEqual(runs.batch_budget(self.control,1)['held'],0)
-        self.manager.command(self.db,dict(action='budget',batch=1,previous=100,cents=100,source='apiFirst',
-            previousSource='apiFirst',previousUntil=args['spec']['grantUntil'],allowAPI=True,
-            apiKey=args['apiKey'],availableCents=100,creditRevision=1,connectAPI=True,shareOriginals=True))
-        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
-        with (patch.object(runs.api_plan,'plan',side_effect=runs.api_plan.CreditExhausted('insufficient_quota')),
-              patch.object(runs.scope,'plan_inputs',return_value=(dict(registers=[],topics=['test']),{})),
-              patch.object(codex_plan,'plan',return_value=dict(aliases=[],routes=[],tokens=10)) as signed):
-            self.manager.tick(self.control)
+        self.assertEqual(api.call_count,1)
         self.assertEqual(signed.call_count,1)
         self.assertEqual(runs.batch_budget(self.control,1)['held'],0)
         with (patch.object(F.transport.API,'count',side_effect=F.transport.RemoteError(429,'insufficient_quota')) as count,
@@ -902,6 +890,22 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual(self.client.calls,0)
         self.assertGreater(runs.batch_budget(self.control,1)['spent'],0)
 
+    def test_explicit_signed_resume_after_disconnect(self):
+        self.manager.command(self.db,self.hybrid(500))
+        self.manager.command(self.db,dict(action='pause',id=1,city='Ashdod'))
+        self.manager.keys.clear()
+        data=runs.activity(self.control)
+        self.manager.funding_status(self.control,data)
+        self.assertTrue(data['runs'][0]['signedResumeAvailable'])
+        with patch.object(F,'Provider',side_effect=AssertionError('Unexpected API call')):
+            self.manager.command(self.db,dict(action='resume',batch=1,resumeSigned=True))
+            for _ in range(20):
+                self.manager.tick(self.control)
+                if self.client.calls:
+                    break
+        self.assertGreater(self.client.calls,0)
+        self.assertEqual(runs.batch_budget(self.control,1)['spent'],0)
+
     def test_missing_key_with_zero_balance_cannot_silently_use_codex(self):
         args=self.hybrid(100)
         with self.assertRaisesRegex(ValueError,'connected project key'):
@@ -916,10 +920,22 @@ class SignedAgent(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Confirm API access'):
             self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
 
+    def test_rejected_preflight_uses_signed_after_last_key(self):
+        self.manager.command(self.db,self.hybrid(500))
+        with patch.object(F.transport.API,'count',side_effect=F.transport.RemoteError(401,'invalid_api_key')) as count:
+            for _ in range(20):
+                self.manager.tick(self.control)
+                if count.called:
+                    break
+        self.assertEqual(count.call_count,1)
+        self.assertGreater(self.client.calls,0)
+        row=self.control.execute('SELECT * FROM field_work').fetchone()
+        self.assertEqual((row['status'],row['spent'],row['held']),('staged',0,0))
+
     def test_denied_preflight_never_uses_codex(self):
         args=self.hybrid(500)
         self.manager.command(self.db,args)
-        for status,code in [(401,'invalid_api_key'),(403,'permission_denied'),(429,'rate_limit_exceeded'),(402,'unknown')]:
+        for status,code in [(429,'rate_limit_exceeded'),(402,'unknown')]:
             with patch.object(F.transport.API,'count',side_effect=F.transport.RemoteError(status,code)):
                 job=self.run_to_pause()
                 self.assertIn(str(status),job['message'])
@@ -928,7 +944,7 @@ class SignedAgent(unittest.TestCase):
                 self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod',apiKey=args['apiKey'],
                     allowAPI=True,availableCents=500))
 
-    def test_preacceptance_auth_preserves_prefix_and_quota_switches_just_once(self):
+    def test_preacceptance_auth_preserves_prefix_and_switches_just_once(self):
         args=self.hybrid(500)
         self.manager.command(self.db,args)
         def reject_second(*args):
@@ -937,29 +953,23 @@ class SignedAgent(unittest.TestCase):
             raise F.transport.RemoteError(401,'invalid_api_key')
         with (patch.object(F.Provider,'count',return_value=1000),
               patch.object(F.Provider,'create_response',side_effect=reject_second) as send):
-            job=self.run_to_pause()
-        self.assertIn('401',job['message'])
-        self.assertEqual((send.call_count,self.client.calls),(2,0))
-        before=self.control.execute('SELECT * FROM field_work').fetchone()
-        self.assertEqual((before['calls'],before['held']),(1,0))
-        self.assertGreater(before['spent'],0)
-        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod',apiKey=args['apiKey'],
-            allowAPI=True,availableCents=500))
-        with (patch.object(F.Provider,'count',return_value=1000),
-              patch.object(F.Provider,'create_response',side_effect=F.transport.RemoteError(429,'insufficient_quota')) as send):
-            self.manager.tick(self.control)
+            for _ in range(20):
+                self.manager.tick(self.control)
+                if send.called:
+                    break
         row=self.control.execute('SELECT * FROM field_work').fetchone()
-        self.assertEqual((row['spent'],row['held'],row['status']),(before['spent'],0,'staged'),row['message'])
-        self.assertEqual(send.call_count,1)
+        self.assertGreater(row['spent'],0)
+        self.assertEqual((row['held'],row['status']),(0,'staged'),row['message'])
+        self.assertEqual(send.call_count,2)
         self.assertGreater(self.client.calls,0)
         with closing(check.A.open_managed(row['item'])) as w:
             self.assertEqual(check.S.setting(w,'codex_from'),2)
-            self.assertEqual(w.execute('SELECT count(*) FROM retries WHERE cost=0').fetchone()[0],2)
+            self.assertEqual(w.execute('SELECT count(*) FROM retries WHERE cost=0').fetchone()[0],1)
             *_,sources,_=check.A.worker_result.completed(w,row['item'])
             self.assertEqual({v['mode'] for v in sources.values()},{'standard','codex'})
         breakdown=runs.run_costs.breakdown(self.control,1,args['spec'],{},(row['spent'],0))
         doc,=breakdown['documents']
-        self.assertEqual(doc['rejected_before_inference'],2)
+        self.assertEqual(doc['rejected_before_inference'],1)
         self.assertEqual((doc['usd'],doc.get('unknown',0)),(row['spent'],0))
 
     def test_live_funding_and_optional_cutoff(self):

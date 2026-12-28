@@ -454,6 +454,59 @@ class Controls(unittest.TestCase):
                              'fixture',{},[host])
         return self.command('start',cities=[CITY,OTHER],spec=dict(lanes=['file'],workflow='complete'))
 
+    def test_downloads_commit_while_collection_snapshot_is_open(self):
+        ids=self.file_pair()['ids']
+        entered=threading.Event()
+        release=threading.Event()
+        def fetch(row,hosts):
+            entered.set()
+            self.assertTrue(release.wait(8))
+            return row['url'].encode(),dict(final_url=row['url'],media='text/plain')
+        with patch.object(intake,'fetch',side_effect=fetch) as requests:
+            self.start_workers()
+            try:
+                self.assertTrue(entered.wait(4))
+                self.db.execute('BEGIN')
+                self.assertEqual(self.db.execute('SELECT count(*) FROM items').fetchone()[0],0)
+                release.set()
+                self.wait_for(lambda:self.control.execute(
+                    "SELECT count(*) FROM steps WHERE lane='file' AND status='ok'").fetchone()[0]==2)
+                self.assertEqual(self.db.execute('SELECT count(*) FROM items').fetchone()[0],0)
+            finally:
+                release.set()
+                self.db.rollback()
+            self.wait_for(lambda:all(self.job(i)['status']=='finished' for i in ids))
+        self.assertEqual(requests.call_count,2)
+        self.assertEqual(self.db.execute('SELECT count(*) FROM items').fetchone()[0],2)
+        self.assertFalse(self.db.execute('SELECT 1 FROM issues').fetchone())
+
+    def test_busy_process_receipt_does_not_repeat_extraction(self):
+        self.fixture.poll(self.fixture.route('file',fixtures.URL),fixtures.fixture())
+        run=self.start(lanes=['process'],workflow='complete',undated=True)
+        self.control.execute('PRAGMA busy_timeout=10')
+        work=runs.collect.do_work
+        with closing(runs.database()) as writer:
+            def block_after_commit(*args,**kwargs):
+                result=work(*args,**kwargs)
+                writer.execute('BEGIN IMMEDIATE')
+                return result
+            attempts=[]
+            def trace(sql):
+                if writer.in_transaction and sql.startswith('BEGIN'):
+                    attempts.append(sql)
+                    if len(attempts)==2:
+                        writer.rollback()
+            self.control.set_trace_callback(trace)
+            try:
+                with patch.object(runs.collect,'do_work',side_effect=block_after_commit) as calls:
+                    self.tick()
+                    calls.assert_called_once()
+            finally:
+                self.control.set_trace_callback(None)
+        self.assertEqual(len(attempts),2)
+        self.assertEqual(self.job(run)['steps'][0]['status'],'ok')
+        self.assertEqual(self.db.execute("SELECT count(*) FROM events WHERE action='extracted'").fetchone()[0],1)
+
     def test_parallel_download_stop_isolated_and_cli_exclusion(self):
         group=self.file_pair()
         a,b=group['ids']

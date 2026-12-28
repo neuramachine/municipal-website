@@ -67,10 +67,21 @@ def database():
 
 def prepare_control(db):
     # Work and History keep a consistent read snapshot while assembling results.
-    # Let workers commit receipts during that read. Only the local run ledger
-    # changes journal mode. Budget reservations still serialize on BEGIN IMMEDIATE.
+    # Budget reservations still serialize on BEGIN IMMEDIATE.
     mode=db.execute('PRAGMA journal_mode=WAL').fetchone()[0]
     L.require(mode=='wal','Collection run ledger requires SQLite WAL on local storage.')
+
+def save_progress(db,sql,params):
+    """Retry one rolled-back progress write, never the operation that produced it."""
+    for attempt in range(2):
+        try:
+            with db:
+                db.execute(sql,params)
+            return
+        except sqlite3.OperationalError as exc:
+            if attempt or not fields.locked(exc) or db.in_transaction:
+                raise
+
 
 def completed_reviews(db,run):
     # One durable row per original. An interrupted review still consumes a place
@@ -471,6 +482,8 @@ def adjust_budget(db,body):
         spec=json.loads(raw)
         L.require(source_choice(spec)==current['source'] and spec.get('grantUntil','')==current['until'],
                   'Batch settings differ. Refresh before editing.')
+        if changed or connect:
+            spec.pop("_resumeSigned",None)
         if changed:
             # Keep the original contract for interrupted and recoverable files.
             db.execute("""INSERT OR IGNORE INTO classification_routes
@@ -1195,8 +1208,15 @@ def can_run_signed(db,ident,spec,plan,*,credit=None):
     if db.execute("""SELECT 1 FROM classification_routes r JOIN field_work f USING(run,item)
             WHERE r.run=? AND f.status='active' AND r.model='gpt-6.2-sol' AND NOT r.fallback""",(ident,)).fetchone():
         return False
-    return bool(api_plan.cutoff_reached(spec.get('grantUntil','')) or
+    return bool(spec.get("_resumeSigned") or api_plan.cutoff_reached(spec.get('grantUntil','')) or
                 (credit if credit is not None else api_credit(db)).get('expired'))
+
+
+def signed_resume_available(db,ident,spec,plan):
+    return bool(spec.get('codexFallback') and spec.get('agentReview')
+                and spec.get('provider')!='responses' and not spec.get('paidOcr')
+                and not spec.get('backgroundReview') and not spec.get('reviewFile')
+                and can_run_signed(db,ident,dict(spec,_resumeSigned=True),plan))
 
 
 def pinned_api(db,ident):
@@ -1337,6 +1357,11 @@ class Manager:
                 self.worker_errors=errors
 
     def start(self):
+        # Enable WAL before starting workers. A reader inspecting the collection
+        # can then hold a consistent snapshot while downloads commit.
+        with closing(L.ledger()) as ledger:
+            mode=ledger.execute('PRAGMA journal_mode=WAL').fetchone()[0]
+            L.require(mode=='wal','Collection ledger requires SQLite WAL on local storage.')
         if self.field_worker or self.field_runs or self.supervised_agent:
             self.check_worker(startup=True)
         with closing(L.ledger()) as ledger,closing(database()) as control:
@@ -1684,6 +1709,13 @@ class Manager:
                 if class_reserve(spec) and body.get('economy') is True and spec.get('completeArchive') and not spec.get('reviewFile') and not spec.get('fieldReview'):
                     # A previously started job keeps its own strategy and hashes.
                     spec['economy']=True
+                if body.get('resumeSigned') is True:
+                    L.require(ident not in self.keys and not body.get('allowAPI') and not editing
+                              and signed_resume_available(db,ident,spec,recovered or plan),
+                              'Signed-in resume unavailable. Refresh Work and check Funding.')
+                    spec['_resumeSigned']=True
+                else:
+                    spec.pop('_resumeSigned',None)
                 if spec!=json.loads(job['spec']):
                     db.execute('UPDATE runs SET spec=? WHERE id=?',(L.encode(spec),ident))
                 db.execute("UPDATE steps SET status='budget_retry' WHERE run=? AND status='deferred'",(ident,))
@@ -1699,7 +1731,7 @@ class Manager:
                     db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',
                                (ident,time.time(),'Plan restored','Reused completed API response. No repeat call.'))
                 if ((needs_key(spec,recovered or plan) or pinned_api(db,ident)) and ident not in self.keys
-                        and (reconnect_first(db,ident,spec) or not can_run_signed(db,ident,spec,recovered or plan)
+                        and (not can_run_signed(db,ident,spec,recovered or plan)
                              or spec.get('codexFallback') and body.get('allowAPI') is True and body.get('apiKey'))):
                     L.require(body.get('apiKey'),'The temporary API key was cleared. Confirm API access to resume.')
                     uncapped=False
@@ -2100,6 +2132,7 @@ class Manager:
                 if (job['status']=='paused' and budget['source']=='apiFirst' and ident not in connected
                         and not data['credit'].get('expired') and not api_plan.cutoff_reached(budget['until'])):
                     job['keyMissing']=job['needsKey']=True
+                    job['signedResumeAvailable']=signed_resume_available(db,ident,job['spec'],job['plan'])
             if job['status'] in ('running','pausing'):
                 row=db.execute("""SELECT ref FROM steps WHERE run=? AND lane='classify'
                     AND status='active' ORDER BY id DESC LIMIT 1""",(ident,)).fetchone()
@@ -2498,7 +2531,7 @@ class Manager:
                     record_usage.trace=lambda event,data: console_log.record(db,job['id'],event,data)
                     try:
                         plan = api_plan.plan(s,packet,key,record_usage)
-                    except api_plan.CreditExhausted as exc:
+                    except (api_plan.CreditExhausted,api_plan.AuthenticationError) as exc:
                         if not s.get('_searchFallback'):
                             raise
                         with self.lock,db:
@@ -2603,9 +2636,10 @@ class Manager:
                     if order[0] in available and (order[0]!='register' or not rank or best[order[0]]==rank[0]):
                         break
                 if skipped:
-                    with db:
-                        db.executemany('INSERT OR IGNORE INTO skipped_urls VALUES(?,?)',
-                                       ((job['id'],source) for source in skipped))
+                    # Build the list before taking the single run-history writer.
+                    save_progress(db, """INSERT OR IGNORE INTO skipped_urls(run,source)
+                                      SELECT ?,value FROM json_each(?)""",
+                                  (job['id'],L.encode(sorted(skipped))))
                 if not best:
                     if deferred:
                         return 'paused',message,0
@@ -2671,7 +2705,8 @@ class Manager:
                             if s.get('codexFallback'):
                                 # Preserve the key for receipt reconciliation on an existing review.
                                 held=db.execute("SELECT held FROM field_work WHERE item=?",(ref,)).fetchone()[0]
-                                job['fundingReason']=funding_reason(api_credit(db),batch_budget(db,batch),classification=True)
+                                job['fundingReason']=funding_reason(api_credit(db),batch_budget(db,batch),classification=True,
+                                    connected=key is not None or not s.get('_resumeSigned'))
                                 if not held and job['fundingReason']:
                                     job['fundingUnavailable']=True
                                     key=None
@@ -2779,14 +2814,12 @@ class Manager:
                     prior=unchanged_item(ledger,row)
                     if prior:
                         outcome['same_bytes']=prior
-                if lane=='process':
-                    outcome['needs_text']=L.get(ledger,'items',ref)['step']=='text_check'
                 uncertain=lane=='classify' and outcome.get('stage')=='uncertain'
                 if uncertain:
                     self.failed_step(db,step,outcome['detail'])
                 else:
-                    with db:
-                        db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(outcome),step))
+                    save_progress(db,"UPDATE steps SET status='ok',detail=? WHERE id=?",
+                                  (L.encode(outcome),step))
                 # A completed review, including an abstention, ends this file's
                 # chain. Only an explicit stop or an execution failure pauses work.
                 if lane=='classify' and review_remaining(db,job)==0:

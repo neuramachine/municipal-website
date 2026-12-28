@@ -2157,7 +2157,9 @@ function increaseLimit(job){
  }
 }
 function confirmContinue(body){
- const {jobs,blocked,budget,needsKey,signature}=resumeScope(body,runsData)
+ const {jobs,blocked,budget,needsKey:missingKey,signature}=resumeScope(body,runsData)
+ const resumeSigned=missingKey&&jobs.every(j=>j.signedResumeAvailable)&&!body.diagnoseTarget
+ const needsKey=missingKey&&!resumeSigned
  const replaceKey=jobs.some(rejectedKey)
  if(!jobs.length||runsData.paused)throw Error('This work is no longer available to continue. Refresh Work for the latest status.')
  const spec=jobs[0].spec,kind=workKind(spec)
@@ -2185,7 +2187,7 @@ function confirmContinue(body){
    '><span>Require a verified year in the selected range'+(single?' ('+spec.start+'–'+spec.end+')':'')+
    '<small>Inspect undated links. Exclude documents with no verified year from the archive, including context-only records.</small></span></label>':'')+
   '<small>Applies to remaining work. Existing archive records stay unchanged.</small></section>':''
- const name=target?'Diagnose pages '+target.span:continueLabel(spec)
+ const name=resumeSigned?'Continue with signed-in Codex':target?'Diagnose pages '+target.span:continueLabel(spec)
  const saved=jobs.filter(j=>j.recoverable).length
  const recoveries=target?[]:jobs.map(j=>j.classificationRecovery).filter(Boolean)
  const replies=recoveries.reduce((n,r)=>n+r.saved,0)
@@ -2228,7 +2230,7 @@ function confirmContinue(body){
   (unaffected.length?'<p>Separate saved-file work stays unchanged for '+esc(unaffected.map(j=>j.city).join(', '))+'.</p>':'')+
   (spec.history?'<p>'+esc(sourceLabel(jobs[0]))+' keeps its current status.</p>':'')+
   (blocked.length?'<details><summary>'+blocked.length+' will stay paused</summary>'+blocked.map(j=>'<p>'+esc(j.city)+' · '+esc(j.resumeBlocked)+'</p>').join('')+'</details>':'')+
-  (budget?.unlimitedClassification?'<p><b>Uncapped paid API classification</b></p>':budget?.limit?'<p><b>'+money(budget.left)+' remaining</b> of the $'+(budget.limit/100).toFixed(2)+' batch limit</p>':'')+
+  (resumeSigned?'<p>Uses your signed-in Codex allowance. Reconnect the API later in Funding.</p>':budget?.unlimitedClassification?'<p><b>Uncapped paid API classification</b></p>':budget?.limit?'<p><b>'+money(budget.left)+' remaining</b> of the $'+(budget.limit/100).toFixed(2)+' batch limit</p>':'')+
   (spec.scanOcr?'<p>'+scanSummary(spec)+'</p>':'')+
   (pinned.length&&!target?'<p>Already started · '+esc(pinned.join(', '))+'<br>These files finish with their original settings to preserve saved checks.</p>':'')+
   (Object.keys(fields).length?'<details id="resumeModels" class="resumePlan"><summary>Change models &amp; reasoning</summary>'+
@@ -2265,7 +2267,7 @@ function confirmContinue(body){
   (retries.length?'<label class="choice"><input type="checkbox" id="confirmRetry"> I authorize '+retries.length+
     ' paid '+(retries.length===1?'retry':'retries')+' for '+retries.map(r=>'#'+r.item).join(', ')+
     ' ($'+(retryCost/100).toFixed(2)+' reserved). The earlier requests have no saved reply and may still be billed.</label>':'')+
-  (budget||paidClass(spec)?'<small>New API calls can incur charges.</small>':'')+
+  (!resumeSigned&&(budget||paidClass(spec))?'<small>New API calls can incur charges.</small>':'')+
   (needsKey&&budget?.source==='apiFirst'?'<p class="flagged">API first is disconnected. Reconnect below to continue with API credit. Started Codex documents keep their provider.</p>':'')+
   (needsKey?'<p><label>Available credit (USD)<input id="resumeCredit" type="number" min="0.01" step="0.01" required></label></p>'+
    (replaceKey?'<p class="flagged">OpenAI rejected the previous key (401). Enter a valid key for this project. Completed replies are saved. By default, this change applies only to the runs you continue.</p>':'')+
@@ -2317,6 +2319,7 @@ function confirmContinue(body){
     return
    }
    const args={...body,...readModels()}
+   if(resumeSigned)args.resumeSigned=true
    for(const j of downloads){
     const edit={updated:j.updated,mode:$('#resumeMode').value}
     if(strictJobs.includes(j))edit.requireYear=$('#resumeYear').checked

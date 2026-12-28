@@ -201,7 +201,7 @@ def process(db,item,ocr=(),*,check_catalogue=False):
         if not ready:
             L.problem(db,item['city'],'item',item['id'],'Text check',
                       'Inspect the original. OCR only genuine scanned text or table pages. Hold visual-only material.')
-    return {'id':item['id'],'result':detail,'candidate':str(saved)}
+    return {'id':item['id'],'result':detail,'candidate':str(saved),'needs_text':not ready}
 
 def extract_candidate(item,path,pages):
     # An individual corrupt file or slow renderer must not take down the queue.

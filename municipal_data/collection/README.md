@@ -86,9 +86,9 @@ In **Collect → Work → Funding**, check the current document’s provider, th
 
 In **More settings** or **Funding**, **No classification spend limit** allows paid API classification to exceed both the Desk estimate and the batch dollar limit. It can consume purchased credit. The Desk remembers this choice for new API-first previews. Confirm uncapped spending separately at launch. Existing batches keep their settings. Stop times still apply. Search and paid OCR keep their limits.
 
-For API-first work, a missing or rejected key pauses the affected work. Reconnect it in **Funding**. Rate limits and ambiguous submissions do not authorize a provider change. Automatic fallback requires a spending limit, a stop time or a confirmed provider funding refusal. A zero Desk estimate is a local limit on capped work. It tells you nothing about the actual OpenAI balance. Each new document checks API access again.
+For synchronous API-first classification, the Desk tries the key names in classification_keys.txt in order. A confirmed 401, 403 or exhausted credit before acceptance moves to the next available key, then signed-in Codex. A disconnected batch still requires reconnection in **Funding**. Rate limits and ambiguous submissions do not authorize a provider change. Spending limits and stop times can also trigger fallback. A zero Desk estimate is a local limit on capped work. It tells you nothing about the actual OpenAI balance. Each new document checks API access again.
 
-Search and paid OCR have separate permissions. With search fallback confirmed, signed-in Codex Sol Low can plan search when authorized API funding runs out. Optional API follow-up is skipped if unfunded. Local OCR remains available. Unconfirmed submissions retain their reservations and require reconciliation.
+Search and paid OCR have separate permissions. With search fallback confirmed, signed-in Codex Sol Low can plan search when authorized API funding runs out or the API rejects credentials before generation. Optional API follow-up is skipped in either case. Local OCR remains available. Unconfirmed submissions retain their reservations and require reconciliation.
 
 ### Final results and web discovery
 
@@ -529,7 +529,7 @@ See the [first 30 collection guide](../expansion_2020/finalization/municipal-pub
 
 ## Maintenance and checks
 
-The local run history uses SQLite write-ahead logging (WAL) with full synchronization so workers can save replies while Work or Results reads a snapshot. Use SQLite’s backup API for a live backup. Copying `runs.sqlite3` alone can omit committed writes in the WAL.
+The Desk uses SQLite write-ahead logging (WAL) with full synchronization for both `runs.sqlite3` and `collection.sqlite3`. Workers can save results while readers inspect a snapshot. Use SQLite’s backup API for live backups of both databases. Copying a database file alone can omit committed writes in its WAL.
 
 The work ledger is [state/collection.sqlite3](state/collection.sqlite3). The [run history](state/runs.sqlite3) stores run settings, plans, step references and results. Keep both databases together with the immutable objects, original receipts and referenced archive. Back it up using SQLite backup. The source bundle alone is not a data backup. The first initialization needs the project's existing checkpoint files and the consolidated database. Running init again preserves the ledger. Overview refreshes each minute. Collect checks job status every four seconds while visible. Use Refresh for other pages.
 
