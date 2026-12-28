@@ -948,6 +948,83 @@ class AdvancedReview(unittest.TestCase):
             self.f.arc.execute("UPDATE documents SET metadata_json=?",(L.encode(dict(old,source_topics=['newer'])),))
         self.assertEqual(runs.merge_queue.detail(self.db,self.ident)['archiveComparison'],dict(stale=True))
 
+    def test_comparison_date_roles_and_coverage(self):
+        compare=verification.second_read.compare
+        day='2024-02-29'
+        source=dict(dates=dict(meeting=day),year_field='meeting',coverage={'council':dict(date_field='meeting')})
+        same=dict(decision='retain',dates=dict(meeting_date=day),year_field='meeting_date',
+                  coverage={'council':dict(date_field='meeting_date')})
+        another=dict(same,dates=dict(meeting=day,scheduled_meeting_date='2024-03-03'),year_field='meeting',
+                     coverage=source['coverage'])
+        context={}
+        self.assertEqual(compare(source,[same,another],context),[])
+        self.assertEqual(context,dict(matched=source['dates'],additional=dict(scheduled_meeting_date='2024-03-03')))
+        for dates in [dict(meeting_date='2024-02-28'),dict(meeting_date='2024'),dict(meeting_date=''),
+                      dict(meeting_date='2024-02-30'),{},dict(meeting_date=day,meeting='2024-03-01'),
+                      dict(issued=day),dict(prior_meeting_date=day),dict(scheduled_meeting_date=day)]:
+            with self.subTest(dates=dates):
+                self.assertIn('dates',[d['field'] for d in compare(source,[same,dict(same,dates=dates)])])
+        conflict=dict(another,dates=dict(meeting=day,scheduled_meeting_date='2024-03-04'))
+        self.assertEqual([d['field'] for d in compare(source,[another,conflict])],['dates'])
+        self.assertEqual([d['field'] for d in compare(source,[dict(same,coverage={})])],['coverage'])
+        self.assertTrue(compare(dict(dates={}),[same]))
+        self.assertTrue(compare(dict(dates=dict(meeting='2025-02-29')),
+                                [dict(same,dates=dict(meeting_date='2025-02-29'))]))
+
+    def test_comparison_year_basis_is_distinct(self):
+        compare=verification.second_read.compare
+        old=dict(dates=dict(fiscal_year=2023,separately_reviewed_source_dates=dict(date_evidence='Cover')))
+        fiscal=dict(decision='retain',year_field='fiscal_year',dates=dict(fiscal_year='2023'))
+        self.assertEqual(compare(old,[fiscal]),[])
+        self.assertTrue(compare(old,[dict(fiscal,dates=dict(fiscal_year='2024'))]))
+        self.assertTrue(compare(old,[dict(fiscal,dates=dict(reporting='2023'))]))
+        self.assertEqual(compare(dict(dates=dict(issued='2025-05-08')),
+            [dict(decision='retain',dates=dict(document_date='2025-05-08'),year_field='document_date')]),[])
+        source=dict(dates=dict(issued='2025-05-08',reporting='2024'),year_field='issued')
+        answer=dict(decision='retain',dates=dict(reporting_year='2024',issue_date='2025-05-08'),year_field='issue_date')
+        self.assertEqual(compare(source,[answer]),[])
+        other=dict(answer,year_field='reporting_year')
+        self.assertEqual([d['field'] for d in compare(source,[other])],['year_field'])
+        changes=compare(dict(dates=dict(issued='2025-05-08'),year_field='issued'),[other])
+        self.assertEqual([d['field'] for d in changes],['dates','year_field'])
+
+    def test_opinion_matching_dates_replay(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        self.overrides['independent']=dict(dates=[dict(field='meeting_date',value='2025-06-12'),
+            dict(field='document_date',value='2025-06-15')],year_field='meeting_date',
+            coverage=[dict(kind='council',date_field='meeting_date',evidence='p1, quorum')])
+        c=self.compare_pending()
+        self.assertIn(verification.second_read.DATE_RULES,self.requests['independent']['instructions'])
+        self.assertEqual(c['status'],'agreement',c)
+        self.assertEqual(c['dateContext'],dict(matched=dict(meeting='2025-06-12'),additional=dict(document_date='2025-06-15')))
+        self.assertEqual(c['initialChanges'],[])
+        args=dict(self.pending(),comparison=c['id'],checkedOriginal=True,choice='additional',opinionDigest=c['digest'])
+        self.manager.command(self.db,args)
+        self.assertEqual(self.metadata()['operator_opinion']['readings'][0]['dates']['document_date'],'2025-06-15')
+
+    def test_opinion_legacy_dates_keep_signed_reading(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        self.overrides['independent']=dict(dates=[dict(field='meeting_date',value='2025-06-12')],
+            year_field='meeting_date',coverage=[dict(kind='council',date_field='meeting_date',evidence='p1, quorum')])
+        c=self.compare_pending()
+        with closing(runs.database()) as control:
+            row=runs.merge_queue.detail(self.db,self.ident)
+            result={k:c[k] for k in ('changes','initialChanges','evidence')}
+            result['changes']=[dict(field='dates',original=dict(meeting='2025-06-12'),reviewer=dict(meeting_date='2025-06-12')),
+                               dict(field='coverage',original=dict(council='meeting'),reviewer=dict(council='meeting_date'))]
+            saved=L.encode(result)
+            with control:
+                control.execute("UPDATE verification_jobs SET comparison_result=?,status='differences',message='2 differing field(s).' WHERE id=?",(saved,c['id']))
+            verification.second_read.attach(control,[row],True)
+            projected=row['comparison']
+            self.assertEqual(projected['changes'],[])
+            self.assertEqual(projected['status'],'agreement')
+            self.assertEqual(projected['digest'],L.sha(saved.encode()))
+            self.assertEqual(verification.status(control)['jobs'][0]['message'],'Compared fields agree.')
+            self.assertEqual(control.execute('SELECT comparison_result FROM verification_jobs WHERE id=?',(c['id'],)).fetchone()[0],saved)
+        self.manager.command(self.db,dict(self.pending(),comparison=c['id'],checkedOriginal=True,
+                                        choice='additional',opinionDigest=projected['digest']))
+
     def test_comparison_structured_sections(self):
         original=dict(dates={'meeting':'2025-06-12'},coverage={})
         first=dict(original,decision='retain')
@@ -957,6 +1034,39 @@ class AdvancedReview(unittest.TestCase):
         self.assertEqual(changes,[dict(field='dates',original=original['dates'],
             reviewer=[first['dates'],other['dates'],first['dates']]),
             dict(field='coverage',original={},reviewer=[{},dict(council='issued'),{}])])
+
+    def pending_group(self,count):
+        ids=[self.ident]
+        for n in range(1,count):
+            other=self.f.poll(self.f.route('file',fixture.URL+'?other='+str(n)),fixture.fixture()+str(n).encode())['item']
+            process.process(self.db,L.get(self.db,'items',other))
+            ids.append(other)
+        for start in range(0,count,20):
+            items=[dict(id=i,revision=L.get(self.db,'items',i)['revision']) for i in ids[start:start+20]]
+            amount=240*len(items)
+            self.manager.command(self.db,dict(self.args,items=items,reviewBeforeMerge=True,allowStore=False,
+                                             availableCents=amount,limitCents=amount))
+            self.manager.verifier.thread.join(30)
+        self.assertEqual(len(runs.merge_queue.queue(self.db)),count)
+        return [dict(id=i,revision=p['revision'],signature=p['signature']) for i in ids
+                for p in [runs.merge_queue.detail(self.db,i)]]
+
+    def test_large_comparison_queue(self):
+        items=self.pending_group(27)
+        preview=dict(action='comparisonPreview',items=items)
+        self.assertEqual(self.manager.command(self.db,preview)['calls'],27)
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,dict(preview,items=items*2))
+        args=dict(self.args,items=items,compare=True,reviewBeforeMerge=True,allowStore=False,
+                  limitCents=1620,availableCents=1620)
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,dict(args,allowStore=True,reviewBeforeMerge=False))
+        batch=self.manager.command(self.db,args)['batch']
+        self.manager.verifier.thread.join(45)
+        with closing(runs.database()) as db:
+            jobs=db.execute('SELECT item,status,hold FROM verification_jobs WHERE batch=? ORDER BY id',(batch,))
+            self.assertEqual([tuple(x) for x in jobs],[(i['id'],'agreement',1) for i in items])
+        self.assertEqual(len(runs.merge_queue.queue(self.db)),27)
 
     def comparison_pair(self):
         other=self.f.poll(self.f.route('file',fixture.URL+'?other'),fixture.fixture()+b'\n')['item']
@@ -992,6 +1102,25 @@ class AdvancedReview(unittest.TestCase):
                     verification.recover_comparison(self.db,control,jid)
         self.assertEqual(len(runs.merge_queue.queue(self.db)),2)
         self.assertFalse(self.f.arc.execute('SELECT 1 FROM documents').fetchone())
+
+    def test_timeout_protects_uncertain_request_but_continues_next_document(self):
+        args=self.comparison_pair()
+        call=review_model.call
+        seen=[]
+        def once(*a):
+            seen.append(1)
+            if len(seen)==1:
+                raise TimeoutError('Codex timed out')
+            return call(*a)
+        with patch.object(review_model,'call',side_effect=once):
+            self.manager.command(self.db,args)
+            self.manager.verifier.thread.join(20)
+        with closing(runs.database()) as control:
+            jobs=[j for j in verification.status(control)['jobs'] if j['comparison']]
+            self.assertEqual([(j['status'],j['calls']) for j in jobs],[('needs review',1),('agreement',1)])
+            self.assertIsNone(control.execute('SELECT inputs FROM verification_calls WHERE job=?',(jobs[0]['id'],)).fetchone()[0])
+        self.assertEqual(len(seen),2)
+        self.assertEqual(len(runs.merge_queue.queue(self.db)),2)
 
     def test_opinion_unconfirmed_request_stops_and_cannot_replay(self):
         args=self.comparison_pair()

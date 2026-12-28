@@ -1,5 +1,6 @@
 """Optional source-only classification comparison. Never publishes or edits proposals."""
 from contextlib import closing
+from datetime import date
 import json
 import ledger as L
 import merge_queue
@@ -50,7 +51,135 @@ def normalized(v):
         return {k:normalized(val) for k,val in v.items()}
     return v
 
-def compare(source,answers):
+# These are field names in structured review replies. Do not guess a date's
+# meaning from a title, the order of dates, matching years or a substring.
+DATE_ROLES={
+    'meeting':'meeting','meeting_date':'meeting',
+    'issued':'issued','issue_date':'issued','issued_date':'issued','document_date':'issued',
+    'reporting':'reporting','reporting_year':'reporting',
+    'fiscal_year':'fiscal_year',
+    'publication':'publication','publication_date':'publication',
+}
+DATE_RULES="""
+Use stable date field names for this document. Use meeting for the actual sitting,
+issued for the document's own issue date or printed dateline, fiscal_year for
+a budget year, reporting for the year reported on, and publication for a
+publication date. Use the same field name in year_field and
+coverage references. A tax applicability year, deadline,
+prior or scheduled meeting or expiry is not interchangeable with any of these.
+Give such dates their own descriptive fields only when supported. Choose the
+basis of this work, not an incidental reference. Explain uncertainty if absent.
+Never use a certificate's validity or expiry to date a measurement."""
+
+
+def date_role(key):
+    return DATE_ROLES.get(key,key) if review.nonempty(key) else None
+
+
+def date_map(fields):
+    """A conflicting alias or malformed value cannot establish agreement."""
+    if not isinstance(fields,dict):
+        return None
+    result={}
+    for key,value in fields.items():
+        # Older archive entries keep review notes alongside numeric year values.
+        if (key=='separately_reviewed_source_dates' and isinstance(value,dict)
+                and value.keys()<={'authority_relationship','date_evidence','issuer','uncertainty'}):
+            continue
+        if type(value) is int and 1000<=value<=2999:
+            value=str(value)
+        role=date_role(key)
+        if (not role or not isinstance(value,str) or value[:1] not in ('1','2')
+                or result.setdefault(role,value)!=value):
+            return None
+        try:
+            if len(value)==4 and value.isascii() and value.isdigit():
+                date(int(value),1,1)
+            elif date.fromisoformat(value).isoformat()!=value:
+                return None
+        except ValueError:
+            return None
+    return result
+
+
+def coverage_map(fields):
+    return {kind:{date_role(k) for k in (v if isinstance(v,list) else [v])}
+            for kind,v in fields.items()}
+
+
+def date_differences(changes,bases,context):
+    """Remove only proved equivalences. Keep additional dates visible separately."""
+    result=[]
+    for change in changes:
+        field=change['field']
+        before,after=change['original'],change['reviewer']
+        sections=after if isinstance(after,list) else [after]
+        if field=='coverage' and isinstance(before,dict) and sections and all(
+                isinstance(s,dict) and coverage_map(s)==coverage_map(before) for s in sections):
+            continue
+        if field=='dates' and (original:=date_map(before)) and sections:
+            readings=[date_map(s) for s in sections]
+            if all(s==original for s in readings):
+                context['matched']=original
+                continue
+            # Only the same single governing role, confirmed in every section,
+            # can make other dates supplementary. Conflicting sections stay flagged.
+            role=next(iter(original))
+            if (len(original)==1 and role in DATE_ROLES and bases and all(b==role for b in bases)
+                    and all(s and s.get(role)==original[role] for s in readings)):
+                extra={}
+                if all(extra.setdefault(k,v)==v for s in readings for k,v in s.items() if k!=role):
+                    # Keep the reviewer's labels for the supporting dates.
+                    labels={date_role(k):k for s in sections for k in s}
+                    context.update(matched=original,additional={labels[k]:v for k,v in extra.items()})
+                    continue
+        result.append(change)
+    return result
+
+
+def compare(source,answers,context=None):
+    bases=[date_role(a.get('year_field')) for a in answers]
+    changes=date_differences(raw_compare(source,answers),bases,context if context is not None else {})
+    # A change of governing basis matters even when both readings list identical dates.
+    resolution=source.get('field_review',{}).get('resolution',{})
+    basis=source.get('year_field') or (resolution.get('label') or {}).get('year_field')
+    if basis and any(b and b!=date_role(basis) for b in bases):
+        changes.append(dict(field='year_field',original=basis,reviewer=[a.get('year_field') for a in answers]))
+    return changes
+
+
+def difference_message(changes,initial):
+    count=len({c['field'] for c in changes+initial})
+    return f'{count} differing field(s).' if count else 'Compared fields agree.'
+
+
+def displayed(control,job):
+    """Project legacy differences without editing receipts, hashes or review history."""
+    result=json.loads(job['comparison_result'])
+    state,message=job['status'],job['message']
+    if result.get('dateComparison') or state not in ('differences','uncertain'):
+        return state,message,result
+    changes=result.get('changes',[])
+    initial=result.get('initialChanges',[])
+    if not any(c.get('field') in ('dates','coverage') for c in changes+initial):
+        return state,message,result
+    bases=[date_role(r[0]) for r in control.execute("""SELECT json_extract(answer,'$.year_field')
+        FROM section_reviews WHERE job=? AND step LIKE 'comparison %' AND json_valid(answer)""",(job['id'],))]
+    if len(bases)!=job['units']:
+        bases=[]
+    context={}
+    result['changes']=date_differences(changes,bases,context)
+    result['initialChanges']=date_differences(initial,bases,{})
+    if context:
+        result['dateContext']=context
+    if state=='differences' and (result['changes']!=changes or result['initialChanges']!=initial):
+        message=difference_message(result['changes'],result['initialChanges'])
+        if not result['changes'] and not result['initialChanges']:
+            state='agreement'
+    return state,message,result
+
+
+def raw_compare(source,answers):
     # Flag differences, including alternative phrasing. Agreement is not proof.
     fields=['title','role','dates','topics','publisher','relationship','coverage']
     changes=[]
@@ -104,6 +233,11 @@ def run(db,control,job,ask):
     process.capture(db,item)
     answers=[]
     issues=[]
+    # Reproduce the exact question on local receipt replay, without granting storage.
+    attest=bool(job.get('archiveConfirmed') or control.execute(
+        "SELECT 1 FROM section_reviews WHERE job=? AND json_type(answer,'$.confirmation')='object'",
+        (job['id'],)).fetchone()) and 'field_review' in proposal and not item['doc']
+    confirmations=[]
     for index in range(count):
         L.running()
         pages=list(range(1+index*WIDTH,min(total,(index+1)*WIDTH)+1))
@@ -112,6 +246,18 @@ def run(db,control,job,ask):
         original=large_pdf.prepare(item,doc,total,numbers)
         packet=dict(id=item['id'],step='independent',sha256=item['sha'])
         body=model.request_body(packet,item['city'],doc,original,job['model'],job['effort'])
+        if attest:
+            import pending_review
+            fmt=body['text']['format']
+            schema=model.obj(**fmt['schema']['properties'],confirmation=pending_review.SCHEMA)
+            body=dict(body,text=dict(format=dict(fmt,schema=schema)))
+            body['instructions']+='''
+For confirmation, independently substantiate your reading with continuous verbatim quotes
+and absolute page numbers from the supplied images. Use the printed issuer and title,
+short municipality name, and the same role code as your classification. Cite at least
+eight letters establishing the role. Use meeting:YYYY-MM-DD, issued:YYYY-MM-DD or
+reporting:YYYY for the governing date. If absent use empty value and quote and page 0.
+Return uncertain on conflicting or insufficient evidence, including unclear jurisdiction.'''
         if count>1:
             body['instructions']+=f"""
 This is part of a {total}-page PDF. The physical page numbers in image order are {numbers}.
@@ -120,6 +266,13 @@ identity. Give document-level role, title, dates and publisher. Report topics sp
 {pages[0]} through {pages[-1]}. Abstain when the original does not support a conclusion."""
         raw,receipt=ask(f"comparison {index+1}/{count}",body)
         try:
+            if attest:
+                raw=dict(raw)
+                confirmation=raw.pop('confirmation')
+                if (not isinstance(confirmation,dict) or any(confirmation[k]['page'] not in numbers
+                        for k in ('municipality','issuer','role','title','date') if k!='date' or confirmation[k]['page'])):
+                    raise ValueError('Confirmation cites a page outside this section.')
+                confirmations.append(confirmation)
             answer=model.submission(packet,raw,doc,receipt)
             L.require(answer['source_only'] is True,'Reviewer did not attest to a source-only reading.')
             review.valid_label(answer,item)
@@ -131,20 +284,23 @@ identity. Give document-level role, title, dates and publisher. Report topics sp
         answers.append(answer)
     L.original(item)
     L.require(L.get(db,'items',item['id'])==item,'Proposal changed during review.')
-    changes=compare(proposal,answers) if answers else []
+    context={}
+    changes=compare(proposal,answers,context) if answers else []
     initial=initial_fields(db,control,item,proposal) if answers else {}
     initial_changes=[c for c in compare(initial,answers) if c not in changes]
     if initial.get('decision','retain')!='retain':
         initial_changes.append(dict(field='decision',original=initial['decision'],reviewer=answers[0]['decision']))
     uncertain=bool(issues) or any(a['decision']=='unable_to_judge' for a in answers)
     state='uncertain' if uncertain else 'differences' if changes or initial_changes else 'agreement'
-    result=dict(changes=changes,initialChanges=initial_changes,evidence=[dict(section=a['section'],reason=a['reason'],evidence=a['evidence'],
+    result=dict(dateComparison=1,dateContext=context,changes=changes,initialChanges=initial_changes,evidence=[dict(section=a['section'],reason=a['reason'],evidence=a['evidence'],
                 uncertainty=a['uncertainty'],decision=a['decision']) for a in answers])
+    if attest:
+        result['confirmations']=confirmations
     if issues:
         result['issues']=issues
     message=(f'Incomplete opinion. {len(answers)} of {count} sections passed validation.' if issues else
                   'Reviewer could not confirm the source.' if uncertain else
-                  f'{len({c["field"] for c in changes+initial_changes})} differing field(s).' if changes or initial_changes else 'Compared fields agree.')
+                  difference_message(changes,initial_changes))
 
     with control:
         if job.get('repairComparison'):
@@ -160,13 +316,14 @@ identity. Give document-level role, title, dates and publisher. Report topics sp
 
 def attach(control,rows,detail=False):
     for row in rows:
-        job=control.execute("""SELECT id,status,message,model,effort,comparison_result,units,revision,
+        job=control.execute("""SELECT id,status,message,model,effort,comparison_result,units,revision,updated,
             (SELECT count(*) FROM verification_calls WHERE job=verification_jobs.id) calls FROM verification_jobs
             WHERE item=? AND comparison=? ORDER BY id DESC LIMIT 1""",(row['item'],row['signature'])).fetchone()
         if job:
-            row['comparison']={k:job[k] for k in ('id','status','message','model','effort','calls')}
+            row['comparison']={k:job[k] for k in ('id','status','message','model','effort','calls','updated')}
             if job['comparison_result']:
-                result=json.loads(job['comparison_result'])
+                state,message,result=displayed(control,job)
+                row['comparison'].update(status=state,message=message)
                 if job['revision']!=row['revision']:
                     row['comparison']['previousRevision']=True
                 if any(e.get('decision')=='exclude' for e in result.get('evidence',[])):
@@ -227,7 +384,8 @@ def selection(db,control,body):
                   (receipt['model']==name or name in model.SNAPSHOTS and receipt['model']==name+'-'+model.SNAPSHOTS[name]),
                   'Opinion did not confirm the source.')
         answers.append(a)
-    L.require(compare(proposal,answers)==c['changes'] and c['evidence']==[
+    replay=compare if c.get('dateComparison') else raw_compare
+    L.require(replay(proposal,answers)==c['changes'] and c['evidence']==[
         dict(section=i,reason=a['reason'],evidence=a['evidence'],uncertainty=a['uncertainty'],decision=a['decision'])
         for i,a in enumerate(answers,1)],'Opinion evidence changed.')
     topics=sorted({t for a in answers for t in a['topics']})
@@ -246,10 +404,11 @@ def selection(db,control,body):
                 original={f:proposal[f] for f in selected},selected=selected)
 
 def guard(control,body):
-    job=control.execute("""SELECT id,status FROM verification_jobs
+    job=control.execute("""SELECT id,status,message,units,comparison_result FROM verification_jobs
         WHERE item=? AND comparison=? ORDER BY id DESC LIMIT 1""",(body.get('item'),body.get('signature'))).fetchone()
     if job:
         L.require(job['status'] not in ('queued','working'),'Wait for the independent review to finish.')
         L.require(body.get('comparison')==job['id'],'New reviewer result available. Reopen this proposal.')
-        if body.get('decision')=='merge' and job['status']!='agreement':
+        state=displayed(control,job)[0] if job['comparison_result'] else job['status']
+        if body.get('decision')=='merge' and state!='agreement':
             L.require(body.get('acknowledge') is True,'Acknowledge the review warning before merging.')

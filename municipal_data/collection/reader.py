@@ -93,10 +93,8 @@ def review_page(db,q):
     else:
         ext=process.candidate(item)['extension']
         L.require(ext in review_source.OFFICE,'This held file format has no inline preview.')
-        images=review_source.prepare(item,dict(extension=ext,sections={}))['images']
-        pages=len(images)
-        L.require(1<=page<=pages,'Invalid page number.')
-        image=images[page-1]
+        import office_pages
+        pages,image=office_pages.preview(item,ext,page)
     L.require(L.get(db,'items',item['id'])==item,'Review changed. Reopen the review queue.')
     return dict(page=page,pages=pages,image=image)
 

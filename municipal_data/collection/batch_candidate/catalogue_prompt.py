@@ -71,7 +71,7 @@ business. Solicitations, terms or substantive amendments: tender. Other contract
 procurement. Standalone public announcement: public_notice. Staffing: recruitment.
 Statistical tables even financial: statistics. Use other only when no type fits."""
 
-DATE = """One governing date. Minutes/agendas: meeting:YYYY-MM-DD of actual sitting.
+DATE_RULES = """One governing date. Minutes/agendas: meeting:YYYY-MM-DD of actual sitting.
 For reporting_roles use reporting:YYYY for the whole report (end year of explicit
 interval) or edition. One table governed by a single Gregorian reporting year uses
 that year. Multi-year or cross-calendar components use edition. For a dated results
@@ -80,7 +80,8 @@ Never substitute a forecast, isolated column, deadline or referenced act.
 Otherwise issued:YYYY-MM-DD requires explicit issue or dated correspondence to an
 addressee. A bare dateline even with signature gives absent date and document_dateline
 observation. Publication, printing, signature or effect alone cannot prove issue.
-Match finding and observation exactly: same refs, literal Gregorian token alone
+"""
+DATE = DATE_RULES + """Match finding and observation exactly: same refs, literal Gregorian token alone
 (four digits only for reporting), function equal to prefix, normalized ISO date or
 year, weekday if printed else none, century=false for full year. For broken dates
 check original and cite only the legible image. Never assume a century. A short

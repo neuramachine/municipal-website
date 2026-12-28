@@ -146,6 +146,7 @@ class Source:
             self.tool=dict(self.tool,description=self.tool['description'].replace('1-4','1-8'))
         self.opened=set(attached)
         self.lookups=0
+        self.corrections=0
 
     def read(self,args):
         L.running()
@@ -153,17 +154,27 @@ class Source:
         L.require(self.lookups<=40 and isinstance(args,dict) and set(args)=={'query','pages'},
                   'Invalid source request or source lookup limit reached.')
         query,pages=args['query'],args['pages']
-        L.require(isinstance(query,str) and len(query)<=120 and isinstance(pages,list) and len(pages)<=self.page_limit
-                  and all(type(p) is int and 1<=p<=self.total and (self.allowed is None or p in self.allowed)
-                          for p in pages),'Invalid source pages or search.')
-        if self.zoom and pages and re.fullmatch(r'zoom:[1-9]',query):
-            L.require(len(pages)==1 and len(self.crops)<8,'Invalid close-up or close-up limit reached.')
+        zoom=self.zoom and isinstance(query,str) and re.fullmatch(r'zoom:[1-9]',query)
+        valid=(isinstance(query,str) and len(query)<=120 and isinstance(pages,list) and len(pages)<=self.page_limit
+               and all(type(p) is int and 1<=p<=self.total and (self.allowed is None or p in self.allowed)
+                       for p in pages))
+        if not valid or (len(pages)!=1 if zoom else bool(query.strip())==bool(pages)):
+            if self.corrections and self.allowed is None:
+                self.corrections-=1
+                return [dict(type='inputText',text=(
+                    f'Invalid request. No evidence returned. The original has {self.total} pages. '
+                    f'For images use empty query and up to {self.page_limit} page numbers starting at 1. '
+                    'For search use a literal query up to 120 characters and empty pages. '
+                    'For zoom use zoom:1 through zoom:9 with exactly one original page. '
+                    'No other document can be opened. Correct the request or report uncertainty.'))]
+            raise ValueError('Invalid source pages or search.')
+        if zoom:
+            L.require(len(self.crops)<8,'Invalid close-up or close-up limit reached.')
             region=int(query[-1])
             original=large_pdf.prepare(self.item,dict(extension='.pdf',sections={}),self.total,pages,region=region)
             self.crops.append(dict(page=pages[0],region=region))
             return [dict(type='inputText',text=f'Physical page {pages[0]}, region {region}'),
                     dict(type='inputImage',imageUrl='data:image/jpeg;base64,'+original['images'][0])]
-        L.require(bool(query.strip())!=bool(pages),'Invalid source pages or search.')
         if query.strip():
             matches={}
             for n,text in self.index.items():

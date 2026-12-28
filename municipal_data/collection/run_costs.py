@@ -84,6 +84,7 @@ def opinion_progress(db):
         if completed and boundary and boundary>start:
             estimate=boundary+(boundary-start)*remaining/completed
     return dict(batch=batch,total=len(jobs),returned=returned,queued=queued,failed=len(finished)-returned,
+                archived=sum(j['status']=='agreement' and j['message']=='Automatically archived' for j in finished),
                 item=active['item'] if active else None,step=active['message'] if active else '',
                 stepStarted=active['updated'] if active else None,
                 sections=sum(j['units'] or 1 for j in jobs),

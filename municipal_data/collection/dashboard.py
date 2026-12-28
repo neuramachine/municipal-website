@@ -14,6 +14,7 @@ import mac_key
 import threading
 import ledger as L
 import local_ocr
+import date_search
 import runs
 import final_results
 import reader
@@ -235,6 +236,13 @@ def listing(db,q):
     if view=='documents':
         table = 'items'
         fields = 'id,city,title,url,stage,step,years,hints,detail,doc,media,receipt,owner,expires,origin,extraction,revision'
+        if date_search.available(db):
+            projected='''coalesce((SELECT d.years FROM document_date_search d
+                 WHERE d.item=items.id AND items.step='done' AND items.doc=d.doc AND items.sha=d.sha
+                 AND json_extract(items.receipt,'$.approval.signature')=d.signature),items.years)'''
+            fields=fields.replace(',years,',','+projected+' AS years,')
+        else:
+            projected='years'
         conditions.append(STAGES.get(filt,'1'))
         search = ['title','city','sha','url','doc','detail','hints']
         sort = "CASE step WHEN 'store' THEN 0 WHEN 'proof' THEN 1 WHEN 'independent' THEN 2 WHEN 'initial' THEN 3 ELSE 4 END,priority,id"
@@ -283,6 +291,8 @@ def listing(db,q):
     if view in ('documents','sources'):
         for key,field in (('year','years'),('family','hints')):
             if val:=q.get(key):
+                if view=='documents' and key=='year':
+                    field=projected
                 conditions.append(f'EXISTS(SELECT 1 FROM json_each({field}) WHERE CAST(value AS TEXT)=?)')
                 args.append(val)
     if q.get('q','').strip():
@@ -328,6 +338,12 @@ def detail(db,entity,ident,outcomes=None,*,stored=False):
         if not record.get('sealed'):
             link=db.execute('SELECT * FROM items WHERE doc=? AND city=? AND sha=?',
                             (ident,record['city'],record['sha256'])).fetchone()
+            if link and link['step']=='done' and date_search.available(db):
+                index=db.execute('''SELECT years,roles FROM document_date_search WHERE item=? AND doc=?
+                    AND sha=? AND signature=?''',(link['id'],ident,link['sha'],
+                    json.loads(link['receipt'] or '{}').get('approval',{}).get('signature'))).fetchone()
+                if index:
+                    record.update(years=json.loads(index[0]),searchDates=json.loads(index[1]))
             if stored:
                 # Older imports can predate the collection ledger. Match the downstream
                 # queue by archive ID and hash in exactly the same way as Final results.
@@ -639,9 +655,12 @@ class Handler(BaseHTTPRequestHandler):
                 n = int(self.headers.get('Content-Length',0))
                 if (url.path not in ('/api/note','/api/runs','/api/registry','/api/scan') or self.headers.get_all('Origin')!=['http://'+host] or
                     self.headers.get_content_type()!='application/json' or
-                    self.headers.get('X-Desk-Token')!=TOKEN or not 0<n<=(64000 if url.path=='/api/runs' else 12000)):
+                    self.headers.get('X-Desk-Token')!=TOKEN or not 0<n<=(4194304 if url.path=='/api/runs' else 12000)):
                     return self.reply(403,{'error':'Local request rejected'})
                 body = json.loads(self.rfile.read(n))
+                if n>64000 and not (body.get('action')=='comparisonPreview' or
+                                    body.get('action')=='verify' and body.get('compare') is True):
+                    return self.reply(403,{'error':'Local request rejected'})
                 if url.path=='/api/note':
                     data=note(db,body)
                 elif url.path=='/api/scan':
@@ -683,10 +702,25 @@ class Handler(BaseHTTPRequestHandler):
                     if 'item' in q or q.get('status') not in ('held','skipped','approved','storage'):
                         runs.verification.second_read.attach(control,[data] if 'item' in q else data,'item' in q)
                     if progress:
-                        checks={(i,s):reason or status for i,s,status,reason in control.execute(
-                            "SELECT item,signature,status,reason FROM pending_pdf_checks WHERE status!='stored'")}
+                        checks={(i,s):(status,reason,at,opinion) for i,s,status,reason,at,opinion in control.execute(
+                            """SELECT q.item,q.signature,q.status,q.reason,q.authorized,o.opinion
+                               FROM pending_pdf_checks q LEFT JOIN pending_pdf_opinions o USING(item,signature)
+                               WHERE q.policy!='audit' AND q.status!='stored'""")}
+                        active=getattr(self.server.manager,'active_pdf',None)
                         for entry in data:
-                            entry['pdfCheck']=checks.get((entry['item'],entry['signature']))
+                            key=entry['item'],entry['signature']
+                            if key in checks:
+                                status,reason,at,opinion=checks[key]
+                                if opinion:
+                                    entry['reviewedOpinion']=opinion
+                                entry.update(pdfCheck='reviewing' if active==key else status,checkReason=reason,queuedAt=at)
+                            event=db.execute('''SELECT action,at,json_extract(info,'$.effort') FROM events
+                                WHERE entity='item' AND ref=? AND action IN ('pending_check','pending_result')
+                                AND json_extract(info,'$.signature')=? ORDER BY id DESC LIMIT 1''',key).fetchone()
+                            if event:
+                                entry.update(checkEvent=event[0],checkAt=event[1],checkEffort=event[2] or 'low')
+                                if active!=key:
+                                    entry['pdfCheck']='attempted'
                         data=dict(rows=data,opinionBatch=runs.run_costs.opinion_progress(control))
             elif url.path=='/api/verification':
                 with closing(runs.database()) as control:

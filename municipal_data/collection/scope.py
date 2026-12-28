@@ -625,6 +625,16 @@ def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch,report=None):
                     label = h[review.winner(h)]['body']
                     r.update(title=label['title'],reviewed_topics=' '.join(label['topics']),
                              years=L.encode([label['dates'][label['year_field']][:4]]))
+                if backfill and r['step']=='recover':
+                    # Saved scans can have a catalogue year but no hint in the link text.
+                    row=arc.execute("""SELECT metadata_json FROM documents WHERE id=? AND sha256=?
+                        AND municipality=? AND retrieval_status='image_only_needs_text'""",
+                        (r['doc'],r['sha'],city)).fetchone()
+                    if row:
+                        meta=json.loads(row[0] or '{}')
+                        hints=archive_review.scan_years(meta.get('catalog_date'),meta.get('catalog_year_strings'))
+                        if hints:
+                            r['years']=L.encode(json.loads(r['years'])+sorted(hints))
                 if eligible(r,s,ys,plan,lane):
                     if new_only and archived_hash(arc,r):
                         excluded(report,'saved','archived')

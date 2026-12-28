@@ -21,6 +21,22 @@ def gaps(meta):
     return [k for k,v in [('role',role),('date',known_date),('title',meta.get('publisher_title') or meta.get('catalog_title')),
                           ('topics',meta.get('source_topics'))] if not v or str(v).strip().lower() in ('unknown','unclassified','')]
 
+def scan_years(catalog_date,year_strings):
+    """Catalogue hints for scheduling image-only originals, never verified dates."""
+    hints=year_strings if isinstance(year_strings,list) else [year_strings]
+    years=set()
+    for value in [catalog_date,*hints]:
+        stamp=str(value).strip()
+        if not re.fullmatch(r'[12][0-9]{3}(?:-[0-9]{2}(?:-[0-9]{2})?)?',stamp):
+            continue
+        try:
+            parts=[int(part) for part in stamp.split('-')]
+            years.add(date(*(parts+[1,1])[:3]).year)
+        except ValueError:
+            continue
+    return years
+
+
 def document_year(meta):
     """Only use the catalogue date or an unambiguous reviewed source date."""
     value=meta.get('catalog_date')

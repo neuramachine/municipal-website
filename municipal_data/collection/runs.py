@@ -1369,6 +1369,7 @@ class Manager:
         self.keys = {}
         self.retries = {}
         self.verifier=verification.Verifier(database)
+        self.verifier.review_lock=self.review_lock
         self.scans=local_ocr.Indexer()
         self.codex_batch=codex_batch.Batch()
         with closing(database()) as db, db:
@@ -2035,7 +2036,8 @@ class Manager:
                 return verification.archive_preview(ledger,control,body.get('items'),file_blocker)
         if action=='comparisonPreview':
             items=body.get('items')
-            L.require(isinstance(items,list) and 1<=len(items)<=25,'Select 1–25 proposals.')
+            L.require(isinstance(items,list) and items and all(isinstance(x,dict) and type(x.get('id')) is int for x in items)
+                      and len({x['id'] for x in items})==len(items),'Select distinct proposals.')
             return dict(calls=sum(verification.second_read.cost(ledger,items)))
         if action=='projectModels':
             return {'models':api_plan.project_models(body.get('apiKey'))}

@@ -11,6 +11,7 @@ import attribution
 import process
 import scope
 import review_source
+import office_pages
 from . import date_evidence, evidence as E, formats, pricing
 
 LEGACY = 'source-agent-1'
@@ -357,8 +358,11 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after", cells=False, prefer_c
         texts=formats.original_cells(path)
         pages=0
     elif ext in review_source.OFFICE:
-        printed = review_source.prepare(item, dict(extension=ext, sections={}))
-        images = {f'p{n}.image': v for n, v in enumerate(printed['images'], 1)}
+        if policy==V5:
+            images=office_pages.prepare(item,ext)
+        else:
+            printed = review_source.prepare(item, dict(extension=ext, sections={}))
+            images = {f'p{n}.image': v for n, v in enumerate(printed['images'], 1)}
         pages = len(images)
     elif ext in ('.txt', '.csv'):
         L.require(texts == {'1': path.read_text(encoding='utf-8-sig')}, 'Changed source text')

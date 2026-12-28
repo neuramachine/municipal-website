@@ -1878,6 +1878,9 @@ async function finalResults(j,group='all',offset=0){
   (d.pending?'<button class="link" data-control="mergeQueue" data-job="'+j.id+'">Review pending ('+fmt(d.pending)+') →</button>':'')+'</div>'+
   (d.downloads?'<p class="downloadCounts">Known URLs skipped ('+fmt(d.downloads.skipped)+') · Unchanged files downloaded ('+fmt(d.downloads.unchanged)+') · New documents downloaded ('+fmt(d.downloads.new)+')'+
    (d.downloads.updated?' · Updated downloads ('+fmt(d.downloads.updated)+')':'')+'</p>':'')+
+  (d.scanLeads?.count?'<details><summary>Archived scans needing text and date review ('+fmt(d.scanLeads.count)+')</summary>'+
+   '<p>'+Object.entries(d.scanLeads.years).map(([year,n])=>esc(year)+' · '+fmt(n)).join(' &nbsp; ')+'</p>'+
+   '<small>Current archive for this municipality. A scan can have several year hints. These do not confirm coverage or count as new downloads.</small></details>':'')+
   webResults(d.web,d.provider)+'<div class="flex resultGroups">'+tabs.map(([key,n])=>
   '<button class="resultGroup '+(group===key?'primary':'secondary')+'" aria-pressed="'+(group===key)+'" data-group="'+key+'">'+
    (outcomeNames[key]||'All')+' ('+fmt(n)+')</button>').join('')+'</div>'+

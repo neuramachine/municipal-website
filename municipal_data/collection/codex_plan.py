@@ -23,6 +23,10 @@ Use no aliases if no topics. Pick up to 12 relevant register IDs in priority ord
 Prefer official indexes for the requested families and years. Return [] if none. Do not label
 documents, invent links, or assert that any evidence exists."""
 
+class IncompleteTurn(ValueError):
+    """An individual turn ended without a usable answer."""
+
+
 class AccessUnavailable(ValueError):
     """The signed-in account explicitly lacks access or allowance."""
 
@@ -161,7 +165,7 @@ class Client:
                 raise AccessUnavailable('Codex usage limit reached. Resume when allowance returns.')
             if info=='unauthorized':
                 raise AccessUnavailable('Sign in to Codex again, then resume.')
-            raise ValueError('Codex did not finish this turn.')
+            raise IncompleteTurn('Codex did not finish this turn.')
         if review:
             return (answer if raw else json.loads(answer)),usage
         result=validate(json.loads(answer),packet,usage and usage['totalTokens'])

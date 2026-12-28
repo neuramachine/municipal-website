@@ -8,6 +8,7 @@ import api_plan
 import classification_keys
 import codex_plan
 import ledger as L
+import office_pages
 import scope
 from . import agent_codex, agent_ocr, approval as A, precision as X, store as S, transport, workflow as W
 
@@ -474,6 +475,7 @@ def unanswered_codex(worker,packet,stats):
                     detail=f'#{i} signed-in Codex reply unconfirmed. Original and previous replies saved. No automatic retry.')
 
 
+@office_pages.session()
 def execute(worker,control,ledger,job,item,api,admit):
     i=item['id']
     signed=job['spec']['classModel']==scope.AGENT_CODEX_MODEL

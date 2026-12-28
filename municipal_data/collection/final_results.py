@@ -268,6 +268,11 @@ def results(db,control,q):
         for group,ident in rows[offset:offset+20]:
             proposal=proposals and db.execute('SELECT signature,payload FROM merge_proposals WHERE item=?',(ident,)).fetchone()
             files.append(row_view(db,control,arc,run,L.get(db,'items',ident),group,proposal))
-    return dict(counts={k:len(v) for k,v in groups.items()},files=files,total=len(rows),offset=offset,
+    # Recompute current archive leads even for an older discovery receipt.
+    scans=None
+    if runs.scope.discover(spec):
+        coverage=runs.exploration.coverage(control,db,dict(id=run,spec=spec),[])
+        scans=dict(count=coverage['pendingScanCount'],years=coverage['pendingScans'])
+    return dict(counts={k:len(v) for k,v in groups.items()},files=files,total=len(rows),offset=offset,scanLeads=scans,
                 status=job['status'],pending=pending,web=web_discovery.report(control,run),
                 downloads=downloads if 'file' in spec['lanes'] else None,provider=spec.get('webProvider',''))

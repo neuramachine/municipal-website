@@ -9,6 +9,7 @@ import time
 import api_plan
 import api_retry
 import codex_review
+import codex_plan
 import attribution
 import automatic_review as auto
 import reclassify
@@ -79,12 +80,16 @@ def reserve_call(control,job,step,attempt,name,extended=False):
                         (job['id'],attempt,diagnosis.STEPS.fullmatch(step)[1],diagnosis.EXTRA_CENTS))
 
 def status(db):
-    jobs=[dict(r) for r in db.execute("""SELECT j.id,j.batch,j.item,j.revision,j.city,j.status,j.message,j.updated,j.model,j.effort,j.run,j.comparison,EXISTS(SELECT 1 FROM archive_retries WHERE job=j.id) AS retry,count(c.step) calls,coalesce(sum(inputs),0) inputs,
+    jobs=[dict(r) for r in db.execute("""SELECT j.id,j.batch,j.item,j.revision,j.city,j.status,j.message,j.updated,j.model,j.effort,j.run,j.comparison,
+        j.units,j.comparison_result,EXISTS(SELECT 1 FROM archive_retries WHERE job=j.id) AS retry,count(c.step) calls,coalesce(sum(inputs),0) inputs,
         coalesce(sum(outputs),0) outputs,count(c.step)-count(inputs) pending FROM verification_jobs j
         LEFT JOIN verification_calls c ON j.id=c.job WHERE batch IN
         (SELECT DISTINCT batch FROM verification_jobs ORDER BY batch DESC LIMIT 5)
         GROUP BY j.id ORDER BY j.batch DESC,j.id""")]
     for job in jobs:
+        if job['comparison_result']:
+            job['status'],job['message'],_=second_read.displayed(db,job)
+        del job['comparison_result'],job['units']
         # Rate each actual request, including failed calls with reported tokens.
         # A fixed-price job can acquire per-request pricing at its first
         # diagnosis. Keep all its earlier calls in the same cost breakdown.
@@ -361,11 +366,15 @@ def run_file(db,control,job,key,until):
         if not replay_only and not codex_review.agent(job['model']):
             api_plan.check_expiry(until)
         old=control.execute("""SELECT coalesce(json_extract(receipt,'$.sourceContract'),1),
-                json_extract(receipt,'$.outputLimit'),json_extract(receipt,'$.comparisonScope')
+                json_extract(receipt,'$.outputLimit'),json_extract(receipt,'$.comparisonScope'),
+                json_extract(receipt,'$.comparisonDates')
                 FROM section_reviews WHERE job=? AND step=?""",(job['id'],step)).fetchone() if recovering else None
         section_scope=job['comparison'] and job['units']>1 and (not old or old[2])
         if section_scope:
             body=dict(body,instructions=body['instructions']+second_read.SECTION_SCOPE)
+        date_scope=job['comparison'] and (not old or old[3])
+        if date_scope:
+            body=dict(body,instructions=body['instructions']+second_read.DATE_RULES)
         scan='transcriptions' in body['text']['format']['schema']['properties']
         version=old[0] if old else (10 if scan else 9 if automatic else 2)
         special=diagnosis.STEPS.fullmatch(step)
@@ -467,6 +476,8 @@ def run_file(db,control,job,key,until):
         receipt=dict(receipt,sourceContract=version,attribution=evidence)
         if section_scope:
             receipt['comparisonScope']=1
+        if date_scope:
+            receipt['comparisonDates']=1
         if scoped:
             receipt['scopedReview']=True
         if signed and not legacy_catalogue:
@@ -670,6 +681,7 @@ class Verifier:
         self.cancel=threading.Event()
         self.thread=None
         self.reserve=0
+        self.review_lock=threading.Lock()
         with closing(database()) as db,db:
             db.executescript(SCHEMA)
             # Jobs created before model selection always ran on GPT-5.4 high.
@@ -699,17 +711,21 @@ class Verifier:
         L.require(not self.busy(),'Wait for the current verification batch to finish.')
         items=body.get('items')
         retry='archiveSignature' in body
-        limit=500 if retry else 25
-        L.require(isinstance(items,list) and 1<=len(items)<=limit and all(
-            isinstance(x,dict) and type(x.get('id')) is int and type(x.get('revision')) is int for x in items)
-            and len({x['id'] for x in items})==len(items),f'Choose 1–{limit} distinct unclaimed documents.')
         compare=body.get('compare',False)
+        limit=500 if retry else 25
+        L.require(isinstance(items,list) and items and (compare is True or len(items)<=limit) and all(
+            isinstance(x,dict) and type(x.get('id')) is int and type(x.get('revision')) is int for x in items)
+            and len({x['id'] for x in items})==len(items),
+                  'Select distinct pending documents.' if compare else f'Choose 1–{limit} distinct unclaimed documents.')
         L.require(type(compare) is bool,'Invalid comparison mode.')
         hold=body.get('reviewBeforeMerge',False)
-        L.require(not compare or hold is True,'Comparisons must never merge records.')
-        L.require(type(hold) is bool and body.get('shareOriginals') is True and body.get('allowStore') is (not hold) and
+        archive=body.get('archiveConfirmed',False)
+        L.require(not compare or hold is True,'Comparisons require an independent review.')
+        L.require(type(hold) is bool and body.get('shareOriginals') is True and body.get('allowStore') is (archive or not hold) and
                   isinstance(body.get('model'),str) and (body['model'] in model.OPTIONS or codex_review.agent(body['model'])) and body.get('effort') in model.EFFORTS,
                   'Confirm the model, sharing public originals and importing verified records.')
+        L.require(type(archive) is bool and (not archive or compare and body['effort']=='high'),
+                  'Automatic approval requires a high reasoning review.')
         until=body.get('grantUntil')
         units=second_read.cost(db,items) if compare else [1]*len(items)
         if retry:
@@ -754,12 +770,12 @@ class Verifier:
                     control.execute('UPDATE verification_jobs SET batch=? WHERE id=?',(batch,j))
         self.reserve=amount
         self.cancel.clear()
-        self.thread=threading.Thread(target=self.work,args=(batch,key,until,body.get('autoReview') is True and not compare),
+        self.thread=threading.Thread(target=self.work,args=(batch,key,until,body.get('autoReview') is True and not compare,archive),
                                      daemon=True,name='document-verification')
         self.thread.start()
         return dict(batch=batch,reserve=amount)
 
-    def work(self,batch,key,until,automatic=False):
+    def work(self,batch,key,until,automatic=False,archive=False):
         token=L.cancelled.set(self.cancel)
         try:
             with closing(self.database()) as control,closing(L.ledger()) as db:
@@ -770,9 +786,20 @@ class Verifier:
                     set_status(control,job['id'],'working','Preparing original')
                     try:
                         with L.desk_slot():
+                            if archive:
+                                job=dict(job,archiveConfirmed=True)
                             if automatic:
                                 job=dict(job,automatic=True)
                             stage,msg=run_file(db,control,job,key,until)
+                        if archive and stage=='agreement':
+                            import pending_review
+                            try:
+                                with self.review_lock:
+                                    L.running()
+                                    stored=pending_review.archive_comparison(db,control,job)
+                                msg='Automatically archived' if stored else 'Agreed. Archive evidence incomplete.'
+                            except Exception as exc:
+                                msg='Agreed. Check archive status. '+str(exc)[:170]
                         set_status(control,job['id'],stage,msg)
                         # Held is a completed decision for this original. Keep
                         # the rest of the authorized selection moving.
@@ -781,6 +808,12 @@ class Verifier:
                         set_status(control,job['id'],'interrupted' if cancelled else 'needs review',str(exc) or 'Review failed')
                         if cancelled:
                             break
+                        # A timeout can leave usage unknown. Keep that call reserved and
+                        # move to a different original, never resubmit the timed-out request.
+                        if job['comparison'] and (isinstance(exc,(TimeoutError,model.InvalidResponse,
+                                                                  json.JSONDecodeError,codex_plan.IncompleteTurn))
+                                or isinstance(exc,model.ServiceUnavailable) and isinstance(exc.__cause__,TimeoutError)):
+                            continue
                         # Comparison failures after a saved reply are local to this document.
                         # Stop on provider failures, unknown usage and missing receipts.
                         if job['comparison'] and not isinstance(exc,(OSError,sqlite3.Error,MemoryError,ReviewPause)):

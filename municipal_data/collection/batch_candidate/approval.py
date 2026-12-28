@@ -9,7 +9,9 @@ import sqlite3
 import time
 
 import ledger as L
+import office_pages
 import meetings
+import date_search
 import collect_2020
 import intake
 import merge_queue as queue
@@ -439,6 +441,7 @@ def _verified_extra_links(db,item,sealed,current):
     return not added
 
 
+@office_pages.session()
 def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=False,update=None,years=None,recover=False):
     # Re-read the item, authenticated publisher chain, link history, scope, capture and bytes.
     current,bound=E.origin(item['id'])
@@ -1052,6 +1055,7 @@ def _finish(db,i,worker,body=None):
             data=dict(data,update=queue.chosen_update(data['update'],approval['opinion']))
         L.require(shutil.disk_usage(L.STATE).free>=intake.DOWNLOAD_DISK_RESERVE,'Archive disk reserve reached')
         updated=_validate(db,item,row,data,worker,approved=True)
+        index=None
         if 'field_review' in data:
             with collect_2020.task_lock(),closing(L.connect(L.ARCHIVE)) as arc,arc:
                 arc.execute('begin immediate')
@@ -1062,6 +1066,12 @@ def _finish(db,i,worker,body=None):
                                          "AND action='catalogue_revision' ORDER BY id DESC LIMIT 1",(i,)).fetchone()
                     fields=_store(arc,item,data['field_review'],approval,done=done,
                                   revision=json.loads(revisions[0]) if revisions else None)
+                    result=data['field_review']['resolution']
+                    if not done and result.get('validation')=='independently_reviewed' and not revisions:
+                        meta=json.loads(arc.execute('SELECT metadata_json FROM documents WHERE id=?',
+                                                    (fields['doc'],)).fetchone()[0])
+                        if meta.get('collection_review',{}).get('review_sha256'):
+                            index=date_search.projection(meta,result)
                 L.running()
         else:
             u=data['update']
@@ -1078,6 +1088,8 @@ def _finish(db,i,worker,body=None):
         else:
             L.change(db,i,'stored','done','Verified archive readback complete',**fields)
             L.event(db,'item',i,'operator_merge',approval)
+            if index:
+                date_search.save(db,dict(item,doc=fields['doc']),row['signature'],*index)
         L.running()
         return dict(ok=True,document=fields['doc'],already_complete=done)
 

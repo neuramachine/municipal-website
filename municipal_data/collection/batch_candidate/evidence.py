@@ -13,6 +13,7 @@ import process
 import reader
 import reclassify
 import review_source
+import office_pages
 import large_pdf
 import topic_sources
 
@@ -364,6 +365,8 @@ def _render_source(p, receipt):
 
 
 def materialize(p,images,*,receipt=False):
+    if images and p.get('format') in review_source.OFFICE and any(isinstance(v,dict) for v in images.values()):
+        return office_pages.materialize(_render_source(p,receipt),p,images)
     crops={k:v for k,v in images.items() if isinstance(v,dict) and 'region' in v}
     if crops:
         # Use the Desk's fixed, overlapping close-ups. No user paths or arbitrary renderer options.

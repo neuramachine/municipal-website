@@ -495,6 +495,8 @@ function storedRecord(x){
  const text=fmt(row.text_pages)+' / '+fmt(row.pages)+(pdf?' pages':' sections')+' with text'
  const brief={Type:[human(x.role),m.document_subtype].filter(Boolean).join(' · '),
   Date:dateText||(m.information_dates?.length?'No verified issue or meeting date':'No verified date'),Subjects:subjectNames(m.source_topics)}
+ if(x.searchDates?.publication?.length)brief.Publication=x.searchDates.publication
+ if(x.searchDates&&x.years?.some(y=>!m.catalog_year_strings?.includes(y)))brief['Search years']=x.years
  if(m.document_purpose)brief.Purpose=m.document_purpose
  const review=approval?storedFields({Method:human(approval.method),Run:approval.run?'#'+approval.run:null,
   Approved:approval.approved_at?date(approval.approved_at):null,Policy:approval.policy}):''

@@ -7,6 +7,8 @@ from urllib.parse import unquote, urlsplit
 import codex_plan
 import ledger as L
 import scope
+import date_search
+import archive_review
 
 
 RULES = """Find previously unregistered official municipal document repositories. You are
@@ -31,7 +33,10 @@ When missingDirectories reports repeated missing files, seek alternative officia
 indexes and replacement repositories in the menu. Do not infer that the whole
 publisher is unavailable or that a missing file was never published.
 Archive counts are distinct documents per type and verified or source-reviewed year.
-The separate pendingScans counts are catalogue leads only. They need text and review,
+RelatedYears lists additional search matches by document type, including context, publication
+and referenced years. Use these as leads only. Never count them as verified coverage.
+The separate pendingScans counts are catalogue leads by year. A document can have
+several year hints. pendingScanCount counts each document once. These scans need text and review,
 cannot prove coverage, and should not be downloaded again just to fill metadata. A year alone
 cannot establish topic or category coverage. Inspect relevant deeper navigation even
 after successful downloads. With routes, set sufficient=false. With no routes, set
@@ -72,12 +77,17 @@ def coverage(control,db,job,prior):
     years=sorted(scope.years(db,s))
     inventory={year:Counter() for year in years}
     scans=Counter()
+    scan_count=0
+    search=date_search.for_archive(db,s['city'])
+    related={year:Counter() for year in years}
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
-        for kind,verified,reviewed,status,retrieval,catalog in arc.execute("""
+        for kind,verified,reviewed,status,retrieval,catalog,hints,doc,sha,signature in arc.execute("""
                 SELECT json_extract(metadata_json,'$.document_type'),
                        json_extract(metadata_json,'$.verified_source_dates'),
                        json_extract(metadata_json,'$.reviewed_source_dates'),metadata_status,
-                       retrieval_status,json_extract(metadata_json,'$.catalog_date') FROM documents
+                       retrieval_status,json_extract(metadata_json,'$.catalog_date'),
+                       metadata_json -> '$.catalog_year_strings',id,sha256,
+                       json_extract(metadata_json,'$.collection_approval.signature') FROM documents
                 WHERE municipality=? AND retrieval_status!='sealed_not_opened'
                 AND json_valid(metadata_json)""",(s['city'],)):
             dates=set()
@@ -89,9 +99,13 @@ def coverage(control,db,job,prior):
                     break
             for year in dates.intersection(inventory):
                 inventory[year][kind or 'unknown']+=1
-            clue=str(catalog)[:4]
-            if not dates and retrieval=='image_only_needs_text' and clue.isdigit() and int(clue) in inventory:
-                scans[clue]+=1
+            for year in set(map(int,search.get((doc,sha,signature),[]))).intersection(related)-dates:
+                related[year][kind or 'unknown']+=1
+            if not dates and retrieval=='image_only_needs_text':
+                leads=archive_review.scan_years(catalog,json.loads(hints) if hints else None).intersection(inventory)
+                if leads:
+                    scan_count+=1
+                    scans.update(str(y) for y in sorted(leads))
     successful=[r for r in prior if r['status']=='ok']
     pages=[]
     for r in successful[-12:]:
@@ -102,7 +116,9 @@ def coverage(control,db,job,prior):
             AND NOT EXISTS (SELECT 1 FROM steps ok WHERE ok.run=e.run AND ok.lane=e.lane
                 AND ok.ref IS e.ref AND ok.id>e.id AND ok.status='ok')""",(job['id'],)).fetchone()[0]
     return dict(archive=[dict(year=y,types=dict(counts.most_common(20))) for y,counts in inventory.items()],
-                checked=len(successful),pages=pages,errors=failures,pendingScans=dict(scans))
+                relatedYears=[dict(year=y,types=dict(counts.most_common(20))) for y,counts in related.items() if counts],
+                checked=len(successful),pages=pages,errors=failures,pendingScans=dict(scans),
+                pendingScanCount=scan_count)
 
 
 def assessment(packet,reply):
@@ -120,7 +136,8 @@ def assessment(packet,reply):
     if missing:
         issues.append('Missing verified archive years: '+', '.join(missing))
     if evidence.get('pendingScans'):
-        issues.append(f"{sum(evidence['pendingScans'].values())} saved scans need text and date review")
+        count=evidence.get('pendingScanCount',sum(evidence['pendingScans'].values()))
+        issues.append(f"{count} saved scans need text and date review")
     if evidence['errors']:
         issues.append(f"{evidence['errors']} unresolved step errors")
     if evidence['limited']:

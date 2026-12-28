@@ -1090,6 +1090,54 @@ class Controls(unittest.TestCase):
         self.assertEqual(data['archive'],[dict(year=2025,types={'minutes':2})])
         self.assertEqual(data['pendingScans'],{'2025':1})
 
+    def test_scan_leads_use_all_catalogue_years_once_per_original(self):
+        with self.fixture.arc as arc:
+            for i,(status,meta) in enumerate([
+                    ('image_only_needs_text',dict(catalog_year_strings=['2024','2024',2025,'2022',None])),
+                    ('image_only_needs_text',dict(catalog_date='2025-02-03',catalog_year_strings=['2025'])),
+                    ('image_only_needs_text',dict(catalog_date='2024-02-30',catalog_year_strings=['2025junk',{},False])),
+                    ('image_only_needs_text',dict(catalog_year_strings=['2025'],verified_source_dates=dict(meeting='2024-03-11'))),
+                    ('sealed_not_opened',dict(catalog_year_strings=['2024'])),
+                    ('ok',dict(verified_source_dates=dict(issued='2025-03-01'),catalog_year_strings=['2024']))]):
+                arc.execute("""insert into documents(id,municipality,retrieval_status,metadata_status,metadata_json)
+                   values(?,?,?,'validation_not_run',?)""",(str(i),CITY,status,L.encode(dict(document_type='minutes',**meta))))
+        job=dict(id=1,spec=dict(scope.DEFAULT,city=CITY,start=2024,end=2025))
+        data=runs.exploration.coverage(self.control,self.db,job,[])
+        self.assertEqual(data['pendingScans'],{'2024':1,'2025':2})
+        self.assertEqual(data['pendingScanCount'],2)
+        self.assertEqual([r['types'] for r in data['archive']],[dict(minutes=1),dict(minutes=1)])
+        check=runs.exploration.assessment(dict(coverage=dict(data,limited=False,pages=[dict(id=10)]),coverage_gaps=[]),
+                dict(sufficient=True,evidence_ids=[10],routes=[],reason='Complete'))
+        self.assertFalse(check['sufficient'])
+        self.assertEqual(check['issues'],['2 saved scans need text and date review'])
+
+    def test_scan_leads_visible_on_old_results_and_recoverable_only_when_selected(self):
+        import final_results
+        run=self.start(**MODEL,workflow='complete',lanes=['register','file'],mode='new',seed=INDEX,
+                       start=2024,end=2025)
+        f=self.fixture
+        f.poll(f.route('file',fixtures.URL),fixtures.fixture())
+        with self.db:
+            self.db.execute("UPDATE items SET stage='stored',step='recover',doc='scan',years='[]' WHERE id=1")
+        item=L.get(self.db,'items',1)
+        with f.arc as arc:
+            arc.execute("""INSERT INTO documents(id,municipality,sha256,retrieval_status,pages,text_pages,
+                metadata_status,metadata_json) VALUES('scan',?,?,'image_only_needs_text',2,0,'validation_not_run',?)""",
+                (CITY,item['sha'],L.encode(dict(catalog_date='',catalog_year_strings=['2025','2024']))))
+        result=final_results.results(self.db,self.control,dict(run=run))
+        self.assertEqual(result['scanLeads'],dict(count=1,years={'2024':1,'2025':1}))
+        self.assertEqual(result['total'],0)
+        def saved(**options):
+            s=dict(scope.DEFAULT,city=CITY,lanes=['classify'],sectional=True,completeArchive=True,
+                   fieldReview=True,finishSaved=True,undated=False)
+            s.update(options)
+            return [r['id'] for _,r in scope.saved_candidates(self.db,s,{2025},{},set(),None,time.time(),False)]
+        self.assertEqual(saved(),[1])
+        self.assertEqual(saved(_archiveScope='new'),[])
+        self.assertEqual(saved(finishSaved=False),[])
+        self.assertEqual(saved(topics=['unrelated subject']),[])
+        self.assertEqual(L.get(self.db,'items',1),item)
+
     def test_discovery_retries_public_timeouts_once_after_backoff(self):
         sid=self.fixture.route('register',INDEX)
         i=self.start(**MODEL,workflow='complete',lanes=['register','file'],mode='new',seed=INDEX)
