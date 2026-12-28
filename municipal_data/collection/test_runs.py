@@ -874,6 +874,242 @@ class Controls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'interrupted'):
             self.command('resume',id=a,city=CITY)
 
+    @staticmethod
+    def explore_spec(**changes):
+        return dict(dict(provider='codex',model='fixture',effort='low',explore=True,
+                         lanes=['register'],workflow='complete',mode='new',seed=INDEX,undated=True),**changes)
+
+    def test_complete_discovers_after_a_match_and_checks_coverage(self):
+        spec=dict(MODEL,workflow='complete',lanes=['register','file'],mode='new',
+                  start=2025,end=2025,undated=True)
+        with self.db:
+            self.db.execute('UPDATE authorities SET home=? WHERE city=?',(INDEX,CITY))
+        pages={'index':b'<a href="/one.pdf">2025</a><a href="/board">Board</a>',
+               'board':b'<a href="/minutes">Minutes</a><a href="/index#x">Back</a>',
+               'minutes':b'<a href="/two.pdf">Report 2025</a><a href="/one.pdf">2025</a>'}
+        fetched=[]
+        def receive(row,hosts):
+            key=row['url'].split('/')[-1]
+            fetched.append(key)
+            raw=pages.get(key,key.encode())
+            return raw,dict(final_url=row['url'],media='text/html' if key in pages else 'application/pdf',http_status=200)
+        def turn(cwd,s,content,**kwargs):
+            packet=json.loads(content[0]['text'])
+            choices=packet['registers']
+            self.assertEqual([r['title'] for r in choices],{1:['Board'],2:['Minutes'],3:[]}[packet['explore']])
+            self.assertTrue(kwargs['isolated'])
+            return dict(aliases=[],routes=[r['id'] for r in choices],sufficient=not choices,
+                        reason='Checked the council indexes.',evidence_ids=[packet['coverage']['pages'][-1]['id']]),dict(totalTokens=20,inputTokens=18,outputTokens=2)
+        self.assertEqual(self.command('preview',spec=dict(spec,city=CITY))['turns'],5)
+        ident=self.start(**spec)
+        with patch.object(intake,'fetch',receive),patch.object(codex_plan,'session') as session,patch.object(codex_plan,'signed_in'):
+            client=session.return_value.__enter__.return_value=(unittest.mock.Mock(),None)
+            client[0].turn.side_effect=turn
+            for _ in range(25):
+                if not self.manager.tick(self.control):
+                    break
+        job=self.job(ident)
+        self.assertEqual(job['status'],'incomplete',job['message'])
+        self.assertIn('Missing verified archive years',job['message'])
+        self.assertEqual(fetched,['index','one.pdf','board','minutes','two.pdf'])
+        self.assertEqual(job['linksReport']['counts'],dict(checked=2))
+        self.assertEqual(job['charges']['total']['unpriced'],60)
+        self.assertEqual(job['plan']['discovery']['rounds'],3)
+
+    def test_discovery_checks_existing_coverage_without_new_downloads(self):
+        with self.db:
+            self.db.execute('DELETE FROM gaps')
+        with self.fixture.arc:
+            self.fixture.arc.execute("""INSERT INTO documents(id,municipality,retrieval_status,metadata_json)
+                VALUES('local',?,'ok',?)""",(CITY,L.encode(dict(document_type='minutes',
+                        verified_source_dates=dict(meeting='2025-03-01')))))
+        spec=dict(MODEL,workflow='complete',lanes=['register','file'],mode='new',
+                  seed=INDEX,start=2025,end=2025)
+        def answer(cwd,s,content,**kwargs):
+            packet=json.loads(content[0]['text'])
+            self.assertEqual(packet['coverage']['archive'],[dict(year=2025,types={'minutes':1})])
+            self.assertEqual(packet['registers'],[])
+            page=packet['coverage']['pages'][0]
+            return dict(aliases=[],routes=[],sufficient=True,reason='Checked the council listing.',
+                        evidence_ids=[page['id']]),None
+        ident=self.start(**spec)
+        with patch.object(intake,'fetch',return_value=(b'<html>Minutes</html>',dict(final_url=INDEX,media='text/html',http_status=200))),patch.object(codex_plan,'session') as session,patch.object(codex_plan,'signed_in'):
+            client=unittest.mock.Mock()
+            session.return_value.__enter__.return_value=(client,None)
+            client.turn.side_effect=answer
+            for _ in range(10):
+                if not self.manager.tick(self.control):
+                    break
+        job=self.job(ident)
+        self.assertEqual(job['status'],'finished',job['message'])
+        self.assertTrue(job['plan']['discovery']['assessment']['sufficient'])
+        self.assertEqual(client.turn.call_count,1)
+
+    def test_discovery_bounds_deep_navigation_and_preserves_single_index(self):
+        spec=dict(MODEL,workflow='complete',lanes=['register','file'],mode='new',seed=INDEX)
+        for options in [dict(onlySeed=True),dict(provider='responses'),dict(model=''),dict(workflow='quick')]:
+            self.assertFalse(scope.discover(dict(spec,**options)))
+        fetched=[]
+        def receive(row,hosts):
+            fetched.append(row['url'])
+            return f'<a href="/board{len(fetched)}">Board</a>'.encode(),dict(
+                final_url=row['url'],media='text/html',http_status=200)
+        def pick(s,packet):
+            return dict(aliases=[],routes=[packet['registers'][0]['id']],tokens=10,
+                        assessment=dict(sufficient=False,reason='More pages',issues=[]))
+        ident=self.start(**spec)
+        with patch.object(intake,'fetch',receive),patch.object(runs.exploration,'signed_plan',side_effect=pick) as calls:
+            for _ in range(30):
+                if not self.manager.tick(self.control):
+                    break
+        job=self.job(ident)
+        self.assertEqual(job['status'],'incomplete',job['message'])
+        self.assertIn('limit',job['message'])
+        self.assertEqual(calls.call_count,scope.EXPLORE_ROUNDS)
+        self.assertEqual(len(fetched),1+scope.EXPLORE_ROUNDS)
+        self.assertEqual(len(set(fetched)),len(fetched))
+
+    def test_coverage_requires_citations_and_years(self):
+        packet=dict(coverage=dict(archive=[dict(year=2025,types={'minutes':2})],
+                    pages=[dict(id=42)],limited=False,errors=0),coverage_gaps=[])
+        reply=dict(reason='Council records present.',routes=[],sufficient=True,evidence_ids=[42])
+        assess=runs.exploration.assessment
+        self.assertTrue(assess(packet,reply)['sufficient'])
+        for changes in [dict(routes=[-1]),dict(evidence_ids=[]),dict(sufficient=False)]:
+            self.assertFalse(assess(packet,dict(reply,**changes))['sufficient'])
+        with self.assertRaises(ValueError):
+            assess(packet,dict(reply,evidence_ids=[99]))
+        for changes in [dict(limited=True),dict(errors=1),dict(archive=[dict(year=2025,types={})])]:
+            self.assertFalse(assess(dict(packet,coverage=dict(packet['coverage'],**changes)),reply)['sufficient'])
+        self.assertFalse(assess(dict(packet,coverage_gaps=[(2025,'council')]),reply)['sufficient'])
+
+    def test_explore_new_navigation_beyond_first_menu_and_despite_a_match(self):
+        first=b''.join(b'<a href="/menu%d">Menu</a>'%i for i in range(160))
+        menu=b'<a href="/other">Unrelated</a><a href="https://other.test/a">Other host</a>'
+        pages={INDEX:first+menu+b'<a href="/board">Board</a><a href="/old.pdf">2021</a>',
+               INDEX.replace('index','board'):menu+b'<a href="/new.pdf">2025</a><a href="/minutes">Minutes</a>',
+               INDEX.replace('index','minutes'):menu+b'<a href="/new.pdf">2025</a><a href="/known.pdf">2025</a>'}
+        def fetch(row,hosts):
+            return pages[row['url']],dict(final_url=row['url'],media='text/html',http_status=200)
+        def pick(s,packet):
+            self.assertNotIn('Other host',str(packet))
+            choice='Board' if packet['explore']==1 else 'Minutes'
+            n=next(v['id'] for v in packet['registers'] if v['title']==choice)
+            return dict(routes=[n],aliases=[],tokens=20,usageModel='fixture',codexUsage=dict(totalTokens=20,inputTokens=18,outputTokens=2))
+        with self.db:
+            L.add_source(self.db,CITY,'register',INDEX+'unrelated','not selected',[],[],'fixture',{},['example.test'])
+            self.db.execute("INSERT INTO links VALUES(1,?,?,?)",(CITY,'https://example.test/known.pdf','{}'))
+        spec=self.explore_spec()
+        self.assertEqual(self.command('preview',spec=dict(spec,city=CITY))['turns'],4)
+        i=self.start(**spec)
+        with patch.object(intake,'fetch',side_effect=fetch) as get,patch.object(runs.exploration,'signed_plan',side_effect=pick) as calls:
+            for _ in range(14):
+                if not self.manager.tick(self.control):
+                    break
+        job=self.job(i)
+        self.assertEqual(job['status'],'finished',job['message'])
+        self.assertEqual((get.call_count,calls.call_count),(3,2))
+        self.assertEqual(job['linksReport']['counts'],dict(year=1,candidate=1,known=1))
+        self.assertEqual(job['plan']['tokens'],40)
+        self.assertEqual(job['charges']['total']['unpriced'],40)
+        dashboard=runs.activity(self.control)
+        self.assertEqual(dashboard['usage'],dict(calls=2,inputs=36,outputs=4))
+        self.assertEqual(dashboard['usageCosts']['unpriced'],40)
+        self.assertEqual(self.db.execute('SELECT count(*) FROM items').fetchone()[0],0)
+        parent=self.db.execute("SELECT json_extract(proof,'$.parent') FROM sources WHERE url LIKE '%/minutes'").fetchone()[0]
+        self.assertEqual(L.get(self.db,'sources',parent)['url'],'https://example.test/board')
+
+    def test_explore_uses_verified_saved_menus_without_forcing_current_pages(self):
+        def page(url,raw,status='ready'):
+            with self.db:
+                source=L.add_source(self.db,CITY,'register',url,'Saved',[],[],'fixture',{},['example.test'])
+            intake.poll(self.db,L.get(self.db,'sources',source),lambda *_:(raw,dict(final_url=url,media='text/html')))
+            with self.db:
+                self.db.execute('UPDATE sources SET status=? WHERE id=?',(status,source))
+            return source
+        page(INDEX,b'<html>Home</html>')
+        page(INDEX+'/private',b'<a href="/ignore">Paused link</a>','paused')
+        saved=page(INDEX+'/extra',b'<a href="/active">New index</a><a href="/2020">Old 2020</a>')
+        spec=self.explore_spec(start=2025,end=2025)
+        result=self.command('preview',spec=spec,cities=[CITY])
+        self.assertFalse(result['rows'][0]['skip'])
+        self.assertEqual(result['counts']['register'],0)
+        run=self.start(**spec)
+        def choose(s,packet):
+            self.assertEqual(packet['registers'],[dict(id=-1,title='New index')])
+            return dict(routes=[-1],aliases=[],tokens=23)
+        def menu(row,hosts):
+            self.assertEqual(row['url'],'https://example.test/active')
+            return b'<a href="/active">Self</a>',dict(final_url=row['url'],media='text/html')
+        with patch.object(intake,'fetch',side_effect=menu) as get,patch.object(runs.exploration,'signed_plan',side_effect=choose) as calls:
+            for _ in range(8):
+                if not self.manager.tick(self.control):break
+        job=self.job(run)
+        self.assertEqual(job['status'],'finished',job['message'])
+        self.assertEqual((calls.call_count,get.call_count),(1,1))
+        route=job['plan']['routes'][0]
+        self.assertEqual(json.loads(L.get(self.db,'sources',route)['proof'])['parent'],saved)
+        self.assertFalse(self.db.execute("SELECT 1 FROM issues WHERE entity='source' AND ref=?",(route,)).fetchone())
+
+    def test_explore_paused_source_during_planning_cannot_add_routes(self):
+        run=self.start(**self.explore_spec())
+        def pause(*_):
+            with self.db:
+                self.db.execute("UPDATE sources SET status='paused' WHERE url=?",(INDEX,))
+            return dict(routes=[-1],aliases=[],tokens=23)
+        with patch.object(intake,'fetch',return_value=(DATA,dict(final_url=INDEX,media='text/html'))),patch.object(
+                runs.exploration,'signed_plan',side_effect=pause) as planner:
+            for _ in range(6):
+                if not self.manager.tick(self.control):break
+        self.assertEqual(planner.call_count,1)
+        self.assertFalse(self.db.execute("SELECT 1 FROM sources WHERE origin='publisher_navigation'").fetchone())
+        self.assertIn('Navigation source changed',self.job(run)['message'])
+
+    def test_explore_forbids_other_lanes_and_unconfirmed_later_request(self):
+        spec=self.explore_spec()
+        for changes in (dict(lanes=['register','file']),dict(workflow='scheduled'),dict(onlySeed=True),dict(seed='')):
+            with self.assertRaises(ValueError):
+                self.start(**dict(spec,**changes))
+        i=self.start(**spec)
+        with self.control:
+            plan=dict(rounds=1,nextRound=True,routes=[],aliases=[])
+            self.control.execute("UPDATE runs SET status='paused',plan=? WHERE id=?",(L.encode(plan),i))
+            for status in ('ok','interrupted'):
+                runs.log(self.control,{'id':i,'pass':1},'codex',None,'fixture',status,{})
+        self.assertIn('Exploration was interrupted',self.job(i)['resumeBlocked'])
+        with self.assertRaisesRegex(ValueError,'interrupted'):
+            self.command('resume',id=i,city=CITY)
+
+    @patch.object(api_plan,'HTTPSConnection')
+    def test_explore_api_bound_and_billing(self,conn):
+        spec=self.explore_spec(provider='responses',model=api_plan.MODEL,budgetCents=12)
+        args=dict(spec=spec,cities=[CITY],allowAPI=True,apiKey='sk-'+'fixture'*4,availableCents=12)
+        self.assertEqual(self.command('preview',spec=spec,cities=[CITY])['reserve'],12)
+        with self.assertRaises(ValueError):
+            self.command('start',**dict(args,availableCents=11))
+        i=self.command('start',**args)['id']
+        response=conn.return_value.getresponse.return_value
+        response.status=200
+        def reply(*_):
+            self.assertEqual(runs.batch_budget(self.control,i)['held'],30_000_000)
+            return L.encode(dict(status='completed',model=api_plan.MODEL,usage=dict(input_tokens=100,output_tokens=20),
+                        output=[dict(type='message',content=[dict(type='output_text',text='{"aliases":[],"routes":[-1]}')])])).encode()
+        response.read.side_effect=reply
+        def fetch(row,hosts):
+            return b'<a href="/page%d">Minutes</a>'%row['id'],dict(final_url=row['url'],media='text/html')
+        with patch.object(intake,'fetch',side_effect=fetch) as get:
+            for _ in range(22):
+                if not self.manager.tick(self.control):
+                    break
+        job=self.job(i)
+        self.assertEqual(job['status'],'finished',job['message'])
+        self.assertEqual((get.call_count,response.read.call_count),(5,4))
+        self.assertEqual((job['input_tokens'],job['output_tokens']),(400,80))
+        self.assertEqual(job['charges']['total']['usd'],660000)
+        self.assertEqual(job['budget']['spent'],660000)
+        self.assertEqual(job['budget']['held'],0)
+        self.assertEqual(runs.activity(self.control)['usage']['calls'],4)
+
     def test_bounded_codex_and_repeat(self):
         with self.db:
             L.add_source(self.db,CITY,'file',INDEX+'old.pdf','Library minutes 2025',['protocols'],['2025'],'fixture',{},['example.test'])

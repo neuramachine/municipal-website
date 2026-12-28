@@ -994,7 +994,7 @@ def _update_ready(db,item,row,data,*,approved):
 STORING='approved_storage'
 
 
-def _validate(db,item,row,data,worker,*,approved):
+def _validate(db,item,row,data,worker,*,approved,years=None):
     if 'field_review' in data:
         if data['field_review']['resolution'].get('resolution_issues') is not None:
             history=[action for action,info in db.execute("""SELECT action,info FROM events
@@ -1003,7 +1003,7 @@ def _validate(db,item,row,data,worker,*,approved):
             delta=1+len(history)+int(approved)+int(item['step']=='done')
             L.require(history==['operator_reject','operator_reopen']*(len(history)//2)
                       and item['revision']==data['item']['revision']+delta,'Unexpected approval revision')
-        fresh=proposal(db,data['item'],worker,index=data['field_review']['index'],approved=approved,
+        fresh=proposal(db,data['item'],worker,index=data['field_review']['index'],approved=approved,years=years,
                        reassess='reassessment' in data['field_review'],update=data.get('update'),
                        recover=data['field_review'].get('reassessment',{}).get('recovered',False))
         L.require(queue.digest(dict(fresh,item=data['item']))==row['signature'],
@@ -1080,7 +1080,7 @@ def _finish(db,i,worker,body=None):
         return dict(ok=True,document=fields['doc'],already_complete=done)
 
 
-def decide(db,body,worker,*,opinion=None):
+def decide(db,body,worker,*,opinion=None,independent=None):
     i=body.get('item')
     authorize_desk(db,worker,i)
     L.require(type(i) is int,'Choose one proposal')
@@ -1103,6 +1103,12 @@ def decide(db,body,worker,*,opinion=None):
                 approval=dict(signature=row['signature'],revision=item['revision'],run=row['run'],
                               simulated=L.STATE!=LIVE_STATE,method='operator',approved_at=time.time(),
                               source_revision=data['item']['revision'])
+                if independent:
+                    L.require(independent['confirmed'] is True and independent['signature']==row['signature']
+                              and independent['revision']==item['revision'] and independent['sha']==item['sha']
+                              and not opinion,'Changed independent verification')
+                    approval.update(method='automatic',policy=independent['policy'],
+                                    authorized_at=independent['at'],verification_digest=queue.digest(independent))
                 if opinion:
                     approval['opinion']=opinion
                 record_approval(db,item,approval)

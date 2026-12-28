@@ -105,6 +105,61 @@ class Workflow(unittest.TestCase):
             with patch.object(intake.shutil,'disk_usage',return_value=type('Usage',(),dict(free=0))),self.assertRaises(ValueError):
                 intake.read_body(io.BytesIO(data),'file',0)
 
+    def test_query_filenames_are_not_index_pages_and_icons_supply_hints_only(self):
+        import scope
+        url='https://example.test/index'
+        seen=self.route('register',url)
+        raw=b'''<html><a href="/get?k=Budget%20A.PdF"><img alt="Report 2024"></a>
+          <a href="/fetch?x=book.xlsx"><img aria-label="Table 2025"></a>
+          <a href="/nested?next=https%3A%2F%2Felse.test%2Faction.pdf">Page</a>
+          <a href="/check?x=file.pdf&amp;page=3">Other</a>
+          <a href="https://else.test/get?k=private.pdf">Off site</a>
+          <a href="/get?token=secret.pdf">Blocked</a></html>'''
+        self.assertEqual(self.poll(seen,raw,'text/html'),dict(found=2,added=2))
+        files=self.db.execute("SELECT * FROM sources WHERE kind='file' ORDER BY id").fetchall()
+        self.assertEqual([(r['title'],json.loads(r['years'])) for r in files],[('Report 2024',['2024']),('Table 2025',['2025'])])
+        self.assertTrue(files[0]['url'].endswith('?k=Budget%20A.PdF'))
+        for row in files:
+            pointer=json.loads(row['proof'])['pointer']
+            self.assertEqual(pointer['resolved_url'],row['url'])
+            offset=pointer['source_byte_offset']
+            self.assertEqual(raw[offset:offset+pointer['source_tag_bytes']],pointer['raw_start_tag'].encode())
+        self.assertEqual([r['title'] for r in scope.navigation(self.db,dict(city=CITY,seed=url,onlySeed=False))],['Page','Other'])
+
+    def test_exploration_does_not_read_opaque_download_bodies(self):
+        from email.message import Message
+        row=L.get(self.db,'sources',self.route('register','https://example.test/untyped'))
+        with patch.object(intake,'check_public'),patch.object(intake,'build_opener') as op:
+            response=op.return_value.open.return_value
+            response.status=200
+            for kind in ('application/pdf','application/octet-stream','text/html'):
+                response.headers=Message()
+                response.headers['Content-Type']=kind
+                if kind=='text/html':response.headers['Content-Disposition']='attachment'
+                with self.assertRaisesRegex(ValueError,'links-only'):
+                    intake.fetch(dict(row,exploring=True),[HOST])
+            response.read.assert_not_called()
+
+    def test_link_year_scope_uses_only_its_own_unambiguous_table_row(self):
+        import scope
+        page=self.route('register','https://example.test/index')
+        raw=b'''<table><tr><td>24/07/2012</td><td><a href="past.pdf">Scan</a>
+          <a href="reused.pdf">More</a></td></tr>
+          <tr><td>10/05/2025</td><td><a href="current.pdf">Scan</a>
+          <a href="reused.pdf">More</a><a href="specific.pdf">Report 2018</a></td></tr>
+          <tr><td>30.6.26</td><td>Tax changes for 2027</td><td><a href="minutes.pdf">Minutes</a></td></tr>
+          <tr><td>2014</td><td>31/02/2019</td><td><a href="number.pdf">Report</a></td></tr>
+          <tr><td>2017</td><td><a href="series32017.pdf">Third report</a></td></tr>
+          <tr><td>2017</td><td><a href="series3.pdf">Another report</a></td></tr>
+          </table><p>2015</p><a href="other.pdf">Other</a>'''
+        self.poll(page,raw,'text/html')
+        files={Path(r['url']).name:json.loads(r['years']) for r in self.db.execute("SELECT * FROM sources WHERE kind='file'")}
+        self.assertEqual(files,{'past.pdf':['2012'],'current.pdf':['2025'],'reused.pdf':[],'specific.pdf':['2018'],
+                                'minutes.pdf':[],'number.pdf':[],'series32017.pdf':['2017'],'series3.pdf':[],'other.pdf':[]})
+        s=scope.validate(self.db,dict(city=CITY,lanes=['file'],start=2023,end=2026,mode='new',undated=True))
+        self.assertEqual(scope.preview(self.db,s)['counts']['file'],6)
+        self.assertEqual(scope.preview(self.db,dict(s,start=2012))['counts']['file'],9)
+
     def test_saved_undated_files_follow_current_unambiguous_listing_dates(self):
         import scope
         page=self.route('register','https://example.test/index')

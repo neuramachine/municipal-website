@@ -134,11 +134,21 @@ def _receipts(path, timestamp, size):
     return dict(by_stage)
 
 
-def reported(db):
+def reported(db,usage=None):
     """Price the same reported calls as Usage & settings, including hidden runs."""
     import review_model
     total=Counter()
-    for table,key in (('api_usage','model'),('extra_usage','investigator')):
+    # A signed-in exploration has a separate receipt for each turn. Include
+    # those in Desk-wide usage without adding them to the API budget.
+    for model,receipt in db.execute("""SELECT json_extract(detail,'$.usageModel'),json_extract(detail,'$.codexUsage')
+            FROM steps WHERE lane='codex' AND status='ok' AND json_type(detail,'$.codexUsage')='object'"""):
+        tokens=json.loads(receipt)
+        total.update(codex(model,tokens))
+        if usage is not None:
+            usage['calls']+=1
+            usage['inputs']+=tokens.get('inputTokens') or 0
+            usage['outputs']+=tokens.get('outputTokens') or 0
+    for table,key in (('planner_totals','model'),('extra_usage','investigator')):
         for model,i,o in db.execute(f"""SELECT json_extract(r.spec,'$.{key}'),sum(input_tokens),sum(output_tokens)
                 FROM {table} a LEFT JOIN runs r ON a.run=r.id GROUP BY 1"""):
             if model in api_plan.RATES and None not in (i,o):
@@ -216,9 +226,23 @@ def breakdown(db, run, spec, plan, class_cost):
             if r['model'].startswith('codex'):
                 stages['classification'].update(unknown=1,unpriced=(r['inputs'] or 0)+(r['outputs'] or 0))
     held=class_cost[1]+(sum(s[1] for s in scans.values()) if spec.get('fieldReview') else 0)
-    for lane,field,table,saved in [('codex','model','api_usage',plan),('investigate','investigator','extra_usage',plan.get('followup',{}))]:
+    for lane,field,table,saved in [('codex','model','planner_totals',plan),('investigate','investigator','extra_usage',plan.get('followup',{}))]:
         model=spec.get(field)
         if not model:
+            continue
+        if spec.get('explore') or lane=='codex' and plan.get('discovery'):
+            for detail,i,o in db.execute("""SELECT s.detail,u.input_tokens,u.output_tokens
+                    FROM steps s LEFT JOIN exploration_usage u ON u.step=s.id
+                    WHERE s.run=? AND s.lane='codex' AND s.status!='auth_rejected'""",(run,)):
+                if spec.get('provider')!='responses':
+                    stages['discovery'].update(codex(model,json.loads(detail).get('codexUsage')))
+                else:
+                    a,b,reserve=api_plan.RATES[model]
+                    if i is None or o is None:
+                        held+=reserve*10_000_000
+                        stages['discovery']['unknown']+=1
+                    else:
+                        stages['discovery']['usd']+=i*round(a*1000)+o*round(b*1000)
             continue
         started=db.execute("SELECT label FROM steps WHERE run=? AND lane=? AND status!='auth_rejected' LIMIT 1",(run,lane)).fetchone()
         signed=started and (started[0] or '').startswith('codex:')

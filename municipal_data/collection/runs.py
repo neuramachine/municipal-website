@@ -17,6 +17,8 @@ import codex_batch
 import codex_review
 import collect
 import console_log
+import exploration
+import pending_review
 import intake
 import ledger as L
 import local_ocr
@@ -49,6 +51,14 @@ CREATE TABLE IF NOT EXISTS api_usage(run INTEGER PRIMARY KEY,input_tokens INTEGE
 INSERT OR IGNORE INTO api_usage SELECT id,json_extract(plan,'$.input_tokens'),json_extract(plan,'$.output_tokens')
     FROM runs WHERE json_extract(plan,'$.provider')='responses' AND json_extract(plan,'$.input_tokens') IS NOT NULL;
 CREATE TABLE IF NOT EXISTS extra_usage(run INTEGER PRIMARY KEY,input_tokens INTEGER,output_tokens INTEGER);
+CREATE TABLE IF NOT EXISTS exploration_usage(step INTEGER PRIMARY KEY,run INTEGER,input_tokens INTEGER,output_tokens INTEGER);
+CREATE INDEX IF NOT EXISTS exploration_run ON exploration_usage(run);
+CREATE VIEW IF NOT EXISTS planner_totals AS
+ SELECT run,input_tokens,output_tokens,1 calls FROM api_usage
+ UNION ALL SELECT run,sum(input_tokens),sum(output_tokens),count(*) FROM exploration_usage GROUP BY run;
+CREATE VIEW IF NOT EXISTS search_totals AS
+ SELECT run,sum(input_tokens) input_tokens,sum(output_tokens) output_tokens,sum(calls) calls
+ FROM (SELECT * FROM planner_totals UNION ALL SELECT *,1 FROM extra_usage) GROUP BY run;
 CREATE VIEW IF NOT EXISTS usage_totals AS
  SELECT run,sum(input_tokens) input_tokens,sum(output_tokens) output_tokens,count(*) calls
  FROM (SELECT * FROM api_usage UNION ALL SELECT * FROM extra_usage) GROUP BY run;
@@ -257,9 +267,10 @@ def batch_budget(db,batch,*,editing=False):
     editable=False
     for r in db.execute("""SELECT r.status,r.spec,a.input_tokens ai,a.output_tokens ao,
         e.input_tokens ei,e.output_tokens eo,
-        EXISTS(SELECT 1 FROM steps WHERE run=r.id AND lane='codex' AND status!='auth_rejected' AND coalesce(label,'') NOT LIKE 'codex:%') planning,
+        (SELECT count(*) FROM steps WHERE run=r.id AND lane='codex' AND status!='auth_rejected' AND coalesce(label,'') NOT LIKE 'codex:%') planning,
+        coalesce(a.calls,0) reported,
         EXISTS(SELECT 1 FROM steps WHERE run=r.id AND lane='investigate' AND status!='auth_rejected') investigating
-        FROM batches b JOIN runs r ON r.id=b.run LEFT JOIN api_usage a ON a.run=r.id
+        FROM batches b JOIN runs r ON r.id=b.run LEFT JOIN planner_totals a ON a.run=r.id
         LEFT JOIN extra_usage e ON e.run=r.id WHERE """+
         ("json_extract(r.spec,'$.provider')='responses'" if all_runs else "b.batch=?"),
         () if all_runs else (batch,)):
@@ -276,7 +287,9 @@ def batch_budget(db,batch,*,editing=False):
             price_in,price_out,reserve=api_plan.RATES[spec[name]]
             if r[i] is not None:
                 spent+=r[i]*round(price_in*1000)+r[o]*round(price_out*1000)
-            elif r[started]:
+            if spec.get('explore'):
+                held+=max(0,r[started]-r['reported'])*reserve*10_000_000
+            elif r[i] is None and r[started]:
                 # An unreported or in-flight call may still incur the full cost.
                 held+=reserve*10_000_000
     if not all_runs and limit is None:
@@ -572,6 +585,9 @@ def resume_check(db,ident,spec,plan,*,legacy_auth=False,credit=None):
             ('running','queued','waiting','pausing','stopping')""",(spec['city'],)).fetchone():
         return 'Another run for this municipality is active.',None
     recovered=None
+    if (spec.get('explore') or (plan or {}).get('discovery')) and db.execute("""SELECT 1 FROM steps WHERE run=? AND lane='codex'
+            AND status NOT IN ('ok','auth_rejected')""",(ident,)).fetchone():
+        return 'Exploration was interrupted. Review usage before authorizing a new search.',None
     lane='investigate' if plan else 'codex'
     if not plan or spec.get('investigator') and 'followup' not in plan:
         steps=list(db.execute("SELECT status,detail FROM steps WHERE run=? AND lane=? AND status!='auth_rejected'",(ident,lane)))
@@ -809,18 +825,23 @@ def link_outcomes(db,ledger,job,at):
     touched=history_ids(db,job['id'])
     reasons={}
     counts={}
+    candidates=set()
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
         for row in ledger.execute("""SELECT id,title,url,years,hints,status,kind,origin,due,last,attempts FROM sources
                 WHERE city=? AND kind IN ('file','article') AND json_extract(proof,'$.run')=?""",
                 (s['city'],job['id'])):
             if row['id'] in attempted:
                 reason='checked' if attempted[row['id']]=='ok' else 'failed'
-            elif 'file' not in s['lanes']:
+            elif 'file' not in s['lanes'] and not s.get('explore'):
                 reason='discovery'
             elif row['status']!='ready':
                 reason='blocked'
             else:
                 reason=scope.file_decision(ledger,arc,dict(row),s,ys,job.get('plan') or {},at)
+                if s.get('explore') and reason=='fetch':
+                    address=L.request_url(row['url'])
+                    reason='repeated' if address in candidates else 'candidate'
+                    candidates.add(address)
                 if reason in ('review','local','complete','deferred') and touched and any(
                         r[0] in touched for r in ledger.execute('SELECT item FROM links WHERE city=? AND url=?',
                                                                (s['city'],row['url']))):
@@ -877,7 +898,7 @@ def completion(db,job):
     job.update(waitingMerge=waiting,awaitingStorage=storing,fieldImports=field_imports,rejected=rejected,heldReviews=held_reviews)
     job['localFiles']=len(ids)
     job['incomplete']=pending
-    if job['status']=='finished':
+    if job['status'] in ('finished','incomplete'):
         report=db.execute('SELECT summary FROM link_outcomes WHERE run=?',(job['id'],)).fetchone()
         if report:
             job['linksReport']=json.loads(report[0])
@@ -893,7 +914,7 @@ def completion(db,job):
             AND NOT EXISTS (SELECT 1 FROM steps ok WHERE ok.run=e.run AND ok.lane=e.lane
                 AND ok.ref IS e.ref AND ok.id>e.id AND ok.status='ok') LIMIT 1''',(job['id'],)).fetchone()
         gaps=pending or rejected or unresolved or job.get('linksReport',{}).get('unresolved')
-        job['completion']='Finished with gaps' if gaps else 'Awaiting storage' if storing else 'Awaiting review' if waiting else 'Fully classified' if ids-outside else 'Finished'
+        job['completion']='Coverage incomplete' if job['status']=='incomplete' else 'Finished with gaps' if gaps else 'Awaiting storage' if storing else 'Awaiting review' if waiting else 'Fully classified' if ids-outside else 'Finished'
         if job['spec'].get('reviewFile',{}).get('reclassify') and db.execute(
                 "SELECT 1 FROM verification_jobs WHERE run=? AND status='held'",(job['id'],)).fetchone():
             job['completion']='Previous result kept'
@@ -907,7 +928,7 @@ def change_results(db,body):
     db.execute('BEGIN IMMEDIATE')
     for ident in ids:
         row=db.execute('SELECT status FROM runs WHERE id=?',(ident,)).fetchone()
-        L.require(row and row[0] in ('finished','failed','stopped'),
+        L.require(row and row[0] in ('finished','failed','stopped','incomplete'),
                   'Only ended runs can be deleted. Stop active or paused work first.')
         key='deleted-result:'+str(ident)
         if deleting:
@@ -944,8 +965,8 @@ def batch_activity(db,batch):
 
 def activity(db,city='',ident=0):
     # Do not lose paused cities when more recent runs fill the history.
-    cond = 'id=?' if ident else 'city=?' if city else """(status NOT IN ('finished','failed','stopped')
-             OR id IN (SELECT id FROM runs WHERE status IN ('finished','failed','stopped')
+    cond = 'id=?' if ident else 'city=?' if city else """(status NOT IN ('finished','failed','stopped','incomplete')
+             OR id IN (SELECT id FROM runs WHERE status IN ('finished','failed','stopped','incomplete')
                        AND NOT EXISTS (SELECT 1 FROM desk_settings WHERE name='deleted-result:'||runs.id)
                        ORDER BY updated DESC,id DESC LIMIT 500))"""
     param = (ident,) if ident else (city,) if city else ()
@@ -953,14 +974,14 @@ def activity(db,city='',ident=0):
     credit=api_credit(db)
     budgets={}
     for r in db.execute(f"""SELECT runs.*,batches.batch,u.input_tokens,u.output_tokens FROM runs
-             LEFT JOIN batches ON batches.run=runs.id LEFT JOIN usage_totals u ON u.run=runs.id WHERE {cond} ORDER BY
+             LEFT JOIN batches ON batches.run=runs.id LEFT JOIN search_totals u ON u.run=runs.id WHERE {cond} ORDER BY
              status IN ('running','pausing','stopping') DESC,status IN ('queued','waiting') DESC,
              updated DESC,id DESC""",param):
         job = dict(r)
         for key in ('spec','plan'):
             job[key] = json.loads(r[key]) if r[key] else None
         step_totals(db,job)
-        if job['status'] in ('finished','stopped','paused','failed'):
+        if job['status'] in ('finished','stopped','paused','failed','incomplete'):
             completion(db,job)
         elif db.execute("SELECT 1 FROM verification_jobs WHERE run=? AND status='held' LIMIT 1",
                         (job['id'],)).fetchone():
@@ -1046,7 +1067,7 @@ def activity(db,city='',ident=0):
         sum(status IN ('queued','waiting','running','pausing')) active,sum(status='paused') paused,
         sum(status='queued') queued,sum(status='running') running,sum(status='waiting') waiting,
         sum(status IN ('stopping','pausing')) settling,sum(status='stopped') stopped,
-        sum(status='finished') finished,sum(status='failed') failed FROM batches JOIN runs ON id=run
+        sum(status='finished') finished,sum(status='incomplete') incomplete,sum(status='failed') failed FROM batches JOIN runs ON id=run
         GROUP BY batch ORDER BY batch DESC""")]
     restores={}
     for job in output:
@@ -1069,7 +1090,7 @@ def activity(db,city='',ident=0):
                     charges=run_costs.breakdown(db,row['id'],spec,json.loads(row['plan'] or '{}'),cost)
                     group['extraCosts'].append(dict(id=row['id'],city=row['city'],status=row['status'],charges=charges))
     usage = dict(db.execute("""SELECT coalesce(sum(calls),0) calls,coalesce(sum(input_tokens),0) inputs,
-                         coalesce(sum(output_tokens),0) outputs FROM usage_totals""").fetchone())
+                         coalesce(sum(output_tokens),0) outputs FROM search_totals""").fetchone())
     extra=db.execute('SELECT count(inputs),coalesce(sum(inputs),0),coalesce(sum(outputs),0) FROM verification_calls').fetchone()
     for field,count in zip(('calls','inputs','outputs'),extra):
         usage[field]+=count
@@ -1083,11 +1104,12 @@ def activity(db,city='',ident=0):
     # counts or taking places in the 500 recent results.
     deleted=[dict(row) for row in db.execute("""SELECT r.id,r.city,r.status,r.updated,b.batch
         FROM desk_settings s JOIN runs r ON s.name='deleted-result:'||r.id
-        LEFT JOIN batches b ON b.run=r.id WHERE r.status IN ('stopped','finished','failed')
+        LEFT JOIN batches b ON b.run=r.id WHERE r.status IN ('stopped','finished','failed','incomplete')
         AND (?='' OR r.city=?) AND (?=0 OR r.id=?)
         ORDER BY s.value DESC,r.id DESC""",(city,city,ident,ident))]
-    return dict(usage=usage,usageCosts=run_costs.reported(db),credit=credit,budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),classificationLimit=worker_limit(db,"classificationLimit"),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
-                defaultUnlimitedClassification=default_uncapped(db),
+    costs=run_costs.reported(db,usage)
+    return dict(usage=usage,usageCosts=costs,credit=credit,budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),classificationLimit=worker_limit(db,"classificationLimit"),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
+                defaultUnlimitedClassification=default_uncapped(db),explorationRounds=scope.EXPLORE_ROUNDS,
                 key=pause_key() if paused else '',free=shutil.disk_usage(L.STATE).free//2**30,
                 reserve=intake.DOWNLOAD_DISK_RESERVE//2**30,
                 active=db.execute("SELECT count(*) FROM runs WHERE status IN ('queued','waiting','running','pausing','stopping')").fetchone()[0])
@@ -1233,6 +1255,8 @@ def pinned_api(db,ident):
 
 
 def needs_key(s,plan):
+    if s.get('explore'):
+        return s['provider']=='responses' and not (plan or {}).get('stop')
     return bool(class_reserve(s)) or s.get('provider')=='responses' and (not plan or bool(s.get('investigator') and 'followup' not in plan))
 
 REPEAT=('persistent','continuous','scheduled')
@@ -1448,7 +1472,7 @@ class Manager:
                 column='r.id' if origin.startswith('run:') else 'b.batch'
                 for row in control.execute(f"""SELECT r.id,r.city,r.status FROM runs r LEFT JOIN batches b
                         ON b.run=r.id WHERE {column}=?""",(int(origin.split(':')[1]),)):
-                    L.require(row['status'] in ('paused','finished','failed','stopped') or row['city'] not in cities,
+                    L.require(row['status'] in ('paused','finished','failed','stopped','incomplete') or row['city'] not in cities,
                               'Wait for the selected source run to finish or pause it.')
                     members.setdefault(row['city'],set()).update(history_ids(control,row['id']))
             if subset:
@@ -1506,7 +1530,7 @@ class Manager:
         for s in specs:
             r = scope.preview(ledger,s,seen=claimed if s.get('fieldReview') else None)
             reason = 'Already active' if s['city'] in busy else 'No open years' if not r['years'] else ''
-            if not reason and not s.get('webProvider') and not sum(r['counts'].values()) and s.get('workflow') not in (*REPEAT,'calendar') and s['passes']==1 and not (s['model'] and (s['topics'] or s.get('investigator'))):
+            if not reason and not scope.discover(s) and not s.get('webProvider') and not s.get('explore') and not sum(r['counts'].values()) and s.get('workflow') not in (*REPEAT,'calendar') and s['passes']==1 and not (s['model'] and (s['topics'] or s.get('investigator'))):
                 reason = 'No matching work'
             if not reason:
                 for k,v in r['counts'].items():
@@ -1533,7 +1557,7 @@ class Manager:
                                                       unlimitedClassification=uncapped),classification=True)
         if specs[0]['workflow']!='advanced':
             maximum=None
-        return dict(rows=rows,counts=counts,archiveScope=specs[0].get('_archiveScope'),archiveUpdates=sum(r['archiveUpdates'] for r in rows if not r['skip']),turns=turns,maximum=maximum,sample=sample,reserve=reserve,fundingReason=reason)
+        return dict(rows=rows,counts=counts,discoveryRounds=scope.EXPLORE_ROUNDS if scope.discover(specs[0]) else 0,archiveScope=specs[0].get('_archiveScope'),archiveUpdates=sum(r['archiveUpdates'] for r in rows if not r['skip']),turns=turns,maximum=maximum,sample=sample,reserve=reserve,fundingReason=reason)
 
     def change_jobs(self,db,body):
         action = body['action']
@@ -1843,6 +1867,12 @@ class Manager:
                 if action=='recoverAgent':
                     return fields.request_recovery(control,ledger,body)
                 return fields.reassess(control,ledger,body)
+        if action=='checkPending':
+            L.require(self.supervised_agent and body.get('allowCodex') is True and body.get('allowStore') is True
+                      and type(body.get('item')) is int and type(body.get('revision')) is int
+                      and isinstance(body.get('signature'),str),'Confirm independent review and archive storage.')
+            with closing(database()) as control:
+                return pending_review.check(self,ledger,control,body,'eligible')
         if action=='mergeDecision':
             with self.review_lock,closing(database()) as control:
                 ensure_no_reclassification(control,body.get('item'))
@@ -1999,6 +2029,8 @@ class Manager:
                     try:
                         if s.get('archiveMode','manual')!='manual':
                             s['_archiveConsent']=dict(policy=s['archiveMode'],at=now)
+                            if (s.get('agentReview') and body.get('allowCodex') is True and body.get('checkPending') is True):
+                                s['_checkPending']=True
                         s['_costTariff']=run_costs.TARIFF
                         if s.get('agentReview'):
                             s['agentPolicy']=approval.agent_source.POLICY
@@ -2259,15 +2291,20 @@ class Manager:
             with closing(L.ledger()) as ledger:
                 status,reason,due = self.unit(db,ledger,job)
                 partial=0
-                if job['spec'].get('paidOcr') and job['spec'].get('ocrMode')!='targeted' and (status in ('finished','limit') or
+                if job['spec'].get('paidOcr') and job['spec'].get('ocrMode')!='targeted' and (status in ('finished','incomplete','limit') or
                         status=='paused' and job['spec'].get('_pauseAfterReview') and not cancel.is_set()):
                     partial=self.finish_scans(db,ledger,job)
-                if status=='finished' and 'file' in job['spec']['lanes']:
+                if status in ('finished','incomplete') and ('file' in job['spec']['lanes'] or job['spec'].get('explore')):
                     summary,reasons=link_outcomes(db,ledger,job,time.time())
                     with db:
                         db.execute('INSERT OR REPLACE INTO link_outcomes VALUES(?,?,?)',
                                    (ident,L.encode(summary),L.encode(reasons)))
-                    if summary['unresolved']:
+                    if job['spec'].get('explore'):
+                        reason+=f" {summary['counts'].get('candidate',0)} new candidate file links. No documents downloaded."
+                    elif summary['unresolved'] and scope.discover(job['spec']):
+                        status='incomplete'
+                        reason=f"{summary['unresolved']} unresolved links. "+reason
+                    elif summary['unresolved']:
                         reason=f"{summary['unresolved']} links need attention. See Discovered links for reasons."
                 if partial:
                     reason+=f' Scan search incomplete on {partial} document(s). See Search scanned pages.'
@@ -2333,10 +2370,10 @@ class Manager:
                 if status=='paused' and job['spec'].get('fieldReview') and (busy or cancel.is_set()):
                     with closing(L.ledger('ro')) as ledger:
                         fields.settle(db,ledger,ident)
-                if status in ('finished','stopped','failed'):
+                if status in ('finished','stopped','failed','incomplete'):
                     bind_access(db,[ident],{})
                 set_state(db,ident,status,reason,due)
-            if status in ('finished','stopped','failed'):
+            if status in ('finished','stopped','failed','incomplete'):
                 self.keys.pop(ident,None)
             self.halted.discard(ident)
             self.cancels.pop(ident)
@@ -2486,19 +2523,47 @@ class Manager:
                 if doc:
                     picked.add(doc)
             limited=len(picked)>=s['documents']
+        discover=scope.discover(s)
+        if discover:
+            s=scope.discovery_seed(ledger,s)
         seed = None if limited or follow_item else scope.seed_row(ledger,s,seen)
         follow=bool(s.get('investigator') and job['plan'] and 'followup' not in job['plan'] and job['plan'].get('investigate_now'))
-        if not seed and not follow_item and s['model'] and (not job['plan'] or follow):
+        explore=s.get('explore')
+        discovery=job['plan'].get('discovery',{})
+        assessing=discover and discovery.get('nextRound')
+        next_round=assessing or explore and job['plan'].get('nextRound')
+        if not seed and not follow_item and s['model'] and (not job['plan'] or follow or next_round):
             task='investigate' if follow else 'codex'
-            if db.execute("SELECT 1 FROM steps WHERE run=? AND lane=? AND status!='auth_rejected'",(job['id'],task)).fetchone():
+            expected=job['plan'].get('rounds',0) if explore else 0
+            if assessing:
+                expected=discovery.get('rounds',0)+int(not job['plan'].get('skipped'))
+            if db.execute("SELECT count(*) FROM steps WHERE run=? AND lane=? AND status!='auth_rejected'",(job['id'],task)).fetchone()[0]!=expected:
                 return 'failed','Planning was interrupted. Start a new run to authorize another turn.',0
-            if follow:
+            if assessing:
+                L.require(discovery.get('rounds',0)<scope.EXPLORE_ROUNDS,'Discovery limit reached.')
+                packet,new=exploration.inputs(db,ledger,dict(job,spec=s,plan=discovery))
+                if not new and not packet['coverage']['checked']:
+                    return 'incomplete','No checked official indexes or new navigation links available.',0
+            elif explore:
+                L.require(expected<scope.EXPLORE_ROUNDS and not job['plan'].get('stop'),'Exploration limit reached.')
+                packet,new=exploration.inputs(db,ledger,job)
+                if not new:
+                    reason='No new navigation links on the checked pages.'
+                    with db:
+                        db.execute('UPDATE runs SET plan=? WHERE id=?',
+                                   (L.encode(dict(job['plan'],nextRound=False,stop=reason)),job['id']))
+                    return 'finished',reason,0
+                if s['provider']=='responses':
+                    # Only mark the menu actually sent as seen, including byte-limit trims.
+                    _,packet=api_plan.payload(packet,s['effort'],s['model'])
+                    L.require(packet['registers'],'Reduce the number or length of filters.')
+            elif follow:
                 s=dict(s,model=s['investigator'])
                 packet,new=investigation(db,ledger,job)
             else:
-                packet,new = scope.plan_inputs(ledger,s,seen)
+                packet,new = scope.plan_inputs(ledger,dict(s,seed='') if discover else s,seen)
             is_api = s.get('provider')=='responses'
-            if not packet['registers'] and not packet['topics'] and not follow:
+            if not packet['registers'] and not packet['topics'] and not follow and not assessing:
                 if not s.get('investigator') and not class_reserve(s):
                     with self.lock:
                         self.keys.pop(job['id'],None)
@@ -2532,7 +2597,8 @@ class Manager:
                         route=scope.AGENT_CODEX_MODEL
                         s=dict(s,provider='codex',model=route.removeprefix('codex:'),effort='low')
                 step = log(db,job,task,None,route,'active',dict(model=s['model'],effort=s['effort'],packet=packet))
-                set_state(db,job['id'],'running','API planning in progress' if is_api else 'Codex is planning the search')
+                set_state(db,job['id'],'running','Checking official sources and coverage' if assessing else
+                          'API planning in progress' if is_api else 'Codex is planning the search')
             try:
                 if is_api:
                     with self.lock:
@@ -2548,6 +2614,9 @@ class Manager:
                             return 'paused',reason,0
                     def record_usage(inputs,outputs):
                         with db:
+                            if explore:
+                                db.execute('INSERT INTO exploration_usage VALUES(?,?,?,?)',(step,job['id'],inputs,outputs))
+                                return
                             table='extra_usage' if follow else 'api_usage'
                             db.execute(f'INSERT INTO {table} VALUES(?,?,?)',(job['id'],inputs,outputs))
                     record_usage.trace=lambda event,data: console_log.record(db,job['id'],event,data)
@@ -2567,16 +2636,29 @@ class Manager:
                             is_api=False
                             step=log(db,job,task,None,scope.AGENT_CODEX_MODEL,'active',dict(model=s['model'],effort='low',packet=packet))
                         plan=codex_plan.plan(s,packet)
-                    if (follow or not s.get('investigator')) and not class_reserve(s):
+                    if not explore and (follow or not s.get('investigator')) and not class_reserve(s):
                         with self.lock:
                             self.keys.pop(job['id'],None)
+                elif explore or assessing:
+                    plan=exploration.signed_plan(s,packet)
                 else:
                     plan = codex_plan.plan(s,packet)
                 L.running()
                 with L.desk_slot(),L.worker_write(ledger):
-                    plan = scope.record_routes(ledger,s,plan,new)
+                    selection=dict(s,explore=True,topics=[],families=[],types=[]) if assessing else s
+                    plan = scope.record_routes(ledger,selection,plan,new)
                 with db:
-                    combined=combined_plan(job['plan'],plan)
+                    if explore or assessing:
+                        plan['offered']=[L.sha(new[r['id']]['url'].encode()) for r in packet['registers']]
+                        if assessing:
+                            state=exploration.advance(discovery,plan)
+                            state['assessment']=plan['assessment']
+                            combined=dict(job['plan'],discovery=state,
+                                          routes=job['plan']['routes']+plan['routes'])
+                        else:
+                            combined=exploration.advance(job['plan'],plan)
+                    else:
+                        combined=combined_plan(job['plan'],plan)
                     db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(combined),job['id']))
                     db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(plan),step))
             except (api_plan.AuthenticationError,api_plan.AccessRejected) as exc:
@@ -2665,12 +2747,31 @@ class Manager:
                 if not best:
                     if deferred:
                         return 'paused',message,0
+                    if explore:
+                        if job['plan'].get('stop'):
+                            return 'finished',job['plan']['stop']+'.',0
+                        with db:
+                            db.execute('UPDATE runs SET plan=? WHERE id=?',
+                                       (L.encode(dict(job['plan'],nextRound=True)),job['id']))
+                        return 'queued','Checking for deeper navigation links',0
                     if (s.get('investigator') and 'followup' not in job['plan'] and
                         (s.get('excerpt') or s['gap'] or not successful_work(db,job,ledger))):
                         with db:
                             db.execute('UPDATE runs SET plan=? WHERE id=?',
                                 (L.encode(dict(job['plan'],investigate_now=True)),job['id']))
                         return 'queued','Investigating missing sources',0
+                    if discover:
+                        if discovery.get('stop'):
+                            check=discovery['assessment']
+                            if discovery['stop']=='Planning limit reached':
+                                return 'incomplete','Discovery limit reached. Coverage remains unverified.',0
+                            if not check['sufficient']:
+                                return 'incomplete','. '.join(check['issues']+[check['reason']]),0
+                            return 'finished',check['reason'],0
+                        with db:
+                            db.execute('UPDATE runs SET plan=? WHERE id=?',
+                                (L.encode(dict(job['plan'],discovery=dict(discovery,nextRound=True))),job['id']))
+                        return 'queued','Checking additional official sources',0
                     if limited:
                         return 'finished','Quick document limit reached.',0
                     if flow=='advanced':
@@ -2804,6 +2905,9 @@ class Manager:
                             L.running()
                             fields.reserve(db,batch,ref,ceiling,funded_budget)
                     outcome=fields.classify(db,ledger,job,row,key,admit)
+                    if (s.get('_checkPending') and outcome.get('stage')=='staged'
+                            and not outcome.get('stored') and not outcome.get('awaitingStorage')):
+                        pending_review.follow_up(self,ledger,db,ref,s,outcome)
                     if (s.get('scanOcr') and not s.get('paidOcr') and s.get('ocrMode','after')=='after'
                             and outcome.get('stage')=='staged'
                             and not outcome.get('awaitingStorage')
@@ -2834,7 +2938,10 @@ class Manager:
                         online=('file' in s['lanes'] and not s.get('archiveOnly') and row.get('origin')=='checkpoint')
                         outcome=collect.do_work(ledger,lane,row,pages,check_catalogue=online)
                     else:
-                        outcome = collect.do_work(ledger,lane,row)
+                        # An intermediate menu without file links is expected during exploration.
+                        navigation=explore or (discover and lane=='register' and
+                                                (row['url']==s['seed'] or ref in discovery.get('routes',[])))
+                        outcome = collect.do_work(ledger,lane,dict(row,exploring=True) if navigation else row)
                 if lane=='file' and s.get('completeArchive') and outcome.get('unchanged'):
                     prior=unchanged_item(ledger,row)
                     if prior:

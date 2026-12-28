@@ -9,7 +9,7 @@ import sqlite3
 import sys
 import threading
 import time
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 NORMAL_BYTES = 80_000_000
 PDF_BYTES = 256_000_000
@@ -163,6 +163,20 @@ def score(hints, years):
 
 def domain(url):
     return (urlsplit(url).hostname or '').lower().removeprefix('www.')
+
+def document_link(pointer):
+    """An official handler can carry the filename in a parameter instead of its path.
+    This is a queue hint only. Keep the literal publisher pointer for verification."""
+    if pointer['route_kind'] in ('file','attachment_external'):
+        return True
+    if pointer['route_kind']!='page':
+        return False
+    from document_links_2020 import DOCUMENT_SUFFIXES
+    fields=parse_qsl(urlsplit(pointer['resolved_url']).query,keep_blank_values=True)
+    if len(fields)!=1:
+        return False
+    name=fields[0][1]
+    return not any(c in name for c in '/\\:?#%\r\n\x00') and Path(name).suffix.lower() in DOCUMENT_SUFFIXES
 
 def request_url(url):
     """The literal HTTP request target used by intake. Preserve escapes and versions."""

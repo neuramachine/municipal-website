@@ -11,7 +11,7 @@ import re
 import shutil
 import socket
 import time
-from urllib.parse import urljoin, urldefrag, urlsplit
+from urllib.parse import unquote, urljoin, urldefrag, urlsplit
 from urllib.request import build_opener, Request, HTTPRedirectHandler
 from urllib.error import HTTPError
 
@@ -111,6 +111,12 @@ def fetch(row, hosts):
         raise
     with response:
         L.require(response.status==200,'Expected a complete HTTP 200 response')
+        if row.get('exploring'):
+            # Even an ordinary-looking page can resolve to a download. Inspect
+            # headers before reading the body, including after redirects.
+            L.require(response.headers.get_content_type() in ('text/html','application/xhtml+xml')
+                      and response.headers.get_content_disposition()!='attachment',
+                      'Skipped a non-HTML response during links-only exploration.')
         size = int(response.headers.get('Content-Length',0))
         final=response.geturl()
         extra={}
@@ -201,7 +207,7 @@ def saved_listing_year(db,city,url):
             years.add(int(year))
     return years.pop() if len(years)==1 else None
 
-def entries(raw, row, final_url, hosts):
+def entries(raw, row, final_url, hosts, *, publication_rows=None):
     """API field paths are configured per register. Never guess hidden requests or follow scripts."""
     if row['kind']=='sitemap':
         from xml.etree import ElementTree
@@ -232,11 +238,33 @@ def entries(raw, row, final_url, hosts):
             yield 'file',urljoin(final_url,value),'',{'field':field,'literal_value':value}
         return
     parsed = extract(raw,final_url,hosts)
-    for link in parsed['items']:
-        if link['route_kind'] in ('file','attachment_external'):
-            yield 'file',link['resolved_url'],link['publisher_link_text'],link
-    # Keep bounded pagination and embedded viewers as candidates for a checked source.
     soup = BeautifulSoup(raw,'html.parser')
+    labels = {}
+    containers = {}
+    for anchor in soup.find_all('a',href=True):
+        key=anchor['href']
+        icon=anchor.find('img')
+        label=anchor.get('aria-label') or (icon and (icon.get('alt') or icon.get('aria-label'))) or ''
+        labels[key]=label if labels.get(key,label)==label else ''
+        if publication_rows is not None:
+            # Use only the exact physical row. A shared URL in different rows
+            # cannot borrow the first date, even when the anchor text is identical.
+            container=anchor.find_parent('tr')
+            containers[key]=container if containers.get(key,container) is container else None
+    if publication_rows is not None:
+        context={}
+        for key,container in containers.items():
+            if container is None:
+                continue
+            if id(container) not in context:
+                context[id(container)]=row_context(container)
+            publication_rows[key]=context[id(container)]
+    for link in parsed['items']:
+        if L.document_link(link):
+            # A date on an accessible icon is a discovery clue, never a verified date.
+            label=link['publisher_link_text'] or labels.get(link['decoded_value'],'')
+            yield 'file',link['resolved_url'],label,link
+    # Keep bounded pagination and embedded viewers as candidates for a checked source.
     for tag in soup.select('a[rel~=next][href],iframe[src]'):
         value = tag.get('href') or tag.get('src')
         target = urljoin(parsed['base_url'],value)
@@ -248,8 +276,9 @@ def register(db, row, raw, receipt, hosts):
     meetings.init(db)
     tools = survey_tools()
     new = seen = 0
+    rows={}
     with closing(L.connect(L.ARCHIVE,'ro')) as archive:
-        for kind,url,label,proof in entries(raw,row,receipt['final_url'],hosts):
+        for kind,url,label,proof in entries(raw,row,receipt['final_url'],hosts,publication_rows=rows):
             url = urldefrag(url).url
             if not public_pointer(url):
                 continue
@@ -259,7 +288,15 @@ def register(db, row, raw, receipt, hosts):
             if seen>60000:
                 raise ValueError('Large register. Split the publisher year filters before retrying.')
             hints = tools.register_types(label,url) or json.loads(row['hints'])
+            # Keep the survey's year clues separate from verified document metadata.
             years = tools.YEARS.findall(label) or tools.url_year_cues(url)
+            if not years and proof.get('attribute')=='href':
+                dates,cell=rows.get(proof['decoded_value'],('',''))
+                years=tools.YEARS.findall(dates)
+                # A lone numeric row could be an ID. Use it only when the
+                # actual attachment name independently repeats that year.
+                if tools.YEARS.fullmatch(cell) and cell in Path(unquote(urlsplit(url).path)).stem:
+                    years=[cell]
             if kind=='file' and receipt.get('sha256'):
                 db.execute('INSERT OR IGNORE INTO publication_members VALUES(?,?,?,?,?,?)',
                            (row['city'],url,row['id'],receipt['sha256'],receipt['final_url'],label[:480]))
@@ -273,7 +310,7 @@ def register(db, row, raw, receipt, hosts):
                 new += 1
                 if prior or local:
                     db.execute('UPDATE sources SET due=? WHERE id=?',(time.time()+14*DAY,ident))
-    if not seen:
+    if not seen and not row.get('exploring'):
         L.problem(db,row['city'],'source',row['id'],'Register',
                   'No file links found. Check row pagination, frame, language, public API or a changed publisher layout.')
     return {'found':seen,'added':new}

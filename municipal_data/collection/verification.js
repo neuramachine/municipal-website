@@ -1018,6 +1018,7 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
  openDialog('Review before merge','<h2>'+names[status]+' ('+fmt(rows.length)+')</h2>'+
   (run?'<p>Run #'+run+' · <button class="link" id="allProposals">All runs</button></p>':'')+
   (notice?'<p role="status">'+esc(notice)+'</p>':'')+
+  (pending&&rows.length&&runsData?.supervisedAgent?'<button class="secondary" id="checkPending">Automatically review pending PDFs</button><p id="checkProgress" role="status"></p>':'')+
   (pending?'<section class="opinionBatch" id="reviewBatch" role="status" hidden></section><p role="status" id="reviewNotice"></p>':'')+'<div class="deskViews" id="reviewStates" style="flex-wrap:wrap" role="group" aria-label="Review status">'+
   Object.entries(names).map(([key,label])=>'<button data-review-state="'+key+'" aria-pressed="'+(key===status)+'">'+label+'</button>').join('')+'</div>'+
   '<p><small>'+({pending:'Open a proposal to see what approval will save. Rejecting keeps existing records and local files unchanged.',skipped:'A year was outside the selection, a required year was missing, or both readers excluded an unrelated government document.',held:'Open a file to check the evidence or reclassify it. Other files can continue.',rejected:'Open a rejected proposal to reconsider it.',storage:'Already approved. Open a file to retry storage without another model call.',approved:'Stored after manual approval or an authorized run policy.'})[status]+'</small></p>'+
@@ -1081,6 +1082,26 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   }catch(error){body.textContent='Could not load this comparison. '+error.message}
  }
  if(pending)$('#compareFilter').value=resultFilter
+ const checkButton=$('#checkPending')
+ if(checkButton)checkButton.onclick=async()=>{
+  const targets=[...eligible]
+  if(!targets.length||!confirm('Check '+targets.length+' filtered proposals with signed-in Codex? Up to one turn per eligible PDF uses original pages. Confirmed proposals are archived automatically. Uncertain results stay pending. Keep this panel open. Closing it stops after the current document.'))return
+  const progress=$('#checkProgress')
+  let archived=0,held=0
+  checkButton.disabled=true
+  try{
+   for(const x of targets){
+    if(!progress.isConnected||!drawer.open)return
+    progress.textContent='Checking '+(archived+held+1)+' of '+targets.length+' · '+archived+' archived · '+held+' held'
+    const result=await postRun({action:'checkPending',item:x.item,signature:x.signature,revision:x.revision,allowCodex:true,allowStore:true})
+    if(result.status==='stored')archived++
+    else held++
+   }
+   if(progress.isConnected&&drawer.open)await openMergeList(run,status,input.value,archived+' archived · '+held+' held for insufficient evidence or prior checks.',resultFilter)
+  }catch(e){progress.textContent=archived+' archived · '+held+' held. Stopped. '+e.message}
+  finally{checkButton.disabled=false}
+ }
+
  if(run)$('#allProposals').onclick=()=>openMergeList(0,status,input.value).catch(report)
  $('#reviewStates').onclick=e=>{
   const next=e.target.dataset.reviewState

@@ -17,6 +17,9 @@ RATES = {'gpt-5.4-nano':(.20,1.25,1), MODEL:(.75,4.5,3), 'gpt-5.4':(2.5,15,10)}
 def allowance(s):
     if s.get('provider')!='responses':
         return 0
+    if s.get('explore'):
+        import scope
+        return scope.EXPLORE_ROUNDS*RATES[s['model']][2]
     return sum(RATES[m][2] for m in (s['model'],s.get('investigator')) if m)
 
 def project_models(key):
@@ -95,6 +98,9 @@ def payload(packet,effort,model=MODEL,*,legacy=False):
     params = dict(model=model,store=False,service_tier='default',reasoning=dict(effort=effort),
         instructions=codex_plan.RULES,max_output_tokens=2400 if effort in ('medium','high','xhigh') else OUTPUT_LIMIT,
         text={'format':dict(type='json_schema',name='municipal_plan',strict=True,schema=codex_plan.SHAPE)})
+    if 'explore' in packet:
+        import exploration
+        params['instructions']=exploration.RULES
     if 'investigate' in packet:
         params['instructions']+=' Examine missing evidence, recent failures and any supplied excerpt. Suggest next official indexes only from the supplied IDs. Return a short search lead grounded in this input. No factual verdict or labels.'
         shape=codex_plan.SHAPE

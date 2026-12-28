@@ -596,7 +596,7 @@ def history_files(db,control,q):
     count=db.execute('SELECT count(*) '+where,args).fetchone()[0]
     links=rows(db,'SELECT id,title,url,status '+where+' ORDER BY id DESC LIMIT 20 OFFSET ?',(*args,offset))
     report=None
-    if links and job['status']=='finished':
+    if links and job['status'] in ('finished','incomplete'):
         saved=control.execute('SELECT summary,reasons FROM link_outcomes WHERE run=?',(ident,)).fetchone()
         if saved:
             report,reasons=map(json.loads,saved)

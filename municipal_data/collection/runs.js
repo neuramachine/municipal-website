@@ -517,7 +517,7 @@ function launchPanel(r,s){
  return ` <div class="panel runBlock launchCard">
  <h2>${!count?'No municipalities ready':api?'Confirm API use':'Ready to start?'}</h2>
  ${r.fundingNote?'<p class="destination" id="fundingNotice">'+esc(r.fundingNote)+'</p>':''}
- <p class="destination"><b>${auto?'Automatic archive approval':!write?'No database writes.':s.spec.reviewBeforeMerge?'Review before merge is on.':'Automatic import is on.'}</b> ${auto||( !write?'Files stay in the collection desk.':s.spec.reviewBeforeMerge?'Passing files wait for approval in Review.':'Passing files go straight to the main database.')}</p>
+ <p class="destination"><b>${s.spec.explore?'Save links in the Desk.':auto?'Automatic archive approval':!write?'No database writes.':s.spec.reviewBeforeMerge?'Review before merge is on.':'Automatic import is on.'}</b> ${auto||(s.spec.explore?'The document archive stays unchanged.':!write?'Files stay in the collection desk.':s.spec.reviewBeforeMerge?'Passing files wait for approval in Review.':'Passing files go straight to the main database.')}</p>
  ${auto?'<p>Eligible records enter the archive without individual approval. The readers can agree on an incorrect type, title, issuer or date. Check exceptions in Review.</p><label class="choice"><input type="checkbox" id="archiveConsent"> I authorize these automatic imports for this run, including after a pause. Existing proposals stay unchanged.</label>':''}
  ${s.spec.scanOcr&&!r.fundingReason?'<p>'+scanSummary(s.spec)+'</p>':''}
  ${codexClass(s.spec.classModel)?'<p><b>'+esc(s.spec.agentReview?'Source Agent '+agentVersion(runsData)+' · Codex · '+classificationName(s.spec):(s.spec.classModel==='codex'?'Codex · account default':s.spec.classModel)+' · '+s.spec.classEffort)+'</b><br>'+(s.spec.agentReview?agentAccountNote+' Public originals and extracted text go to OpenAI.':codexNote)+'</p>':''}
@@ -686,7 +686,7 @@ function previewResult(r,s){
  const api=usesAPI(s.spec), count=readyCities.length
  overBudget=api&&r.reserve>s.spec.budgetCents
  const list=r.rows.map(t=>`<div class="estimate row"><b>${esc(t.city)}${s.spec.gap&&t.years.length?' · '+t.years.join(', '):''}</b>
- <small>${esc(t.skip||Object.entries(t.counts).map(([k,v])=>fmt(v)+' '+({file:'files',register:'indexes',process:'to process',classify:'saved to classify',store:'to import'})[k]).join(' · '))}</small></div>${exclusionDetails(t)}`).join('')
+ <small>${esc(t.skip||(s.spec.explore?(t.counts.register?'Check starting page':'Use saved navigation'):Object.entries(t.counts).map(([k,v])=>fmt(v)+' '+({file:'files',register:'indexes',process:'to process',classify:'saved to classify',store:'to import'})[k]).join(' · ')))}</small></div>${exclusionDetails(t)}`).join('')
  const types=s.spec.gap?[kinds[s.spec.gap]]:[...s.spec.families.map(k=>families[k]),...s.spec.types]
  $('#runPreview').innerHTML=`<div class="panel runBlock">
  <div class="row"><h2>Check your collection</h2><button type="button" class="secondary" id="editSettings">← Back to settings</button></div>
@@ -697,6 +697,9 @@ function previewResult(r,s){
  <p>${s.spec.start}–${s.spec.end} · <b>${esc(modeLabel(s.spec))}</b></p>
  <p dir="auto">${esc(types.join(' · ')||'All document types')} · ${esc(s.spec.topics.join(', ')||'All topics')}</p>
  <p>${esc(workKind(s.spec).steps)}</p>
+ ${s.spec.agentReview&&['eligible','verified'].includes(s.spec.archiveMode)?'<label class="choice"><input id="checkFuturePending" type="checkbox" '+(codexClass(s.spec.classModel)||s.spec.codexFallback?'checked':'')+'><span>Automatically check disputed PDFs<small>Use up to one extra signed-in Codex turn per eligible PDF to verify document type or title numbering against the original pages. Unconfirmed cases stay in Review.</small></span></label>':''}
+ ${r.discoveryRounds?'<p class="destination">Up to '+fmt(r.turns)+' signed-in Codex turns across '+cityCount(count)+', including up to '+r.discoveryRounds+' discovery rounds each. Follows official pages and downloads eligible files. New links can increase review usage. Coverage gaps appear in Results.</p>':''}
+ ${s.spec.explore?'<p class="destination">Up to '+fmt(r.turns)+' planning calls across '+fmt(count)+' municipalities. Checks the starting page and up to 12 selected indexes per call. Saves links only. A separate collection is needed to download and classify documents.</p>':''}
  ${r.archiveScope==='enrich'?'<p class="destination"><b>'+fmt(r.archiveUpdates)+' archive records to check</b><br>This budget covers missing fields on existing records only. Existing values and permissions stay unchanged.</p>':r.archiveScope==='new'?'<p class="destination"><b>New originals only</b> · '+fmt((r.counts.process||0)+(r.counts.classify||0))+' saved files to process · '+fmt(r.counts.file||0)+' download candidates<br>Archive updates have a separate budget under Complete historical records.</p>':s.spec.finishSaved||s.spec.history&&r.archiveUpdates?'<p class="destination"><b>'+fmt((r.counts.process||0)+(r.counts.classify||0)-(r.archiveUpdates||0))+' saved files to process · '+fmt(r.archiveUpdates||0)+' archive records to check</b>'+(s.spec.finishSaved?' · '+fmt(r.counts.file)+' download candidates':'')+'<br>The selected classifier checks missing fields and text. Existing values stay unchanged. These checks count toward your limits.</p>':''}
  ${s.spec.lanes.includes('file')&&s.spec.mode!=='new'?'<p class="flagged">'+updateWarning+'</p>':''}
  ${s.spec.classModel&&s.spec.lanes.includes('file')?'<small>'+(s.spec.undated?'Undated links included.':'Links without a year are excluded.')+(s.spec.requireYear?' Only documents with a verified year in range can enter the archive.':s.spec.agentReview&&s.spec.undated?' Documents without a verified year may enter the archive as context.':' Confirmed dates outside this range stay out of the database.')+'</small>':''}
@@ -733,24 +736,41 @@ function previewResult(r,s){
  updateRunStatus(runsData)
  if(!$('#setupDesk').hidden)window.scrollTo(0,0)
 }
-const goals={build:'Build the database',maintain:'Maintain the database',historical:'Complete historical records'}
+const goals={build:'Build the database',discover:'Discover and collect',maintain:'Maintain the database',historical:'Complete historical records'}
 function databaseDefaults(f,goal='build',d=runsData){
  const picker=$('#preset')
  if(!picker.querySelector('option[value="build"]'))return
  picker.value=goal
- const lanes=goal==='historical'?['process','classify']:stageSets.all
+ const explore=goal==='explore'
+ const lanes=explore?stageSets.discover:goal==='historical'?['process','classify']:stageSets.all
  for(const el of f.querySelectorAll('[name=lanes]'))el.checked=lanes.includes(el.value)
  $('#stagePicker').open=false
- $('#eachHome').checked=false
+ $('#eachHome').checked=explore
  f.elements.seed.value=''
  paintCities()
- if(f.elements.workflow.value!=='calendar')f.elements.workflow.value='complete'
+ if(explore||goal==='discover'||f.elements.workflow.value!=='calendar')f.elements.workflow.value='complete'
  f.elements.mode.value=goal==='maintain'?'due':'new'
  f.elements.finishSaved.checked=goal!=='maintain'
  for(const name of ['requireYear','undated'])f.elements[name].checked=true
  for(const name of ['fresh','onlySeed'])f.elements[name].checked=false
  $('#planner').value=$('#investigator').value=''
  $('#shareExcerpt').checked=$('#useWeb').checked=false
+ if(!$('#exploreHelp').hidden&&!explore)f.elements.broad.checked=false
+ if(goal==='discover'){
+  $('#planner').value='codex'
+  f.elements.broad.checked=true
+  f.elements.finishSaved.checked=false
+  loadModels('gpt-6.2-sol','low')
+ }
+ if(explore){
+  $('#moreSettings').open=true
+  $('#webProvider').value=''
+  $('#webPanel').hidden=true
+  f.elements.broad.checked=true
+  const signed=d.credit?.expired||d.credit?.revision&&d.credit.available===0
+  $('#planner').value=signed?'codex':'responses'
+  if(signed)loadModels('gpt-6.2-sol','low')
+ }
  $('#classificationWorkflow').value='agent'
  $('#classificationWorkflowProvider').value=defaultAgentProvider(d)
  if($('#classificationWorkflowCatalogue'))$('#classificationWorkflowCatalogue').checked=true
@@ -766,7 +786,8 @@ function databaseDefaults(f,goal='build',d=runsData){
 function runForm(d){
  const classModel=localStorage.getItem('desk.review.providerModel')||'codex'
  const classEffort=localStorage.getItem('desk.review.effort')||'high'
- const presets=d.supervisedAgent&&supportedAgent(d)&&data.collectionFilters&&data.finalResults?goals:{}
+ const presets=d.supervisedAgent&&supportedAgent(d)&&data.collectionFilters&&data.finalResults?
+  {...goals,...(d.explorationRounds?{explore:'Explore official sources'}:{})}:{}
  const gaps=kinds
  return `<form id="runForm" class="runLayout">
  <div class="panel scopeCard">
@@ -803,9 +824,10 @@ function runForm(d){
   </div>
   <div class="runBlock taskOptions">
    <h2><span class="stepNum">3</span>Workflow &amp; approval</h2>
-   ${presets===goals?'<div class="deskViews databaseGoals" role="group" aria-label="Database defaults">'+Object.entries(goals).map(([key,label])=>'<button type="button" class="link" data-goal="'+key+'">'+label+'</button>').join('')+'</div>':''}
+   ${presets.build?'<div class="deskViews databaseGoals" role="group" aria-label="Database defaults">'+Object.entries(presets).map(([key,label])=>'<button type="button" class="link" data-goal="'+key+'">'+label+'</button>').join('')+'</div>':''}
    <label>Collection task<select id="preset">${options({...presets,...agendas,custom:'Custom stages'},'all')}</select></label>
    <small id="buildHelp" hidden></small>
+   <small id="exploreHelp" hidden>Starts at each municipal homepage or your chosen index. The planner can follow links on verified official pages for up to ${d.explorationRounds} rounds per municipality. It saves new sources and candidate links only. Download and classification stay off.</small>
     <div>
      <label>Collection trigger<select name="workflow">${options(modes,'complete')}</select></label>
     </div>
@@ -868,7 +890,7 @@ function runForm(d){
     <label>Reasoning<select id="apiEffort"><option value="none">None</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="xhigh">Extra high</option></select></label></div>
     <small>All reasoning levels use API credits. Higher levels can take longer and use more tokens.</small>
     <label>Investigate missing sources<select id="investigator">${options({'':'Off',...apiNames},'')}</select></label>
-    <small>When work runs out with missing results or open gaps, examine saved official pages for other eligible links. No generated addresses.</small>
+    <small id="investigatorHelp">When work runs out with missing results or open gaps, examine saved official pages for other eligible links. No generated addresses.</small>
     <div id="excerptChoice" hidden><label class="choice"><input type="checkbox" id="shareExcerpt"> Analyze a public document excerpt</label>
     <small>Requests a follow-up even after a match. Sends up to 1,800 extracted characters from one processed document per city. Search leads only. The local terminal records this text.</small></div>
     <details><summary>Check models available to my project</summary>
@@ -1009,6 +1031,7 @@ function runSpec(){
  if(data.collectionFilters&&s.agentReview&&(s.lanes.includes('file')||$('#preset').value==='historical'))s.requireYear=fields.has('requireYear')
  if(codexClass(s.classModel)&&!s.paidOcr)Object.assign(s,{economy:false,budgetCents:0,grantUntil:''})
  if($('#planner').value==='codex'){
+  if($('#preset').value==='explore')s.provider='codex'
   s.model=$('#runModel').value;s.effort=$('#runEffort').value
   if(!s.model||!s.effort)throw Error('Check Codex access and choose a model and effort.')
  }
@@ -1017,6 +1040,13 @@ function runSpec(){
   Object.assign(s,{provider:'responses',model:$('#apiModel').value,
    budgetCents:Math.round($('#apiBudget').valueAsNumber*100),investigator:$('#investigator').value,
    excerpt:!!$('#investigator').value&&$('#shareExcerpt').checked,effort:$('#apiEffort').value,grantUntil:$('#grantUntil').value})
+ }
+ if($('#preset').value==='discover'&&($('#planner').value!=='codex'||s.workflow!=='complete'||s.onlySeed||!s.lanes.includes('register')||!s.lanes.includes('file')))
+  throw Error('Discover and collect needs signed-in Codex, a complete run, index checks, downloads and permission to follow links.')
+ if($('#preset').value==='explore'){
+  if(!s.model)throw Error('Choose API or signed-in Codex in Search assistance to explore official sources.')
+  if(!s.seed&&!$('#eachHome').checked)throw Error('Select municipal homepages or enter a starting index in Sources, dates and exclusions.')
+  s.explore=true
  }
  return {spec:s,cities:[...selectedCities],homepages:$('#eachHome').checked,
   ...(s.codexFallback?{unlimitedClassification:$('#unlimitedStart').checked}:{})}
@@ -1049,9 +1079,19 @@ function formState(save=true){
  const categories=f.elements.gap.value?[kinds[f.elements.gap.value]]:fields.getAll('families').map(k=>families[k])
  $('#categorySummary').textContent=[...categories,...runText(f.elements.types.value)].join(' · ')||'All document types'
  const goal=$('#preset').value,historical=goal==='historical'
+ const explore=goal==='explore'
+ $('#exploreHelp').hidden=!explore
+ $('#webPanel').hidden=explore||!$('#webProvider').value
+ $('#stageSettings').hidden=explore
+ $('#planner').options[0].disabled=explore
+ $('#investigator').closest('label').hidden=$('#investigatorHelp').hidden=explore
+ $('#webProvider').closest('label').hidden=explore
+ $('#plannerData').textContent=explore?'Each round uses public link titles, source coverage and prior page results. Stops early when no further links are found.':$('#planner').value==='codex'&&f.elements.workflow.value==='complete'&&lanes.includes('register')&&lanes.includes('file')&&!fields.has('onlySeed')?'One plan and up to four additional rounds per municipality use public navigation, archive counts and coverage gaps.':'One plan per municipality uses your filters, public titles and paths. Investigation adds up to one call.'
  $('#customIndex').hidden=historical||selectedCities.size!==1||$('#eachHome').checked
  for(const button of f.querySelectorAll('[data-goal]'))button.setAttribute('aria-pressed',String(button.dataset.goal===goal))
  for(const el of [f.elements.mode,f.elements.fresh,f.elements.onlySeed,f.elements.broad,$('#eachHome'),$('#planner')])el.closest('label').hidden=historical
+ if(explore)for(const el of [f.elements.mode,f.elements.fresh,f.elements.onlySeed])el.closest('label').hidden=true
+ f.elements.workflow.closest('label').hidden=explore
  $('#finishSavedOption').hidden=!lanes.includes('classify')||(!lanes.includes('file')&&!historical)||fields.has('fresh')||fields.has('onlySeed')||fields.get('mode')==='untried'
  const filters=Array.from($('#advancedScope').querySelectorAll('input')).filter(el=>el.type==='checkbox'?el.checked!==el.defaultChecked:el.value).length+Number(f.elements.mode.value!=='new')
  $('#filterCount').textContent=filters?' ('+filters+')':''
@@ -1095,7 +1135,7 @@ function formState(save=true){
  $('#mergeExplanation').textContent=$('#reviewBeforeMerge').checked?'Review each proposal before approval adds or updates an archive record.':'Passing results can create or update archive records automatically.'
  const help=$('#buildHelp')
  help.hidden=!Object.hasOwn(goals,goal)
- help.textContent=[historical&&supervised&&separateArchive()?'Update incomplete archive records only. No new files or downloads.':historical?'Saved files only. No discovery or downloads.':goal==='maintain'?'Find new documents and check for updates when due.':supervised&&separateArchive()?'Collect new originals. Archive updates have their own budget.':'Find new documents and finish matching saved files.',supervised?(catalogueEligible($('#classificationWorkflow'))&&$('#classificationWorkflowCatalogue')?.checked?'Source Agent · '+classificationName({agentReview:true,catalogueModel:$('#classificationWorkflowFirstReader')?.value||'gpt-6-luna'})+'.':'Source Agent · Sol Low.'):'',supervised?archivePolicy({archiveMode:$('#classificationWorkflowArchive').value})||'Review before merge.':'',hybridScan($('#classificationWorkflow'))&&$('#classificationWorkflowScanCoverage')?.value==='targeted'?'Paid OCR only on request.':''].filter(Boolean).join(' ')
+ help.textContent=[goal==='discover'?'Follow official links with signed-in Codex, download new files and check coverage. Missing evidence leaves coverage incomplete.':historical&&supervised&&separateArchive()?'Update incomplete archive records only. No new files or downloads.':historical?'Saved files only. No discovery or downloads.':goal==='maintain'?'Find new documents and check for updates when due.':supervised&&separateArchive()?'Collect new originals. Archive updates have their own budget.':'Find new documents and finish matching saved files.',supervised?(catalogueEligible($('#classificationWorkflow'))&&$('#classificationWorkflowCatalogue')?.checked?'Source Agent · '+classificationName({agentReview:true,catalogueModel:$('#classificationWorkflowFirstReader')?.value||'gpt-6-luna'})+'.':'Source Agent · Sol Low.'):'',supervised?archivePolicy({archiveMode:$('#classificationWorkflowArchive').value})||'Review before merge.':'',hybridScan($('#classificationWorkflow'))&&$('#classificationWorkflowScanCoverage')?.value==='targeted'?'Paid OCR only on request.':''].filter(Boolean).join(' ')
  const signed=signedWorkflow($('#classificationWorkflow'))||!verified&&codexClass($('#classModel').value)
  classReasoning($('#classModel'),$('#classEffort'))
  $('#classAgent').textContent=supervised?agentAccountNote:codexNote
@@ -1109,7 +1149,7 @@ function formState(save=true){
  $('#unlimitedStart').closest('label').hidden=!first
  const uncapped=first&&$('#unlimitedStart').checked
  if(uncapped)$('#apiScope').textContent='This limit covers search and paid OCR. Classification is uncapped.'
- const destination=classify&&$('#classificationWorkflow').value==='agent'?($('#classificationWorkflowArchive').value==='manual'?'Review first':'Automatic approval'):$('#mergeMode').hidden?'No database writes':$('#reviewBeforeMerge').checked?'Review first':'Automatic import'
+ const destination=explore?'Save links only':classify&&$('#classificationWorkflow').value==='agent'?($('#classificationWorkflowArchive').value==='manual'?'Review first':'Automatic approval'):$('#mergeMode').hidden?'No database writes':$('#reviewBeforeMerge').checked?'Review first':'Automatic import'
  $('#configSummary').textContent=[modes[mode],destination,classify&&signed?'Codex':'',uncapped?'Uncapped API classification':paid?'$'+($('#apiBudget').value||'0')+' batch limit':''].filter(Boolean).join(' · ')
  $('#classSettings').hidden=!classify
  $('#noClassification').hidden=classify
@@ -1166,6 +1206,10 @@ function useSettings(spec,homepages=false,restoreDraft=false){
  }
  if(spec.workflow==='scheduled')$('#schedule').value=String(spec.interval)
  $('#preset').value=spec.agentReview&&spec.finishSaved&&!spec.lanes?.includes('file')&&$('#preset option[value="historical"]')?'historical':spec.lanes?Object.keys(stageSets).find(k=>stageSets[k].length===spec.lanes.length&&stageSets[k].every(l=>spec.lanes.includes(l)))||'custom':'all'
+ if(spec.explore){
+  $('#preset').value='explore'
+  $('#moreSettings').open=true
+ }
  $('#stagePicker').open=$('#preset').value==='custom'
  $('#categoryFilters').open=!!(spec.gap||spec.families?.length||spec.types?.length)
  $('#planner').value=spec.provider||(spec.model?'codex':'')
@@ -1273,6 +1317,7 @@ function followupTargets(jobs){
  return jobs.filter(j=>unfinishedFiles(j)&&!currentFollowup(j))
 }
 function workKind(s){
+ if(s.explore)return {collect:true,classify:false,store:false,label:'Explore official sources',steps:'Check official pages → Explore linked indexes → Save candidate links'}
  const lanes=s.lanes
  const collect=lanes.includes('register')||lanes.includes('file')
  const classify=lanes.includes('classify')
@@ -1692,7 +1737,7 @@ const linkReasons={
  deferred:'Known URL · postponed despite missing work',scheduled:'Next check scheduled',retry:'Waiting for publisher retry',
  local:'Saved file · still incomplete',review:'Saved file needs separate review',protected:'Protected or different municipality',
  complete:'Already complete',reused:'Handled through a saved file',fetch:'Eligible but not reached',tried:'Previously checked',
- blocked:'Source on hold',discovery:'Discovery only'
+ blocked:'Source on hold',discovery:'Discovery only',candidate:'New candidate · ready for collection',repeated:'Same request as another candidate'
 }
 function linkBreakdown(report){
  if(!report||!Object.keys(report.counts).length)return ''
@@ -1885,13 +1930,25 @@ function filterHistory(){
  historyLimit=20
  renderHistory()
 }
+const finishedBuild=j=>['finished','incomplete'].includes(j.status)&&j.fieldCounts&&j.spec.lanes.includes('file')
+const noReviews=j=>finishedBuild(j)&&!j.counts.classify&&!j.fieldCounts.stored
+const unassessed=j=>j.status==='finished'&&j.spec.workflow==='complete'&&j.spec.lanes.includes('register')&&j.spec.lanes.includes('file')&&!j.plan?.discovery?.assessment
+function outcomeTitle(j){
+ if(j.status==='incomplete')return 'Coverage incomplete'
+ if(unassessed(j))return 'Coverage unassessed'
+ if(j.status!=='finished')return human(j.status)
+ if(j.spec.explore)return j.linksReport?.counts?.candidate?'New links found':j.failures?'Search incomplete':'No new candidate links'
+ if(j.completion==='Finished'&&noReviews(j))return 'No documents reviewed'
+ if(j.completion==='Finished'&&finishedBuild(j)&&!j.fieldCounts.stored)return 'No new documents stored'
+ return j.completion||'Finished'
+}
 function historyMatches(){
  const text=$('#historyFilter').value.trim().toLowerCase()
  const batch=Number($('#historyBatch').value),status=$('#historyStatus').value
  if(status==='deleted')return (runsData.deletedResults||[]).filter(j=>(!batch||j.batch===batch)&&
   [j.city,catalog[j.city]?.he||'',j.status,'#'+j.id,'batch #'+j.batch].some(v=>v.toLowerCase().includes(text)))
  return runsData.runs.filter(j=>(!batch||j.batch===batch)&&
-  (!status||(status==='followup'?!!j.spec.history:status==='unfinished'?unfinishedFiles(j)&&!currentFollowup(j):status==='attention'?j.linksReport?.unresolved||j.waitingMerge||j.awaitingStorage||j.heldReviews||j.rejected||j.incomplete||j.resumeBlocked||j.status==='failed'||j.failures:status==='blocked'?j.resumeBlocked:status==='merge'?j.waitingMerge:status==='gaps'?j.completion==='Finished with gaps':status==='classified'?j.completion==='Fully classified':j.status===status))&&
+  (!status||(status==='coverage'?unassessed(j)||j.status==='incomplete':status==='unreviewed'?noReviews(j):status==='empty'?finishedBuild(j)&&!j.fieldCounts.stored:status==='followup'?!!j.spec.history:status==='unfinished'?unfinishedFiles(j)&&!currentFollowup(j):status==='attention'?j.status==='incomplete'||j.linksReport?.unresolved||j.waitingMerge||j.awaitingStorage||j.heldReviews||j.rejected||j.incomplete||j.resumeBlocked||j.status==='failed'||j.failures:status==='blocked'?j.resumeBlocked:status==='merge'?j.waitingMerge:status==='gaps'?j.completion==='Finished with gaps':status==='classified'?j.completion==='Fully classified':j.status===status))&&
   [j.city,catalog[j.city]?.he||'',j.status,'#'+j.id,'batch #'+j.batch].some(v=>v.toLowerCase().includes(text)))
 }
 function renderHistory(){
@@ -1899,21 +1956,27 @@ function renderHistory(){
  const deleted=$('#historyStatus').value==='deleted'
  const jobs=historyMatches(),visible=jobs.slice(0,historyLimit)
  const filtered=$('#historyFilter').value||$('#historyBatch').value||$('#historyStatus').value
+ $('#coverageFilter').setAttribute('aria-pressed',String($('#historyStatus').value==='coverage'))
  $('#clearRunFilters').hidden=!filtered
- $('#historyCount').textContent=visible.length+' of '+jobs.length+' runs'
+ const cities=cityCount(new Set(jobs.map(j=>j.city)).size)
+ $('#historyCount').textContent=cities+' · Showing '+fmt(visible.length)+' of '+fmt(jobs.length)+(jobs.length===1?' run':' runs')
  $('#moreRuns').hidden=visible.length===jobs.length
  $('#copyMatches').hidden=deleted||!$('#historyBatch').value||!jobs.length||jobs.some(j=>j.spec.history)
  // Keep selections across paging and polling, never across filters.
  const scope=JSON.stringify(['#historyFilter','#historyBatch','#historyStatus'].map(id=>$(id).value))
  if(resultScope!==scope)pickedResults.clear()
  resultScope=scope
- const ended=new Set(jobs.filter(j=>!openJob(j)).map(j=>j.id))
+ const selectable=jobs.filter(j=>!openJob(j))
+ const ended=new Set(selectable.map(j=>j.id))
+ const selectableCities=cityCount(new Set(selectable.map(j=>j.city)).size)
  for(const id of pickedResults)if(!ended.has(id))pickedResults.delete(id)
  $('#pickResults').hidden=!ended.size
  $('#pickResults').disabled=pickedResults.size===ended.size
- $('#pickResults').textContent='Select all ('+fmt(ended.size)+')'
+ $('#pickResults').textContent='Select all ('+selectableCities+' · '+fmt(ended.size)+(ended.size===1?' run)':' runs)')
  $('#clearResults').hidden=!pickedResults.size
  $('#changeMatches').hidden=!pickedResults.size
+ $('#discoverMatches').hidden=$('#exploreMatches').hidden=deleted||!pickedResults.size||!$('#preset option[value="explore"]')||
+  jobs.some(j=>pickedResults.has(j.id)&&!finishedBuild(j))
  $('#changeMatches').textContent=(deleted?'Restore selected':'Delete selected')+' ('+fmt(pickedResults.size)+')'
  $('#resultScope').textContent=jobs.length>ended.size?'To stop and delete active or paused work, open Work.':''
  const eligible=followupTargets(jobs)
@@ -1941,7 +2004,8 @@ function renderHistory(){
   const action=['queued','running','waiting'].includes(j.status)?ctl('pause','Pause')+ctl('stop','Stop'):
     j.status==='paused'?(paused||j.resumeBlocked?'':ctl('resume',continueLabel(j.spec)+'…'))+ctl('stop','Stop'):j.status==='pausing'?ctl('stop','Stop'):''
   const warn=j.resumeBlocked||j.restorable||j.recoverable||j.failures||j.status==='failed'
-  const progress=[
+  const progress=j.spec.explore?[fmt(j.counts.register)+' pages checked',fmt(j.plan?.rounds||0)+' planning rounds',
+   fmt(j.linksReport?.counts?.candidate||0)+' new candidate links'].join(' · '):[
    j.localFiles!=null?fmt(j.localFiles)+(origin?(j.localFiles===1?' file in this run':' files in this run'):(j.localFiles===1?' local file':' local files')):fmt(j.counts.process)+' processed',
    j.fieldCounts?.stored&&fmt(j.fieldCounts.stored)+' stored',
    j.fieldCounts?.uncertain&&fmt(j.fieldCounts.uncertain)+' unconfirmed submission'+(j.fieldCounts.uncertain===1?'':'s')+' · no automatic retry',
@@ -1956,8 +2020,11 @@ function renderHistory(){
    <small>#${j.id}${j.batch&&j.batch!==j.id?' · Batch #'+j.batch:''} · ${j.status==='waiting'?'Next '+date(j.due):date(j.updated)}</small>
   </div>
   <div class="runOutcome">
-   <div class="flex">${pill(j.completion||human(j.status),j.status==='failed'?'fail':j.status==='paused'||j.incomplete||j.failures||j.linksReport?.unresolved?'warn':activeRuns.includes(j.status)?'blue':'neutral')}
+   <div class="flex">${pill(outcomeTitle(j),j.status==='failed'?'fail':j.status==='paused'||j.status==='incomplete'||unassessed(j)||j.incomplete||j.failures||j.linksReport?.unresolved?'warn':activeRuns.includes(j.status)?'blue':'neutral')}
    <span class="runTotals">${progress}</span></div>
+   ${j.status==='incomplete'||j.status==='finished'&&j.plan?.discovery?'<small>'+esc(j.message)+'</small>':''}
+   ${j.spec.explore&&j.status==='finished'?'<small>'+esc(j.message)+'</small>':''}
+   ${finishedBuild(j)?'<small>'+[fmt(j.counts.register||0)+(j.counts.register===1?' index checked':' indexes checked'),!j.fieldCounts.stored&&'0 stored',j.fieldCounts.held&&fmt(j.fieldCounts.held)+' held',j.fieldCounts.failed&&fmt(j.fieldCounts.failed)+' failed'].filter(Boolean).join(' · ')+'</small>':''}
    ${costSummary([j],ctl)}
    ${j.linksReport?.unresolved?'<small>'+fmt(j.linksReport.unresolved)+' discovered links need attention · See Documents</small>':''}
    ${j.outside?'<small>'+fmt(j.outside)+' outside the collection scope · '+ctl('skippedReviews','View skipped')+'</small>':''}
@@ -2199,7 +2266,7 @@ function confirmContinue(body){
  const cityList=jobs.map(j=>esc(j.city)).join(', ')
  const selected=jobs.length===1&&spec._sectionJob&&jobs[0].classificationRecovery?.id===spec._sectionJob
  const limited=selected&&spec._sectionSpan&&!jobs[0].message?.startsWith('Section checked for #')
- const destination=archivePolicy(spec)||(!kind.store?'No database writes.':spec.reviewBeforeMerge||selected?'Passing files wait for you in Review.':'Passing files go straight to the main database.')
+ const destination=archivePolicy(spec)||(spec.explore?'Save links in the Desk. The document archive stays unchanged.':!kind.store?'No database writes.':spec.reviewBeforeMerge||selected?'Passing files wait for you in Review.':'Passing files go straight to the main database.')
  const lead=limited?'Only pages '+spec._sectionSpan+' of document #'+jobs[0].classificationRecovery.item+' will continue. Other sections stay saved.':
   jobs.length===1&&jobs[0].message?.startsWith('Response limit reached for #')?jobs[0].message+' Continuing resumes the run. This document stays in Review → Held.':
   selected?'Only document #'+jobs[0].classificationRecovery.item+' will continue. The run will pause after this document.':
@@ -2443,10 +2510,10 @@ async function renderRuns(n){
  <section class="panel" id="history"><div class="panelHead"><h2>Results by municipality</h2><button class="link" data-control="console">Terminal</button></div>
  <div class="historySearch">
  <div class="runGrid"><select id="historyBatch" aria-label="Filter by batch"></select>
- <select id="historyStatus" aria-label="Filter by status">${options({'':'All statuses',running:'Running',queued:'Queued',waiting:'Waiting',paused:'Paused',attention:'Needs attention',unfinished:'Saved files to finish',followup:'Processing saved files',blocked:'Cannot continue',failed:'Failed',finished:'Finished (all)',merge:'Awaiting review',gaps:'Finished with gaps',classified:'Fully classified',stopped:'Stopped',pausing:'Pausing',stopping:'Stopping'},'')}</select></div>
+ <select id="historyStatus" aria-label="Filter by status">${options({'':'All statuses',running:'Running',queued:'Queued',waiting:'Waiting',paused:'Paused',attention:'Needs attention',coverage:'Coverage incomplete or unassessed',unfinished:'Saved files to finish',followup:'Processing saved files',blocked:'Cannot continue',failed:'Failed',finished:'Finished (all)',merge:'Awaiting review',gaps:'Finished with gaps',classified:'Fully classified',stopped:'Stopped',pausing:'Pausing',stopping:'Stopping'},'')}</select></div>
  <input id="historyFilter" type="search" placeholder="Find a city, status or batch #" aria-label="Search run history">
- <div class="row"><small id="historyCount"></small><button class="link" id="clearRunFilters" hidden>Show all runs</button><button class="link" id="repairMatches" hidden>Process saved files</button><button class="link" id="copyMatches" hidden></button></div>
- <div class="row"><button class="link" id="pickResults" hidden></button><button class="link" id="clearResults" hidden>Clear selection</button><button class="link" id="changeMatches" hidden></button><small id="resultScope"></small></div></div>
+ <div class="row"><button type="button" class="secondary" id="coverageFilter">Coverage incomplete or unassessed</button><small id="historyCount"></small><button class="link" id="clearRunFilters" hidden>Show all runs</button><button class="link" id="repairMatches" hidden>Process saved files</button><button class="link" id="copyMatches" hidden></button></div>
+ <div class="row"><button class="link" id="pickResults" hidden></button><button class="link" id="clearResults" hidden>Clear selection</button><button class="link" id="discoverMatches" hidden>Discover and collect selected</button><button class="link" id="exploreMatches" hidden>Explore selected municipalities</button><button class="link" id="changeMatches" hidden></button><small id="resultScope"></small></div></div>
  <details id="pastCosts"><summary>Completed batch costs</summary><div id="historyBudgets"></div></details><div id="runList"></div><button class="secondary" id="moreRuns" hidden>Show 20 more</button></section></section>`
  const f=$('#runForm')
  // Native validation needs the invalid field to be visible, even in a collapsed group.
@@ -2470,6 +2537,8 @@ async function renderRuns(n){
  collectionView(draft||state.city?'setup':previousView||(d.runs.some(openJob)?'work':'setup'),false)
  workerControls(d)
  historyLimit=20
+ $('#historyStatus').add(new Option('No documents reviewed','unreviewed'))
+ $('#historyStatus').add(new Option('No new documents stored','empty'))
  $('#historyStatus').add(new Option('Deleted results','deleted'))
  pickedResults.clear()
  $('#runList').onchange=e=>{
@@ -2484,8 +2553,32 @@ async function renderRuns(n){
   renderHistory()
  }
  $('#clearResults').onclick=()=>{pickedResults.clear();renderHistory()}
+ $('#discoverMatches').onclick=()=>prepareDiscovery('discover')
+ $('#exploreMatches').onclick=()=>prepareDiscovery('explore')
+ function prepareDiscovery(goal){
+  const jobs=historyMatches().filter(j=>pickedResults.has(j.id)&&finishedBuild(j))
+  if(!jobs.length)return
+  const cities=new Set(jobs.map(j=>j.city))
+  if(!confirm((goal==='discover'?'Prepare discovery and download for ':'Prepare a new links-only search for ')+cityCount(cities.size)+'? This replaces the form settings. Review years, filters and costs before starting.'))return
+  f.reset()
+  selectedCities=cities
+  $('#runCity').value=''
+  $('#cityFilter').value='selected'
+  if(jobs.every(j=>j.spec.start===jobs[0].spec.start&&j.spec.end===jobs[0].spec.end)){
+   f.elements.start.value=jobs[0].spec.start
+   f.elements.end.value=jobs[0].spec.end
+  }
+  databaseDefaults(f,goal)
+  formState()
+  collectionView('setup')
+ }
  $('#changeMatches').onclick=()=>changeResults(historyMatches().filter(j=>pickedResults.has(j.id)&&!openJob(j)),$('#historyStatus').value==='deleted').catch(report)
  $('#historyFilter').oninput=$('#historyStatus').onchange=$('#historyBatch').onchange=filterHistory
+ $('#coverageFilter').onclick=()=>{
+  const status=$('#historyStatus')
+  status.value=status.value==='coverage'?'':'coverage'
+  filterHistory()
+ }
  $('#clearRunFilters').onclick=()=>{
   $('#historyBatch').value=$('#historyStatus').value=$('#historyFilter').value=''
   filterHistory()
@@ -2540,7 +2633,12 @@ async function renderRuns(n){
   if(e.target.closest('#citySelector'))return
   const k=e.target.id
   if(k==='preset'){
-   if(Object.hasOwn(goals,e.target.value))databaseDefaults(f,e.target.value)
+   if(!$('#exploreHelp').hidden&&e.target.value!=='explore'){
+    $('#planner').value=''
+    $('#eachHome').checked=f.elements.broad.checked=false
+    paintCities()
+   }
+   if(Object.hasOwn(goals,e.target.value)||e.target.value==='explore')databaseDefaults(f,e.target.value)
    else if(!$('#buildHelp').hidden){
     $('#classificationWorkflow').value='legacy'
     $('#classificationWorkflowArchive').value='manual'
@@ -2637,6 +2735,13 @@ async function renderRuns(n){
     if(f.isConnected&&saved.preview&&$('#planner').value!=='codex')f.requestSubmit()
    })
   }
+ }
+ const coverageBatch=new URLSearchParams(location.search).get('coverageBatch')
+ if(coverageBatch&&Array.from($('#historyBatch').options).some(option=>option.value===coverageBatch)){
+  $('#historyBatch').value=coverageBatch
+  $('#historyStatus').value='coverage'
+  filterHistory()
+  collectionView('results',false)
  }
  runTimer=setInterval(()=>{
   if(state.view!=='runs')return clearInterval(runTimer)
@@ -2904,7 +3009,7 @@ async function commandRun(action,id,batch){
   }
   if(action==='detail'){
    const j=(await api('runs',{id})).runs[0]
-   openDialog('Run #'+id,'<h2>'+esc(j.city)+'</h2>'+line('Status',j.completion||human(j.status))+line('Mode',modeLabel(j.spec))+
+   openDialog('Run #'+id,'<h2>'+esc(j.city)+'</h2>'+line('Status',outcomeTitle(j))+line('Mode',modeLabel(j.spec))+
     (j.agentTokens?.inputs!=null?line('Codex usage',classificationTokens(j)):'')+
     (j.input_tokens!=null?line('API usage',apiTokens(j)):'')+'<p>'+esc(j.message)+'</p>'+sub('Collection settings',j.spec)+(j.plan?sub('Search plan',j.plan):'')+
     '<h3>Completed operations</h3>'+Object.entries(j.counts).map(([k,v])=>line(stages[k]||'Planning',v)).join('')+
@@ -2939,7 +3044,7 @@ async function commandRun(action,id,batch){
    const store=s.lanes.includes('store')||!!s.classModel,api=usesAPI(s)&&!startOnCodex
    if(startOnCodex)body.startOnCodex=true
    if(s.codexFallback&&s.provider==='responses')body.allowSearchFallback=true
-   Object.assign(body,{...selection,cities:readyCities,allowStore:store&&!s.reviewBeforeMerge,shareOriginals:!!s.classModel,allowCodex:!!s.codexFallback||!!codexClass(s.classModel)||!!s.model&&s.provider!=='responses'})
+   Object.assign(body,{...selection,checkPending:!!$('#checkFuturePending')?.checked,cities:readyCities,allowStore:store&&!s.reviewBeforeMerge,shareOriginals:!!s.classModel,allowCodex:!!$('#checkFuturePending')?.checked||!!s.codexFallback||!!codexClass(s.classModel)||!!s.model&&s.provider!=='responses'})
    if(archivePolicy(s)){
     if(!$('#archiveConsent')?.checked)throw Error('Confirm automatic archive approval or choose Manual.')
     body.authorizeArchive=s.archiveMode
@@ -2995,9 +3100,9 @@ async function commandRun(action,id,batch){
     s.webProvider?webNotice(s,count):'',
     s.classModel?'Send public originals and extracted text to '+classificationName(s)+'.':'',
     s.economy?economyText(s.classModel):'',
-    s.provider==='responses'?'Up to '+count*(s.investigator?2:1)+' search calls.'+(s.excerpt?' Send one public excerpt per city.':''):'',
+    s.provider==='responses'?'Up to '+count*(s.explore?runsData.explorationRounds:s.investigator?2:1)+' search calls.'+(s.excerpt?' Send one public excerpt per city.':''):'',
     codexClass(s.classModel)?'Classification and review use signed-in Codex and never switch to API billing.':'',
-    s.model&&s.provider!=='responses'?'Up to '+count+' Codex turns with '+s.model+' using your Codex allowance.':'',
+    s.model&&s.provider!=='responses'?'Up to '+count*(s.explore?runsData.explorationRounds:1)+' Codex turns with '+s.model+' using your Codex allowance.':'',
     archivePolicy(s)?archivePolicy(s):s.reviewBeforeMerge?'Results wait for your approval.':store?'Passing results go straight to the main database.':'Archive writes are off.'
    ]
    if(!confirm(confirmation.filter(Boolean).join('\n')))return

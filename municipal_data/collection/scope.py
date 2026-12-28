@@ -21,13 +21,14 @@ GAPS = {'council':['protocols'],'signed_audit':['finance','audit'],'budget_book'
 FAMILIES = {'protocols','finance','planning','audit','procurement','work_plans','other'}
 LANES = ('process','classify','register','file','store')
 AGENT_CODEX_MODEL='codex:gpt-6.2-sol'
+EXPLORE_ROUNDS=4
 DEFAULT = dict(archiveMode='manual',archiveOnly=False,finishSaved=False,webProvider='',webQuery='',reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
                fieldReview=False,agentReview=False,codexFallback=False,backgroundReview=False,scanOcr=False,paidOcr=False,ocrMode="after",economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
                start=2023,end=date.today().year,undated=False,requireYear=False,gap='',mode='due',seed='',webCacheDays=7,
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
 
 def validate(db, args):
-    L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city','startAt','catalogueModel'},'Unknown collection setting')
+    L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city','startAt','catalogueModel','explore'},'Unknown collection setting')
     s = {**DEFAULT,**args}
     if (s['webProvider'] or s['workflow'] in ('complete','quick')) and 'mode' not in args:
         s['mode']='new'
@@ -155,6 +156,12 @@ def validate(db, args):
                                (kind!='register' OR status!='ready')""",(city,s['seed'])).fetchone()
         L.require(not conflict,'Use a ready HTML register. Check other or held routes in Sources.')
     L.require(bool(s['model'])==bool(s['effort']),'Choose both a model and effort')
+    L.require(type(s.get('explore',False)) is bool,'Invalid exploration setting')
+    if s.get('explore'):
+        L.require(s['lanes']==['register'] and s['workflow']=='complete' and s['mode']=='new'
+                  and s['seed'] and not (s['onlySeed'] or s['history'] or s['investigator'] or s['webProvider'])
+                  and s['model'] and s['provider'] in ('responses','codex'),
+                  'Explore official sources needs a starting index, search assistance and a single links-only run.')
     if 'classify' in s['lanes']:
         import review_model,api_plan
         L.require(s['fieldReview'] or isinstance(s['classModel'],str) and (s['classModel'] in review_model.OPTIONS or codex_review.agent(s['classModel']))
@@ -314,6 +321,16 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,r
     # Avoid reopening archive metadata for every link after finding a file.
     found_file=False
     city=s['city']
+    if s.get('explore'):
+        # The seed is handled separately. Do not silently sweep unrelated due indexes.
+        for ident in plan.get('routes',[]):
+            if ('register',ident) in seen:
+                continue
+            r=L.get(db,'sources',ident)
+            if (r['city']==city and r['kind']=='register' and r['status']=='ready' and
+                    r['due']<=now and eligible(r,s,ys,plan,'register')):
+                yield 'register',r
+        return
     rows=db.execute("""SELECT id,kind,title,url,hints,years,last,due,attempts,origin FROM sources
         WHERE city=? AND status='ready' ORDER BY priority,due,id""",(city,))
     order=publisher_context.ranks(db,s,ys)
@@ -364,7 +381,10 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,r
                 else:
                     excluded(report,'indexes','filters')
             continue
-        if eligible(r,s,ys,plan,lane):
+        selected=lane=='register' and r['id'] in plan.get('discovery',{}).get('routes',[])
+        # A navigation page may have a generic title. Files keep every requested filter.
+        selection=dict(s,topics=[],families=[],types=[]) if selected else s
+        if eligible(r,selection,ys,plan,lane):
             yield lane,r
         elif planning and lane=='register' and eligible(r,s,ys,plan,lane,True):
             yield lane,r
@@ -475,6 +495,24 @@ def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch,report=None):
                     dates={int(y) for y in json.loads(r['years']) if str(y).isdigit()}
                     excluded(report,'saved','year' if dates and not dates & ys else 'filters')
 
+def discover(s):
+    """Full signed-in collections may follow official navigation after ordinary work."""
+    return bool(s.get('workflow')=='complete' and s.get('model') and
+                s.get('provider') in ('','codex') and {'register','file'}<=set(s['lanes'])
+                and not (s.get('onlySeed') or s.get('history') or s.get('explore')))
+
+
+def discovery_seed(db,s):
+    if s['seed'] or not discover(s):
+        return s
+    home,hosts=db.execute('SELECT home,hosts FROM authorities WHERE city=?',(s['city'],)).fetchone()
+    if not home or not L.allowed(home,json.loads(hosts)) or urlsplit(home).fragment:
+        return s
+    conflict=db.execute("""SELECT 1 FROM sources WHERE city=? AND url=?
+                           AND (kind!='register' OR status!='ready')""",(s['city'],home)).fetchone()
+    return s if conflict else dict(s,seed=home)
+
+
 def seed_row(db,s,seen,report=None):
     if not s['seed'] or not years(db,s):
         return None
@@ -498,7 +536,7 @@ def preview(db,s,*,seen=None):
     counts = {k:0 for k in s['lanes']}
     sample = []
     report={}
-    seed = seed_row(db,s,set(),report)
+    seed = seed_row(db,discovery_seed(db,s),set(),report)
     if seed:
         counts['register']+=1
         sample.append(dict(lane='register',title='Starting index',url=seed['url'],id=seed['id']))
@@ -522,11 +560,16 @@ def preview(db,s,*,seen=None):
                 unreadable+=1
         if len(sample)<6:
             sample.append(dict(lane=lane,title=r['title'],url=r['url'],id=r['id']))
+    turns=int(bool(s['model']))+int(bool(s.get('investigator')))
+    if s.get('explore'):
+        turns=EXPLORE_ROUNDS
+    elif discover(s):
+        turns+=EXPLORE_ROUNDS
     return dict(counts=counts,exclusions=report,archiveScope=s.get("_archiveScope"),archiveUpdates=updates,sample=sample,largest=largest,unreadable=unreadable,topicCount=topicCount,
-                topicEstimate=topicEstimate,years=sorted(years(db,s)),turns=int(bool(s['model']))+int(bool(s.get('investigator'))),
+                topicEstimate=topicEstimate,years=sorted(years(db,s)),turns=turns,
                 maximum=s['limit']*s['passes'])
 
-def navigation(db,s):
+def navigation(db,s,*,limit=120):
     """Only literal official links from the saved starting page can become new routes."""
     if not s['seed'] or s['onlySeed']:
         return []
@@ -543,21 +586,21 @@ def navigation(db,s):
     L.require(path.is_relative_to(L.STATE.resolve()) and L.digest(path)==row['sha']==receipt['sha256'],
               'Recheck starting page snapshot')
     hosts = json.loads(db.execute('SELECT hosts FROM authorities WHERE city=?',(s['city'],)).fetchone()[0])
-    known = {r[0] for r in db.execute("SELECT url FROM sources WHERE city=?",(s['city'],))}
+    known = {L.request_url(urldefrag(r[0]).url) for r in db.execute("SELECT url FROM sources WHERE city=?",(s['city'],))}
     tools = survey_tools()
     out = []
     for link in extract(path.read_bytes(),receipt['final_url'],hosts)['items']:
         u = urldefrag(link['resolved_url']).url
-        if link['route_kind']!='page' or u in known or not L.allowed(u,hosts) or L.domain(u)!=L.domain(s['seed']):
+        if link['route_kind']!='page' or L.document_link(link) or L.request_url(u) in known or not L.allowed(u,hosts) or L.domain(u)!=L.domain(s['seed']):
             continue
-        known.add(u)
+        known.add(L.request_url(u))
         title = link['publisher_link_text'][:240]
         hints = tools.register_types(title,u)
         dates = tools.YEARS.findall(title) or tools.url_year_cues(u)
         item = dict(id=-len(out)-1,url=u,title=title,hints=L.encode(hints),years=L.encode(dates),
                     proof={'parent':row['id'],'receipt':receipt,'pointer':link})
         out.append(item)
-        if len(out)>=120:
+        if len(out)>=limit:
             break
     return out
 
@@ -581,11 +624,31 @@ def record_routes(db,s,plan,new):
     hosts = json.loads(db.execute('SELECT hosts FROM authorities WHERE city=?',(s['city'],)).fetchone()[0])
     ys = years(db,s)
     ranked = []
+    checked = set()
     for key in plan['routes']:
         if key>0:
+            L.require(not s.get('explore'),'Exploration can only use the offered links.')
             ranked.append(key)
             continue
         r = new[key]
+        if s.get('explore'):
+            # The operator may have paused a source while the planner was reading.
+            # Recheck the parent and snapshot before committing any of its children.
+            proof=r['proof']
+            if proof['parent'] not in checked:
+                page=L.get(db,'sources',proof['parent'])
+                receipt=proof['receipt']
+                path=Path(receipt['path']).resolve()
+                L.require(page['city']==s['city'] and page['kind']=='register' and page['status']=='ready'
+                          and (not s['seed'] or L.domain(page['url'])==L.domain(s['seed']))
+                          and path.is_relative_to(L.STATE.resolve())
+                          and page['sha']==receipt['sha256']==L.digest(path),'Navigation source changed. Recheck the index.')
+                checked.add(page['id'])
+            L.require(L.domain(r['url'])==L.domain(proof['receipt']['final_url']) and L.allowed(r['url'],hosts)
+                      and proof['pointer']['route_kind']=='page'
+                      and urldefrag(proof['pointer']['resolved_url']).url==r['url'],'Unverified navigation link.')
+            if db.execute('SELECT 1 FROM sources WHERE city=? AND url=?',(s['city'],r['url'])).fetchone():
+                continue
         if eligible(r,s,ys,plan,'register'):
             ident = L.add_source(db,s['city'],'register',r['url'],r['title'],json.loads(r['hints']),
                           json.loads(r['years']),'publisher_navigation',r['proof'],hosts)
