@@ -27,7 +27,9 @@ equivalents, with no broader concepts. Use no tools."""
 
 ASSESS = """
 Assess coverage of the requested years and record types, including coverage gaps.
-Archive counts are distinct documents per type and verified source year. A year alone
+Archive counts are distinct documents per type and verified or source-reviewed year.
+The separate pendingScans counts are catalogue leads only. They need text and review,
+cannot prove coverage, and should not be downloaded again just to fill metadata. A year alone
 cannot establish topic or category coverage. Inspect relevant deeper navigation even
 after successful downloads. With routes, set sufficient=false. With no routes, set
 sufficient=true only if the checked sources and archive support the entire requested
@@ -41,15 +43,27 @@ def coverage(control,db,job,prior):
     s=job['spec']
     years=sorted(scope.years(db,s))
     inventory={year:Counter() for year in years}
+    scans=Counter()
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
-        for kind,date_values in arc.execute("""SELECT json_extract(metadata_json,'$.document_type'),
-                json_extract(metadata_json,'$.verified_source_dates') FROM documents
+        for kind,verified,reviewed,status,retrieval,catalog in arc.execute("""
+                SELECT json_extract(metadata_json,'$.document_type'),
+                       json_extract(metadata_json,'$.verified_source_dates'),
+                       json_extract(metadata_json,'$.reviewed_source_dates'),metadata_status,
+                       retrieval_status,json_extract(metadata_json,'$.catalog_date') FROM documents
                 WHERE municipality=? AND retrieval_status!='sealed_not_opened'
                 AND json_valid(metadata_json)""",(s['city'],)):
-            dates=json.loads(date_values) if isinstance(date_values,str) and date_values.startswith('{') else {}
-            for year in {int(v[:4]) for v in dates.values() if isinstance(v,str) and v[:4].isdigit()}:
-                if year in inventory:
-                    inventory[year][kind or 'unknown']+=1
+            dates=set()
+            for raw in (verified,reviewed if status=='primary_source_role_and_date_reviewed' else None):
+                if isinstance(raw,str) and raw.startswith('{'):
+                    dates.update(int(v[:4]) for k,v in json.loads(raw).items()
+                                 if k!='catalogue_year' and isinstance(v,str) and v[:4].isdigit())
+                if dates:
+                    break
+            for year in dates.intersection(inventory):
+                inventory[year][kind or 'unknown']+=1
+            clue=str(catalog)[:4]
+            if not dates and retrieval=='image_only_needs_text' and clue.isdigit() and int(clue) in inventory:
+                scans[clue]+=1
     successful=[r for r in prior if r['status']=='ok']
     pages=[]
     for r in successful[-12:]:
@@ -60,7 +74,7 @@ def coverage(control,db,job,prior):
             AND NOT EXISTS (SELECT 1 FROM steps ok WHERE ok.run=e.run AND ok.lane=e.lane
                 AND ok.ref IS e.ref AND ok.id>e.id AND ok.status='ok')""",(job['id'],)).fetchone()[0]
     return dict(archive=[dict(year=y,types=dict(counts.most_common(20))) for y,counts in inventory.items()],
-                checked=len(successful),pages=pages,errors=failures)
+                checked=len(successful),pages=pages,errors=failures,pendingScans=dict(scans))
 
 
 def assessment(packet,reply):
@@ -77,6 +91,8 @@ def assessment(packet,reply):
     missing=[str(row['year']) for row in evidence['archive'] if not row['types']]
     if missing:
         issues.append('Missing verified archive years: '+', '.join(missing))
+    if evidence.get('pendingScans'):
+        issues.append(f"{sum(evidence['pendingScans'].values())} saved scans need text and date review")
     if evidence['errors']:
         issues.append(f"{evidence['errors']} unresolved step errors")
     if evidence['limited']:
@@ -96,7 +112,7 @@ def inputs(control, db, job):
         WHERE run=? AND lane='register' ORDER BY id""",(job['id'],)))
     pages = []
     collecting=scope.discover(s)
-    limited=False
+    limited=any(json.loads(r['detail']).get('navigation_incomplete') for r in prior if r['status']=='ok')
     more_pages=False
     if collecting:
         # Revisit previous menus for overflow, giving the newest selected pages priority.
@@ -118,7 +134,7 @@ def inputs(control, db, job):
             AND kind='register' AND status='ready' AND sha IS NOT NULL
             ORDER BY last DESC,id""",(city,))
                if url not in pages and (not seed or L.domain(url)==L.domain(seed))]
-        limited=len(saved)>12*scope.EXPLORE_ROUNDS
+        limited |= len(saved)>12*scope.EXPLORE_ROUNDS
         pages.extend(saved[:12*scope.EXPLORE_ROUNDS])
     elif not plan:
         pages.append(seed)

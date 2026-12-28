@@ -18,6 +18,7 @@ import codex_review
 import collect
 import console_log
 import exploration
+import public_navigation
 import pending_review
 import intake
 import ledger as L
@@ -32,7 +33,7 @@ import reader
 import reclassify
 from batch_candidate import approval, collection_run as fields, pricing, workflow as field_workflow
 
-MAX_WORKERS = 20
+MAX_WORKERS = 50
 DEFAULT_WORKERS = 4
 
 SCHEMA = fields.SCHEMA + ocr_review.SCHEMA + """
@@ -581,18 +582,53 @@ def completed_response(db,ident,spec,lane):
     except (KeyError,ValueError,TypeError,AttributeError,IndexError):
         return None
 
-def resume_check(db,ident,spec,plan,*,legacy_auth=False,credit=None):
+def retry_timeouts(control,ledger,job,seen):
+    """Allow one delayed same-pass retry for public reads, never a provider turn."""
+    now=time.time()
+    pending=[]
+    recent={}
+    for lane,ref,at,attempts in control.execute("""
+        SELECT lane,ref,max(at),count(*) FROM steps
+        WHERE run=? AND pass=? AND lane IN ('file','register') AND status!='interrupted'
+        GROUP BY lane,ref HAVING status='error' AND detail LIKE '%timed out%'""",
+        (job['id'],job['pass'])):
+        source=ledger.execute("SELECT url,status,attempts,due FROM sources WHERE id=? AND city=?",
+                              (ref,job['city'])).fetchone()
+        if not source or source['status']!='ready' or not source['attempts']:
+            continue
+        if attempts==1:
+            if source['due']<=now:
+                seen.discard((lane,ref))
+            else:
+                pending.append(source['due'])
+        if at+1800>now:
+            recent.setdefault(L.domain(source['url']),[]).append(at)
+    # Avoid spending a slot on every attachment on a temporarily unreachable site.
+    cooling={host:max(times)+1800 for host,times in recent.items() if len(times)>=2}
+    return pending,cooling
+
+
+def interrupted_discovery(db,ident,spec,plan):
+    """Only a paused signed-in navigation turn can be explicitly repeated."""
+    if not scope.discover(spec) or (plan and not plan.get('discovery',{}).get('nextRound')):
+        return None
+    row=db.execute("""SELECT id,status FROM steps WHERE run=? AND lane='codex'
+                      ORDER BY id DESC LIMIT 1""",(ident,)).fetchone()
+    return row[0] if row and row[1]=='interrupted' else None
+
+
+def resume_check(db,ident,spec,plan,*,legacy_auth=False,credit=None,retry_step=None):
     """Use the same eligibility rules in history and in the locked Resume command."""
     if db.execute("""SELECT 1 FROM runs WHERE city=? AND status IN
             ('running','queued','waiting','pausing','stopping')""",(spec['city'],)).fetchone():
         return 'Another run for this municipality is active.',None
     recovered=None
     if (spec.get('explore') or (plan or {}).get('discovery')) and db.execute("""SELECT 1 FROM steps WHERE run=? AND lane='codex'
-            AND status NOT IN ('ok','auth_rejected')""",(ident,)).fetchone():
+            AND status NOT IN ('ok','auth_rejected','retry_authorized') AND id!=?""",(ident,retry_step or -1)).fetchone():
         return 'Exploration was interrupted. Review usage before authorizing a new search.',None
     lane='investigate' if plan else 'codex'
     if not plan or spec.get('investigator') and 'followup' not in plan:
-        steps=list(db.execute("SELECT status,detail FROM steps WHERE run=? AND lane=? AND status!='auth_rejected'",(ident,lane)))
+        steps=list(db.execute("SELECT status,detail FROM steps WHERE run=? AND lane=? AND status NOT IN ('auth_rejected','retry_authorized') AND id!=?",(ident,lane,retry_step or -1)))
         if legacy_auth:
             table='extra_usage' if plan else 'api_usage'
             if (len(steps)!=1 or steps[0][0]!='error' or
@@ -991,8 +1027,11 @@ def activity(db,city='',ident=0):
             # full archive completeness check off the polling path.
             with closing(L.ledger('ro')) as ledger:
                 job['heldReviews']=len(merge_queue.queue(ledger,job['id'],control=db,status='held'))
+        retry=interrupted_discovery(db,r['id'],job['spec'],job['plan']) if r['status']=='paused' else None
+        if retry:
+            job['retryDiscovery']=retry
         candidate=restorable(db,job)
-        issue,recovered=resume_check(db,r['id'],job['spec'],job['plan'],legacy_auth=candidate and job['message']==api_plan.LEGACY_AUTH,credit=credit) if r['status']=='paused' or candidate else ('',None)
+        issue,recovered=resume_check(db,r['id'],job['spec'],job['plan'],legacy_auth=candidate and job['message']==api_plan.LEGACY_AUTH,credit=credit,retry_step=retry) if r['status']=='paused' or candidate else ('',None)
         job['restorable']=candidate and not issue
         if r['status']!='paused':
             issue,recovered='',None
@@ -1647,11 +1686,20 @@ class Manager:
             elif action=='resume' and state=='paused':
                 spec,plan=json.loads(job['spec']),json.loads(job['plan'] or '{}')
                 self.check_workflow(spec)
-                issue,recovered=resume_check(db,ident,spec,plan)
+                retry=interrupted_discovery(db,ident,spec,plan)
+                if retry:
+                    approvals=body.get('retryDiscovery',{})
+                    L.require(isinstance(approvals,dict) and approvals.get(str(ident))==retry,
+                              'Reopen Continue to confirm the interrupted Codex search.')
+                issue,recovered=resume_check(db,ident,spec,plan,retry_step=retry)
                 if issue:
                     L.require('batch' in body,issue)
                     skipped.append(dict(id=ident,city=job['city'],reason=issue))
                     continue
+                if retry:
+                    db.execute("UPDATE steps SET status='retry_authorized' WHERE id=?",(retry,))
+                    db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',
+                               (ident,time.time(),'Signed discovery retry authorized',str(retry)))
                 if str(ident) in filters:
                     change=filters.pop(str(ident))
                     L.require(isinstance(change,dict) and change.get('updated')==job['updated']
@@ -2123,7 +2171,7 @@ class Manager:
         # released or an operator changes the limit.
         with self.lock:
             for job in jobs:
-                if job['status']!='queued':
+                if job['status']!='queued' or job.get('due',0)>time.time():
                     continue
                 slot=self.deferred.get(job['id'])
                 wait=self.waiting_for(db,slot) if slot else ''
@@ -2572,20 +2620,49 @@ class Manager:
                     picked.add(doc)
             limited=len(picked)>=s['documents']
         discover=scope.discover(s)
+        delayed,cooling=[],{}
         if discover:
+            if any(r['status']=='error' for r in used):
+                delayed,cooling=retry_timeouts(db,ledger,job,seen)
+            if (not follow_item and not s.get('seed') and any(r['lane']=='register' and r['status']=='error' for r in used)
+                    and not public_navigation.replacement(ledger,s['city'])
+                    and not db.execute("SELECT 1 FROM transcript WHERE run=? AND event='Homepage check'",(job['id'],)).fetchone()
+                    and db.execute('''SELECT 1 FROM steps WHERE run=? AND lane='register' AND status='error'
+                                 AND json_extract(detail,'$.error') IN
+                                 ('URL requires a checked official host and a public GET route','Unsafe redirect',
+                                  'Public site HTTP 301. Redirects require separate verification.',
+                                  'Public site HTTP 308. Redirects require separate verification.')''',
+                                 (job['id'],)).fetchone()):
+                try:
+                    target=public_navigation.confirm_move(ledger,s['city'])
+                    result=target or 'No confirmed homepage move.'
+                except (ValueError,OSError):
+                    L.running()
+                    result='Could not verify a replacement homepage. Original host restrictions retained.'
+                with db:
+                    db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',
+                               (job['id'],time.time(),'Homepage check',result))
             s=scope.discovery_seed(ledger,s)
         seed = None if limited or follow_item else scope.seed_row(ledger,s,seen)
+        if seed and L.domain(seed['url']) in cooling:
+            delayed.append(cooling[L.domain(seed['url'])])
+            seed=None
         follow=bool(s.get('investigator') and job['plan'] and 'followup' not in job['plan'] and job['plan'].get('investigate_now'))
         explore=s.get('explore')
         discovery=job['plan'].get('discovery',{})
         assessing=discover and discovery.get('nextRound')
+        # A resumed run may predate support for embedded listings.
+        if assessing and not follow_item and any(
+                scope.eligible(row,s,scope.years(ledger,s),job['plan'],'register')
+                for row in scope.embedded_indexes(ledger,s,seen)):
+            assessing=False
         next_round=assessing or explore and job['plan'].get('nextRound')
         if not seed and not follow_item and s['model'] and (not job['plan'] or follow or next_round):
             task='investigate' if follow else 'codex'
             expected=job['plan'].get('rounds',0) if explore else 0
             if assessing:
                 expected=discovery.get('rounds',0)+int(not job['plan'].get('skipped'))
-            if db.execute("SELECT count(*) FROM steps WHERE run=? AND lane=? AND status!='auth_rejected'",(job['id'],task)).fetchone()[0]!=expected:
+            if db.execute("SELECT count(*) FROM steps WHERE run=? AND lane=? AND status NOT IN ('auth_rejected','retry_authorized')",(job['id'],task)).fetchone()[0]!=expected:
                 return 'failed','Planning was interrupted. Start a new run to authorize another turn.',0
             if assessing:
                 L.require(discovery.get('rounds',0)<scope.EXPLORE_ROUNDS,'Discovery limit reached.')
@@ -2720,7 +2797,8 @@ class Manager:
             except (Exception,SystemExit) as exc:
                 self.failed_step(db,step,exc)
                 with self.lock,db:
-                    self.keys.pop(job['id'],None)
+                    if is_api or not (L.cancelled.get().is_set() or L.paused()):
+                        self.keys.pop(job['id'],None)
                     if is_api and isinstance(exc,api_plan.BatchError) and not L.cancelled.get().is_set() and not L.paused():
                         # Only a shared provider failure can halt the other pending calls.
                         for row in db.execute('''SELECT run,status FROM batches JOIN runs ON runs.id=batches.run
@@ -2775,7 +2853,20 @@ class Manager:
                 with self.lock:
                     busy={slot for slot in set(self.slots.values()) if self.waiting_for(db,slot)}
                 available=set()
-                for k,r in scope.candidates(ledger,s,job['plan'],seen,dispatch=not limited,skipped=skipped if not limited else None):
+                embedded_limit=False
+                for k,r in scope.candidates(ledger,s,job['plan'],seen,dispatch=not limited and not cooling,
+                                            skipped=skipped if not limited else None):
+                    if k=='register' and r.get('verified_parent'):
+                        # Stop unbounded publisher pagination, but drain eligible files first.
+                        embedded_limit=ledger.execute('''SELECT count(*) FROM sources s JOIN events e
+                            ON e.entity='source' AND e.ref=s.id WHERE s.city=? AND s.kind='register'
+                            AND e.action='verified_embed' AND json_extract(e.info,'$.run')=?''',
+                            (s['city'],job['id'])).fetchone()[0]>=12*scope.EXPLORE_ROUNDS
+                        if embedded_limit:
+                            continue
+                    if k in ('register','file') and L.domain(r['url']) in cooling:
+                        delayed.append(cooling[L.domain(r['url'])])
+                        continue
                     if limited and (k in ('file','register') or r['id'] not in picked):
                         continue
                     if k not in best or (k=='register' and r['id'] in rank and
@@ -2793,8 +2884,12 @@ class Manager:
                                       SELECT ?,value FROM json_each(?)""",
                                   (job['id'],L.encode(sorted(skipped))))
                 if not best:
+                    if delayed:
+                        return 'queued','Waiting to retry timed-out public sources',min(delayed)
                     if deferred:
                         return 'paused',message,0
+                    if embedded_limit:
+                        return 'incomplete','Embedded navigation limit reached. Coverage remains unverified.',0
                     if explore:
                         if job['plan'].get('stop'):
                             return 'finished',job['plan']['stop']+'.',0
@@ -2990,6 +3085,11 @@ class Manager:
                         # An intermediate menu without file links is expected during exploration.
                         navigation=explore or (discover and lane=='register' and
                                                 (row['url']==s['seed'] or ref in discovery.get('routes',[])))
+                        if discover and lane in ('register','file') and row['kind'] in ('register','file'):
+                            row=dict(row,municipal_discovery=True)
+                        if discover and lane=='register' and row['status']=='check':
+                            row=scope.open_embedded(ledger,s,row)
+                            navigation=True
                         if s.get('outsideWeb'):
                             L.require(lane=='file' and job['plan']['externalFiles'].get(str(ref))==row['url'],
                                       'Outside URL does not match the saved shortlist.')

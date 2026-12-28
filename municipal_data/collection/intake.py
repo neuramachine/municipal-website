@@ -10,6 +10,8 @@ from pathlib import Path
 import re
 import shutil
 import socket
+import ssl
+from urllib.error import URLError
 import time
 from urllib.parse import unquote, urljoin, urldefrag, urlsplit
 from urllib.request import build_opener, Request, HTTPRedirectHandler
@@ -31,6 +33,7 @@ def check_public(url, hosts):
     infos = socket.getaddrinfo(target.hostname,target.port or 443, type=socket.SOCK_STREAM)
     L.require(infos and all(ipaddress.ip_address(a[4][0]).is_global for a in infos),
               'Destination is not a public Internet address')
+    return list(dict.fromkeys(a[4][0] for a in infos))
 
 def read_body(response,kind,size):
     # No large in-memory copies per parallel download. Verify the actual PDF
@@ -111,6 +114,15 @@ def fetch(row, hosts):
         if exc.code==304 and row['sha']:
             return None
         raise
+    except URLError as exc:
+        # Only retry a protocol handshake failure, never an invalid certificate,
+        # redirect, delegated storage request, API call or external shortlist.
+        if (not row.get('municipal_discovery') or hops or row.get('direct_storage') or 'shortlisted' in row
+                or not isinstance(exc.reason,ssl.SSLError)
+                or getattr(exc.reason,'reason',None)!='SSLV3_ALERT_HANDSHAKE_FAILURE'):
+            raise
+        import public_navigation
+        return public_navigation.exact_get(row['url'],hosts,row['kind'])
     with response:
         L.require(response.status==200,'Expected a complete HTTP 200 response')
         if row.get('exploring'):
@@ -378,6 +390,17 @@ def poll(db,row,request=None):
             message='Verify storage for ' if pending.details['listing'] else 'Missing municipal register evidence for '
             L.problem(db,row['city'],'source',row['id'],'Storage destination',message+pending.details['target'])
         return dict(storage_pending=pending.details['target'])
+    if (response and row.get('municipal_discovery') and row['kind']=='register'
+            and response[1].get('media')=='text/html' and response[1].get('authentication')=='none'):
+        import public_navigation
+        raw,receipt=response
+        try:
+            menu=public_navigation.rendered_links(receipt['final_url'],hosts,raw,receipt['media'],receipt.get('address'))
+            if menu:
+                receipt['rendered_navigation']=menu
+        except (OSError,ValueError):
+            L.running()
+            receipt['navigation_incomplete']=True
     if direct and response is not None:
         receipt=response[1]
         if 'listing' not in receipt:
@@ -439,6 +462,8 @@ def record_response(db,row,response,hosts,archive_page,interval):
                 outcome['updated']=True
             elif prior:
                 outcome['known']=True
+    if receipt.get('navigation_incomplete'):
+        outcome['navigation_incomplete']=True
     db.execute('UPDATE sources SET last=?,due=?,attempts=0,etag=?,modified=?,sha=? WHERE id=?',
                (now,now+interval,receipt.get('etag'),receipt.get('modified'),path.stem,row['id']))
     L.event(db,'source',row['id'],'checked',dict(receipt=receipt,outcome=outcome))

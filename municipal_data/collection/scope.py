@@ -1,6 +1,7 @@
 """Resolve a user's collection scope against local evidence. No network or model in preview."""
 from contextlib import closing, nullcontext
 from datetime import date
+from functools import lru_cache
 import sections
 import archive_review
 import codex_review
@@ -417,6 +418,83 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,r
             excluded(report,'indexes','filters')
 
 
+    if discover(s) and not planning:
+        # Verified frames are fetched directly. Do not spend a model turn on them.
+        for r in embedded_indexes(db,s,seen):
+            if eligible(r,s,ys,plan,'register'):
+                yield 'register',r
+                if dispatch:
+                    break
+
+
+@lru_cache(maxsize=128)
+def _published_indexes(path,digest,final,hosts):
+    # Cache only the small set of pointers, never the page or the permission.
+    raw=path.read_bytes()
+    L.require(L.sha(raw)==digest,'Embedded source changed.')
+    return {(urldefrag(url).url,L.encode(pointer))
+            for kind,url,_,pointer in intake.entries(raw,dict(kind='register'),final,hosts)
+            if kind=='register'}
+
+
+def embedded_indexes(db,s,seen):
+    """Only pending, never attempted publisher embeds. No change during preview."""
+    city=s['city']
+    hosts=json.loads(db.execute('SELECT hosts FROM authorities WHERE city=?',(city,)).fetchone()[0])
+    for row in db.execute("""SELECT * FROM sources WHERE city=? AND status='check' AND kind='register'
+                            AND origin='register' AND last IS NULL AND attempts=0 ORDER BY id""",(city,)).fetchall():
+        if ('register',row['id']) in seen or not L.allowed(row['url'],hosts):
+            continue
+        proof=json.loads(row['proof'])
+        if (proof.get('pointer',{}).get('tag') not in ('iframe','a') or 'registry' in proof
+                or not proof.get('parent') or not proof.get('receipt')):
+            continue
+        parent=db.execute("SELECT * FROM sources WHERE id=? AND city=? AND kind='register' AND status='ready'",
+                          (proof['parent'],city)).fetchone()
+        if not parent or not parent['sha'] or not L.allowed(parent['url'],hosts):
+            continue
+        if s.get('seed') and L.domain(s['seed'])!=L.domain(row['url']):
+            continue
+        target=urlsplit(row['url'])
+        if target.scheme!='https' or target.port not in (None,443):
+            continue
+        # A later capture may have removed the link. Replay the current bytes,
+        # even when an older receipt originally introduced this address.
+        event=db.execute("""SELECT info FROM events WHERE entity='source' AND ref=? AND action='checked'
+                            ORDER BY id DESC LIMIT 1""",(parent['id'],)).fetchone()
+        if not event:
+            continue
+        receipt=json.loads(event[0])['receipt']
+        final=receipt['final_url']
+        if (receipt.get('request_url')!=parent['url'] or receipt.get('http_status')!=200
+                or receipt.get('authentication')!='none' or not L.allowed(final,hosts)
+                or urlsplit(final)[:2]!=target[:2] or L.domain(parent['url'])!=L.domain(final)
+                or receipt['sha256']!=parent['sha']):
+            continue
+        path=Path(receipt['path']).resolve()
+        if not path.is_relative_to(L.STATE.resolve()) or not path.is_file():
+            continue
+        try:
+            if (row['url'],L.encode(proof['pointer'])) in _published_indexes(path,parent['sha'],final,tuple(hosts)):
+                yield dict(row,verified_parent=parent['sha'],parent_path=str(path))
+        except (OSError,ValueError):
+            continue
+
+
+def open_embedded(db,s,row):
+    verified=next((r for r in embedded_indexes(db,s,set()) if r['id']==row['id']),None)
+    L.require(verified and verified['url']==row['url'] and L.digest(Path(verified['parent_path']))==verified['verified_parent'],
+              'Embedded source changed. Recheck its publisher page.')
+    with L.worker_write(db):
+        L.require(db.execute("""UPDATE sources SET status='ready' WHERE id=? AND status='check' AND proof=? AND city=? AND url=? AND attempts=0 AND last IS NULL
+                   AND EXISTS(SELECT 1 FROM sources p WHERE p.id=json_extract(sources.proof,'$.parent')
+                              AND p.status='ready' AND p.sha=?)""",
+                   (row['id'],row['proof'],s['city'],row['url'],verified['verified_parent'])).rowcount,
+                   'Embedded source changed before collection.')
+        L.event(db,'source',row['id'],'verified_embed',dict(run=L.run_id.get(),parent_sha=verified['verified_parent']))
+    return dict(row,status='ready')
+
+
 def selected_original(s, item):
     purpose = s.get('_archiveScope')
     return purpose is None or purpose == ('enrich' if item['doc'] else 'new')
@@ -531,6 +609,8 @@ def discovery_seed(db,s):
     if s['seed'] or not discover(s):
         return s
     home,hosts=db.execute('SELECT home,hosts FROM authorities WHERE city=?',(s['city'],)).fetchone()
+    import public_navigation
+    home=public_navigation.replacement(db,s['city']) or home
     if not home or not L.allowed(home,json.loads(hosts)) or urlsplit(home).fragment:
         return s
     conflict=db.execute("""SELECT 1 FROM sources WHERE city=? AND url=?
@@ -614,8 +694,15 @@ def navigation(db,s,*,limit=120):
     known = {L.request_url(urldefrag(r[0]).url) for r in db.execute("SELECT url FROM sources WHERE city=?",(s['city'],))}
     tools = survey_tools()
     out = []
+    menu=receipt.get('rendered_navigation')
+    if menu:
+        path=Path(menu['path']).resolve()
+        L.require(path.is_relative_to(L.STATE.resolve()) and menu['original']==row['sha']
+                  and L.digest(path)==menu['sha256'],'Recheck rendered navigation')
     for link in extract(path.read_bytes(),receipt['final_url'],hosts)['items']:
         u = urldefrag(link['resolved_url']).url
+        if menu and urlsplit(u)[:2]!=urlsplit(receipt['final_url'])[:2]:
+            continue
         if link['route_kind']!='page' or L.document_link(link) or L.request_url(u) in known or not L.allowed(u,hosts) or L.domain(u)!=L.domain(s['seed']):
             continue
         known.add(L.request_url(u))

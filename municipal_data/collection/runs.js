@@ -2141,7 +2141,7 @@ function resumeScope(body,d){
  const blocked=selected.filter(j=>j.resumeBlocked)
  const budget=d.budgets[jobs[0]?.batch]
  const needsKey=jobs.some(j=>j.keyMissing&&j.needsKey)
- const signature=JSON.stringify([d.paused,jobs.map(j=>[j.id,j.city,j.updated,j.editableModels,j.pinnedModel,j.spec,j.keyMissing,j.recoverable,j.classificationRecovery,j.topicPlan]),budget?.limit])
+ const signature=JSON.stringify([d.paused,jobs.map(j=>[j.id,j.city,j.updated,j.retryDiscovery,j.editableModels,j.pinnedModel,j.spec,j.keyMissing,j.recoverable,j.classificationRecovery,j.topicPlan]),budget?.limit])
  return {jobs,blocked,budget,needsKey,signature}
 }
 // Edit only work that hasn't started. Opening this form never submits a turn.
@@ -2319,10 +2319,12 @@ function confirmContinue(body){
  const fields=target||limited?{}:Object.fromEntries(Object.entries(jobs[0].editableModels||{}).filter(
   ([k,v])=>jobs.every(j=>j.editableModels?.[k]===v)))
  const pinned=jobs.filter(j=>j.pinnedModel).map(j=>'#'+j.pinnedModel.item+' · '+j.pinnedModel.model+' / '+j.pinnedModel.effort)
+ const interrupted=jobs.filter(j=>j.retryDiscovery)
  const pausedReviews=pausedReviewLine(jobs)
  openDialog('Continue · #'+id,
   '<h2>'+name+'?</h2><p class="resumeLead">'+esc(scope)+'</p>'+filterFields+limitFields+
   (jobs.some(j=>j.codexAfterCutoff)?'<p>API cutoff reached. Classification continues with signed-in Codex. Paid API scan checks remain off.</p>':'')+
+  (interrupted.length?'<p>Continuing authorizes one new signed-in Codex search for each interrupted municipality ('+interrupted.length+'). Earlier attempts may have used allowance. Completed searches stay saved.</p>':'')+
   (pausedReviews?'<p><b>'+esc(pausedReviews)+'</b><br>Reviews that already used signed-in Codex stay on it. Saved replies are kept.</p>':'')+
   (jobs.length>1?'<div class="resumeCities">'+cityList+'</div>':'')+
   (target?'<section class="resumePlan" id="diagnosisPlan"><b>Only document #'+target.item+' · Pages '+esc(target.span)+'</b>'+
@@ -2424,6 +2426,7 @@ function confirmContinue(body){
     return
    }
    const args={...body,...readModels()}
+   if(interrupted.length)args.retryDiscovery=Object.fromEntries(interrupted.map(j=>[j.id,j.retryDiscovery]))
    if(resumeSigned)args.resumeSigned=true
    for(const j of downloads){
     const edit={updated:j.updated,mode:$('#resumeMode').value}

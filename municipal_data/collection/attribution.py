@@ -37,6 +37,11 @@ def publisher(db,item,*,resolve_base=False):
         receipt=process.capture(db,item)
         authority=db.execute('SELECT home,hosts FROM authorities WHERE city=?',(item['city'],)).fetchone()
         host=L.domain(authority['home'])
+        if L.domain(receipt['request_url'])!=host and 'listing' not in receipt:
+            import public_navigation
+            moved=public_navigation.replacement(db,item['city'])
+            if moved and L.domain(moved)==L.domain(receipt['request_url']):
+                host=L.domain(moved)
         if not host or host not in json.loads(authority['hosts']) or any(
                 L.domain(r[0])==host for r in db.execute('SELECT home FROM authorities WHERE city<>?',(item['city'],))):
             return None

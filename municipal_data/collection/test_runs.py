@@ -640,20 +640,20 @@ class Controls(unittest.TestCase):
         self.assertEqual({r[0] for r in self.db.execute('SELECT city FROM links')},{CITY,OTHER})
         self.assertEqual(sum(self.job(i)['results']['duplicates'] for i in group['ids']),1)
 
-    def test_twenty_live_classification_slots(self):
+    def test_fifty_live_classification_slots(self):
         for setting in ('workers','classificationLimit'):
-            self.command(setting,**{setting:20})
-            self.assertEqual(runs.worker_limit(self.control,setting),20)
+            self.command(setting,**{setting:50})
+            self.assertEqual(runs.worker_limit(self.control,setting),50)
             with self.assertRaises(ValueError):
-                self.command(setting,**{setting:21})
-        self.manager.slots.update(dict.fromkeys(range(19),'field-classify'))
+                self.command(setting,**{setting:51})
+        self.manager.slots.update(dict.fromkeys(range(49),'field-classify'))
         try:
             self.assertFalse(self.manager.waiting_for(self.control,'field-classify'))
             self.command('classificationLimit',classificationLimit=4)
             self.assertTrue(self.manager.waiting_for(self.control,'field-classify'))
-            self.assertEqual(len(self.manager.slots),19)
-            self.command('classificationLimit',classificationLimit=20)
-            self.manager.slots[19]='field-classify'
+            self.assertEqual(len(self.manager.slots),49)
+            self.command('classificationLimit',classificationLimit=50)
+            self.manager.slots[49]='field-classify'
             self.assertTrue(self.manager.waiting_for(self.control,'field-classify'))
         finally:
             self.manager.slots.clear()
@@ -916,6 +916,182 @@ class Controls(unittest.TestCase):
         self.assertEqual(job['charges']['total']['unpriced'],60)
         self.assertEqual(job['plan']['discovery']['rounds'],3)
 
+    def test_discovery_recovers_prior_embed_and_pagination(self):
+        parent=self.fixture.route('register',INDEX)
+        def response(url,body):
+            return body,dict(final_url=url,request_url=url,media='text/html',
+                             authentication='none',http_status=200)
+        raw=b'<base href="/archive/"><iframe src="folder?x=4"></iframe><iframe src="https://other.test/"></iframe>'
+        with self.db:
+            intake.poll(self.db,L.get(self.db,'sources',parent),lambda *_:response(INDEX,raw))
+        spec=dict(MODEL,workflow='complete',lanes=['register','file'],mode='new',seed=INDEX,
+                  start=2025,end=2025,undated=True)
+        base='https://example.test/archive/'
+        folder=base+'folder?x=4'
+        second=base+'next'
+        pdf=base+'new.pdf'
+        requested=[]
+        def receive(row,hosts):
+            u=row['url']
+            requested.append(u)
+            if u==pdf:
+                return b'fixture',dict(final_url=u,media='application/pdf')
+            return response(u,{folder:b'<a rel="next" href="next">More</a>',
+                               second:b'<a href="new.pdf">2025</a><a rel="next" href="folder?x=4">Loop</a>'}[u])
+        i=self.start(**spec)
+        self.assertEqual(self.db.execute("select status from sources where url=?",(folder,)).fetchone()[0],'check')
+        def end(*_):
+            return dict(routes=[],aliases=[],assessment=dict(sufficient=False,reason='Open',issues=[]))
+        with patch.object(intake,'fetch',receive),patch.object(codex_plan,'plan',side_effect=end),patch.object(
+                runs.exploration,'signed_plan',side_effect=end):
+            for _ in range(15):
+                if not self.manager.tick(self.control):break
+        job=self.job(i)
+        self.assertEqual(requested,[folder,second,pdf],job['message'])
+        self.assertEqual(job['results']['deliveries'],1)
+        self.assertEqual(self.db.execute("select status from sources where url='https://other.test/'").fetchone()[0],'check')
+
+    def test_discovery_skips_changed_parent_and_paused_embed(self):
+        parent=self.fixture.route('register',INDEX)
+        def save(html):
+            with self.db:
+                intake.poll(self.db,L.get(self.db,'sources',parent),lambda *_:(html,
+                    dict(final_url=INDEX,request_url=INDEX,media='text/html',authentication='none',http_status=200)))
+        save(b'<iframe src="/a"></iframe><iframe src="/b"></iframe>')
+        s=dict(scope.DEFAULT,city=CITY,seed=INDEX)
+        rows=list(scope.embedded_indexes(self.db,s,set()))
+        self.assertEqual(len(rows),2)
+        with self.db:self.db.execute("update sources set status='paused' where id=?",(rows[1]['id'],))
+        save(b'<iframe src="/b"></iframe>')
+        self.assertEqual(list(scope.embedded_indexes(self.db,s,set())),[])
+        with self.assertRaises(ValueError):scope.open_embedded(self.db,s,rows[0])
+
+    def test_coverage_reviewed_dates_count_once_and_scans_are_only_leads(self):
+        with self.fixture.arc as arc:
+            for i,(status,metadata) in enumerate([
+                    ('ok',dict(reviewed_source_dates=dict(meeting_date='2025-02-03',another='2025-02-03'))),
+                    ('ok',dict(reviewed_source_dates=dict(catalogue_year='2025'))),
+                    ('ok',dict(reviewed_source_dates=dict(meeting_date='2025-02-03'),
+                               verified_source_dates=dict(meeting='2025-02-03'))),
+                    ('image_only_needs_text',dict(catalog_date=2025)),
+                    ('sealed_not_opened',dict(verified_source_dates=dict(meeting='2025-05-02')))]):
+                arc.execute("""insert into documents(id,municipality,retrieval_status,metadata_status,metadata_json)
+                   values(?,?,?,'primary_source_role_and_date_reviewed',?)""",
+                   (str(i),CITY,status,L.encode(dict(document_type='minutes',**metadata))))
+        data=runs.exploration.coverage(self.control,self.db,
+            dict(id=1,spec=dict(scope.DEFAULT,city=CITY,start=2025,end=2025)),[])
+        self.assertEqual(data['archive'],[dict(year=2025,types={'minutes':2})])
+        self.assertEqual(data['pendingScans'],{'2025':1})
+
+    def test_discovery_retries_public_timeouts_once_after_backoff(self):
+        sid=self.fixture.route('register',INDEX)
+        i=self.start(**MODEL,workflow='complete',lanes=['register','file'],mode='new',seed=INDEX)
+        with patch.object(intake,'fetch',side_effect=TimeoutError('timed out')) as fetch:
+            self.tick()
+            self.tick()  # No eligible registers. Skip initial planning.
+            self.tick()
+            job=self.job(i)
+            self.assertEqual(job['status'],'queued',job['message'])
+            self.assertGreater(job['due'],time.time())
+            self.assertEqual(fetch.call_count,1)
+            with self.control:self.control.execute("update runs set due=0 where id=?",(i,))
+            with self.db:self.db.execute("update sources set due=0 where id=?",(sid,))
+            self.tick()
+            self.assertEqual(fetch.call_count,2)
+        seen={('register',sid)}
+        runs.retry_timeouts(self.control,self.db,self.job(i),seen)
+        self.assertIn(('register',sid),seen)
+
+    def test_rendered_menu_is_only_a_checked_navigation_hint(self):
+        parent=self.fixture.route('register',INDEX)
+        raw=b'<html><script>render()</script></html>'
+        html='<a href="/folder">More</a><a href="https://other.test/list">Other</a><a href="/download.pdf">PDF</a>'
+        def poll():
+            return intake.poll(self.db,dict(L.get(self.db,'sources',parent),municipal_discovery=True,exploring=True),
+                lambda *_:(raw,dict(final_url=INDEX,request_url=INDEX,media='text/html',
+                                    authentication='none',http_status=200)))
+        with patch.object(runs.public_navigation,'request',return_value=dict(html=html)), self.db:
+            poll()
+        s=dict(scope.DEFAULT,city=CITY,seed=INDEX)
+        links=scope.navigation(self.db,s)
+        self.assertEqual([r['url'] for r in links],['https://example.test/folder'])
+        self.assertFalse(self.db.execute("select 1 from sources where kind='file'").fetchone())
+        receipt=links[0]['proof']['receipt']
+        self.assertEqual(Path(receipt['path']).read_bytes(),raw)
+        Path(receipt['rendered_navigation']['path']).write_bytes(b'changed')
+        with self.assertRaises(ValueError):scope.navigation(self.db,s)
+        with patch.object(runs.public_navigation,'request',side_effect=ValueError('unavailable')), self.db:
+            self.assertTrue(poll()['navigation_incomplete'])
+
+    def test_tls_fallback_never_bypasses_certificate_or_external_controls(self):
+        row=dict(url=INDEX,kind='register',municipal_discovery=True,etag=None,modified=None)
+        handshake=intake.ssl.SSLError()
+        handshake.reason='SSLV3_ALERT_HANDSHAKE_FAILURE'
+        with patch.object(intake,'check_public'),patch.object(intake,'build_opener') as opener,patch.object(
+                runs.public_navigation,'exact_get',return_value='checked') as get:
+            opener.return_value.open.side_effect=intake.URLError(handshake)
+            self.assertEqual(intake.fetch(row,['example.test']),'checked')
+            for flags in (dict(municipal_discovery=False),dict(shortlisted=True),dict(direct_storage=True)):
+                with self.assertRaises(intake.URLError):intake.fetch(dict(row,**flags),['example.test'])
+            opener.return_value.open.side_effect=intake.URLError(intake.ssl.SSLCertVerificationError())
+            with self.assertRaises(intake.URLError):intake.fetch(row,['example.test'])
+            get.assert_called_once_with(INDEX,['example.test'],'register')
+
+    def test_host_cools_down_after_two_timeout_sources(self):
+        ids=[self.fixture.route('register',INDEX+str(n)) for n in range(2)]
+        job=dict(id=self.start(**MODEL,workflow='complete',lanes=['register','file']),city=CITY)
+        job['pass']=1
+        with self.db,self.control:
+            for sid in ids:
+                intake.failure(self.db,L.get(self.db,'sources',sid),TimeoutError('timed out'))
+                runs.log(self.control,job,'register',sid,'Page','error',dict(error='timed out'))
+        pending,cooling=runs.retry_timeouts(self.control,self.db,job,set())
+        self.assertEqual(len(pending),2)
+        self.assertGreater(cooling['example.test'],time.time()+1700)
+
+    def test_discovery_proves_migration_from_authority_home_only(self):
+        nav=runs.public_navigation
+        old='https://www.example.muni.il/'
+        new='https://example.muni.gov.il/ar'
+        path=self.fixture.root/'homepage'
+        path.write_bytes(b'Original homepage')
+        with self.db:
+            self.db.execute('update authorities set home=?,hosts=? where city=?',(old,'["example.muni.il"]',CITY))
+        with self.fixture.arc as arc:
+            arc.execute('create table municipal_authority_catalog(municipality,authority_code,primary_site_candidate,validation_json)')
+            arc.execute('insert into municipal_authority_catalog values(?,1,?,?)',(CITY,old,L.encode(dict(
+                result='confirmed',final_label='source_identity_matches_registry_authority',
+                source=dict(source_path=str(path),source_url=old,authority_code=1,source_sha256=L.digest(path))))))
+        with self.fixture.arc as arc,patch.object(nav,'request') as request:
+            original=arc.execute('select validation_json from municipal_authority_catalog').fetchone()[0]
+            for missing in (None,'null','[]','{"source":{"source_path":null}}'):
+                arc.execute('update municipal_authority_catalog set validation_json=?',(missing,))
+                arc.commit()
+                self.assertIsNone(nav.confirm_move(self.db,CITY))
+            request.assert_not_called()
+            arc.execute('update municipal_authority_catalog set validation_json=?',(original,))
+        for bad in ('https://other.muni.gov.il/','https://example.muni.gov.il.invalid/','http://example.muni.gov.il/'):
+            with patch.object(nav,'request',return_value=dict(status=301,location=bad)), self.assertRaises(ValueError):
+                nav.confirm_move(self.db,CITY)
+        i=self.start(**MODEL,workflow='complete',lanes=['register','file'],mode='new')
+        with patch.object(intake,'fetch',side_effect=ValueError('URL requires a checked official host and a public GET route')):
+            self.tick()
+        self.command('pause',id=i,city=CITY)
+        self.command('resume',id=i,city=CITY)
+        response=(b'<html><a href="/index">Meetings</a></html>',dict(request_url=new,final_url=new,
+                  authentication='none',http_status=200,media='text/html'))
+        with patch.object(nav,'request',return_value=dict(status=301,location=new)) as home,patch.object(
+                nav,'exact_get',return_value=response),patch.object(intake,'fetch',return_value=response) as fetch,patch.object(
+                codex_plan,'plan',side_effect=AssertionError('Unexpected provider request')):
+            self.tick()
+            home.assert_called_once_with(old,['example.muni.il'])
+            self.assertEqual(fetch.call_args.args[0]['url'],new)
+        self.assertEqual(scope.navigation(self.db,dict(scope.DEFAULT,city=CITY,seed=new))[0]['url'],
+                         'https://example.muni.gov.il/index')
+        spec=dict(scope.DEFAULT,**MODEL,workflow='complete',city=CITY,lanes=['register','file'])
+        self.assertEqual(scope.discovery_seed(self.db,spec)['seed'],new)
+        self.assertEqual(self.db.execute('select home from authorities where city=?',(CITY,)).fetchone()[0],old)
+
     def test_discovery_moves_past_twelve_saved_menus_and_downloads(self):
         # Only an older index points to a repository. None of these indexes
         # is due for a refresh. The run may only fetch the new route and file.
@@ -1130,6 +1306,27 @@ class Controls(unittest.TestCase):
         self.assertEqual(planner.call_count,1)
         self.assertFalse(self.db.execute("SELECT 1 FROM sources WHERE origin='publisher_navigation'").fetchone())
         self.assertIn('Navigation source changed',self.job(run)['message'])
+
+    def test_resume_interrupted_signed_discovery_requires_current_step(self):
+        i=self.start(**MODEL,workflow='complete',lanes=['register','file'],mode='new',seed=INDEX)
+        plan=dict(discovery=dict(rounds=1,nextRound=True),routes=[],aliases=[])
+        with self.control:
+            self.control.execute("UPDATE runs SET status='paused',plan=? WHERE id=?",(L.encode(plan),i))
+            for status in ('ok','ok','interrupted'):
+                step=runs.log(self.control,{'id':i,'pass':1},'codex',None,'fixture',status,{})
+        job=self.job(i)
+        self.assertFalse(job['resumeBlocked'])
+        self.assertEqual(job['retryDiscovery'],step)
+        for approvals in ({},{str(i):step-1}):
+            with self.assertRaisesRegex(ValueError,'confirm the interrupted'):
+                self.command('resume',batch=i,retryDiscovery=approvals)
+        self.command('resume',batch=i,retryDiscovery={str(i):step})
+        self.assertEqual(self.job(i)['status'],'queued')
+        self.assertEqual([r[0] for r in self.control.execute(
+            'SELECT status FROM steps WHERE run=? ORDER BY id',(i,))],['ok','ok','retry_authorized'])
+        self.command('pause',batch=i)
+        self.assertNotIn('retryDiscovery',self.job(i))
+        self.command('resume',batch=i)
 
     def test_explore_forbids_other_lanes_and_unconfirmed_later_request(self):
         spec=self.explore_spec()
