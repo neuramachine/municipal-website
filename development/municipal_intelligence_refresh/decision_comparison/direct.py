@@ -52,7 +52,7 @@ def interact(client, cwd, source, instructions, packet, schema, log, remaining):
                 "features":{"memories":False,"shell_tool":False,"unified_exec":False,
                             "skip_host_skill_discovery":True},
                 "memories":{"use_memories":False,"generate_memories":False},
-                "request_max_retries":0,"stream_max_retries":0}))
+                "request_max_retries":2,"stream_max_retries":5}))
     require(start["model"]==MODEL and start["modelProvider"]=="openai"
             and start.get("reasoningEffort") in (None,EFFORT) and start.get("serviceTier") in (None,"default","standard"),
             "Codex model, tier or effort mismatch")
@@ -79,9 +79,16 @@ def interact(client, cwd, source, instructions, packet, schema, log, remaining):
                          None if candidate else assessment.draft_feedback)
     answer = None
     usage, tools, seen, calls = [], [], set(), set()
+    reconnects = 0
+    usage_start = 0
     while True:
         msg = client.pending.pop(0) if client.pending else client.read()
         method, p = msg.get("method"), msg.get("params",{})
+        if (method == "error" and len(usage) == usage_start and answer is None
+                and responses.api_retry.reconnect(p, thread, turn, reconnects)):
+            reconnects += 1
+            log("reconnect", reconnects)
+            continue
         require(method not in ("model/rerouted","error"), "Signed-in error or model change")
         if method == "item/tool/call":
             require(p["threadId"]==thread and p["turnId"]==turn and p["tool"] in {t["name"] for t in dynamic}
@@ -139,6 +146,7 @@ def interact(client, cwd, source, instructions, packet, schema, log, remaining):
                 require(codex_usage(usage)["estimated_credits"] < remaining, "Observed credit stop")
                 log("continuation", prompt)
                 turn = start_turn(prompt)
+                reconnects, usage_start = 0, len(usage)
                 answer = None
                 continue
             return dict(draft.finish(seal, seen, limit_reached=at_limit), usage=codex_usage(usage),

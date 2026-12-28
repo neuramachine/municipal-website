@@ -205,8 +205,13 @@ def test_actual_protocol_reroute_and_tool_response(src):
     c.pending=[msg("model/rerouted")]
     with pytest.raises(ValueError,match="model change"):
         go()
+    disconnected = dict(codexErrorInfo={"responseStreamDisconnected":{"httpStatusCode":403}})
+    c.pending=[msg("error",willRetry=False,error=disconnected)]
+    with pytest.raises(ValueError,match="Signed-in error"):
+        go()
     t = counters(100,10,50)
-    c.pending=[msg("item/tool/call",tool="inspect_original",arguments=json.loads(fake.tool()["arguments"])),
+    c.pending=[msg("error",willRetry=True,error=disconnected),
+               msg("item/tool/call",tool="inspect_original",arguments=json.loads(fake.tool()["arguments"])),
                msg("thread/tokenUsage/updated",tokenUsage=dict(total=t,last=t)),
                dict(msg("item/tool/call",tool="check_draft",arguments=fake.answer()),id="draft"),
                msg("turn/completed",turn=dict(id="u",status="completed"))]

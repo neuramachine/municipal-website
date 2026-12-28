@@ -16,7 +16,7 @@ MAX_SECONDS = 1800
 
 def version():
     files = sorted(HERE.glob("*.py"))
-    files.extend(scan_search.COLLECTION / f for f in ("local_ocr.py", "ocr_worker.py")
+    files.extend(scan_search.COLLECTION / f for f in ("local_ocr.py", "ocr_worker.py", "api_retry.py")
                  if (scan_search.COLLECTION / f).is_file())
     return digest(encode([TAXONOMY, [(p.name, digest(p.read_bytes())) for p in files
                                      if not p.name.startswith("test_")]]).encode())

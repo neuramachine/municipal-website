@@ -944,9 +944,13 @@ class Manager:
                 # The worker is read-only. Save usage, raw response and the bound
                 # submission separately. Never expose a previous answer to a blind check.
                 called = True
-                raw = self.invoke(
-                    role, self.keys.get(work["batch"]) if provider == "responses" else None, data, usage
-                )
+                def check_retry():
+                    require(db.execute("select 1 from batch_runs where id=? and state='running'", (run,)).fetchone()
+                            and work["batch"] in self.keys, "Batch stopped before API retry.")
+                with models.api_retry.guard(check_retry):
+                    raw = self.invoke(
+                        role, self.keys.get(work["batch"]) if provider == "responses" else None, data, usage
+                    )
                 received = True
                 (packet_path.parent / "provider.txt").write_text(raw)
                 reply = parse_saved(db, d, packet, raw)

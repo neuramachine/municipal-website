@@ -187,8 +187,11 @@ cannot claim the ledger. The earlier consent flag remains a CLI alias.
 ## Charges and interruption recovery
 
 All roles request [GPT-6.2 Sol Low](https://developers.openai.com/api/docs/guides/deployment-checklist)
-with `service_tier=default`, foreground processing and no fallback or automatic
-inference retry. Each [input count](https://developers.openai.com/api/docs/guides/token-counting)
+with `service_tier=default`, foreground processing and no fallback. An HTTP 403
+or 429 refusal can be retried twice with backoff under the same reservation and
+client request ID. Explicit permission denials, exhausted credit and ambiguous
+submissions stop the request. A lost generation reply still requires reconciliation.
+Each [input count](https://developers.openai.com/api/docs/guides/token-counting)
 uses the actual multimodal input, instructions, schema and reasoning settings.
 Counting itself sends evidence. Each create reserves the full input
 at the longest write rate and 32,768 output tokens before transmission.

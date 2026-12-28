@@ -834,6 +834,22 @@ def test_keychain_ref_round_trip_and_reconnect(desk, monkeypatch):
     assert not any(secret in dump(summary(f)) for secret in (KEY, ref))
 
 
+def test_api_handles_a_temporary_403_without_changing_the_request(monkeypatch):
+    from unittest.mock import Mock
+    from types import SimpleNamespace
+    conn = Mock()
+    conn.getresponse.side_effect = [
+        SimpleNamespace(status=403, read=lambda size: b'Forbidden'),
+        SimpleNamespace(status=200, read=lambda size: b'{"id":"resp_ok"}'),
+    ]
+    waits = []
+    monkeypatch.setattr(dm, "HTTPSConnection", lambda *a, **kw: conn)
+    monkeypatch.setattr(dm.api_retry.time, "sleep", waits.append)
+    assert dm.api_request(KEY, b'{}') == {"id": "resp_ok"}
+    assert len(waits) == 1 and conn.request.call_count == 2
+    assert conn.request.call_args_list[0] == conn.request.call_args_list[1]
+
+
 def test_rejected_input_preserves_failure_without_false_reservation(desk, monkeypatch):
     class Connection:
         status = 400

@@ -16,6 +16,7 @@ from store import ROOT, TYPES, dump, require, sha
 # Use the same isolated, tool-disabled stdio client as Collection Desk. Importing
 # this module neither starts Codex nor reads the Collection Desk's keys or jobs.
 sys.path.append(str(ROOT / "municipal_data/collection"))
+import api_retry
 import codex_plan
 import mac_key
 
@@ -98,18 +99,15 @@ class InvalidRequest(ValueError):
 
 def api_request(key, body=None):
     check_key(key)
-    conn = HTTPSConnection("api.openai.com", timeout=180 if body else 25)
     try:
-        conn.request(
-            "POST" if body else "GET",
-            "/v1/responses" if body else "/v1/models",
-            body=body,
+        status, _, raw = api_retry.request(
+            HTTPSConnection, "POST" if body else "GET", "/v1/responses" if body else "/v1/models",
+            body=body, timeout=180 if body else 25, limit=4000000,
             headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
         )
-        response = conn.getresponse()
-        if response.status == 400 and body:
+        if status == 400 and body:
             # Never echo provider text into the ledger: it can contain request data.
-            rejected = json.loads(response.read(65536))
+            rejected = json.loads(raw)
             error = rejected.get("error") or {}
             if error.get("type") == "invalid_request_error" and not rejected.get("usage"):
                 param = error.get("param")
@@ -130,14 +128,12 @@ def api_request(key, body=None):
                     f"OpenAI rejected the {field} (HTTP 400). No usage returned. Check the request format and selected model."
                 )
         require(
-            response.status == 200,
-            f"OpenAI returned HTTP {response.status}. Check access and usage before retrying.",
+            status == 200,
+            f"OpenAI returned HTTP {status}. Check access and usage before retrying.",
         )
-        return json.loads(response.read(4000000))
+        return json.loads(raw)
     except (HTTPException, OSError, json.JSONDecodeError) as exc:
         raise ValueError("API request interrupted. Check usage before retrying.") from exc
-    finally:
-        conn.close()
 
 
 def api_models(key):

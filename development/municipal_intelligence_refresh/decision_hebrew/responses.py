@@ -8,6 +8,7 @@ import re
 import secrets
 import sqlite3
 
+from municipal_data.collection import api_retry
 from .evidence import WORK, digest, encode, require
 
 USD = 10**9  # integer nanodollars
@@ -45,28 +46,14 @@ class API:
         require(self.key and not re.search(r"\s", self.key), "Set OPENAI_API_KEY")
 
     def call(self, path, client_id, body=None):
-        # No redirects, SDK defaults, alternative endpoints or automatic retries.
-        with closing(HTTPSConnection("api.openai.com", timeout=150)) as conn:
-            headers = {"Authorization": "Bearer " + self.key, "Content-Type": "application/json",
-                       "X-Client-Request-Id": client_id}
-            phase = "connect"
-            trace = status = None
-            try:
-                conn.connect()
-                phase = "upload"
-                conn.request("POST" if body else "GET", "/v1/responses" + path,
-                             encode(body).encode() if body else None, headers)
-                phase = "response_headers"
-                if not path and body:
-                    # Only generation can spend minutes waiting for the first byte.
-                    conn.sock.settimeout(900)
-                with conn.getresponse() as r:
-                    status, trace = r.status, r.getheader("x-request-id")
-                    phase = "response_body"
-                    return status, trace, r.read()
-            except Exception as error:
-                error.transport = (phase, status, trace)
-                raise
+        # Keep the same intent and client ID. Only generation needs a longer wait for headers.
+        return api_retry.request(
+            HTTPSConnection, "POST" if body else "GET", "/v1/responses" + path,
+            headers={"Authorization": "Bearer " + self.key, "Content-Type": "application/json",
+                     "X-Client-Request-Id": client_id},
+            body=encode(body).encode() if body else None, timeout=150,
+            read_timeout=900 if not path and body else 150,
+        )
 
 
 @contextmanager

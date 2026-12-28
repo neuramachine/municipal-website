@@ -186,7 +186,8 @@ def process(src, dbs, api, job, folder, checkpoint):
     class Ledger(runner.MeasuredLedger):
         def send(self, document, role, turn, body):
             checkpoint(role, turn)
-            return super().send(document, role, turn, body)
+            with responses.api_retry.guard(lambda: checkpoint(role, turn)):
+                return super().send(document, role, turn, body)
 
     # Resuming in another Desk must never increase the approved credit stops.
     sessions = {k: Session(dbs[k], min(limit, job["manifest"]["creditStops"][k]), signed_in)

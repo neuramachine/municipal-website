@@ -8,9 +8,12 @@ import pytest
 from . import responses as api
 
 
-@pytest.mark.parametrize("failure", [None, "connect", "upload", "response_headers", "response_body", "count"])
+@pytest.mark.parametrize("failure", [None, "connect", "upload", "response_headers", "response_body", "count",
+                                     "temporary_403"])
 def test_generation_timeout_and_recovery(tmp_path, monkeypatch, failure):
     connections = []
+    waits = []
+    monkeypatch.setattr(api.api_retry.time, "sleep", waits.append)
 
     class Socket:
         def __init__(self, timeout):
@@ -44,6 +47,10 @@ def test_generation_timeout_and_recovery(tmp_path, monkeypatch, failure):
                 result = dict(input_tokens=1000)
             else:
                 assert head.startswith(b"POST /v1/responses ")
+                if failure == "temporary_403":
+                    if len(connections) == 2:
+                        return Stream(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nRetry-After: 4\r\n\r\n")
+                    assert self.sent == sent[1].sent
                 request = json.loads(body)
                 assert request["store"] is False
                 result = dict(request, id="resp_test", status="completed",
@@ -59,12 +66,15 @@ def test_generation_timeout_and_recovery(tmp_path, monkeypatch, failure):
         def close(self):
             pass
 
+    sent = []
+
     def connect(conn):
         assert conn.timeout == 150
         connections.append(conn)
         if len(connections) == 2 and failure == "connect":
             raise TimeoutError
         conn.sock = Socket(conn.timeout)
+        sent.append(conn.sock)
 
     monkeypatch.setattr(api.HTTPSConnection, "connect", connect)
     monkeypatch.setenv("OPENAI_API_KEY", "offline")
@@ -74,8 +84,9 @@ def test_generation_timeout_and_recovery(tmp_path, monkeypatch, failure):
     def send(db):
         return api.Ledger(db, api.API(), api.USD, api.USD).send("doc", "initial", 0, body)
 
+    interrupted = failure not in (None, "temporary_403")
     with api.workspace(tmp_path) as db:
-        if failure:
+        if interrupted:
             with pytest.raises(IncompleteRead if failure == "response_body" else TimeoutError):
                 send(db)
             row = db.execute("SELECT * FROM events WHERE kind LIKE '%_error'").fetchone()
@@ -86,11 +97,15 @@ def test_generation_timeout_and_recovery(tmp_path, monkeypatch, failure):
             assert send(db)["id"] == "resp_test"
             assert api.spending(db)["receipted_nanousd"] == 2500000
     with api.workspace(tmp_path) as db:
-        if failure:
+        if interrupted:
             with pytest.raises(ValueError, match="Uncertain"):
                 send(db)
         else:
             assert send(db)["id"] == "resp_test"
-        pending = failure not in (None, "count")
+        pending = interrupted and failure != "count"
         assert api.spending(db)["reserved_nanousd"] == (api.reserve(1000, 32768) if pending else 0)
-        assert len(connections) == (1 if failure == "count" else 2)
+        if failure == "temporary_403":
+            assert waits == [4] and len(connections) == 3
+            assert db.execute("SELECT count(*) FROM events WHERE kind='intent'").fetchone()[0] == 1
+        else:
+            assert not waits and len(connections) == (1 if failure == "count" else 2)
