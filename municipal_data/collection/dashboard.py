@@ -758,6 +758,13 @@ class Handler(BaseHTTPRequestHandler):
                 with closing(runs.database()) as control:
                     data=runs.console_log.page(control,int(q.get('run',0)),int(q.get('after',0)),
                                                int(q.get('before',0)),batch=int(q.get('batch',0)))
+            elif url.path=='/api/runs' and 'batch' in q:
+                batch=int(q['batch'])
+                L.require(batch>0 and not ('city' in q or 'id' in q),'Select one batch.')
+                with closing(L.connect(L.STATE/'runs.sqlite3','ro')) as control:
+                    control.execute('BEGIN')
+                    data=runs.batch_activity(control,batch)
+                data['workerErrors']=self.server.manager.worker_errors
             elif url.path=='/api/runs':
                 with closing(runs.database()) as control:
                     # Use one snapshot so running counts, batch totals and the live steps agree.

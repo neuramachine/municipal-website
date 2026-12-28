@@ -480,6 +480,38 @@ class Controls(unittest.TestCase):
         self.assertEqual(self.db.execute('SELECT count(*) FROM items').fetchone()[0],2)
         self.assertFalse(self.db.execute('SELECT 1 FROM issues').fetchone())
 
+    def test_register_receipt_survives_multiple_history_timeouts(self):
+        source=self.fixture.route('register',INDEX)
+        run=self.start(lanes=['register'],workflow='complete')
+        self.control.execute('PRAGMA busy_timeout=10')
+        work=runs.collect.do_work
+        attempts=[]
+        with closing(runs.database()) as writer:
+            def block_history(*args,**kwargs):
+                result=work(*args,**kwargs)
+                writer.execute('BEGIN IMMEDIATE')
+                return result
+            def trace(sql):
+                if writer.in_transaction and sql.startswith('BEGIN'):
+                    attempts.append(sql)
+                    if len(attempts)==3:
+                        writer.rollback()
+            self.control.set_trace_callback(trace)
+            try:
+                with patch.object(intake,'fetch',return_value=(DATA,dict(final_url=INDEX,media='text/html'))) as fetch, \
+                        patch.object(runs.collect,'do_work',side_effect=block_history):
+                    self.tick()
+                    fetch.assert_called_once()
+            finally:
+                self.control.set_trace_callback(None)
+        self.assertEqual(len(attempts),3)
+        step=self.job(run)['steps'][0]
+        self.assertEqual(step['status'],'ok')
+        saved=self.db.execute("SELECT info FROM events WHERE entity='source' AND ref=? AND action='checked'",
+                              (source,)).fetchall()
+        self.assertEqual(len(saved),1)
+        self.assertEqual(json.loads(step['detail']),dict(source=source,**json.loads(saved[0][0])['outcome']))
+
     def test_busy_process_receipt_does_not_repeat_extraction(self):
         self.fixture.poll(self.fixture.route('file',fixtures.URL),fixtures.fixture())
         run=self.start(lanes=['process'],workflow='complete',undated=True)
@@ -957,6 +989,19 @@ class Controls(unittest.TestCase):
         self.assertEqual(runs.activity(self.control)['usage'],dict(inputs=9,outputs=2400,calls=1))
         self.manager=runs.Manager()
         self.assertEqual(runs.activity(self.control)['usage']['calls'],1)
+
+    def test_batch_poll_uses_only_selected_steps_without_global_accounting(self):
+        a=self.start()
+        self.start(OTHER)
+        with self.control:
+            runs.log(self.control,{'id':a,'pass':1},'register',1,'Index','ok',dict(added=3))
+        full=self.job(a)
+        with patch.object(runs.run_costs,'reported',side_effect=AssertionError):
+            data=runs.batch_activity(self.control,a)
+        self.assertEqual([j['id'] for j in data['runs']],[a])
+        for key in ('counts','failures','used','results'):
+            self.assertEqual(data['runs'][0][key],full[key])
+        self.assertEqual(data['progress']['links'],3)
 
     def test_batch_is_atomic_and_controllable(self):
         spec=dict(topics=['library'],passes=2)

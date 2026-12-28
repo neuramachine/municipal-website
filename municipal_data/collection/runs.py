@@ -71,18 +71,6 @@ def prepare_control(db):
     mode=db.execute('PRAGMA journal_mode=WAL').fetchone()[0]
     L.require(mode=='wal','Collection run ledger requires SQLite WAL on local storage.')
 
-def save_progress(db,sql,params):
-    """Retry one rolled-back progress write, never the operation that produced it."""
-    for attempt in range(2):
-        try:
-            with db:
-                db.execute(sql,params)
-            return
-        except sqlite3.OperationalError as exc:
-            if attempt or not fields.locked(exc) or db.in_transaction:
-                raise
-
-
 def completed_reviews(db,run):
     # One durable row per original. An interrupted review still consumes a place
     # when it finishes, and reassessing a hold never counts the original twice.
@@ -150,9 +138,16 @@ def initial_reserve(spec):
         return verification.sections.topic_cost(spec['classModel'])
     return class_reserve(spec)
 
-def claimed_reviews(control,ledger):
+def claimed_reviews(control,ledger,city=None):
     # Mirror fields.claim before selection. The claim still rechecks under lock.
-    seen={('classify',r[0]) for r in control.execute('SELECT item FROM field_work')}
+    if city is None:
+        claims=control.execute('SELECT item FROM field_work')
+    else:
+        # Workers only consider items in this city. Use the item's current
+        # municipality, even if an older claim was made under a different one.
+        ids=ledger.execute('SELECT json_group_array(id) FROM items WHERE city=?',(city,)).fetchone()[0]
+        claims=control.execute('SELECT item FROM field_work WHERE item IN (SELECT value FROM json_each(?))',(ids,))
+    seen={('classify',r[0]) for r in claims}
     paid={}
     for item,revision,busy in control.execute('''SELECT item,revision,status IN ('working','queued')
             FROM verification_jobs j WHERE status IN ('working','queued') OR EXISTS
@@ -198,7 +193,7 @@ def pipeline_next(db,ledger,job):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
             if scope.archived_hash(arc,item):
                 return None
-    if spec.get('fieldReview') and ('classify',ref) in claimed_reviews(db,ledger):
+    if spec.get('fieldReview') and ('classify',ref) in claimed_reviews(db,ledger,spec['city']):
         return None
     if item['step'] in ('done','recover') and scope.archive_work(spec):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
@@ -922,6 +917,31 @@ def change_results(db,body):
         L.require(change.rowcount==1,'Results changed. Refresh before trying again.')
     return dict(ok=True,changed=len(ids))
 
+def step_totals(db,job):
+    job['counts'] = dict(db.execute("SELECT lane,count(*) FROM steps WHERE run=? AND status='ok' GROUP BY lane",
+                                    (job['id'],)))
+    job['failures'] = db.execute("SELECT count(*) FROM steps WHERE run=? AND status='error'",(job['id'],)).fetchone()[0]
+    job['used'] = db.execute("SELECT count(*) FROM steps WHERE run=? AND pass=? AND lane NOT IN ('codex','investigate','web') AND status!='interrupted'",
+                             (job['id'],job['pass'])).fetchone()[0]
+    job['results'] = dict(db.execute("""SELECT
+        coalesce(sum(json_extract(detail,'$.added')),0) links,
+        count(json_extract(detail,'$.item')) deliveries,
+        count(json_extract(detail,'$.same_bytes')) duplicates,
+        count(json_extract(detail,'$.unchanged')) unchanged,
+        count(*) FILTER(WHERE json_extract(detail,'$.stage')='enriched') enriched,
+        count(json_extract(detail,'$.readback')) imports
+        FROM steps WHERE run=? AND status='ok'""",(job['id'],)).fetchone())
+
+
+def batch_activity(db,batch):
+    """A status poll needs only this batch's steps, without global receipt accounting."""
+    jobs=[dict(row) for row in db.execute("""SELECT id,city,batch,status,pass,updated,due,message
+        FROM runs JOIN batches ON runs.id=batches.run WHERE batch=? ORDER BY id""",(batch,))]
+    for job in jobs:
+        step_totals(db,job)
+    return dict(runs=jobs,progress=batch_progress(db,batch))
+
+
 def activity(db,city='',ident=0):
     # Do not lose paused cities when more recent runs fill the history.
     cond = 'id=?' if ident else 'city=?' if city else """(status NOT IN ('finished','failed','stopped')
@@ -939,19 +959,7 @@ def activity(db,city='',ident=0):
         job = dict(r)
         for key in ('spec','plan'):
             job[key] = json.loads(r[key]) if r[key] else None
-        job['counts'] = dict(db.execute("SELECT lane,count(*) FROM steps WHERE run=? AND status='ok' GROUP BY lane",
-                                        (r['id'],)))
-        job['failures'] = db.execute("SELECT count(*) FROM steps WHERE run=? AND status='error'",(r['id'],)).fetchone()[0]
-        job['used'] = db.execute("SELECT count(*) FROM steps WHERE run=? AND pass=? AND lane NOT IN ('codex','investigate','web') AND status!='interrupted'",
-                                 (r['id'],r['pass'])).fetchone()[0]
-        job['results'] = dict(db.execute("""SELECT
-            coalesce(sum(json_extract(detail,'$.added')),0) links,
-            count(json_extract(detail,'$.item')) deliveries,
-            count(json_extract(detail,'$.same_bytes')) duplicates,
-            count(json_extract(detail,'$.unchanged')) unchanged,
-            count(*) FILTER(WHERE json_extract(detail,'$.stage')='enriched') enriched,
-            count(json_extract(detail,'$.readback')) imports
-            FROM steps WHERE run=? AND status='ok'""",(r['id'],)).fetchone())
+        step_totals(db,job)
         if job['status'] in ('finished','stopped','paused','failed'):
             completion(db,job)
         elif db.execute("SELECT 1 FROM verification_jobs WHERE run=? AND status='held' LIMIT 1",
@@ -2369,6 +2377,20 @@ class Manager:
                 db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(result),step))
             return 'queued',f"{provider} added {result['added']} new official document links.",0
 
+    def save_progress(self,db,sql,params):
+        """Keep the worker's result until its separate history transaction commits."""
+        # A pause can arrive after collection committed. Finish the receipt before
+        # acknowledging it. As in finish_tick, wait outside the manager lock.
+        while True:
+            try:
+                with db:
+                    db.execute(sql,params)
+                return
+            except sqlite3.OperationalError as exc:
+                if self.closed or not fields.locked(exc) or db.in_transaction:
+                    raise
+                time.sleep(.1)
+
     def unit(self,db,ledger,job):
         L.running()
         s = job['spec']
@@ -2613,7 +2635,7 @@ class Manager:
                     seen.update(('classify',x[0]) for x in db.execute(
                         'SELECT item FROM verification_jobs WHERE run=?',(job['id'],)))
                 if s.get('fieldReview'):
-                    seen.update(claimed_reviews(db,ledger))
+                    seen.update(claimed_reviews(db,ledger,s['city']))
                 skipped=set()
                 if s['mode']=='new' and 'file' in lanes:
                     seen.update(('file',row[0]) for row in db.execute(
@@ -2637,7 +2659,7 @@ class Manager:
                         break
                 if skipped:
                     # Build the list before taking the single run-history writer.
-                    save_progress(db, """INSERT OR IGNORE INTO skipped_urls(run,source)
+                    self.save_progress(db, """INSERT OR IGNORE INTO skipped_urls(run,source)
                                       SELECT ?,value FROM json_each(?)""",
                                   (job['id'],L.encode(sorted(skipped))))
                 if not best:
@@ -2700,14 +2722,17 @@ class Manager:
                 if lane=='classify':
                     try:
                         if s.get('fieldReview'):
-                            fields.claim(db,job['id'],row,complete=scope.archive_work(s),spec=s)
                             key=self.keys.get(job['id']) if class_reserve(s) else None
                             if s.get('codexFallback'):
-                                # Preserve the key for receipt reconciliation on an existing review.
-                                held=db.execute("SELECT held FROM field_work WHERE item=?",(ref,)).fetchone()[0]
+                                # Calculate the routing hint before claim opens a write
+                                # transaction. reserve() checks actual funds at dispatch.
                                 job['fundingReason']=funding_reason(api_credit(db),batch_budget(db,batch),classification=True,
                                     connected=key is not None or not s.get('_resumeSigned'))
-                                if not held and job['fundingReason']:
+                            fields.claim(db,job['id'],row,complete=scope.archive_work(s),spec=s)
+                            if s.get('codexFallback') and job['fundingReason']:
+                                # Preserve the key for receipt reconciliation on an existing review.
+                                held=db.execute("SELECT held FROM field_work WHERE item=?",(ref,)).fetchone()[0]
+                                if not held:
                                     job['fundingUnavailable']=True
                                     key=None
                         else:
@@ -2818,7 +2843,7 @@ class Manager:
                 if uncertain:
                     self.failed_step(db,step,outcome['detail'])
                 else:
-                    save_progress(db,"UPDATE steps SET status='ok',detail=? WHERE id=?",
+                    self.save_progress(db,"UPDATE steps SET status='ok',detail=? WHERE id=?",
                                   (L.encode(outcome),step))
                 # A completed review, including an abstention, ends this file's
                 # chain. Only an explicit stop or an execution failure pauses work.
