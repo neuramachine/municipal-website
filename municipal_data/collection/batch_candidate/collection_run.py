@@ -6,6 +6,7 @@ import sqlite3
 
 import api_plan
 import classification_keys
+import codex_plan
 import ledger as L
 import scope
 from . import agent_codex, agent_ocr, approval as A, precision as X, store as S, transport, workflow as W
@@ -21,6 +22,10 @@ CREATE INDEX IF NOT EXISTS field_run ON field_work(run,status);
 
 class Pause(Exception):
     """Leave the exact item in place until an explicit resume."""
+
+
+class CodexUnavailable(Pause):
+    """Hold new signed reviews without cancelling collection workers."""
 
 
 class SharedFailure(Pause):
@@ -565,7 +570,7 @@ def execute(worker,control,ledger,job,item,api,admit):
                 isolated=unanswered_codex(worker,packet,stats)
                 if isolated:
                     return isolated
-                raise SharedFailure('Unconfirmed Codex turn or usage. Check account activity. No automatic retry.')
+                raise Pause('Unconfirmed Codex turn or usage. Check account activity. No automatic retry.')
             # Only isolate a single outstanding create with no acknowledgement.
             # Provider rejections and missing usage still require a shared pause.
             if (stats['unknown']==1 and stats['reserved']>0 and not S.setting(worker,'paused')
@@ -668,16 +673,21 @@ def execute(worker,control,ledger,job,item,api,admit):
             try:
                 # The Desk holds one shared classification slot per isolated worker.
                 L.running()
+                if job.get('codexGate'):
+                    job['codexGate']()
                 agent_codex.dispatch(worker,control,packet)
             except (ValueError,OSError,KeyError,TypeError) as exc:
                 L.running()
-                if isinstance(exc,TimeoutError):
-                    # A timed-out document can be isolated only after the
-                    # private client exits. Sign-in and setup failures stay shared.
-                    isolated=unanswered_codex(worker,packet,record_usage(control,worker,i))
-                    if isolated:
-                        return isolated
-                raise SharedFailure('Codex stopped. No API fallback. '+str(exc)[:160]) from exc
+                # After the private client exits, only a sealed unanswered
+                # request can be set aside without retrying or losing usage.
+                isolated=unanswered_codex(worker,packet,record_usage(control,worker,i))
+                if isinstance(exc,codex_plan.AccessUnavailable):
+                    if not isolated:
+                        raise CodexUnavailable(str(exc)) from exc
+                    isolated['codexUnavailable']=str(exc)
+                if isolated:
+                    return isolated
+                raise Pause('Codex stopped for this review. No API fallback. '+str(exc)[:160]) from exc
             W.advance(worker)
         else:
             try:

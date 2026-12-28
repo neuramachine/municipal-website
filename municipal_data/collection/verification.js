@@ -1084,21 +1084,19 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
  if(pending)$('#compareFilter').value=resultFilter
  const checkButton=$('#checkPending')
  if(checkButton)checkButton.onclick=async()=>{
-  const targets=[...eligible]
-  if(!targets.length||!confirm('Check '+targets.length+' filtered proposals with signed-in Codex? Up to one turn per eligible PDF uses original pages. Confirmed proposals are archived automatically. Uncertain results stay pending. Keep this panel open. Closing it stops after the current document.'))return
   const progress=$('#checkProgress')
-  let archived=0,held=0
+  const targets=eligible.filter(x=>!x.pdfCheck&&!x.doc&&!x.comparison).map(({item,revision,signature})=>({item,revision,signature}))
+  if(!targets.length){progress.textContent='No unchecked proposals in this selection.';return}
+  if(!confirm('Check the '+targets.length+' selected proposals in the background? Each eligible disputed PDF uses up to one signed-in Codex turn. Only evidence-confirmed matches are archived. You can close this panel.'))return
+  let queued=0
   checkButton.disabled=true
   try{
-   for(const x of targets){
-    if(!progress.isConnected||!drawer.open)return
-    progress.textContent='Checking '+(archived+held+1)+' of '+targets.length+' · '+archived+' archived · '+held+' held'
-    const result=await postRun({action:'checkPending',item:x.item,signature:x.signature,revision:x.revision,allowCodex:true,allowStore:true})
-    if(result.status==='stored')archived++
-    else held++
+   for(let i=0;i<targets.length;i+=250){
+    const result=await postRun({action:'queuePending',targets:targets.slice(i,i+250),allowCodex:true,allowStore:true})
+    queued+=result.queued
    }
-   if(progress.isConnected&&drawer.open)await openMergeList(run,status,input.value,archived+' archived · '+held+' held for insufficient evidence or prior checks.',resultFilter)
-  }catch(e){progress.textContent=archived+' archived · '+held+' held. Stopped. '+e.message}
+   if(progress.isConnected&&drawer.open)await openMergeList(run,status,input.value,queued+' queued for background review. Unconfirmed documents remain pending.',resultFilter)
+  }catch(e){progress.textContent=queued+' queued. '+e.message}
   finally{checkButton.disabled=false}
  }
 
@@ -1128,6 +1126,7 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
     esc(x.city)+' · #'+x.item+(x.run?' · Run #'+x.run:'')+'</label>'+reviewBadges(x,!pending)+'</div>'+
     '<button class="link proposalTitle" data-proposal="'+x.item+'" dir="auto">'+esc(x.title||'Document #'+x.item)+'</button>'+
     '<small>'+esc(human(x.role))+'</small>'+
+    (x.pdfCheck?'<small>'+esc(x.pdfCheck==='queued'?'Independent PDF check queued':'Pending review · '+x.pdfCheck)+'</small>':'')+
     (x.comparison?'<small class="'+(!comparing(x)&&x.comparison.status!=='agreement'?'flagged':'')+'">'+
      esc(reviewSummary(x.comparison,x.changes))+'</small>':'')+
     '<div class="cardActions"><button class="secondary" data-open-proposal="'+x.item+'">'+(!pending?'Review rejection':x.doc?'Review update':'Review proposal')+'</button>'+

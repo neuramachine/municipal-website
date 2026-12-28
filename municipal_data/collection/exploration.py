@@ -27,6 +27,9 @@ equivalents, with no broader concepts. Use no tools."""
 
 ASSESS = """
 Assess coverage of the requested years and record types, including coverage gaps.
+When missingDirectories reports repeated missing files, seek alternative official
+indexes and replacement repositories in the menu. Do not infer that the whole
+publisher is unavailable or that a missing file was never published.
 Archive counts are distinct documents per type and verified or source-reviewed year.
 The separate pendingScans counts are catalogue leads only. They need text and review,
 cannot prove coverage, and should not be downloaded again just to fill metadata. A year alone
@@ -37,6 +40,31 @@ scope. Missing records, unresolved gaps, unsuitable sources or uncertainty requi
 false. Cite supporting checked page IDs from the evidence in evidence_ids. Explain
 what was covered or what is missing in one short English sentence. Do not claim
 exhaustiveness from a menu, a count, or a lack of additional links."""
+
+
+def missing_directories(control,db,job):
+    # Use durable publisher receipts, not exception wording. Count distinct paths
+    # only in this run and pass. A successful response reopens the directory.
+    attempts=list(control.execute("""SELECT ref,status,at FROM steps WHERE run=? AND pass=?
+        AND lane='file' AND status IN ('ok','error') ORDER BY id""",(job['id'],job.get('pass',1))))
+    if sum(status=='error' for _,status,_ in attempts)<4:
+        return {}
+    sources={i:(scope.file_directory(url),code,at) for i,url,code,at in db.execute("""
+        SELECT s.id,s.url,json_extract(e.info,'$.http_status'),e.at FROM sources s
+        LEFT JOIN events e ON e.id=(SELECT max(id) FROM events WHERE entity='source'
+             AND ref=s.id AND action='failure')
+        WHERE s.city=? AND s.kind='file' AND s.id IN (SELECT value FROM json_each(?))""",
+        (job['spec']['city'],L.encode([i for i,_,_ in attempts])))}
+    missing={}
+    for i,status,start in attempts:
+        folder,code,at=sources.get(i,(None,None,None))
+        if not folder:
+            continue
+        if status=='ok':
+            missing.pop(folder,None)
+        elif code in (404,410) and at>=start:
+            missing.setdefault(folder,set()).add(i)
+    return {folder:len(ids) for folder,ids in missing.items() if len(ids)>=4}
 
 
 def coverage(control,db,job,prior):
@@ -204,6 +232,10 @@ def inputs(control, db, job):
                 coverage_gaps=scope.coverage_targets(db,s,ys)[:12],previous_pages=results,registers=links)
     if collecting:
         evidence=coverage(control,db,job,prior)
+        missing=missing_directories(control,db,job)
+        if missing:
+            evidence['missingDirectories']=[dict(host=host,path=unquote(path)[:120],missing=n)
+                for (_,host,path),n in sorted(missing.items(),key=lambda x:-x[1])[:12]]
         evidence['remaining']=len(choices)-len(pool)
         evidence['more_pages']=more_pages
         evidence['limited']=limited or more_pages or evidence['remaining']>0

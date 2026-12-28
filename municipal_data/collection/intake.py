@@ -35,6 +35,25 @@ def check_public(url, hosts):
               'Destination is not a public Internet address')
     return list(dict.fromkeys(a[4][0] for a in infos))
 
+def reachable(url,hosts):
+    """A short TCP check only. No HTTP request, redirects, cookies or credentials."""
+    target=urlsplit(url)
+    if target.scheme!='https' or target.netloc!=target.hostname:
+        return False
+    try:
+        addresses=check_public(url,hosts)
+    except (OSError,ValueError):
+        return False
+    for ip in addresses[:4]:
+        L.running()
+        try:
+            with socket.create_connection((ip,443),timeout=3):
+                return True
+        except OSError:
+            continue
+    return False
+
+
 def read_body(response,kind,size):
     # No large in-memory copies per parallel download. Verify the actual PDF
     # signature before allowing any attachment to exceed the ordinary cap.

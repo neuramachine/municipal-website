@@ -107,6 +107,9 @@ class OfflineCodex:
                     text=L.encode(reply)
             def event(method,**fields):
                 client.pending.append(dict(method=method,params=dict(threadId=thread,turnId=turn,**fields)))
+            if self.fail in ('turn','usageLimitExceeded'):
+                event('turn/completed',turn=dict(id=turn,status='failed',error=dict(codexErrorInfo=self.fail)))
+                return dict(turn=dict(id=turn))
             event('item/completed',item=dict(type='agentMessage',text=text))
             if self.fail!='usage':
                 event('thread/tokenUsage/updated',tokenUsage=dict(total=dict(inputTokens=1000,cachedInputTokens=100,outputTokens=300)))
@@ -1457,8 +1460,15 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual(self.db.execute('SELECT item,signature FROM merge_proposals ORDER BY item').fetchall(),prior)
 
     def test_lost_reply(self):
+        self.isolated_reply('lost')
+
+    def test_failed_turn_does_not_pause_peers(self):
+        with patch.object(self.manager,'pause_access',side_effect=AssertionError('Cancelled peers')):
+            self.isolated_reply('turn')
+
+    def isolated_reply(self,reason):
         self.manager.command(self.db,start())
-        self.client.fail='lost'
+        self.client.fail=reason
         for _ in range(20):
             self.manager.tick(self.control)
             if self.client.calls:
@@ -1592,6 +1602,39 @@ class SignedAgent(unittest.TestCase):
         self.assertIn('Independent review did not start',work['message'])
         self.assertFalse(self.db.execute('SELECT 1 FROM merge_proposals WHERE item=?',(work['item'],)).fetchone())
         self.assertFalse(runs.merge_queue.held_rows(self.db,self.control,self.arc))
+
+    def test_allowance_holds_reviews_only_and_resume_skips_uncertain(self):
+        self.manager.command(self.db,start())
+        self.client.fail='usageLimitExceeded'
+        with patch.object(self.manager,'pause_access',side_effect=AssertionError('Cancelled peers')):
+            self.assertIn('usage limit',self.run_to_pause()['message'])
+        self.assertEqual(self.client.calls,1)
+        uncertain=self.control.execute("SELECT item FROM field_work WHERE status='uncertain'").fetchone()[0]
+        self.assertGreater(self.control.execute("SELECT count(*) FROM field_work WHERE status='active'").fetchone()[0],0)
+        self.assertTrue(self.control.execute("""SELECT 1 FROM steps WHERE lane='file' AND status='ok'
+            AND id>(SELECT min(id) FROM steps WHERE lane='classify')""").fetchone())
+        self.client.fail=None
+        self.manager.command(self.db,dict(action='resume',id=1,city='Ashdod'))
+        for _ in range(35):
+            if not self.manager.tick(self.control):
+                break
+        job=runs.activity(self.control)['runs'][0]
+        self.assertEqual(job['status'],'finished',job['message'])
+        self.assertEqual(job['fieldCounts']['unconfirmedItems'],[uncertain])
+        self.assertGreater(self.client.calls,1)
+        self.assertEqual(self.control.execute("SELECT calls FROM field_work WHERE item=?",(uncertain,)).fetchone()[0],1)
+        self.assertFalse(self.control.execute("SELECT 1 FROM field_work WHERE status='active'").fetchone())
+
+    def test_hybrid_holds_only_signed_dispatch_during_outage(self):
+        self.manager.command(self.db,self.hybrid(1))
+        self.restore_capped_fixture()
+        self.client.fail='auth'
+        with (patch.object(F.Provider,'count',return_value=1000),
+              patch.object(F.Provider,'create_response',side_effect=AssertionError('No API approval')),
+              patch.object(codex_plan,'signed_in',wraps=codex_plan.signed_in) as auth):
+            self.assertIn('sign in',self.run_to_pause()['message'].lower())
+            self.assertEqual((auth.call_count,self.client.calls),(1,0))
+        self.assertGreater(self.control.execute("SELECT count(*) FROM field_work WHERE status='active' AND calls=0").fetchone()[0],1)
 
     def test_expired_sign_in(self):
         self.manager.command(self.db,start())

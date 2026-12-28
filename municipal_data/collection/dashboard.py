@@ -683,6 +683,10 @@ class Handler(BaseHTTPRequestHandler):
                     if 'item' in q or q.get('status') not in ('held','skipped','approved','storage'):
                         runs.verification.second_read.attach(control,[data] if 'item' in q else data,'item' in q)
                     if progress:
+                        checks={(i,s):reason or status for i,s,status,reason in control.execute(
+                            "SELECT item,signature,status,reason FROM pending_pdf_checks WHERE status!='stored'")}
+                        for entry in data:
+                            entry['pdfCheck']=checks.get((entry['item'],entry['signature']))
                         data=dict(rows=data,opinionBatch=runs.run_costs.opinion_progress(control))
             elif url.path=='/api/verification':
                 with closing(runs.database()) as control:

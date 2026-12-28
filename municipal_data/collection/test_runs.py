@@ -879,6 +879,56 @@ class Controls(unittest.TestCase):
         return dict(dict(provider='codex',model='fixture',effort='low',explore=True,
                          lanes=['register'],workflow='complete',mode='new',seed=INDEX,undated=True),**changes)
 
+    def test_literal_and_escaped_urls_share_a_request_but_not_versions(self):
+        literal=INDEX+'/דוח-بلد 2025.pdf?v=5'
+        wire=L.request_url(literal)
+        self.assertNotEqual(wire,literal)
+        with self.db:
+            for n,url in enumerate((wire,literal+'0',INDEX+'/a%2Fb.pdf',INDEX+'/a%FF.pdf')):
+                self.db.execute('INSERT INTO links VALUES(?,?,?,?)',(n,CITY,url,'{}'))
+        def known(url):
+            return scope.known_url(self.db,self.fixture.arc,CITY,url)
+        self.assertTrue(known(literal))
+        self.assertTrue(known(wire+'0'))
+        self.assertFalse(known(literal+'1'))
+        self.assertFalse(known(INDEX+'/a/b.pdf'))
+        self.assertFalse(known(INDEX+'/a�.pdf'))
+        self.assertFalse(scope.known_url(self.db,self.fixture.arc,OTHER,wire))
+        row=dict(kind='file',years='[]',hints='[]',title='',url=literal,due=0,attempts=0)
+        s=scope.validate(self.db,dict(city=CITY,mode='new',undated=True))
+        for mode,result in [('new','known'),('refresh','fetch'),('due','fetch')]:
+            self.assertEqual(scope.file_decision(self.db,self.fixture.arc,row,dict(s,mode=mode),{2025},{},1),result)
+
+    def test_host_alias_needs_the_same_official_listing_and_keeps_refresh(self):
+        address='https://example.test/book.pdf?v=1'
+        alias=address.replace('://','://www.')
+        old_page=INDEX.replace('://','://www.')
+        tag='Council book'
+        arc=self.fixture.arc
+        with arc:
+            arc.execute("INSERT INTO documents(id,municipality,sha256) VALUES('stored',?,'digest')",(CITY,))
+            arc.execute("INSERT INTO source_urls VALUES(?,'stored','{}')",(alias,))
+        with self.db:
+            parent=L.add_source(self.db,CITY,'register',INDEX,'Minutes',[],[],'fixture',{},['example.test'])
+        self.fixture.poll(parent,b'<a href="/book.pdf?v=1">Council book</a>','text/html')
+        source=dict(self.db.execute("SELECT * FROM sources WHERE url=?",(address,)).fetchone())
+        def decision(mode='new'):
+            spec=scope.validate(self.db,dict(city=CITY,mode=mode,undated=True))
+            return scope.file_decision(self.db,arc,source,spec,{2025},{},time.time())
+        self.assertEqual(decision(),'fetch')
+        old=dict(source_url=alias,discovery_page=old_page,publisher_link_text=tag)
+        for change in (dict(source_url=alias+'0'),dict(discovery_page=old_page+'/other'),dict(publisher_link_text='Second edition'),{}):
+            with arc:
+                arc.execute("UPDATE source_urls SET metadata_json=?",(L.encode(dict(old,**change)),))
+            self.assertEqual(decision(),'fetch' if change else 'known')
+        self.assertEqual(decision('refresh'),'fetch')
+        self.assertEqual(decision('due'),'fetch')
+        self.assertFalse(scope.known_url(self.db,arc,CITY,address+'1',source['id']))
+        self.assertFalse(scope.known_url(self.db,arc,CITY,address))
+        with arc:
+            arc.execute("UPDATE documents SET municipality=?",(OTHER,))
+        self.assertEqual(decision(),'fetch')
+
     def test_complete_discovers_after_a_match_and_checks_coverage(self):
         spec=dict(MODEL,workflow='complete',lanes=['register','file'],mode='new',
                   start=2025,end=2025,undated=True)
@@ -915,6 +965,63 @@ class Controls(unittest.TestCase):
         self.assertEqual(job['linksReport']['counts'],dict(checked=2))
         self.assertEqual(job['charges']['total']['unpriced'],60)
         self.assertEqual(job['plan']['discovery']['rounds'],3)
+
+    def test_missing_files_defer_only_one_directory(self):
+        self.check_missing_files(False)
+
+    def test_successful_probe_reopens_directory(self):
+        self.check_missing_files(True)
+
+    def check_missing_files(self,recover):
+        from urllib.error import HTTPError
+        from io import BytesIO
+        with self.db:
+            self.db.execute('UPDATE authorities SET home=? WHERE city=?',(INDEX,CITY))
+        i=self.start(**MODEL,workflow='complete',lanes=['register','file'],mode='new',
+                     start=2025,end=2025,undated=True)
+        failed=[]
+        downloaded=[]
+        def fetch(row,hosts):
+            url=row['url']
+            if row['kind']=='register':
+                raw=(''.join(f'<a href="/old/{n}.pdf">2025</a>' for n in range(12))+
+                     '<a href="/current/budget.pdf">2025</a><a href="/replacement">Archive</a>'
+                     if url==INDEX else '<a href="/other/minutes.pdf">2025</a>')
+                return raw.encode(),dict(final_url=url,media='text/html',http_status=200)
+            if '/old/' in url and (not recover or len(failed)<4):
+                failed.append(url)
+                raise HTTPError(url,404,'Not Found',{},BytesIO())
+            downloaded.append((url,len(failed)))
+            return url.encode(),dict(final_url=url,media='application/pdf',http_status=200)
+        packets=[]
+        def turn(cwd,s,content,**kw):
+            packet=json.loads(content[0]['text'])
+            packets.append(packet)
+            return dict(routes=[r['id'] for r in packet['registers']],aliases=[],reason='Checked archive',
+                        sufficient=False,evidence_ids=[packet['coverage']['pages'][0]['id']]),dict(totalTokens=20,inputTokens=18,outputTokens=2)
+        with patch.object(intake,'fetch',fetch),patch.object(codex_plan,'session') as session,patch.object(codex_plan,'signed_in'):
+            client=unittest.mock.Mock()
+            session.return_value.__enter__.return_value=(client,None)
+            client.turn.side_effect=turn
+            self.tick()
+            # Put the failing directory first, independent of archive gap ranking.
+            with self.db:
+                self.db.execute("UPDATE sources SET hints='[]',years='[2025]',priority=CASE WHEN url LIKE '%/old/%' THEN 1 ELSE 2 END WHERE kind='file'")
+            for _ in range(30):
+                if not self.manager.tick(self.control):
+                    break
+        job=self.job(i)
+        self.assertEqual(job['status'],'incomplete',job['message'])
+        self.assertIn(('https://example.test/current/budget.pdf',4),downloaded)
+        self.assertIn('https://example.test/other/minutes.pdf',[x for x,_ in downloaded])
+        if recover:
+            self.assertEqual(len(downloaded),10)
+            self.assertNotIn('missingDirectories',packets[0]['coverage'])
+        else:
+            self.assertEqual(len(set(failed)),6)
+            self.assertIn('6 eligible links deferred',job['message'])
+            self.assertEqual(packets[0]['coverage']['missingDirectories'][0]['missing'],6)
+            self.assertEqual(self.db.execute("SELECT count(*) FROM sources WHERE url LIKE '%/old/%' AND last IS NULL AND status='ready'").fetchone()[0],6)
 
     def test_discovery_recovers_prior_embed_and_pagination(self):
         parent=self.fixture.route('register',INDEX)
@@ -1070,6 +1177,54 @@ class Controls(unittest.TestCase):
             opener.return_value.open.side_effect=intake.URLError(intake.ssl.SSLCertVerificationError())
             with self.assertRaises(intake.URLError):intake.fetch(row,['example.test'])
             get.assert_called_once_with(INDEX,['example.test'],'register',navigation=True)
+
+    def test_connection_outage_preserves_retries_until_reachable(self):
+        ids=[self.fixture.route('register',INDEX+str(n)) for n in range(2)]
+        i=self.start(**MODEL,workflow='complete',lanes=['register','file'],seed=INDEX+'0')
+        with self.control,self.db:
+            self.control.execute("update runs set plan=? where id=?",(L.encode(dict(routes=[],aliases=[])),i))
+            for sid in ids:
+                for _ in range(2):
+                    intake.failure(self.db,L.get(self.db,'sources',sid),TimeoutError('timed out'))
+                    runs.log(self.control,self.job(i),'register',sid,'Page','error',dict(error='timed out'))
+            self.control.execute('update steps set at=at-10000 where run=?',(i,))
+            self.db.execute('update sources set due=0')
+        with patch.object(intake,'fetch') as get,patch.object(intake,'reachable',return_value=False) as probe:
+            for n in range(3):
+                self.tick()
+                self.tick()
+                self.assertEqual(probe.call_count,n+1)
+                if n<2:
+                    self.assertGreater(self.job(i)['due'],time.time())
+                    with self.control:
+                        self.control.execute("update transcript set at=at-7300 where run=? and event='Connection check' and at>?",(i,time.time()-5))
+                        self.control.execute("update runs set due=0 where id=?",(i,))
+            self.assertEqual(self.job(i)['status'],'paused')
+            self.assertEqual([L.get(self.db,'sources',k)['attempts'] for k in ids],[2,2])
+            get.assert_not_called()
+            self.command('resume',id=i,city=CITY)
+            probe.return_value=True
+            self.tick()
+            self.assertEqual(probe.call_count,4)
+            get.return_value=(b'<html>Index</html>',dict(final_url=INDEX+'0',media='text/html'))
+            self.tick()
+            self.assertEqual(get.call_args.args[0]['id'],ids[0])
+            self.assertEqual(L.get(self.db,'sources',ids[0])['attempts'],0)
+            get.return_value=(b'<html>Second index</html>',dict(final_url=INDEX+'1',media='text/html'))
+            self.tick()
+            self.assertEqual(get.call_args.args[0]['id'],ids[1])
+            self.assertEqual(L.get(self.db,'sources',ids[1])['attempts'],0)
+
+    def test_connection_checks_require_public_https_and_use_alternate_address(self):
+        with patch.object(intake.socket,'create_connection') as connect:
+            self.assertFalse(intake.reachable('https://other.test/', ['example.test']))
+            self.assertFalse(intake.reachable('http://example.test/', ['example.test']))
+            self.assertFalse(intake.reachable('https://127.0.0.1/', ['127.0.0.1']))
+            connect.assert_not_called()
+            with patch.object(intake,'check_public',return_value=['1.1.1.1','8.8.8.8']):
+                connect.side_effect=[TimeoutError(),unittest.mock.MagicMock()]
+                self.assertTrue(intake.reachable(INDEX,['example.test']))
+                self.assertEqual(connect.call_count,2)
 
     def test_host_cools_down_after_two_timeout_sources(self):
         ids=[self.fixture.route('register',INDEX+str(n)) for n in range(2)]

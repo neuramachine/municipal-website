@@ -220,11 +220,42 @@ def coverage_targets(db,s,ys):
                 targets.append((y,kind))
     return sorted(targets,key=lambda pair:(-pair[0],pair[1]))
 
-def known_url(db,arc,city,url):
+def known_listing(db,arc,city,url,source):
+    """A bare host and www may serve different sites. In new-only mode skip
+    only an archived municipal listing with the same file, page and caption."""
+    address=urlsplit(url)
+    if not source or not address.hostname or address.netloc!=address.hostname:
+        return False
+    domain=L.domain(url)
+    host=domain if address.hostname.startswith('www.') else 'www.'+domain
+    other=address._replace(netloc=host).geturl()
+    archived=arc.execute("""SELECT u.metadata_json FROM source_urls u JOIN documents d ON d.id=u.document_id
+        WHERE u.url=? AND d.municipality=?""",(other,city)).fetchone()
+    if not archived:
+        return False
+    row=db.execute("""SELECT s.proof,a.home FROM sources s JOIN authorities a USING(city)
+        WHERE s.id=? AND s.city=? AND s.url=? AND s.kind='file' AND s.origin='register'""",
+        (source,city,url)).fetchone()
+    if not row or L.domain(row['home'])!=domain:
+        return False
+    try:
+        saved=json.loads(archived[0])
+        proof=json.loads(row['proof'])
+        pointer=proof['pointer']
+        page=urlsplit(L.request_url(proof['receipt']['final_url']))
+        return bool(page.netloc==address.hostname and saved['source_url']==other
+                    and L.request_url(saved['discovery_page'])==page._replace(netloc=host).geturl()
+                    and urldefrag(pointer['resolved_url']).url==url and pointer['publisher_link_text']
+                    and saved['publisher_link_text']==pointer['publisher_link_text'])
+    except (TypeError,AttributeError,KeyError,ValueError):
+        return False
+
+def known_url(db,arc,city,url,source=None):
     # Preserve query parameters including publisher version numbers. An untried
     # lead alone is never proof of a capture, nor is a URL proof of identical bytes.
-    return bool(db.execute('SELECT 1 FROM links WHERE city=? AND url=? LIMIT 1',(city,url)).fetchone()
-                or arc.execute('SELECT 1 FROM source_urls WHERE url=?',(url,)).fetchone())
+    return any(db.execute('SELECT 1 FROM links WHERE city=? AND url=? LIMIT 1',(city,u)).fetchone()
+               or arc.execute('SELECT 1 FROM source_urls WHERE url=?',(u,)).fetchone()
+               for u in L.url_spellings(url)) or known_listing(db,arc,city,url,source)
 
 def eligible(row,s,ys,plan,lane,ignore_topics=False):
     if not ys:
@@ -268,7 +299,7 @@ def delivery_decision(db,arc,r,s,ys,plan,now):
     # Never bypass publisher backoff or shorten an actual HTTP check interval.
     if r['due']>now and r['attempts']:
         return 'retry'
-    if s['mode']=='new' and known_url(db,arc,s['city'],r['url']):
+    if s['mode']=='new' and known_url(db,arc,s['city'],r['url'],r.get('id')):
         return 'known'
     if s['mode']=='refresh' or r['due']<=now:
         return 'fetch'
@@ -340,6 +371,15 @@ def candidates(db,s,plan,seen,planning=False,*,dispatch=False,skipped=None,repor
     yield from saved_candidates(db,s,ys,plan,seen,selected,now,dispatch,report)
 
 
+def file_directory(url):
+    """Scope a missing-file cluster to one exact non-root publisher directory."""
+    u=urlsplit(url)
+    folder,_,name=u.path.rpartition('/')
+    if not folder or not name or u.query or u.fragment:
+        return None
+    return (u.scheme,u.netloc,folder)
+
+
 def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,report=None):
     # The scheduler needs one candidate per lane, except ranked registers.
     # Avoid reopening archive metadata for every link after finding a file.
@@ -388,12 +428,13 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,r
             if decision=='known' and skipped is not None:
                 skipped.add(r['id'])
             if decision=='fetch' and (r['due']<=now or s['mode']=='refresh' or s.get('finishSaved')):
-                found_file=dispatch
+                found_file=dispatch and not (s.get('_missingDirectories') and
+                    r['kind']=='file' and file_directory(r['url']) in s['_missingDirectories'])
                 yield lane,r
             elif report is not None:
                 reason='scheduled' if decision=='fetch' else decision
                 timed=reason in ('scheduled','retry')
-                if timed and s['mode']=='new' and known_url(db,arc,city,r['url']):
+                if timed and s['mode']=='new' and known_url(db,arc,city,r['url'],r['id']):
                     reason,timed='known',False
                 excluded(report,'links',reason,r['due'] if timed else None)
             continue

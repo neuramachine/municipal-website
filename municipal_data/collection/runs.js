@@ -695,7 +695,7 @@ function previewResult(r,s){
  <p>${s.spec.start}–${s.spec.end} · <b>${esc(modeLabel(s.spec))}</b></p>
  <p dir="auto">${esc(types.join(' · ')||'All document types')} · ${esc(s.spec.topics.join(', ')||'All topics')}</p>
  <p>${esc(workKind(s.spec).steps)}</p>
- ${s.spec.agentReview&&['eligible','verified'].includes(s.spec.archiveMode)?'<label class="choice"><input id="checkFuturePending" type="checkbox" '+(codexClass(s.spec.classModel)||s.spec.codexFallback?'checked':'')+'><span>Automatically check disputed PDFs<small>Use up to one extra signed-in Codex turn per eligible PDF to verify document type or title numbering against the original pages. Unconfirmed cases stay in Review.</small></span></label>':''}
+ ${s.spec.agentReview&&['eligible','verified'].includes(s.spec.archiveMode)?'<label class="choice"><input id="checkFuturePending" type="checkbox" '+(codexClass(s.spec.classModel)||s.spec.codexFallback?'checked':'')+'><span>Automatically check disputed PDFs<small>Use high reasoning on disputed PDFs and audit about 5% of automatically archived PDFs. Up to one extra signed-in Codex turn per selected PDF. Unconfirmed proposals stay in Review. Audit flags appear in Issues without changing the archive.</small></span></label>':''}
  ${s.spec.outsideWeb?'<p class="destination">Up to 10 results per municipality. Remove known URLs, repeats and municipal websites locally. Signed-in Codex screens the remaining titles, paths and snippets together in one turn per municipality. Only shortlisted HTTPS PDFs are downloaded and sent for full classification. External hosting does not establish municipal relevance. Non-government publishers require verification before archiving.</p>':''}
  ${r.discoveryRounds?'<p class="destination">Up to '+fmt(r.turns)+' signed-in Codex turns across '+cityCount(count)+', including up to '+r.discoveryRounds+' discovery rounds each. Follows official pages and downloads eligible files. New links can increase review usage. Coverage gaps appear in Results.</p>':''}
  ${s.spec.explore?'<p class="destination">Up to '+fmt(r.turns)+' planning calls across '+fmt(count)+' municipalities. Checks the starting page and up to 12 selected indexes per call. Saves links only. A separate collection is needed to download and classify documents.</p>':''}
@@ -3085,7 +3085,7 @@ async function commandRun(action,id,batch){
    const store=s.lanes.includes('store')||!!s.classModel,api=usesAPI(s)&&!startOnCodex
    if(startOnCodex)body.startOnCodex=true
    if(s.codexFallback&&s.provider==='responses')body.allowSearchFallback=true
-   Object.assign(body,{...selection,checkPending:!!$('#checkFuturePending')?.checked,cities:readyCities,allowStore:store&&!s.reviewBeforeMerge,shareOriginals:!!s.classModel,allowCodex:!!$('#checkFuturePending')?.checked||!!s.codexFallback||!!codexClass(s.classModel)||!!s.model&&s.provider!=='responses'})
+   Object.assign(body,{...selection,checkPending:!!$('#checkFuturePending')?.checked,sampleArchive:!!$('#checkFuturePending')?.checked,cities:readyCities,allowStore:store&&!s.reviewBeforeMerge,shareOriginals:!!s.classModel,allowCodex:!!$('#checkFuturePending')?.checked||!!s.codexFallback||!!codexClass(s.classModel)||!!s.model&&s.provider!=='responses'})
    if(archivePolicy(s)){
     if(!$('#archiveConsent')?.checked)throw Error('Confirm automatic archive approval or choose Manual.')
     body.authorizeArchive=s.archiveMode
