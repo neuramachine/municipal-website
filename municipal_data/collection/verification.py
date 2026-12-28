@@ -7,6 +7,7 @@ import threading
 import time
 
 import api_plan
+import api_retry
 import codex_review
 import attribution
 import automatic_review as auto
@@ -461,7 +462,8 @@ def run_file(db,control,job,key,until):
                                            attached=numbers if compact else ())
             response,receipt=codex_review.call(body,usage,source)
         else:
-            response,receipt=model.call(body,key,usage)
+            with api_retry.guard(lambda: api_plan.check_expiry(until)):
+                response,receipt=model.call(body,key,usage)
         receipt=dict(receipt,sourceContract=version,attribution=evidence)
         if section_scope:
             receipt['comparisonScope']=1

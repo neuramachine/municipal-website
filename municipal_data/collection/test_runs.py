@@ -1734,6 +1734,7 @@ class Controls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'no longer exists'):
                 dashboard.tab_key(dict(action='saveMacKey',tabRef=ref,replaceSaved=True,apiKey=key))
 
+    @patch('api_retry.time.sleep',lambda _:None)
     @patch.object(api_plan,'HTTPSConnection')
     def test_api_first_planner_distinguishes_quota_from_throttle_and_invalid_access(self,connection):
         args=self.api_args()
@@ -1831,11 +1832,12 @@ class Controls(unittest.TestCase):
         args=self.api_args()
         response=connection.return_value.getresponse.return_value
         response.status=429
+        response.read.return_value=b'{"error":{"code":"insufficient_quota"}}'
         group=self.command('start',**args)
         self.tick()
         self.assertFalse(self.manager.tick(self.control))
         self.assertEqual(connection.call_count,1)
-        response.read.assert_not_called()
+        response.read.assert_called_once_with(65536)
         self.assertFalse(self.manager.keys)
         for i in group['ids']:
             self.assertEqual(self.job(i)['status'],'failed')

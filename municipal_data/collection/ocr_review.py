@@ -422,6 +422,7 @@ class Grant:
 
     def call(self,db,identity,phase,body,check):
         """Commit before sending. Only a fully bound receipt can be replayed after interruption."""
+        import api_retry
         import secrets
         import time
         from batch_candidate import pricing
@@ -436,7 +437,12 @@ class Grant:
             return bound(row,body)
         check()
         L.require(self.available(db,sha)>0,'No available API budget for OCR.')
-        count=self.api.count(body)
+        def check_retry():
+            import api_plan
+            check()
+            api_plan.check_expiry(self.until)
+        with api_retry.guard(check_retry):
+            count=self.api.count(body)
         L.require(type(count) is int and 0<count<=48000,'Unexpected OCR input size.')
         amount=pricing.reserve(MODEL,count,body['max_output_tokens'],'scan')
         ticket='scan_'+secrets.token_hex(16)
@@ -452,7 +458,8 @@ class Grant:
                   VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
                        (*identity,phase,digest,ticket,self.run,self.item,time.time(),count,amount))
         try:
-            response,request_id=self.api.create_response(ticket,ticket,body,'standard')
+            with api_retry.guard(check_retry):
+                response,request_id=self.api.create_response(ticket,ticket,body,'standard')
         except Exception as exc:
             raise ValueError('OCR response unconfirmed. Reservation kept. Check API usage.') from exc
         info=pricing.receipt(MODEL,response,'scan')

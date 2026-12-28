@@ -5,6 +5,7 @@ import json
 import os
 import secrets
 import re
+import api_retry
 import ledger as L
 
 
@@ -33,23 +34,20 @@ class API:
         self._key=key
 
     def call(self,method,path,data=None,mime='application/json',raw=False,*,client_id=None,with_id=False):
-        conn=HTTPSConnection('api.openai.com',timeout=150)
         try:
             if isinstance(data,dict):
                 data=L.encode(data).encode()
             headers={'Authorization':'Bearer '+self._key,'Content-Type':mime}
             if client_id:
                 headers['X-Client-Request-Id']=ident(client_id)
-            conn.request(method,'/v1/'+path,data,headers)
-            response=conn.getresponse()
-            request_id=response.getheader('x-request-id')
-            payload=response.read()
-            if response.status//100!=2:
+            status,request_id,payload=api_retry.request(HTTPSConnection,method,'/v1/'+path,
+                body=data,headers=headers,timeout=150,check=getattr(self,'check',L.running))
+            if status//100!=2:
                 try:
                     code=str(json.loads(payload)['error']['code'])
                 except (ValueError,KeyError,TypeError):
                     code='request error'
-                raise RemoteError(response.status,re.sub('[^a-zA-Z0-9_-]','',code)[:64],request_id)
+                raise RemoteError(status,re.sub('[^a-zA-Z0-9_-]','',code)[:64],request_id)
             if with_id:
                 return json.loads(payload),request_id
             return payload if raw else json.loads(payload)
@@ -57,8 +55,6 @@ class API:
             # Interrupted reads and lost acknowledgements must take the same
             # reconciliation path as a network timeout.
             raise OSError(type(ex).__name__) from ex
-        finally:
-            conn.close()
 
     def create_response(self,job,rid,body,mode):
         L.require(mode in ('8h','standard'),'Unknown Responses mode')

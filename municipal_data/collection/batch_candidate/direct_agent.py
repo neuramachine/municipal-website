@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import time
 
+import api_retry
 import codex_plan
 import ledger as L
 import review_source
@@ -114,7 +115,7 @@ def interact(client,cwd,source,text,schema,log):
         config={'web_search':'disabled','project_doc_max_bytes':0,'features':{'memories':False,
                 'shell_tool':False,'unified_exec':False,'skip_host_skill_discovery':True},
                 'memories':{'use_memories':False,'generate_memories':False},
-                'request_max_retries':0,'stream_max_retries':0}))
+                'request_max_retries':2,'stream_max_retries':5}))
     thread=start['thread']['id']
     L.require(start['model']==MODEL and start['modelProvider']=='openai','Wrong signed-in model')
     log('thread',dict(thread=thread,model=start['model'],effort=EFFORT,prompt=text,schema=schema))
@@ -124,6 +125,7 @@ def interact(client,cwd,source,text,schema,log):
     turn=reply['turn']['id']
     log('turn',turn)
     answer=usage=None
+    reconnects=0
     while True:
         msg=client.pending.pop(0) if client.pending else client.read()
         method=msg.get('method')
@@ -139,8 +141,13 @@ def interact(client,cwd,source,text,schema,log):
             continue
         if params.get('threadId')!=thread or params.get('turnId',turn)!=turn:
             continue
+        if (method=='error' and usage is None and answer is None
+                and api_retry.reconnect(params,thread,turn,reconnects)):
+            reconnects+=1
+            log('reconnect',reconnects)
+            continue
         if method in ('model/rerouted','error'):
-            log('error',params)
+            log('error',method)
             raise ValueError('Signed-in error or model change')
         if method=='thread/tokenUsage/updated':
             usage=params['tokenUsage']['total']

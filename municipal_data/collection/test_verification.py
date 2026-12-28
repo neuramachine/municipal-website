@@ -1701,7 +1701,19 @@ class AdvancedReview(unittest.TestCase):
         self.assertEqual(self.finish('interrupted')['calls'],1)
         self.assertFalse(review.record(self.db,self.ident))
 
+    @patch('api_retry.time.sleep',lambda _:None)
+    def test_temporary_403_finishes_the_same_three_review_steps(self):
+        from unittest.mock import Mock
+        refusal=Mock(status=403)
+        refusal.read.return_value=b'Forbidden'
+        self.http.getresponse.side_effect=[refusal,self.response,self.response,self.response]
+        self.assertEqual(self.finish('stored')['calls'],3)
+        self.assertEqual(list(self.requests),['initial','independent','proof'])
+        self.assertEqual(self.http.request.call_count,4)
+        self.assertEqual(*self.http.request.call_args_list[:2])
+
     def test_unavailable(self):
+        # The fixture still returns a response ID and usage. Do not repeat it.
         self.response.status=403
         self.assertEqual(self.finish('needs review')['pending'],1)
         self.assertEqual(self.http.request.call_count,1)

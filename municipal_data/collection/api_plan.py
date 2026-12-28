@@ -1,4 +1,4 @@
-"""Optional direct Responses API planning. No tools, stored keys, retries or Codex fallback."""
+"""Optional direct Responses API planning. No tools, stored keys or Codex fallback."""
 from datetime import datetime
 from http.client import HTTPSConnection, HTTPException
 import json
@@ -6,6 +6,7 @@ import re
 from contextvars import ContextVar
 from zoneinfo import ZoneInfo
 
+import api_retry
 import codex_plan
 import ledger as L
 
@@ -24,17 +25,14 @@ def allowance(s):
 
 def project_models(key):
     check_key(key)
-    connection=HTTPSConnection('api.openai.com',timeout=20)
     try:
-        connection.request('GET','/v1/models',headers={'Authorization':'Bearer '+key})
-        reply=connection.getresponse()
-        L.require(reply.status==200,f'Could not list project models (HTTP {reply.status}). Check key permissions.')
-        names={m['id'] for m in json.loads(reply.read(2000000))['data']}
+        status,_,raw=api_retry.request(HTTPSConnection,'GET','/v1/models',
+            headers={'Authorization':'Bearer '+key},timeout=20,limit=2000000)
+        L.require(status==200,f'Could not list project models (HTTP {status}). Check key permissions.')
+        names={m['id'] for m in json.loads(raw)['data']}
         return [name for name in RATES if name in names]
     except (HTTPException,OSError,KeyError,TypeError,json.JSONDecodeError):
         raise ValueError('Could not read the project model list.') from None
-    finally:
-        connection.close()
 
 OUTPUT_LIMIT = 1200
 
@@ -126,30 +124,32 @@ def plan(spec, packet, key, record_usage):
     raw,sent = payload(packet,spec['effort'],spec['model'])
     if hasattr(record_usage,'trace'):
         record_usage.trace('API input',json.loads(raw))
-    conn = HTTPSConnection('api.openai.com',timeout=45)
+    def check_retry():
+        L.running()
+        check_expiry(spec['grantUntil'])
     try:
         L.running()
-        conn.request('POST','/v1/responses',body=raw,headers={
-            'Authorization':'Bearer '+key,'Content-Type':'application/json'})
-        response = conn.getresponse()
-        if response.status==401:
+        status,_,reply=api_retry.request(HTTPSConnection,'POST','/v1/responses',body=raw,
+            headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+            timeout=45,limit=512000,check=check_retry)
+        if status==401:
             raise AuthenticationError(AUTH_PAUSE)
-        if response.status in (402,403,429):
+        if status in (402,403,429):
             if not spec.get('_searchFallback'):
-                raise BatchError(f'OpenAI API returned HTTP {response.status}. Check access, limits and service status.')
-            if response.status==403:
+                raise BatchError(f'OpenAI API returned HTTP {status}. Check access, limits and service status.')
+            if status==403:
                 raise AuthenticationError('OpenAI HTTP 403. Search assistance paused. Check project access and reconnect in Funding.')
             try:
-                code=json.loads(response.read(65536))['error']['code']
+                code=json.loads(reply)['error']['code']
             except (ValueError,KeyError,TypeError):
                 code=None
-            if exhausted(response.status,code):
+            if exhausted(status,code):
                 raise CreditExhausted('The API project reported exhausted credit.')
-            raise AccessRejected(f'OpenAI API returned HTTP {response.status}. Check access, limits and service status.')
-        if 500<=response.status<600:
-            raise BatchError(f'OpenAI API returned HTTP {response.status}. Check access, limits and service status.')
-        L.require(response.status==200,f'OpenAI API returned HTTP {response.status}. Check the project key, limits and credit grant.')
-        result = json.loads(response.read(512000))
+            raise AccessRejected(f'OpenAI API returned HTTP {status}. Check access, limits and service status.')
+        if 500<=status<600:
+            raise BatchError(f'OpenAI API returned HTTP {status}. Check access, limits and service status.')
+        L.require(status==200,f'OpenAI API returned HTTP {status}. Check the project key, limits and credit grant.')
+        result = json.loads(reply)
         # An incomplete response can still be billed. Save the counters before validating the plan.
         usage = result['usage']
         n,m = int(usage['input_tokens']),int(usage['output_tokens'])
@@ -161,8 +161,6 @@ def plan(spec, packet, key, record_usage):
         return parse_plan(spec,sent,result)
     except (HTTPException,OSError,KeyError,TypeError,json.JSONDecodeError):
         raise ValueError('API planning interrupted or response invalid. Check usage before retrying.') from None
-    finally:
-        conn.close()
 
 
 def parse_plan(spec,sent,result):

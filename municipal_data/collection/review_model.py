@@ -3,6 +3,7 @@ from http.client import HTTPException, HTTPSConnection
 import json
 import re
 import api_plan
+import api_retry
 import ledger as L
 import review
 
@@ -283,21 +284,19 @@ class InvalidResponse(ValueError):
 def call(payload,key,usage):
     raw=L.encode(payload).encode()
     limit=payload.get('max_output_tokens',0)
-    connection=HTTPSConnection('api.openai.com',timeout=1800 if limit>16000 else 420 if limit>8000 else 180)
     try:
         L.running()
-        connection.request('POST','/v1/responses',body=raw,headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'})
-        response=connection.getresponse()
-        if response.status in (408,500,502,503,504):
-            raise ServiceUnavailable(f'Review API returned HTTP {response.status}. Service temporarily unavailable. No review reply was saved.')
-        L.require(response.status==200,f'Review API returned HTTP {response.status}. Check access and usage before retrying.')
-        data=json.loads(response.read(1500000))
+        status,_,reply=api_retry.request(HTTPSConnection,'POST','/v1/responses',body=raw,
+            headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+            timeout=1800 if limit>16000 else 420 if limit>8000 else 180,limit=1500000,check=L.running)
+        if status in (408,500,502,503,504):
+            raise ServiceUnavailable(f'Review API returned HTTP {status}. Service temporarily unavailable. No review reply was saved.')
+        L.require(status==200,f'Review API returned HTTP {status}. Check access and usage before retrying.')
+        data=json.loads(reply)
     except (HTTPException,TimeoutError,ConnectionError) as exc:
         raise ServiceUnavailable('Review connection interrupted. No usable reply.') from exc
     except (json.JSONDecodeError,UnicodeDecodeError) as exc:
         raise InvalidResponse('Review service returned unreadable data.') from exc
-    finally:
-        connection.close()
     try:
         counts=data['usage']
         i,o=counts['input_tokens'],counts['output_tokens']
