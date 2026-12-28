@@ -204,7 +204,7 @@ function researchCard(doc,card,add,t,info,brief,check){
   if(t.preview)card.source=citation(t.preview);
 }
 
-function snapshot({t,info,level,city,title,brief,views,popup,source,compare,link},desk){
+function snapshot({t,info,level,city,title,brief,views,popup,source,compare,link,reviewed},desk){
   const label=["","בקצרה","התמונה הרחבה","עיון מעמיק"][level];
   const card={title,city,label,link,lines:[]};
   const add=(heading,value,tone="")=>{
@@ -228,11 +228,22 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,compare,link
     add("",text(popup.body.querySelector("p")));
     add("",info.title);
     card.link=null;
+  }else if(reviewed){
+    card.link=null;
+    card.label=reviewed.previous?"תשובה קודמת":"תשובה שנבדקה במקורות";
+    card.title=reviewed.title;
+    card.meta=join([reviewed.date,"נבדק עד "+reviewed.asOf]);
+    add("",reviewed.answer);
+    add("מה זה אומר עבורי?",reviewed.effect,"blue");
+    add("מה עדיין לא ידוע?",reviewed.missing,"sand");
+    card.sourceLabel="מקורות";
+    card.source=reviewed.sources;
   }else if(t.ask){
     card.label="חיפוש במקורות";
     card.title="מה עולה מהמקורות?";
-    const finding=$("#story .answer-finding");
-    add("",text(finding?.querySelector("p"))||text($("#story .ask-state p")));
+    const pane=$(t.ask.onMap?"#near-answer":"#story");
+    const finding=pane.querySelector(".answer-finding");
+    add("",text(finding?.querySelector("p"))||text(pane.querySelector(".ask-state p")));
     card.source=text(finding?.querySelector("small,summary"));
     card.link=null;
   }else if(t.browse==="saved"){
@@ -461,7 +472,7 @@ export async function openShare(options){
   const dialog=$("#share");
   if(dialog.open)return;
   const desk=$("#desk:not([hidden]) #investigation.ready")?.contentDocument;
-  const frame=activeMap(options,desk);
+  const frame=options.reviewed?null:activeMap(options,desk);
   const card=snapshot(options,desk),payload=asText(card),controller=new AbortController();
   const local=["localhost","127.0.0.1","[::1]"].includes(location.hostname);
   dialog.innerHTML=`<div class="share-head"><h2 id="share-title">${ic("share")}שיתוף תמונת מצב</h2>
@@ -487,6 +498,13 @@ export async function openShare(options){
     if(!options.t.doc)desk?.querySelector("#pt-dialog[open] #pt-dialog-title")?.focus({preventScroll:true});
   };
   dialog.showModal();
+  if(options.reviewed){
+    // Approval for this local Reader does not grant public distribution.
+    find(".share-actions").hidden=true;
+    area.value=payload;area.hidden=false;
+    status.textContent="תצוגה מקדימה בלבד · התשובה זמינה במהדורה הפרטית ולא פורסמה לציבור.";
+    return;
+  }
   async function copy(value,message){
     try{
       await navigator.clipboard.writeText(value);

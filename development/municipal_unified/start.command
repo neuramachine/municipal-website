@@ -1,6 +1,10 @@
 #!/bin/zsh
 set -eu
 cd "${0:A:h}"
+# All normal starts open the same resident view. Retain the old --demo alias.
+if (( $# )) && [[ "$1" != --demo ]]; then
+  exec ../municipal_reader/start.command "$@"
+fi
 origin=http://127.0.0.1:31990
 reader=../municipal_website/deployment/macos/local-rag.command
 

@@ -1,4 +1,6 @@
 import {button,esc,ic,displayValue,keyOf} from "./catalog.js";
+import {storyPlaces} from "./map.js";
+import {questionBriefs} from "./studies.js";
 import {normalize} from "/progress-timeline/menu-search.js?v=5";
 
 // Reuse the Reader welcome illustration on local, non-map surfaces.
@@ -36,6 +38,163 @@ function entry(row,title,answer,date){
     "choice",`data-key="${esc(keyOf(row))}"`);
 }
 
+// Public comparisons can have a plan polygon and a source page for each
+// place, without any council vote. Plans can touch neighbouring boundaries.
+// Require both the published area association and the map intersection.
+export function areaPages(c,zone,features,refs){
+  const result=new Map();
+  for(const {id,sourceFeatures} of questionBriefs){
+    if(!sourceFeatures)continue;
+    const row=c.items.get("question:"+id),{card,answer}=c.describe(row);
+    if(!card?.sourceFeatures||row.detail?.awaiting_source_review)continue;
+    const visible=storyPlaces(c,keyOf(row)).map(p=>p.id).filter(id=>features.includes(id));
+    const pages=answer.parts[card.primary.part].sources.flatMap((s,i)=>
+      sourceFeatures[i]?.zone===zone&&visible.includes(sourceFeatures[i].id)?refs.fromSource(s).filter(l=>l.doc&&l.page):[]);
+    if(pages.length)result.set(id,pages);
+  }
+  return result;
+}
+
+// A facility and its decision marker can use different map points. Only
+// join them through an explicit, revision-checked public question.
+export function featureStory(c,feature,site,refs){
+  if(!feature&&!site)return;
+  for(const copy of questionBriefs){
+    if(!copy.feature||feature&&copy.feature!==feature||!c.geo?.features[copy.feature])continue;
+    const row=c.items.get("question:"+copy.id);
+    if(!row||row.detail?.awaiting_source_review)continue;
+    const {answer,card}=c.describe(row);
+    if(card?.feature!==copy.feature)continue;
+    const places=storyPlaces(c,keyOf(row));
+    if(places.length!==1||site&&places[0].id!==site)continue;
+    const {part,source,page}=card.primary;
+    const links=refs.fromSource(answer.parts[part].sources[source]).filter(l=>l.doc&&l.page===page);
+    if(links.length)return {site:places[0].id,links,records:row.records,title:card.where};
+  }
+}
+
+// Reuse approved story locations. A town-wide decision mentioning a
+// neighbourhood alongside many others cannot place every question there.
+export function atPlace(c,row,{site,zone,records,comparisons}){
+  if(!row||!c.geo)return false;
+  if(row.kind==="record")return records?.includes(row.id);
+  if(comparisons?.has(row.id))return true;
+  if(site)return storyPlaces(c,keyOf(row)).some(p=>p.id===site);
+  const links=c.zones.get(zone)?.records;
+  if(!links)return false;
+  const direct=row.records?.filter(id=>links.has(id))||[];
+  if(!direct.length)return false;
+  // Geometry aliases are published by the map. A multi-area comparison
+  // remains accessible through all findings rather than becoming a local headline.
+  const groups=c.geo.local_map.drawing_groups||{};
+  const drawing=id=>groups[id]||id;
+  const places=new Set(storyPlaces(c,keyOf(row)).map(p=>drawing(p.id)));
+  return places.has(drawing(zone))&&(places.size===1||!!c.describe(row).card?.discovery);
+}
+
+// A small entry point into the existing Reader. Only an explicit connection
+// to the selection qualifies. A quiet area never gets the town's headlines.
+export function highlights(c,brief,guide,area){
+  const picks=[],seen=new Set(),ids=new Set(area?.records),places=new Set(area?.features),following=[];
+  const items=guide?.entries;
+  // The pin panel pages all matching summaries. Previews stay short.
+  const limit=area?.mapPin?Infinity:3;
+  function add(subject,title,why,answer,render){
+    if(picks.length>=limit||seen.has(subject))return;
+    seen.add(subject);
+    const teaser=answer&&answer!==title&&answer.length<=210?answer:"";
+    picks.push((area&&picks.length===1?"<h3>מה עוד אפשר לבדוק?</h3>":"")+render(`<span class="news-copy"><span class="news-title"><strong>${displayValue(title)}</strong>
+      <small>${displayValue(why)}</small></span>${teaser?`<span class="teaser">${displayValue(teaser)}</span>`:""}</span>${ic("chevron")}`));
+  }
+  function reviewed({q,v,p},why){
+    const lead=v.answer.split(/(?<=[.!?])\s/u)[0];
+    add(area?q.id:p.id,q.title,why,lead,label=>guide.pick(q,label));
+  }
+  function linked(row){
+    if(area?.site||area?.zone)return atPlace(c,row,area);
+    if(following.length)return following.some(zone=>atPlace(c,row,{zone}));
+    return row?.records?.some(id=>ids.has(id));
+  }
+  function published(row,reason){
+    if(!row||row.detail?.awaiting_source_review||!c.items.has(keyOf(row)))return;
+    const info=c.describe(row),b=brief(info);
+    if(!b.what)return;
+    const source=area?.comparisons?.has(row.id)&&info.card.sourceFeatures.find(f=>f.zone===area.zone);
+    const lead=source?b[source.lead]:b.what;
+    add(area?row.id:info.issue?.id||info.subject||row.id,row.title,reason,b.partial?"":lead,label=>
+      button("brief",label,"choice",`data-key="${esc(keyOf(row))}"`));
+  }
+  const featured=questionBriefs.filter(copy=>copy.discovery).map(copy=>c.items.get("question:"+copy.id))
+    .filter(row=>row&&c.describe(row).card?.discovery);
+  if(area){
+    if(area.zone)places.add(area.zone);
+    for(const entry of items?.values()||[]){
+      const hit=[...places].find(id=>entry.locations.has(id));
+      if(area.site){
+        const row=c.items.get("question:"+entry.q.id);
+        if(row&&linked(row))reviewed(entry,c.describe(row).card?.discovery||entry.p.label);
+      }else if(hit)reviewed(entry,entry.check?.summary||entry.p.label);
+      else if(!area.zone&&[...ids].some(id=>entry.keys.has("decision:"+id)))reviewed(entry,"קשור להחלטה באזור");
+    }
+    for(const row of featured){
+      if(items?.has(row.id)||!linked(row))continue;
+      const pages=area.comparisons?.get(row.id);
+      if(pages&&[...items?.values()||[]].some(e=>seen.has(e.q.id)&&
+          e.v.proof.some(ref=>pages.some(link=>ref.doc===link.doc&&ref.page===link.page))))continue;
+      published(row,c.describe(row).card.discovery);
+    }
+    if(area.site){
+      for(const row of c.questions)if(row.kind==="question"&&linked(row)&&!items?.has(row.id)&&
+        featured.some(other=>linked(other)&&c.describe(other).issue===c.describe(row).issue))published(row,"עוד באותו נושא");
+      if(!picks.length)for(const id of ids)published(c.items.get("record:"+id),"החלטה במקום שנבחר");
+    }
+  }else if(items){
+    for(const {entry,why} of guide.recommended())reviewed(entry,why);
+    if(picks.length)return picks;
+  }
+  if(!area){
+    for(const [key] of c.subscriptions.entries()){
+      if(key.startsWith("question:"))continue;
+      const row=c.items.get(key.replace(/^published:/,"question:"));
+      if(row)published(row,"במעקב שלך");
+      if(key.startsWith("area:"))following.push(key.slice(5));
+      if(key.startsWith("topic:"))published(c.questions.find(q=>q.audience==="resident"&&
+        c.topics.subjects(q).includes(key.slice(6))),"לפי תחום שבמעקב שלך");
+    }
+  }
+  if((area?.site||area?.zone)&&picks.length)return picks;
+  for(const row of c.questions){
+    if(picks.length>=limit)break;
+    if(row.audience!=="resident"||row.kind!=="question"||items?.has(row.id))continue;
+    if(!linked(row)||featured.includes(row)&&area)continue;
+    if(area?.zone&&items&&[...items.values()].some(e=>e.p.id===c.describe(row).issue?.id&&e.locations.size&&!e.locations.has(area.zone)))continue;
+    published(row,area?"קשור להחלטה באזור":"קשור לאזור שבמעקב שלך");
+  }
+  if(!area&&!picks.length){
+    for(const row of featured){
+      published(row,c.describe(row).card.discovery);
+      if(picks.length>=limit)break;
+    }
+  }
+  if(!area&&picks.length<3&&!c.subscriptions.entries().length){
+    for(const row of c.insights){
+      if(row.card?.impact)published(row,row.card.impact);
+      if(picks.length>=limit)break;
+    }
+  }
+  if(area&&!picks.length&&!area.site&&!area.zone){
+    for(const {row,where} of area.questions){
+      published(row,where);
+      if(picks.length>=limit)break;
+    }
+    if(!picks.length)for(const id of ids){
+      published(c.items.get("record:"+id),"החלטה בסביבה");
+      if(picks.length>=limit)break;
+    }
+  }
+  return picks;
+}
+
 // One update per source and project, so a batch of similar votes can't
 // crowd out other news. The full directory keeps every decision.
 export function recentDecisions(c,brief,count,covered=new Set()){
@@ -57,7 +216,7 @@ export function recentDecisions(c,brief,count,covered=new Set()){
 
 // Give residents a complete answer before asking them to choose a section.
 // Keep publication order and use the same reviewed copy as the item itself.
-export function discovery(c,t,brief,tabIcon) {
+export function discovery(c,t,brief,tabIcon,links="") {
   const covered=new Set(),subjects=new Set(),stories=[];
   for(const row of c.insights){
     const info=c.describe(row),subject=info.topic||row.entry.topic;
@@ -108,6 +267,7 @@ export function discovery(c,t,brief,tabIcon) {
           ${button("home",ic("pin")+"בסביבה שלי"+ic("arrow"),"local-link")}</div>
         ${town}
       </header>
+      ${links?`<div class="row discovery-links">${links}</div>`:""}
       ${stories.length?`<section class="featured tiles" aria-label="שאלה אחת, כמה החלטות">${stories.join("")}</section>`:""}
       ${news?`<div class="news-grid">${news}</div>`:""}
       ${stories.length||news?"":'<p class="note">אין כרגע פריטים להצגה. אפשר לבחור מדור למעלה.</p>'}

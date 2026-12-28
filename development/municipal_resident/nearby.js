@@ -21,10 +21,6 @@ const contextLayers={
   environment:["govmap_soil","govmap_streams","govmap_nature","govmap_corridor","govmap_trees","industry","govmap_motor_lot"],
   access:["transport","govmap_paths","govmap_crashes","health_sites","schools","preschools","facilities","sport_sites"]
 };
-const suggested={
-  changes:[15,203,14,22],district:[14,203,240870,17,18,330],environment:[251076,239769,53,142,227582,166,227366],
-  access:[20,60,245863,245865,96,253176,253177],money:[22,330,17]
-};
 const studyColors=["#277284","#a45122","#645089","#4c6952","#8c464d","#46699a"];
 const option=(id,label,selected)=>`<option value="${esc(id)}"${id===selected?" selected":""}>${esc(label)}</option>`;
 
@@ -146,7 +142,7 @@ function areaStudy(c,events,state,measure,town){
 
 // One persistent home frame. The standard Reader owns measurement, rendering,
 // pin input, clustering, camera and switching between GovMap and the local map.
-export function nearby(c,choice,dismiss,openInfo,go) {
+export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!highlights) {
   const home=$("#reader-home"),frame=$("#near-map"), results=$("#near-results"),settings=$("#near-settings");
   const status=$("#near-status"),retry=$("#near-retry"),provider=$("#near-provider");
   const radius=$("#radius"),clear=$("#near-clear"),options=$("#near-options"),hint=$("#near-hint");
@@ -169,7 +165,7 @@ export function nearby(c,choice,dismiss,openInfo,go) {
   const compact=matchMedia("(max-width:800px)");
   const M=window.MunicipalMapFocus;
   let tab,draw,directory,controller,checks,groupNodes=new Map(),focusedNode;
-  let features=[],groups=[],records=[],questions=[],focus="";
+  let features=[],groups=[],records=[],questions=[],focus="",nearSites=[];
   const renderRadius=()=>{
     const values=[...new Set([...presets,selection.radius])].sort((a,b)=>a-b);
     radius.replaceChildren(...values.map(n=>new Option(Number(n.toFixed(2))+" מ׳",n,false,n===selection.radius)));
@@ -217,6 +213,16 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     const close=openInfo({opener:search,title:"מה לחפש במפה?",label:"בסביבה שלי",icon:"layers",body,
       onClose:()=>{settings.append(...tools.children);}});
     if(!close)return;
+    if(highlights){
+      const menu=document.createElement("div");
+      menu.className="geo-tools";
+      const select=document.createElement("select");
+      select.setAttribute("aria-label","בחירת שכונה במפה");
+      select.add(new Option("בחירת שכונה במפה",""));
+      for(const [id,z] of c.zones)if(areas.has(id))select.add(new Option(z.label,id));
+      select.onchange=()=>{if(select.value){close();tab.study=null;chooseArea(select.value);}};
+      if(select.length>1){menu.append(select);body.append(menu);}
+    }
     for(const [mode,label] of Object.entries(modes)){
       if(["boundary","area"].includes(mode)&&!selection.pin?.area)continue;
       const b=document.createElement("button");
@@ -235,24 +241,54 @@ export function nearby(c,choice,dismiss,openInfo,go) {
 
   // This state lives only on the private view. Search geometry is never
   // encoded in a URL, a stored tab or a question sent to the server.
-  const stories=$("#near-stories");
-  let events,study,areas,pageRows,redrawFocus,layerObserver;
+  const stories=$("#near-stories"),refine=$('#near-tools [data-near="refine"]');
+  let events,study,areas,pageRows,redrawFocus;
   const town=()=>selection.relation==="area"&&selection.pin?.area?.id===c.city;
-  function chooseArea(id){
-    const area=areas.get(id);
+  // The map and the search box must resolve the same published site.
+  // Neither proximity nor equality of labels can extend its evidence set.
+  let publishedSites;
+  function sites(){
+    if(publishedSites)return publishedSites;
+    const result=new Map(),atlas=c.geo?.decision_places;
+    if(!atlas)return result;
+    for(const [record,places] of Object.entries(atlas.records)){
+      const story=c.geo.map_stories["record:"+record];
+      for(const p of places){
+        if(story&&(story.mode!=="decision"||!story.places.some(([id,site])=>id===record&&site===p.site_id)))continue;
+        if(!p.site_id||!p.name||p.context_for||p.fallback||p.orientation_only||!c.items.has("record:"+record))continue;
+        const item=atlas.objects[p.object],g=item?.geometry;
+        if(g?.crs!==2039||!g.wkts?.length||!g.bounds?.every(Number.isFinite)||!["point","polygon"].includes(g.type))continue;
+        if(!result.has(p.site_id))result.set(p.site_id,{...item,id:p.site_id,name:p.name,name_he:p.name,
+          limit:p.limit,records:new Set()});
+        result.get(p.site_id).records.add(record);
+      }
+    }
+    return publishedSites=result;
+  }
+  function chooseSite(id){
+    const site=sites().get(id);
+    if(!site||!draw)return;
+    tab.study=null;
+    if(site.geometry.type==="polygon")return chooseArea(id,site);
+    placeAt({place:site,site:id});
+  }
+  function chooseArea(id,site){
+    const area=site||areas.get(id);
     if(!area)return;
     const [w,s,e,n]=area.geometry.bounds;
     clearSketch();
-    selection.pin={area,x:(w+e)/2,y:(s+n)/2};
+    selection.pin={area,x:(w+e)/2,y:(s+n)/2,site:site?.id};
     selection.relation="area";
     selection.radius=Math.max(100,(e-w)/2,(n-s)/2);
-    selection.label=area.name_he;
+    selection.label=highlights&&c.zones.get(id)?.label||area.name_he;
     refreshStudy("#area-region");
   }
   function refreshStudy(focusTo){
     resetResults();redrawFocus=focusTo;
-    draw();
+    if(tab.study?.viewport)draw.keepView();
+    else draw();
   }
+  if(refine)refine.onclick=()=>startStudy(true);
   if(stories)stories.onclick=()=>{
     if(!draw||!c.geo)return;
     if(tab.study){
@@ -260,25 +296,69 @@ export function nearby(c,choice,dismiss,openInfo,go) {
       if(town())return clear.click();
       return refreshStudy();
     }
-    tab.study={view:"changes"};
-    if(!selection.pin)return chooseArea(c.city);
-    refreshStudy("#area-view");
+    startStudy(false);
   };
+  function startStudy(filters){
+    if(!draw||!c.geo)return;
+    tab.study={view:"changes",filters};
+    if(!filters){
+      tab.study.viewport=frame.contentWindow.municipalMapState?.extent;
+      if(compact.matches)tab.study.height=frame.getBoundingClientRect().height;
+    }
+    if(!selection.pin)return chooseArea(c.city);
+    refreshStudy(filters?"#area-region":".study-filters summary");
+  }
+  // The same selection drives the list and the map. Repeated map hits
+  // never deselect a finding or create a new search around the pointer.
+  function focusStudy(index){
+    const state=tab.study,row=pageRows[index];
+    if(!state||!row?.places.length||state.only===row.key)return;
+    state.only=row.key;
+    state.filters=false;
+    tab.scroll=stack.scrollTop=results.scrollTop=0;
+    redrawFocus='[data-near="study-back"]';
+    draw();
+  }
+  // Page the map and its list together, so every coloured pin has a visible row.
+  function studyPageSize(state){
+    if(!compactMap||compact.matches||!results.clientHeight)return studyColors.length;
+    const controls=state.filters?(state.view==="changes"?135:98):0;
+    const available=results.clientHeight-206-controls;
+    return Math.max(1,Math.min(studyColors.length,Math.floor(available/(results.clientWidth<400?61:56))));
+  }
+  function resizeStudy(){
+    const state=tab?.study;
+    if(!state||state.only||!draw||home.hidden||results.hidden||results.hasAttribute("aria-busy"))return;
+    if(state.perPage&&state.perPage!==studyPageSize(state)){
+      redrawFocus=".study-filters summary";
+      draw.keepView();
+    }
+  }
   function explore(measure){
     const state=tab.study;
     if(!state||selection.vertices&&!selection.complete)return;
     events??=mappedEvents(c);
     study=areaStudy(c,events,{...state,area:selection.pin.area},measure,town());
-    const perPage=studyColors.length;
-    const page=state.page=Math.min(state.page||0,Math.max(0,Math.ceil(study.rows.length/perPage)-1));
+    // Show places in the opening view first without dropping other findings
+    // in the chosen area or changing their order as the resident pans.
+    if(state.viewport){
+      const visible=new Set(study.rows.filter(row=>row.places.some(p=>draw.visible(p,state.viewport))));
+      study.rows.sort((a,b)=>Number(visible.has(b))-Number(visible.has(a)));
+    }
+    const previous=state.perPage||studyColors.length;
+    const perPage=state.perPage=state.only?previous:studyPageSize(state);
+    const first=(state.page||0)*previous;
+    const page=state.page=Math.min(Math.floor(first/perPage),Math.max(0,Math.ceil(study.rows.length/perPage)-1));
     study.start=page*perPage;
     pageRows=study.rows.slice(study.start,study.start+perPage);
     const shapes=new Map();
+    study.drawn=[];
     pageRows.forEach((group,i)=>{
       if(state.only&&group.key!==state.only)return;
       for(const p of group.places){
         const {wkts,type}=p.geometry,signature=JSON.stringify(wkts);
         if(!shapes.has(signature)){
+          study.drawn.push(p);
           const color=studyColors[i],symbol=M.placeSymbol(p.kind,p.symbol||p.map_symbol);
           shapes.set(signature,{type,wkts,symbol,color,comparison_color:color,
             label_he:p.name,site_ids:[p.id],style_key:"area-"+i});
@@ -289,11 +369,14 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     const selected=state.only&&pageRows.find(group=>group.key===state.only);
     const bounds=selected?.places.map(p=>p.geometry.bounds);
     const box=bounds?.length?[0,1,2,3].map(i=>(i<2?Math.min:Math.max)(...bounds.map(b=>b[i]))):null;
-    return {shapes:[...shapes.values()],box};
+    return {shapes:[...shapes.values()],box,places:study.drawn,
+      select:place=>focusStudy(pageRows.findIndex(row=>row.places.includes(place)))};
   }
+  // GovMap attribution stays with the map. Preserve other item sources.
+  const itemSource=(url,label)=>/^https?:\/\/(?:[\w-]+\.)*govmap\.gov\.il(?:[/?#]|$)/i.test(url)?"":external(url,label);
   const sourceLink=(url,name)=>external(url,[name,dataFormat(url)].filter(Boolean).join(" · "));
   function studyRow(group,i){
-    const {row,places,bus,layer}=group,p=places[0],fund=row?.fund;
+    const {row,places,layer}=group,p=places[0],fund=row?.fund;
     const data=group.events,number=data?.length;
     const note=places.length?distance(p.hit):"ללא אתר מסוים במפה";
     const title=row?.title||p.name;
@@ -301,12 +384,16 @@ export function nearby(c,choice,dismiss,openInfo,go) {
       data?[number===1?"שלב אחד":number+" שלבים",stageDate(data[0].event),note].join(" · "):
       [study.options.get(layer),note].join(" · ");
     const only=tab.study.only===group.key;
+    const marker=places.length?`<span class="study-pin" style="color:${group.color}">${ic("pin")}</span>`:ic("doc");
+    if(places.length&&!only)return `<button type="button" class="choice" data-study-row="${i}" data-locate="${i}"
+        title="${esc(title+" · "+sub)}">${marker}<span>${esc(title)}<small>${esc(sub)}</small></span>${ic("arrow")}</button>`;
     let contents="";
     if(data){
       contents=data.map(({event,moment,places})=>`<button type="button" class="choice" data-study-stage="${moment}"
         data-id="${esc(row.id)}">${ic(event.record?"doc":"calendar")}<span>${esc(event.heading)}
         <small>${esc([stageDate(event),places.map(x=>x.name).join(" · ")].join(" · "))}</small></span>${ic("arrow")}</button>`).join("");
-      contents+=choice(row,"כל ציר הזמן והמקורות","path");
+      contents+=`<button type="button" class="choice" data-near="study-timeline" data-id="${esc(keyOf(row))}">
+        ${ic("path")}<span>כל ציר הזמן והמקורות</span>${ic("arrow")}</button>`;
     }else if(fund){
       contents=`<p>${esc(fund.summary)}</p>`;
       if(fund.transfer)contents+=`<p>${esc(fund.transfer.map(([name])=>name).join(" ← "))}</p>`;
@@ -315,16 +402,17 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     }else{
       const note=[p.note_he,layer==="health_sites"?"נקודות ממאגר מוסדות בריאות לפי מועד הפרסום. יש לאמת את הכתובת והשירות מול המוסד.":"",p.clipped?"הסימון מציג רק חלק מהתוואי או השטח.":"",p.date].filter(Boolean);
       contents=`${note.length?"<p>"+esc(note.join(" · "))+"</p>":""}
-        <div class="row">${sourceLink(p.url,p.source||"מקור המיקום")}
+        <div class="row">${itemSource(p.url,[p.source||"מקור המיקום",dataFormat(p.url)].filter(Boolean).join(" · "))}
         ${p.geometry.type==="point"?action("area-pin","בדיקה סביב המקום",i):""}</div>`;
       if(group.question)contents+=choice(group.question,"לשאלה ולמקורות הכתובת","pin");
       contents+=featureRows({feature:p.id}).map(q=>choice(q)).join("");
     }
-    return `<details class="near-item" data-study-row="${i}"${only?" open":""}>
-      <summary>${group.color?`<span class="swatch" style="color:${group.color}"></span>`:ic("doc")}
-        <span>${esc(title)}<small>${esc(sub)}</small></span></summary>
-        ${places.length?`<div class="row">${action("isolate",only?"כל הסימונים בעמוד":"רק המקום הזה במפה",i)}</div>`:""}
-        ${contents}</details>`;
+    if(only)return `<article class="near-item study-detail" data-study-row="${i}">
+      <h2 role="status">${marker}${esc(title)}</h2>
+      ${data?"":`<div class="study-sub">${esc(sub)}</div>`}${contents}</article>`;
+    return `<details class="near-item" data-study-row="${i}">
+      <summary>${marker}<span>${esc(title)}<small>${esc(sub)}</small></span></summary>
+      ${contents}</details>`;
   }
   function showStudy(){
     const {view,filter,topic,year,page}=tab.study;
@@ -347,7 +435,9 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     const extra=view==="changes"?control("topic","תחום הפרויקט",all("כל התחומים",[...c.categories].filter(([id])=>topics.has(id))),topic)+
       control("year","שנת התיעוד",all("כל השנים",[...years].sort().reverse().map(y=>[y,y==="other"?"ללא מועד או בדיקת מקור":y])),year):"";
     const warn=area?.clipped?"הגבול חלקי. התוצאות מתייחסות רק לחלק שמוצג במפה.":area?"":coverage();
-    results.innerHTML=`<div class="study-controls">
+    const filters=tab.study.filters,focused=pageRows.some(row=>row.key===tab.study.only);
+    const hint=focused||!pageRows.some(r=>r.places.length)?"":`<p class="study-hint">${ic("pin")}בחרו ממצא כדי לראות אותו במפה</p>`;
+    results.innerHTML=`${compactMap?`<details class="area-info study-filters" ${filters?"open":""}><summary>בחירת אזור וסינון הממצאים</summary>`:""}<div class="study-controls">
       ${control("view","מה לבדוק?",Object.entries(visits).map(([id,[label]])=>[id,label]),view)}
       <select id="area-region" data-area="region" aria-label="בחירת שכונה או תחום תכנית">
         ${area?"":option("",selection.label||modes[selection.relation||"within"],"")}
@@ -355,55 +445,25 @@ export function nearby(c,choice,dismiss,openInfo,go) {
         ${section("neighborhoods","שכונות ואזורים") }${section("plans","תחומי תכניות")}</select>
       ${control("filter","סוג התוצאה",all(view==="changes"?"כל השלבים":view==="money"?"כל המקרים וההחלטות":"כל סוגי המקומות",options),filter)}
       ${extra}
-    </div>
+    </div>${compactMap?"</details>":""}
     ${warn?`<p class="check">${esc(warn)}</p>`:""}
-    <h2 role="status">${summary}</h2>
-    <p class="note">${esc(visits[view][1])} ${area?sourceLink(area.url,"מקור הגבול"):esc(modes[selection.relation||"within"])}</p>
-    <details class="area-info study-layers"><summary>שכבות ובדיקות ב־GovMap</summary><div class="row"></div></details>
-    ${span}
-    <div class="near-list">${rows.length?pageRows.map(studyRow).join(""):"<p>לא נמצאה התאמה במקורות שמופו. אפשר לבחור אזור אחר או לשנות את הסינון.</p>"}</div>`;
-    pageRows.forEach(({bus},i)=>{
-      if(bus)results.querySelector(`[data-study-row="${i}"]`).append(M.stopDetails(bus));
-    });
-    const checksBox=results.querySelector(".study-layers");
-    const buttons=checksBox.querySelector(".row");
-    const sync=()=>{
-      const selected=buttons.contains(document.activeElement)&&document.activeElement.dataset.layer;
-      buttons.replaceChildren();
-      for(const id of suggested[view]){
-        const b=settings.querySelector(`[data-national="${id}"]`);
-        if(!b)continue;
-        if(b.matches("a")){
-          const link=b.cloneNode(true);
-          link.removeAttribute("data-national");
-          if(!selection.vertices)link.href=M.pointURL(selection.pin,[id],9);
-          link.hidden=false;
-          buttons.append(link);
-          continue;
-        }
-        if(b.disabled||["unavailable","unconfirmed"].includes(b.dataset.status)){
-          if(!selection.vertices)buttons.insertAdjacentHTML("beforeend",external(M.pointURL(selection.pin,[id],9),b.firstChild.textContent+" · GovMap"));
-          if(b.getAttribute("aria-pressed")!=="true")continue;
-        }
-        const copy=b.cloneNode(true);
-        copy.removeAttribute("data-national");copy.dataset.layer=id;copy.className="tiny";copy.hidden=false;
-        copy.onclick=()=>{
-          if(compact.matches)stack.scrollTop=0;
-          b.click();
-        };
-        buttons.append(copy);
-        if(selected===copy.dataset.layer)copy.focus({preventScroll:true});
-      }
-    };
-    if(!selection.vertices&&!area&&selection.relation!=="boundary"){
-      const kinds={environment:["drainage","nature","canopy"],access:["transport","health"],district:["planning","tender"]};
-      for(const kind of kinds[view]||[])checksBox.append(M.pointCheck(selection.pin,{
-        kind,signal:checks?.signal,radius:selection.radius,drawCanopy:draw.canopy,services:["96","200555","100"]}));
+    ${focused?action("study-back",ic("back")+"חזרה לרשימה"):`<h2 role="status">${summary}</h2>`}
+    ${rows.length?hint:""}
+    ${!focused?span:""}
+    <div class="near-list">${rows.length?pageRows.map((row,i)=>!focused||row.key===tab.study.only?studyRow(row,i):"").join(""):"<p>לא נמצאה התאמה במקורות שמופו. אפשר לבחור אזור אחר או לשנות את הסינון.</p>"}</div>
+    <p class="note study-context">${esc(visits[view][1])} ${area?sourceLink(area.url,"מקור הגבול"):esc(modes[selection.relation||"within"])}</p>`;
+    if(focused){
+      const detail=results.querySelector(".study-detail");
+      const bus=pageRows[detail.dataset.studyRow].bus;
+      if(bus)detail.append(M.stopDetails(bus));
     }
-    layerObserver?.disconnect();
-    layerObserver=new MutationObserver(()=>{if(checksBox.open)sync();});
-    layerObserver.observe(settings,{attributes:true,attributeFilter:["aria-pressed","data-status"],subtree:true});
-    checksBox.ontoggle=()=>{if(checksBox.open)sync();};
+    const selector=results.querySelector(".study-filters");
+    if(selector)selector.ontoggle=()=>{
+      if(!selector.isConnected||!tab.study)return;
+      tab.study.filters=selector.open;
+      resizeStudy();
+    };
+    if(compactMap)fitPanel(results);
     if(redrawFocus)(results.querySelector(redrawFocus)||results.querySelector(".study-pages button:enabled"))?.focus({preventScroll:true});
     redrawFocus=null;
     (compact.matches?stack:results).scrollTop=tab.scroll||0;
@@ -411,9 +471,9 @@ export function nearby(c,choice,dismiss,openInfo,go) {
   results.onchange=e=>{
     if(!tab?.study||!e.target.matches("[data-area]"))return;
     const name=e.target.dataset.area,value=e.target.value;
-    if(name==="region")return chooseArea(value);
-    if(name==="view")tab.study={view:value};
-    else tab.study[name]=value;
+    if(name==="region"){tab.study.filters=true;delete tab.study.viewport;delete tab.study.height;return chooseArea(value);}
+    if(name==="view")tab.study={view:value,filters:true};
+    else {tab.study.filters=true;tab.study[name]=value;}
     refreshStudy("#area-"+name);
   };
 
@@ -424,16 +484,24 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     clear.hidden=!picked&&!drawing;
     finish.hidden=!drawing;undo.hidden=!drawing||!selection.vertices.length;
     finish.disabled=!!drawing&&selection.vertices.length<(selection.relation==="route"?2:3);
-    radius.closest(".radius").hidden=!!selection.vertices||["contains","boundary","area"].includes(selection.relation);
+    const compactView=compactMap&&settings.hidden&&!tab.study&&!tab.expanded;
+    radius.closest(".radius").hidden=!!compactView||!!selection.vertices||["contains","boundary","area"].includes(selection.relation);
+    if(refine)refine.hidden=!compactMap||!!drawing||!!tab.study||!go||!c.geo;
     if(stories){
-      stories.hidden=!!drawing||!go||!c.geo;
+      const point=picked&&!selection.label&&!selection.vertices;
+      stories.hidden=!!drawing||!go||!c.geo||compactView&&picked&&!point;
+      stories.classList.toggle("suggested",point&&!tab.study);
       stories.setAttribute("aria-expanded",String(!!tab.study));
       stories.textContent=tab.study?"חזרה למפה":"מה משתנה כאן?";
     }
     results.hidden=!picked||!settings.hidden;
     home.classList.toggle("split",picked||!settings.hidden);
     home.classList.toggle("picked",picked);
+    if(tab.study?.height&&!tab.study.only)stack.style.setProperty("--changes-height",tab.study.height+"px");
+    else stack.style.removeProperty("--changes-height");
     hint.textContent=picked?selection.label||"לחצו במקום אחר להזזת הסיכה":"בחרו נקודה במפה כדי לגלות מה יש סביבה";
+    if(highlights&&picked&&selection.label&&!tab.study&&!tab.expanded)hint.textContent="מה כדאי לדעת על המקום?";
+    if(tab.study?.only)hint.textContent="המפה מציגה את הממצא שבחרתם";
     if(drawing)hint.textContent=modes[selection.relation]+" · "+selection.vertices.length+" נקודות";
     else if(!selection.label&&selection.relation&&selection.relation!=="within")
       hint.textContent=modes[selection.relation]+(picked?"":" · בחרו נקודה");
@@ -448,28 +516,49 @@ export function nearby(c,choice,dismiss,openInfo,go) {
   }
   options.onclick=()=>setTools(settings.hidden);
   function resetResults() {
+    cancelPreview();
     dismiss();
     if(tab.study){tab.study.page=0;delete tab.study.only;}
-    layerObserver?.disconnect();
     tab.group="";
+    tab.expanded=false;
     tab.scroll=stack.scrollTop=0;
     setTools(false);
     results.replaceChildren();
     results.scrollTop=0;
     if(!home.hidden)window.scrollTo(0,0);
   }
-  function placeAt({place}) {
+  function pointRadius(level){
+    const requested=selection.preset??500;
+    if(!Number.isFinite(level))return requested;
+    const span=Math.min(frame.clientWidth,frame.clientHeight);
+    const maxRadius=span*M.metersPerPixel(level)/M.fitMargin;
+    return requested<=maxRadius?requested:
+      [0.5,1,2,5,10,20,25,50,75,...presets].findLast(r=>r<=maxRadius)??maxRadius;
+  }
+  function placeAt({place,site,feature,id}) {
+    // The directory and the nearby feature list may share an approved
+    // drawing. Do not match different school sites by label or distance.
+    if(highlights&&!site){
+      feature??=c.geo.local_map.drawing_groups?.["layer/"+id];
+      if(feature){
+        const linked=[...sites().keys()].filter(k=>k===feature||c.geo.local_map.drawing_groups?.[k]===feature);
+        if(linked.length===1)return chooseSite(linked[0]);
+      }
+    }
     clearSketch();
     const [x,y]=place.geometry.bounds;
     const area=place.area;
+    const level=area?undefined:frame.contentWindow?.municipalMapState?.level;
     selection.pin=area?{x,y,area,links:place.links||[]}:
       {x,y,symbol:place.symbol,comparisons:M.comparisonLinks(c.geo.local_map,place)};
+    if(site)selection.pin.site=site;
+    if(feature)selection.pin.feature=feature;
     selection.label=place.name;
     const [a,b,d,e]=area?.geometry.bounds||[];
     const span=area?Math.max(x-a,y-b,d-x,e-y):0;
-    selection.radius=selection.preset??(area?presets.find(r=>r>=span)||2000:500);
     resetResults();
-    draw?.();
+    selection.radius=area?(selection.preset??(presets.find(r=>r>=span)||2000)):pointRadius(level);
+    draw?.(level);
   }
   radius.onchange=()=>{
     selection.preset=selection.radius=Number(radius.value);
@@ -488,11 +577,13 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     if(inside(atlas.itm_bounds))return "";
     return inside(atlas.national_bounds)?"הכיסוי בנקודה הזאת חלקי.":"הנקודה מחוץ לתחום הבדיקה של המפה המקומית.";
   }
-  function loading(){
+  function loading(zoomOnly=false){
+    cancelPreview();
     tab.near={...selection};
     layout();
     renderRadius();
-    results.setAttribute("aria-busy","true");
+    // Zoom only regroups markers. The same area and sources remain valid.
+    if(!zoomOnly)results.setAttribute("aria-busy","true");
     status.textContent="המפה מתעדכנת…";
     retry.hidden=true;
   }
@@ -501,26 +592,161 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     retry.hidden=false;
     results.removeAttribute("aria-busy");
   }
-  function hover(item){
+  // An explicit tap can discover a place even on the initial, quiet map.
+  function targetAt(p){
+    const extent=frame.contentWindow?.municipalMapState?.extent;
+    const sx=p.sx||(extent?.xmax-extent?.xmin)/frame.clientWidth;
+    const sy=p.sy||(extent?.ymax-extent?.ymin)/frame.clientHeight;
+    let closest,outline,distance=10,size=Infinity;
+    const consider=(place,target)=>{
+      const g=place.geometry;
+      if(g?.crs!==2039||!g.bounds)return;
+      const [x,y,r,t]=g.bounds;
+      if(g.type==="point"){
+        // At town scale a few pixels can span several buildings. Keep
+        // an unmarked point from taking over an entire neighbourhood.
+        if(Math.hypot(p.x-x,p.y-y)>20)return;
+        const pixels=Math.hypot((p.x-x)/sx,(p.y-y)/sy);
+        if(pixels<distance){closest=target;distance=pixels;}
+      }else if(g.type==="polygon"&&(r-x)*(t-y)<size&&draw.contains(p,place)){
+        outline=target;size=(r-x)*(t-y);
+      }
+    };
+    // The map also has neighbourhoods without linked council records.
+    // Keep them selectable, with an explicit gap instead of town-wide news.
+    for(const [id,area] of areas)if(area.layer==="neighborhoods")consider(area,{zone:id});
+    const groups=c.geo.local_map.drawing_groups||{};
+    for(const [id,site] of sites()){
+      if(areas.get(id)?.layer==="neighborhoods"||c.zones.has(id)||
+          areas.get(groups[id])?.layer==="neighborhoods")continue;
+      consider(site,{site:id});
+    }
+    for(const [id,f] of Object.entries(c.geo.features))if(f.kind!=="anchor"&&f.geometry?.type==="point")consider(f,{feature:id});
+    return closest||outline;
+  }
+  function preview(target,opener){
+    const {zone,site,feature,object}=target;
+    const named=zone&&areas.get(zone),place=site&&sites().get(site),item=feature&&c.geo.features[feature];
+    const title=zone?c.zones.get(zone)?.label||named?.name_he:place?.name||item?.name_he||object?.name;
+    if(!title)return;
+    const context={zone,site,feature,records:[...place?.records||[]],
+      questions:feature?featureRows({feature}).map(row=>({row,where:"שאלה על מקום זה"})):[],
+      features:named?draw.featuresIn(named):feature?[feature]:[]};
+    const summary=highlights(context);
+    const body=document.createElement("div");
+    body.className="place-preview";
+    const limit=summary.limit||place?.limit||item?.limit_he||
+      (zone?"הגבול במפה משמש להתמצאות. יש לבדוק בנפרד אם החלטה חלה על כתובת מסוימת.":"המיקום במפה אינו מאשר זמינות או זכאות לשירות.");
+    body.innerHTML=`<div class="news nearby-picks">${summary.cards||'<p class="note">לא נמצאה תשובה מאומתת למקום הזה במקורות שנבדקו.</p>'}</div>
+      ${context.comparisons?.size?"<h3>מה המשמעות למגרש שלי?</h3>":""}
+      <p class="note">${esc(limit)}</p>
+      <div class="row">${action("ask",ic("talk")+(zone?"שאלו על האזור הזה":"שאלו על המקום הזה"))}
+      ${action("all","לכל הממצאים באזור"+ic("arrow"))}</div>`;
+    if(!opener)return [summary.title||title,body.querySelector(".news-title strong")?.textContent].filter(Boolean).join(" · ");
+    let restore;
+    const close=openInfo({opener,title:summary.title||title,icon:"pin",label:zone?"מה כדאי לדעת על האזור?":"מה כדאי לדעת על המקום?",
+      body,selection:context.records,preview:context,onClose:()=>restore?.()});
+    if(!close)return;
+    restore=draw.preview(place||named||item||object);
+    if(compactMap)fitPanel($("#panel"));
+    body.querySelector('[data-near="ask"]').onclick=()=>$("#modal-top textarea").focus();
+    body.querySelector('[data-near="all"]').onclick=()=>{
+      close();
+      tab.study=null;
+      if(zone)chooseArea(zone);
+      else if(site)chooseSite(site);
+      else if(object?.geometry.type==="polygon")chooseArea(object.id,{...object,name_he:title});
+      else placeAt({feature,place:{...object,...item,name:summary.title||title}});
+      tab.expanded=true;
+      layout();
+    };
+  }
+  // Hover only inspects rendered objects. Never search the underlying
+  // catalogue, the radius ring or the municipal background on pointer move.
+  function drawnPlace(point){
+    const pin=selection.pin;
+    if(!pin)return;
+    const near=(x,y)=>Math.hypot((point.x-x)/point.sx,(point.y-y)/point.sy)<=11;
+    let area;
+    for(const place of tab.study&&study?.drawn||[]){
+      const g=place.geometry;
+      if(g.type==="point"&&near(...g.bounds))return place;
+      if(g.type==="polygon"&&draw.contains(point,place))area=place;
+    }
+    if(area)return area;
+    if(pin.area&&pin.area.id!==c.city&&draw.contains(point,pin.area))return pin.area;
+    if((pin.site||pin.feature)&&near(pin.x,pin.y))return pin;
+  }
+  let previewTimer,hovered;
+  function cancelPreview(){
+    clearTimeout(previewTimer);
+    delete hint.dataset.preview;
+    hovered=null;
+  }
+  function hover(item,point){
     focusedNode?.classList.remove("highlight");
     focusedNode=groupNodes.get(item);
     focusedNode?.classList.add("highlight");
+    if(!point||!compactMap||compact.matches||selection.vertices||!selection.pin||results.hasAttribute("aria-busy"))return cancelPreview();
+    const object=item||drawnPlace(point);
+    if(object===hovered)return;
+    cancelPreview();
+    if(!object)return;
+    hovered=object;
+    const owner=tab;
+    previewTimer=setTimeout(()=>{
+      if(owner!==tab||home.hidden||document.hidden||!frame.matches(":hover")||
+          document.querySelector("dialog[open],.suggestions:not([hidden])")||
+          document.activeElement?.matches("input,textarea")&&document.activeElement.value)return;
+      // A pointer pause must never focus a dialog or change the pin.
+      // Preview in the existing heading, outside the zoom and pan surface.
+      const id=item?item.sites.length===1&&item.place.site_id:object.site||object.feature||object.id;
+      const target=areas.has(id)?{zone:id}:sites().has(id)?{site:id}:c.geo.features[id]?{feature:id}:!item?{object}:null;
+      const text=target&&preview(target);
+      hint.dataset.preview=text||(item?.label||object.name);
+    },160);
   }
-  function inspect(item){
-    if(home.hidden||!groups.includes(item))return;
+  function inspect(group,member){
+    if(home.hidden||!group||!groups.includes(group))return;
+    const item=member?{sites:[member],place:member.items[0].place,
+      entryLabel:member.items.length===1?"החלטה אחת":member.items.length+" החלטות"}:group;
+    const site=!member&&item.sites.length===1&&item.sites[0].items[0]?.place.site_id;
+    if(highlights&&site&&areas.has(site)&&c.zones.has(site))return preview({zone:site},frame);
+    if(highlights&&site&&sites().has(site))return preview({site},frame);
     const body=document.createElement("div");
     body.className="place-notes";
-    body.innerHTML=groupItems(item);
-    const close=openInfo({opener:frame,icon:"pin",label:"בסביבה שלי · "+item.entryLabel,
-      title:item.sites.length>1?item.sites.length+" מקומות במפה":item.place.name,body,
+    // A numbered cluster can contain many decisions about the same place.
+    // Let residents select a place directly or see the whole group on the map.
+    const members=highlights&&item.sites.length>1;
+    body.innerHTML=members?item.sites.map(({items},index)=>{
+      const hit=items[0],count=items.length===1?"החלטה אחת":items.length+" החלטות";
+      return `<button type="button" class="choice" data-member="${index}">${ic("pin")}
+        <span>${esc(hit.place.name)}<small>${esc(count+" · "+distance(hit))}</small></span>${ic("arrow")}</button>`;
+    }).join(""):groupItems(item);
+    let restore;
+    const close=openInfo({opener:frame,icon:"pin",label:"בסביבה שלי · "+(members?item.placeLabel:item.entryLabel),
+      title:members?"באיזה מקום להתמקד?":item.sites.length>1?item.sites.length+" מקומות במפה":item.place.name,
+      body,onClose:()=>restore?.(),
       selection:item.sites.flatMap(site=>site.items.map(hit=>hit.id)),
       // Distances stay in this window. A search receives only public record IDs.
       nearby:{places:item.sites.length,rows:item.sites.flatMap(site=>site.items.map(hit=>({
         record:hit.id,name:hit.place.name,note:hit.place.limit,distance:distance(hit)})))}});
-    if(item.view&&close) {
-      body.insertAdjacentHTML("afterbegin",action("zoom","התקרבות למקומות האלה"));
-      body.querySelector("button").onclick=()=>{close();draw.zoomGroup(item);};
+    if(!close)return;
+    if(item.view){
+      body.insertAdjacentHTML("afterbegin",zoomButton(item));
+      body.querySelector('[data-near="zoom"]').onclick=()=>{close();draw.zoomGroup(item);};
     }
+    if(member){
+      const shape=c.geo.decision_places.objects[member.key];
+      restore=draw.preview({...shape,name:item.place.name,id:item.place.site_id});
+      body.insertAdjacentHTML("afterbegin",action("members",ic("back")+"חזרה לרשימת המקומות"));
+      body.querySelector('[data-near="members"]').onclick=()=>{close();inspect(group);};
+    }
+    for(const row of body.querySelectorAll("[data-member]"))row.onclick=()=>{
+      close();
+      inspect(group,group.sites[row.dataset.member]);
+    };
+    if(compactMap)fitPanel($("#panel"));
   }
   function mapSettings(){
     const atlas=c.geo.local_map;
@@ -576,7 +802,7 @@ export function nearby(c,choice,dismiss,openInfo,go) {
   function ready(decisions,places,markers=[],focused="",zoomOnly=false){
     results.removeAttribute("aria-busy");
     const mapName=frame.dataset.provider==="local"?"מפה מקומית":"GovMap · המרכז למיפוי ישראל";
-    status.textContent=mapName+(markers.some(m=>m.number)?" · המספרים מציינים החלטות לפי מקום":"");
+    status.textContent=mapName+(markers.some(m=>m.number>1)?" · המספרים מציינים כמה מקומות יש בכל קבוצה":"");
     retry.hidden=true;
     renderRadius();
     if(!zoomOnly)updateChecks();
@@ -585,12 +811,14 @@ export function nearby(c,choice,dismiss,openInfo,go) {
       results.textContent="בחרו נקודות נוספות במפה ולחצו על סיום.";
       return;
     }
+    const groupChanged=(focus==="group")!==(focused==="group");
     groups=markers;focus=focused;
     if(tab.study&&study){
       if(!zoomOnly)showStudy();
       return;
     }
     if(!zoomOnly) {
+      if(highlights)nearSites=[...new Set(decisions.filter(d=>!d.place.orientation_only).map(d=>d.place.site_id))];
       features=places;
       records=[];
       questions=[];
@@ -614,23 +842,26 @@ export function nearby(c,choice,dismiss,openInfo,go) {
       for(const q of c.questions)if(q.detail.cross_topic_story&&q.records?.some(id=>ids.has(id)))
         include(q,"לפי החלטה בסביבה");
     }
-    if(!zoomOnly||tab.group==="records")showResults();
+    if(!zoomOnly||groupChanged||tab.group==="records")showResults();
   }
 
   function groupItems(item){
     return item.sites.flatMap(site=>site.items).map(hit=>{
       const row=c.items.get("record:"+hit.id);
       const p=hit.place;
-      return `<div class="site">${choice(row,p.name+" · "+distance(hit),"doc")}
-        ${p.limit?`<p>${esc(p.limit)}</p>`:""}${external(p.source_url,p.provider||"מקור המיקום")}</div>`;
+      return `<div class="site" data-place="${esc(p.object)}">${choice(row,p.name+" · "+distance(hit),"doc")}
+        ${p.limit?`<p>${esc(p.limit)}</p>`:""}${itemSource(p.source_url,p.provider||"מקור המיקום")}</div>`;
     }).join("");
+  }
+  function zoomButton(item,i){
+    return action("zoom",ic("open")+`הצגת ${item.sites.length} מקומות במפה`,i);
   }
   function groupCard(item,i){
     const label=item.sites.length>1?item.entryLabel+" ב־"+item.sites.length+" מקומות":item.label;
     return `<details class="near-item" data-marker="${i}"><summary>
-      ${item.number?`<b class="number" aria-label="${esc(item.entryLabel)}">${item.number}</b>`:ic("pin")}<span>${esc(label)}
+      ${item.number>1?`<b class="number" aria-label="${esc(item.placeLabel)}">${item.number}</b>`:ic("pin")}<span>${esc(label)}
       <small>${esc(item.sites.length>1?item.place.name:item.title)}</small></span>${ic("arrow")}</summary>
-      ${item.view?action("zoom","התקרבות למקומות האלה",i):""}${groupItems(item)}</details>`;
+      ${item.view?zoomButton(item,i):""}${groupItems(item)}</details>`;
   }
   function placeCard(hit,i){
     const source=hit.bus?.stop||hit.source;
@@ -640,7 +871,7 @@ export function nearby(c,choice,dismiss,openInfo,go) {
       ${hit.limit?`<p>${esc(hit.limit)}</p>`:""}
       <div class="row">${canPick?action("place","העברת הסיכה לכאן",i):""}
       ${f?.geometry?.type==="polygon"?action("boundary","מה גובל בשטח?",i):""}
-      ${external(source?.url,source?.title||"מקור המיקום")}</div>
+      ${itemSource(source?.url,source?.title||"מקור המיקום")}</div>
       ${featureRows(hit).map(q=>choice(q)).join("")}</details>`;
   }
   function showResults(){
@@ -656,7 +887,7 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     let body="";
     if(tab.group==="records"){
       const shown=new Set(groups.flatMap(m=>m.sites.flatMap(s=>s.items.map(d=>d.id))));
-      body=(focus?action("overview",ic("back")+"לכל העיגול"):"")+groups.map(groupCard).join("");
+      body=(focus&&(!highlights||focus!=="group")?action("overview",ic("back")+"לכל העיגול"):"")+groups.map(groupCard).join("");
       const rest=records.filter(hit=>!shown.has(hit.id));
       if(rest.length)body+="<h3>עוד בעיגול</h3>"+rest.map(hit=>choice(c.items.get("record:"+hit.id),
         hit.place.name+" · "+distance(hit),"doc")).join("");
@@ -664,23 +895,156 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     else if(tab.group==="questions")body=questions.map(q=>choice(q.row,q.where)).join("");
     else body="<p>לא מצאנו תוצאות בטווח הזה. נסו להגדיל את הרדיוס או להזיז את הסיכה.</p>";
     if(extended)body=body.replace("עוד בעיגול","תוצאות נוספות").replace("לכל העיגול","לכל התוצאות");
-    results.innerHTML=`<h2>${esc(selection.label||(extended?modes[selection.relation]:"מה יש בסביבה?"))}</h2>
+    const zone=named&&selection.pin.area.id;
+    const site=selection.pin.site&&sites().get(selection.pin.site);
+    const feature=selection.pin.feature;
+    const mapPin=compactMap&&!selection.label&&!extended&&!site&&!feature;
+    const summary=highlights?.({mapPin,zone:site?undefined:zone,site:site?.id,feature,records:site?[...site.records]:records.map(hit=>hit.id),
+      features:site?[]:feature?[feature]:features.map(hit=>hit.feature),questions});
+    // A tap can be in a known neighbourhood and near a named site.
+    // Offer both as explicit choices. Never turn a radius into a boundary.
+    const target=site?{site:site.id}:zone&&areas.get(zone)?.layer==="neighborhoods"?{zone}:feature?{feature}:
+      !extended&&targetAt(selection.pin);
+    const narrow=[];
+    if(compactMap&&!named&&!site&&!feature&&!extended){
+      const groups=c.geo.local_map.drawing_groups||{};
+      const district=features.filter(hit=>hit.inside).map(hit=>groups[hit.feature]||hit.feature)
+        .find(id=>areas.has(id)&&c.zones.has(id));
+      if(district&&district!==target?.zone)narrow.push(action("district",ic("pin")+esc(c.zones.get(district).label),district));
+      const nearby=nearSites.map(id=>sites().get(id)).find(s=>s?.geometry.type==="point");
+      if(nearby&&nearby.id!==target?.site)narrow.push(action("site",ic("pin")+esc(nearby.name),nearby.id));
+    }
+    const limit=site?.limit||summary?.limit;
+    const compactList=summary&&!selection.vertices;
+    // Keyboard and touch users can open the same place dialog after a tap
+    // or a selection from the existing neighbourhood picker.
+    if(compactMap&&target){
+      const label=target.zone?c.zones.get(target.zone)?.label||areas.get(target.zone)?.name_he:sites().get(target.site)?.name||c.geo.features[target.feature]?.name_he;
+      if(label)narrow.unshift(action("preview",ic("info")+"פרטים על "+esc(label)));
+    }
+    const list=`<div class="result-types">${nav}${action("up","למפה ↑")}</div>
+      ${extended?`<p class="note">${esc(modes[selection.relation])} · קשר גאוגרפי בלבד. המידע עשוי להתייחס גם לסביבה.</p>`:
+        available.length?`<p class="note">${tab.group==="questions"?"שאלות וצירי זמן שקשורים למקום או להחלטה בעיגול. חלקם עוסקים ביישוב כולו.":
+        tab.group==="records"?(groups.some(g=>g.number>1)?"כל מספר מציין כמה מקומות יש בקבוצה. לחצו עליו כדי לראות את המקומות וההחלטות.":"אלו החלטות על מקומות שנמצאים בעיגול."):"המרחק בקו אווירי. מוצגים רק מקומות שנמצאים במלואם בעיגול."}</p>`:""}
+      ${available.length?`<div class="near-list">${body}</div>`:summary?.cards?"":body}`;
+    const range=mapPin?`<small class="pin-range">ברדיוס ${selection.radius} מ׳</small>`:"";
+    results.innerHTML=`<h2>${esc(selection.label||(extended?modes[selection.relation]:"מה יש בסביבה?"))}${range}</h2>
+      ${compactList&&focus==="group"?action("overview",ic("back")+"חזרה לכל הסימונים"):""}
+      ${compactList?`<details class="area-info all-nearby" ${tab.expanded?"open":""}>
+        <summary><span>לכל הממצאים באזור</span><span>חזרה לתקציר</span></summary>
+        ${list}</details>`:""}
+      <div class="near-overview">
       ${warning?`<p class="check">${esc(warning)}</p>`:""}
       ${area?`<details class="area-info"><summary>הסיכה היא נקודת דוגמה בשטח</summary>
         <p>${esc([area.role_he,area.limit_he].filter(Boolean).join(" "))}</p>
         ${(selection.pin.links||[]).map(l=>external(l.href,l.label||"מקור")).join(" ")}</details>`:""}
-      <div class="result-types">${nav}${action("up","למפה ↑")}</div>
-      ${extended?`<p class="note">${esc(modes[selection.relation])} · הקשר גאוגרפי בלבד. שאלות וצירי זמן עשויים לעסוק באזור רחב יותר.</p>`:
-        available.length?`<p class="note">${tab.group==="questions"?"שאלות וצירי זמן שקשורים למקום או להחלטה בעיגול. חלקם עוסקים ביישוב כולו.":
-        tab.group==="records"?(groups.some(g=>g.number)?"לחצו על מספר לפרטים. כל החלטה נספרת פעם אחת בכל מקום שקשור אליה.":"אלו החלטות על מקומות שנמצאים בעיגול."):"המרחק בקו אווירי. מוצגים רק מקומות שנמצאים במלואם בעיגול."}</p>`:""}
-      <div class="near-list">${body}</div>`;
+      ${narrow.length||summary?.watch?`<div class="row item-actions">${narrow.join("")}${summary?.watch||""}</div>`:""}
+      ${summary&&limit?`<p class="note">${esc(limit)}</p>`:""}
+      ${summary?.cards?`<div class="news nearby-picks">${summary.cards}</div>`:
+        summary?'<p class="note">לא נמצאה תשובה ממוקדת בבחירה הזאת. אפשר לשאול שאלה או לבדוק את הסביבה.</p>':""}
+      </div>${compactList?"":list}`;
+    const open=results.querySelector('[data-near="preview"]');
+    if(open)open.onclick=()=>preview(target,open);
+    const all=results.querySelector(".all-nearby");
+    if(all)all.ontoggle=()=>{
+      if(!all.isConnected||!!tab.expanded===all.open)return;
+      tab.expanded=all.open;
+      tab.scroll=stack.scrollTop=results.scrollTop=0;
+      layout();
+    };
     groupNodes.clear();
     results.querySelectorAll("[data-marker]").forEach(node=>groupNodes.set(groups[node.dataset.marker],node));
     results.querySelectorAll("[data-feature]").forEach(node=>{
       const bus=features[node.dataset.feature].bus;
       if(bus)node.querySelector(".row").before(M.stopDetails(bus));
     });
+    if(compactMap)fitPanel(results);
     (compact.matches?stack:results).scrollTop=tab.scroll||0;
+  }
+  // Fit complete rows into the remaining space below the map controls.
+  // Keep native document flow on phones, where the panel is below the map.
+  function fitRows(host,list,rows){
+    if(compact.matches?rows.length<=3:rows.length<2||host.scrollHeight<=host.clientHeight+1)return;
+    const pager=document.createElement("div");
+    pager.className="row result-nav";
+    pager.innerHTML=`<button type="button" class="tiny">הקודם</button><bdi role="status"></bdi>
+      <button type="button" class="tiny">הבא</button>`;
+    list.append(pager);
+    const boxes=rows.map(r=>r.getBoundingClientRect());
+    const space=boxes.at(-1).bottom-boxes[0].top-(host.scrollHeight-host.clientHeight)-4;
+    const starts=[0];
+    for(let i=1;i<rows.length;i++){
+      if(compact.matches?i%3===0:boxes[i].bottom-boxes[starts.at(-1)].top>space)starts.push(i);
+    }
+    const [back,range,next]=pager.children;
+    function show(page){
+      const first=starts[page],end=starts[page+1]??rows.length;
+      list.dataset.first=first;
+      rows.forEach((r,i)=>{r.hidden=i<first||i>=end;});
+      const more=list.querySelector(":scope>h3");
+      if(more?.nextElementSibling)more.hidden=more.nextElementSibling.hidden;
+      range.textContent=(first+1===end?end:`${first+1}–${end}`)+" / "+rows.length;
+      back.disabled=!page;
+      next.disabled=end===rows.length;
+      back.onclick=()=>show(page-1);
+      next.onclick=()=>show(page+1);
+      host.scrollTop=0;
+    }
+    show(starts.findLastIndex(start=>start<=Number(list.dataset.first||0)));
+  }
+  function fitPanel(host){
+    if(!host.clientHeight)return;
+    host.querySelector(".result-nav")?.remove();
+    host.querySelectorAll("[data-first]>[hidden]").forEach(node=>node.hidden=false);
+    host.classList.remove("compact-picks","tight-study");
+    const news=host.querySelector(".nearby-picks");
+    if(compact.matches){
+      if(news?.clientHeight&&host.querySelector(".pin-range"))
+        fitRows(host,news,[...news.querySelectorAll(":scope>.choice")]);
+      return;
+    }
+    if(host.scrollHeight<=host.clientHeight+1)return;
+    if(news?.clientHeight){
+      host.classList.add("compact-picks");
+      fitRows(host,news,[...news.querySelectorAll(":scope>.choice")]);
+      return;
+    }
+    const detail=host.querySelector(".study-detail,.place-notes");
+    if(detail){
+      const routes=detail.querySelector(".stopDirections[open]");
+      if(routes)fitRows(host,routes,[...routes.querySelectorAll(":scope>div")]);
+      else fitRows(host,detail,[...detail.querySelectorAll(":scope>.choice,:scope>.site")]);
+      return;
+    }
+    const list=host.querySelector(".all-nearby[open] .near-list");
+    if(list){
+      const open=list.querySelector(".near-item[open]");
+      if(open){
+        const rows=[...list.children];
+        list.dataset.first=rows.indexOf(open);
+        for(const row of rows)row.hidden=row!==open;
+        fitRows(host,open,[...open.querySelectorAll(":scope>.site,:scope>.choice")]);
+      }else fitRows(host,list,[...list.children]);
+    }else if(host.querySelector(".study-filters"))host.classList.add("tight-study");
+  }
+  if(compactMap){
+    const panel=$("#panel");
+    const fit=()=>{
+      resizeStudy();
+      fitPanel(results);
+      if(panel?.classList.contains("map-detail"))fitPanel(panel);
+    };
+    const sizes=new ResizeObserver(fit);
+    sizes.observe(results);
+    if(panel)sizes.observe(panel);
+    results.addEventListener("toggle",e=>{
+      if(e.target.matches(".near-item[open]")){
+        const other=results.querySelectorAll(".near-item[open]");
+        if(!compact.matches)for(const row of other)if(row!==e.target)row.open=false;
+      }
+      fitPanel(results);
+    },true);
+    document.fonts.ready.then(fit);
   }
   for(const container of [results,stack])container.addEventListener("scroll",()=>{
     if(!tab||results.hidden||home.hidden||container!==(compact.matches?stack:results))return;
@@ -688,6 +1052,18 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     home.classList.toggle("scrolled",compact.matches&&tab.scroll>88);
   });
   results.onclick=e=>{
+    const locate=e.target.closest("[data-locate]");
+    if(locate||e.target.closest('[data-near="study-back"]')){
+      e.preventDefault();
+      if(!tab.study||results.hasAttribute("aria-busy"))return;
+      if(locate)return focusStudy(Number(locate.dataset.locate));
+      const index=pageRows.findIndex(row=>row.key===tab.study.only);
+      delete tab.study.only;
+      redrawFocus=`[data-locate="${index}"]`;
+      tab.scroll=stack.scrollTop=results.scrollTop=0;
+      draw();
+      return;
+    }
     const stage=e.target.closest("[data-study-stage]");
     if(stage){
       const moment=Number(stage.dataset.studyStage),key="project:"+stage.dataset.id;
@@ -697,27 +1073,25 @@ export function nearby(c,choice,dismiss,openInfo,go) {
     const el=e.target.closest("[data-near]");
     if(!el)return;
     const {near,id}=el.dataset;
+    if(near==="study-timeline")return go({key:id,layer:2});
+    if(near==="district")return preview({zone:id},el);
+    if(near==="site")return preview({site:id},el);
     if(near==="up"){stack.scrollTop=0;return;}
     // The inline GovMap waits for a visible host before drawing. On phones
     // the paging controls and result rows can be below the entire map.
-    if(compact.matches&&["earlier","later","isolate"].includes(near))stack.scrollTop=0;
+    if(compact.matches&&["earlier","later","zoom","overview"].includes(near))stack.scrollTop=0;
     if(near==="earlier"||near==="later"){
       tab.study.page+=near==="later"?1:-1;
       delete tab.study.only;tab.scroll=0;
       redrawFocus='[data-near="'+near+'"]:enabled';
-      draw();return;
-    }
-    if(near==="isolate"){
-      const row=pageRows[id];
-      tab.study.only=tab.study.only===row.key?null:row.key;
-      tab.scroll=0;redrawFocus='[data-study-row="'+id+'"] summary';draw();return;
+      draw.keepView();return;
     }
     if(near==="area-pin"){
       tab.study=null;
       return placeAt({place:pageRows[id].places[0]});
     }
     if(near==="filter"){
-      tab.group=id;
+      tab.group=id;tab.expanded=true;
       tab.scroll=compact.matches?Math.min(stack.scrollTop,$("#near-figure").offsetHeight):0;
       showResults();
       results.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
@@ -734,9 +1108,10 @@ export function nearby(c,choice,dismiss,openInfo,go) {
       resetResults();draw();
     }else if(near==="place"){
       const hit=features[id],f=c.geo.features[hit.feature];
+      if(highlights&&areas.has(hit.feature)&&c.zones.has(hit.feature))return chooseArea(hit.feature);
       if(hit.bus)return placeAt({place:hit.bus.stop});
       const area=f.geometry.type==="polygon"?f:null;
-      placeAt({place:{name:hit.title,geometry:area?{bounds:c.geo.area_pins[f.id]}:f.geometry,area,links:area?.role_links}});
+      placeAt({feature:highlights?f.id:null,place:{name:hit.title,geometry:area?{bounds:c.geo.area_pins[f.id]}:f.geometry,area,links:area?.role_links}});
     }
   };
   function start(){
@@ -748,13 +1123,39 @@ export function nearby(c,choice,dismiss,openInfo,go) {
       loading();
       draw=home.openAreaMap(frame,c.geo,selection,controller.signal,{
         ...settings,providerButton:provider,loading,ready,failed,hover,inspect,explore,
-        onPick:resetResults,restarting:loading
+        restarting:loading,
+        onPick(level){
+          // A new pin starts in the normal map view. Changing filters or
+          // the radius within a study still keeps that study open.
+          tab.study=null;
+          redrawFocus=null;
+          resetResults();
+          // A new point searches the actual circle that fits at this scale.
+          // Zooming an existing search or choosing a radius keeps its scope.
+          if(!selection.vertices&&!["contains","area","boundary"].includes(selection.relation)){
+            selection.radius=pointRadius(level);
+          }
+        }
       });
     }catch(error){console.error(error);failed();}
   }
   retry.onclick=()=>!c.geo?location.reload():draw?draw.retry():start();
   return {
+    sites,
+    features(next){return tab===next&&!tab.study&&!results.hasAttribute("aria-busy")?features.map(hit=>hit.feature):[];},
+    clear(){clear.click();},
+    zone(id){
+      if(!draw||!areas?.has(id))return false;
+      tab.study=null;
+      chooseArea(id);
+      return true;
+    },
     selection(next){
+      if(highlights&&tab===next&&selection.pin){
+        if(tab.study||results.hasAttribute("aria-busy")||!results.childElementCount)return [];
+        if(selection.pin.site)return [...(sites().get(selection.pin.site)?.records||[])];
+        return records.map(hit=>hit.id);
+      }
       if(tab===next&&tab?.study)return;
       if(tab===next&&selection.pin&&(!selection.vertices||selection.complete)&&results.childElementCount&&!results.hasAttribute("aria-busy"))
         return records.map(hit=>hit.id);
@@ -772,9 +1173,10 @@ export function nearby(c,choice,dismiss,openInfo,go) {
       else draw();
     },
     select(place) {
+      if(place.site)return chooseSite(place.site);
       if(!place.pin)return;
       const {x,y}=place.pin;
-      placeAt({place:{name:place.label,geometry:{bounds:[x,y]},area:place.area,links:place.area?.role_links}});
+      placeAt({id:place.id,place:{name:place.label,geometry:{bounds:[x,y]},area:place.area,links:place.area?.role_links}});
     },
     stop(code){return directory?.selectStop(code);}
   };

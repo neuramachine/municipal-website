@@ -30,7 +30,9 @@ async function check(engine,width,height){
         level,center:focus.center,key:focus.camera_key,shapes:focus.shapes.map(s=>s.type)};
     });
     const ready=async()=>{
-      await get("#near-results:not([aria-busy]) #area-view").waitFor();
+      await get("#near-results:not([aria-busy]) #area-view").waitFor({state:"attached"});
+      if(await get(".study-filters:not([open])").count())await click(".study-filters summary");
+      await get("#area-view").waitFor();
       await rendered("near-map");
     };
     const select=async(name,value)=>{
@@ -42,13 +44,32 @@ async function check(engine,width,height){
     const snap=async name=>{
       const size=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
       assert.ok(size[0]<=size[1]+1,name+" viewport "+size);
+      if(!mobile&&await get("#near-results").isVisible())
+        assert.ok(await get("#near-results").evaluate(r=>r.scrollHeight<=r.clientHeight+1),name+" panel overflow");
       if(process.env.OUT){
         await p.waitForTimeout(400);
         await p.screenshot({path:process.env.OUT+"/"+width+"-"+name+".png"});
       }
     };
     await visit();
+    const camera=()=>get("#near-map").evaluate(f=>{
+      const {level,extent}=f.contentWindow.municipalMapState;
+      return {level,extent};
+    });
+    const townView=await camera();
+    await get("#near-map").evaluate(f=>{
+      const initial=f.getBoundingClientRect();
+      f.resized=false;
+      f.watchSize=new ResizeObserver(()=>{
+        const r=f.getBoundingClientRect();
+        if(r.width!==initial.width||r.height!==initial.height)f.resized=true;
+      });
+      f.watchSize.observe(f);
+    });
     await click("#near-stories");await ready();
+    assert.equal(await get("#near-map").evaluate(f=>{f.watchSize.disconnect();return f.resized;}),false,
+      "opening findings must not resize the map even while loading");
+    assert.deepEqual(await camera(),townView,"town findings must not move the map");
     assert.equal(await p.locator("#area-region optgroup option").count(),32);
     assert.equal(await p.locator("#area-region option:has-text('גבול חלקי')").count(),4);
     assert.match(await summary(),/143.*414/);
@@ -68,7 +89,8 @@ async function check(engine,width,height){
     await click('[data-near="later"]');await ready();
     assert.match(await get(".study-pages").innerText(),/7–12/);
     await click('[data-near="earlier"]');await ready();
-    await click("[data-study-row] summary");
+    await click("[data-locate]");
+    await get('#near-results:not([aria-busy]) .study-detail').waitFor();
     const project=await get("[data-study-stage]").getAttribute("data-id");
     await click("[data-study-stage]");await rendered("map");
     const route=new URL(p.url());
@@ -90,39 +112,57 @@ async function check(engine,width,height){
     }
     await select("view","environment");assert.match(await summary(),/^24 /);
     await select("filter","govmap_soil");
-    await click(".study-layers>summary");
-    await get('.study-layers a[href*="227366"]').waitFor();
-    await click('[data-layer="53"]');
+    assert.equal(await p.locator("#near-results .study-layers").count(),0);
+    await snap("environment");
+    // Additional national layers remain accessible in the map's layer menu.
+    await click("#near-search");
+    await click("#panel .nationalLayers>summary");
+    await get('#panel .nationalLayers a[href*="227366"]').waitFor();
+    await click('#panel [data-national="53"]');
     await p.waitForFunction(()=>document.getElementById("near-map").contentWindow.municipalMapState.layer_statuses
       .some(r=>r.alias.toLowerCase()==="water_flow"&&r.status==="enabled"));
-    await get('.study-layers [data-layer="53"][aria-pressed="true"]').waitFor();
-    await snap("environment");
-    await click('[data-layer="53"]');await ready();
+    await get('#panel [data-national="53"][aria-pressed="true"]').waitFor();
+    await click('#panel [data-national="53"]');
+    await click("#modal-top .close");await ready();
     await select("view","money");assert.match(await summary(),/8.*42/);
     await select("filter","case");
-    assert.equal(await p.locator("[data-study-row] [data-near=isolate]").count(),3);
-    await click("[data-study-row] summary");
+    assert.equal(await p.locator("[data-study-row][data-locate]").count(),3);
+    await click("[data-locate]");
+    await get("#near-results:not([aria-busy]) .study-detail").waitFor();
     assert.match(await get("[data-study-row]").innerText(),/600,000/);
     await snap("budget");
+    await click('[data-near="study-back"]');await ready();
     await click('[data-near="later"]');await ready();
     assert.equal(await p.locator("[data-study-row]").count(),2);
     assert.deepEqual((await state()).sites,[]);
     await select("view","access");assert.match(await summary(),/^162 /);
     await select("filter","transport");assert.match(await summary(),/^45 /);
     const overview=await state();
-    await click("[data-study-row] summary");
+    await click("[data-locate]");
+    await get('#near-results:not([aria-busy]) .study-detail').waitFor();
     await click("[data-study-row] .stopDirections summary");
     assert.ok((await get(".stopDirections").innerText()).length>30);
     await snap("bus");
-    await click('[data-near="isolate"]');await ready();
+    assert.equal(await p.locator('[data-near="isolate"]').count(),0);
     const one=await state();
     assert.equal(one.sites.length,1);assert.ok(one.level>overview.level);
-    await click('[data-near="isolate"]');await ready();
+    const frame=get("#near-map");
+    const position=await frame.evaluate(f=>{
+      const {extent:e,focus:{center}}=f.contentWindow.municipalMapState;
+      return {x:f.clientWidth*(center.x-e.xmin)/(e.xmax-e.xmin),y:f.clientHeight*(e.ymax-center.y)/(e.ymax-e.ymin)};
+    });
+    if(mobile)await frame.tap({position});else await frame.click({position});
+    await p.waitForTimeout(450);
+    assert.deepEqual((await state()).sites,one.sites);
+    assert.equal(await get("#area-filter").inputValue(),"transport");
+    assert.ok(await get(".study-detail").isVisible());
+    await click('[data-near="study-back"]');await ready();
     assert.deepEqual((await state()).sites,overview.sites);
     await select("filter","addresses");
     assert.match(await summary(),/^4 /);
     assert.ok((await state()).sites.includes("address|ADDR|53851699"));
-    await click('[data-study-row]:has-text("דליות 6") summary');
+    await click('[data-locate]:has-text("דליות 6")');
+    await get('#near-results:not([aria-busy]) .study-detail').waitFor();
     await snap("services");
     await click('#top .share');await get("#share img").waitFor();
     assert.equal(await p.locator("#share button.link").count(),0);
@@ -224,6 +264,7 @@ async function check(engine,width,height){
     await input.fill("דליות 6");await p.evaluate(()=>window.late());
     await get('.place-hit:has-text("בנק לאומי")').waitFor();
     await click(lookup);await click('.place-hit:has-text("דליות 6 · קצרין")');
+    await click(".all-nearby summary");
     await get(".result-types").waitFor();await rendered("near-map");
     assert.ok(Math.abs((await state()).center.x-264807.931)<1);
     assert.ok(await p.evaluate(()=>!JSON.stringify([history.state,localStorage,sessionStorage,location.href]).includes("264807.931")));

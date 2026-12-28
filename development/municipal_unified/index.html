@@ -21,16 +21,20 @@
   <main id="page" tabindex="-1">
     <section id="reader-home" hidden aria-label="בסביבה שלי">
       <div id="near-tools" class="row">
-        <h1 id="near-hint">בחרו נקודה במפה כדי לגלות מה יש סביבה</h1>
+        <div class="map-guidance">
+          <h1 id="near-hint">בחרו נקודה במפה כדי לגלות מה יש סביבה</h1>
+          <small id="near-zoom-hint">גללו עם גלגלת העכבר כדי להתקרב ולראות יותר פרטים</small>
+        </div>
         <label class="radius">רדיוס <select id="radius" aria-label="מרחק מהנקודה שסומנה"></select></label>
-        <button id="near-clear" type="button" hidden>ניקוי הסימון</button>
+        <button id="near-clear" type="button" aria-label="ניקוי הסימון" hidden>ניקוי<span> הסימון</span></button>
         <button id="near-stories" type="button" aria-expanded="false" aria-controls="near-results" hidden>מה משתנה כאן?</button>
+        <button type="button" data-near="refine" aria-controls="near-results" aria-label="בחירת אזור וסינון הממצאים" hidden><span>אזור ו</span>סינון</button>
         <button id="near-options" type="button" aria-expanded="false" aria-controls="near-settings">כלי מפה</button>
       </div>
       <div id="near-layout">
         <aside id="near-settings" hidden></aside>
         <figure id="near-figure">
-          <iframe id="near-map" class="rh-map" data-zoom-in="1" title="מפת היישוב לבחירת נקודה" allow="fullscreen"></iframe>
+          <iframe id="near-map" aria-describedby="near-zoom-hint" class="rh-map" data-zoom-in="1" title="מפת היישוב לבחירת נקודה" allow="fullscreen"></iframe>
           <div id="near-actions" role="group" aria-label="תצוגת המפה">
             <button type="button" id="near-expand" aria-controls="near-figure"></button>
             <button type="button" id="near-imagery"></button>
@@ -43,7 +47,8 @@
           </figcaption>
         </figure>
         <aside id="near-results" aria-label="תוצאות בסביבה" hidden></aside>
-        <aside id="near-latest" class="news" aria-label="החלטות אחרונות"></aside>
+        <aside id="near-answer" aria-label="תשובה על הבחירה במפה" aria-live="polite" hidden></aside>
+        <aside id="near-latest" class="news" aria-label="מה כדאי לדעת?"></aside>
       </div>
     </section>
     <section id="desk" aria-label="עיון מעמיק" hidden></section>

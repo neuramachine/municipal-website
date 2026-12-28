@@ -45,11 +45,15 @@ async function check(engine,mobile){
   };
   const mode=async name=>{await click("#near-search");await click('[data-relation="'+name+'"]');};
   await tap(.5,.5);
+  await click(".all-nearby summary");
   await get(".result-types").waitFor();
   const counts=()=>p.locator("#near-results .result-types b").allTextContents();
   const before=await counts();
   await click("#near-search");await snap("tools");
-  await click('[data-relation="intersects"]');await get("#near-results:not([aria-busy]) .result-types").waitFor();
+  await click('[data-relation="intersects"]');
+  await get("#near-results:not([aria-busy]) .result-types").waitFor({state:"attached"});
+  if(await get(".all-nearby:not([open])").count())await click(".all-nearby summary");
+  await get(".result-types").waitFor();
   const after=await counts();
   console.log(engine.name(),"within",before,"intersecting",after);
   assert.ok(+after[0]>=+before[0]&&+after[2]>=+before[2]);

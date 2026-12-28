@@ -713,6 +713,47 @@ export function mountTimeline(doc, data, nav) {
       else block.before(ref);
     }
   }
+  // These links always use the selected question or a reviewed decision ID.
+  // Never replace an existing answer just because two editions reuse its key.
+  function reviewedLinks(host,match){
+    if(!data.resident_questions?.approved||state.city!==window.localKatzrin?.city)return;
+    for(const project of data.resident_questions.projects)for(const q of project.questions){
+      if(!match(q,project))continue;
+      const item=link('בדיקה במקורות · '+q.title,window.localKatzrin.question(q.id),'pt-question');
+      item.target='_top';host.append(item);
+    }
+  }
+  function questionActions(q){
+    const controls=el('div','','rq-decision-actions');
+    controls.append(followItem('published:'+q.id,'1',q.title,'השאלה'));
+    // A share uses only the original public answer and its own bibliography.
+    // Do not copy the surrounding URL, a private update, or an edited inquiry.
+    const refs=new Set();
+    for(const part of q.parts)for(const source of part.sources||[]){
+      if(!source.title||!source.sha||!data.source_copies?.[source.sha])continue;
+      refs.add([source.title,source.pages?.length?'עמ׳ '+source.pages.join(', '):''].filter(Boolean).join(' · '));
+    }
+    const action=button('שיתוף',async()=>{
+      const url=new URL('/progress-timeline/',location.origin);
+      url.search=new URLSearchParams({municipality:q.city,view:'records'});
+      url.hash=new URLSearchParams({question:q.id});
+      const message=[q.title,refs.size&&q.answer,refs.size&&'מקורות',...refs,
+        'הועתק ב־'+new Date().toLocaleDateString('he-IL'),url.href].filter(Boolean).join('\n\n');
+      try{
+        await navigator.clipboard.writeText(message);
+        root.readerNotice(refs.size?'התשובה, המקורות והקישור הועתקו':'הקישור הועתק');
+      }catch{
+        let field=controls.nextElementSibling?.matches('textarea')?controls.nextElementSibling:null;
+        if(!field){
+          field=el('textarea');field.readOnly=true;field.setAttribute('aria-label','טקסט להעתקה');controls.after(field);
+        }
+        field.value=message;field.focus();field.select();
+      }
+    },'r-share');
+    action.title='העתקת תשובה וקישור למקורות';
+    controls.append(action);
+    return controls;
+  }
   function answerOverview(q) {
     if(!q || q.parts.length<3)return;
     const blocks=[...answerContent.querySelectorAll(':scope > [data-reader-part]')];
@@ -1058,6 +1099,18 @@ export function mountTimeline(doc, data, nav) {
     if (row.summary) a.append(el('span',row.summary));
     return a;
   }
+  if(data.resident_questions?.approved&&window.localKatzrin){
+    root.reviewedQuestions=async(query,city)=>{
+      if(city!==window.localKatzrin.city||city!==cityPicker.value||!query||query.length>200)return;
+      const [q]=await window.localKatzrin.matches(query);
+      if(!q||city!==cityPicker.value)return;
+      const related=el('section','','rq-search-project');
+      const a=link(q.title,window.localKatzrin.question(q.id),'pt-question');
+      a.target='_top';
+      related.append(el('small','שאלה שנבדקה במקורות ועשויה להתאים'),a);
+      return related;
+    };
+  }
   function localSearchResults(query,city) {
     if (city !== cityPicker.value || !findItems) return {hits:[], decisionOnly:false, browse:false};
     const {hits, decisionOnly, browse} = findItems(query);
@@ -1073,6 +1126,7 @@ export function mountTimeline(doc, data, nav) {
         overview.append(detailLink([update.heading,update.display_date,'למקור'].filter(Boolean).join(' · '),'stage',update.id));
       }
       if(issue.gap)overview.append(el('p','עדיין פתוח · '+issue.gap,'rq-search-gap'));
+      reviewedLinks(overview,(_,p)=>p.id===issue.id);
     }
     if(!decisionOnly){
       const maps=searchTopics.extraMaps(hits.map(h=>h.row),mapIndex()?.search(query)||[]);
@@ -1966,6 +2020,7 @@ export function mountTimeline(doc, data, nav) {
     const overview=el('div','','rq-project');
     if(issue.status)overview.append(el('p',issue.status,'rq-status'));
     overview.append(followItem('project:'+issue.id,projectUpdates(data,issue),issue.title,'הנושא'));
+    reviewedLinks(overview,(_,p)=>p.id===issue.id);
     const local=data.questions.filter(q=>{
       if(q.city!==issue.city||q.issue!==issue.id)return false;
       const row=lookup('question',q.id);
@@ -2086,6 +2141,7 @@ export function mountTimeline(doc, data, nav) {
     summary.classList.add('pt-decision-summary');
     sources?.attach(summary,decision.recordId);
     details.append(summary);
+    if(isDecision)reviewedLinks(details,q=>q.versions.at(-1).decisions.some(d=>d.id===decision.recordId));
     if (decision.limitation && !decision.text?.includes(decision.limitation)) {
       summary.append(el('p',decision.limitation,'r-limit'));
     }
@@ -2564,6 +2620,12 @@ export function mountTimeline(doc, data, nav) {
       const q = questions.get(id);
       if (q?.city === state.city) {
         const body=answer(q), row=lookup('question',id);
+        if(row&&!row.detail?.awaiting_source_review){
+          body.push(questionActions(q));
+          const connections=el('section','','pt-section');
+          reviewedLinks(connections,item=>item.id===q.id);
+          if(connections.childElementCount)body.push(connections);
+        }
         const funding=finance?.forQuestion(q.id);
         if(funding)body.splice(1,0,funding);
         const entry=duties?.questionEntry(q.records);

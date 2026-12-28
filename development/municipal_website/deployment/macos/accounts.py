@@ -372,7 +372,12 @@ class Accounts:
             return request.reply(200, file.read_bytes(), [('Content-Type', TYPES[file.suffix]+'; charset=utf-8'),
                                                           ('Content-Security-Policy', POLICY)])
         try:
-            if parsed.query and parsed.path != CALLBACK:
+            guide=local and origin==LOCAL_GOOGLE and re.fullmatch(
+                r'guide/(current|before|after)/([a-z.-]*)',path)
+            reader = local and origin == LOCAL_GOOGLE and re.fullmatch(r'reader/([a-z.-]*)', path)
+            if reader and post:
+                raise Rejected('unknown_route', 404)
+            if parsed.query and parsed.path != CALLBACK and not (guide or reader):
                 raise Rejected('unknown_route', 404)
             data = {}
             if post:
@@ -396,6 +401,8 @@ class Accounts:
                                      b'<a href="/progress-timeline/">Municipality Guide</a>',
                                      [('Content-Type','text/html; charset=utf-8'),
                                       ('Content-Security-Policy', POLICY)])
+            elif path=='katzrin.js' and local and origin==LOCAL_GOOGLE:
+                return asset(HERE/path)
             elif path in ('account.css', 'account.js', 'entry.js', 'entry.css'):
                 return asset(HERE / path)
             elif path == 'activity.js' and self.activity:
@@ -404,6 +411,12 @@ class Accounts:
             with closing(self.db()) as db:
                 user = db.execute(membership.USER, (digest(old), time())).fetchone()
                 admin = bool(local and user and user['admin'])
+                if reader:
+                    return guide_asset(request,reader[1],private=admin)
+                if guide and not post:
+                    if not admin:
+                        raise Rejected('forbidden',403)
+                    return guide_asset(request,guide[2])
                 if path == 'activity' and post and self.activity:
                     event, item = site_activity.browser_event(data, request.server)
                     if not admin:
@@ -512,6 +525,13 @@ class Accounts:
                     if not local and path != 'request-upgrade':
                         raise Rejected('unknown_route', 404)
                     return send(self.member_action(db, path, data, user, admin, post))
+                if path in ('update-katzrin','katzrin-status','katzrin-reader','katzrin-review') and local:
+                    if not admin:
+                        raise Rejected('forbidden',403)
+                    if path!='update-katzrin' and origin!=LOCAL_GOOGLE:
+                        raise Rejected('unknown_route',404)
+                    value,code=katzrin(path,data,post,request.server)
+                    return send(value,code)
                 if path == 'launcher' and not post and local:
                     return send(dict(instance=self.launcher_id()))
                 if path == 'logout' and post:
@@ -581,3 +601,90 @@ class Accounts:
         except (OSError, HTTPException, sqlite3.Error):
             return send(dict(error='Operation interrupted. Refresh the job status before retrying.'
                              if path.startswith('desk/') else 'unavailable'), 503)
+
+def katzrin(path,data,post,site):
+    """The local account proxy owns the destination, method and owner credential."""
+    if path=='katzrin-status' and not post:
+        target='/content/katzrin-status'
+    elif path=='update-katzrin' and post and not data:
+        target='/update-katzrin'
+    elif (path=='katzrin-review' and post and set(data)=={'action','case','edition'}
+          and data['action'] in ('approve','rollback','open')
+          and all(re.fullmatch('[0-9a-f]{64}',data[k]) for k in ('case','edition'))):
+        target='/content/resident'
+    elif (path=='katzrin-reader' and post and set(data)=={'side','search','view'}
+          and data['side'] in ('current','before','after') and isinstance(data['search'],str)
+          and len(data['search'])<=200 and (re.fullmatch('[0-9a-f]{64}',data['view'])
+                 or data['view']==data['search']=='')):
+        target='/content/katzrin-reader'
+    else:
+        raise Rejected('invalid_request')
+    key=Path.home()/'Desktop/projects/DocSegmantation/runs/website-updates/owner.key'
+    if key.is_symlink() or key.stat().st_mode & 0o077:
+        raise Rejected('updates_unavailable',503)
+    from http.client import HTTPConnection
+    wait=4 if target in ('/update-katzrin','/content/resident') else 30
+    with closing(HTTPConnection('127.0.0.1',32240,timeout=wait)) as conn:
+        conn.request('POST' if post else 'GET',target,body=json.dumps(data).encode() if data else None,
+                     headers={'Origin':'http://127.0.0.1:32240','X-Updates':'local',
+                              'Content-Type':'application/json','X-Owner-Key':key.read_text().strip()})
+        response=conn.getresponse()
+        if response.status==409:
+            raise Rejected('updates_busy',409)
+        if response.status==202:
+            return dict(started=True),202
+        if response.status!=200:
+            raise Rejected('updates_unavailable',503)
+        value=json.load(response)
+    if path=='katzrin-reader':
+        # The served edition must actually contain the exact approved source bytes.
+        for project in value.get('projects',[]):
+            for question in project['questions']:
+                for version in question['versions']:
+                    for proof in version['proof']:
+                        if site.citations.get(proof['doc'])!=proof['sha']:
+                            raise Rejected('source_edition_changed',409)
+    if path=='katzrin-status':
+        restricted={i['sha']:i for i in value.get('items',[]) if i.get('held_pages')}
+        if restricted:
+            existing=json.loads(site.resources['/progress-timeline/reviewed.json'])
+            for q in existing['questions']:
+                for part in q['parts']:
+                    for src in part.get('sources',[]):
+                        item=restricted.get(src.get('sha'))
+                        if item and set(src.get('pages',[])).intersection(item['held_pages']):
+                            item.setdefault('historical',{})[q['id']]=q['title']
+    return value,200
+
+
+def guide_asset(request,name,*,private=True):
+    """One mounted investigation view, backed by the local Reader and its source routes."""
+    development=HERE.parents[2]
+    unified=development/'municipal_unified'
+    if not name:
+        page=(unified/'index.html').read_text()
+        for item in ('resident.css','unified.css','context.css','tracking.css','app.js'):
+            page=page.replace('"/'+item+'"','"./'+item+'"')
+        if private:
+            page=page.replace('</head>','<script src="/_account/katzrin.js"></script></head>')
+        connect = "" if private else "connect-src 'self' https://www.govmap.gov.il/api/search-service/autocomplete; "
+        page=page.replace('http://127.0.0.1:31982/','/')
+        return request.reply(200,page.encode(),[('Content-Type','text/html; charset=utf-8'),
+            ('Content-Security-Policy',connect+"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'")])
+    if private and name in ('resident-guide.js','resident-guide.css'):
+        file=HERE.parents[1]/'updates'/name
+    elif name in ('resident.css','map.js','sources.js','broad.js','nearby.js'):
+        file=development/'municipal_resident'/name
+    elif re.fullmatch(r'(app|catalog|questions|account|layers|directory|desk|context|research|studies|share|tracking)\.js|(desk|context|tracking|unified)\.css',name):
+        file=unified/name
+    else:
+        raise Rejected('unknown_route',404)
+    body=file.read_bytes()
+    if name=='catalog.js' and private:
+        # The offline index authenticates the published catalogue module as-is.
+        # Only this admin view supplies a verified extension to its data loader.
+        entry=b'resource("/progress-timeline/reviewed.json")'
+        if body.count(entry)!=1:
+            raise Rejected('catalogue_changed',409)
+        body=body.replace(entry,b'window.localKatzrin.catalogue('+entry+b')')
+    return request.reply(200,body,[('Content-Type',TYPES[file.suffix]+'; charset=utf-8')])

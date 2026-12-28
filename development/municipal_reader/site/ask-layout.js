@@ -1015,6 +1015,15 @@
     }
     stage = 'asking';
     if (fromHome) cityResults(true);
+    // These are optional links, never the answer to the submitted question.
+    // Start the normal search immediately and discard late or superseded links.
+    if(!expected&&root.reviewedQuestions&&!projectBox.childElementCount){
+      const query=queryNow(),city=searchCity();
+      root.reviewedQuestions(query,city).then(section=>{
+        if(section&&current(request)&&queryNow()===query&&searchCity()===city&&!projectBox.childElementCount)
+          projectBox.append(section);
+      }).catch(()=>{}); // A private edition may be updating. Keep the ordinary results usable.
+    }
     if (moreSearch) moreSearch.hidden = true;
     setActive(-1);
     dropdown.scrollTop = 0;

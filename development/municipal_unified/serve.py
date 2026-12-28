@@ -11,9 +11,10 @@ import notices
 HOST = "127.0.0.1"
 PORT = 31990
 READER = 31982
+ACCOUNTS = 31986
 ROOT = Path(__file__).resolve().parent
 BASE = ROOT.parent / "municipal_resident"
-ASSETS = {"/": (ROOT / "index.html", "text/html"), "/resident.css": (BASE / "resident.css", "text/css"),
+ASSETS = {"/resident.css": (BASE / "resident.css", "text/css"),
           "/unified.css": (ROOT / "unified.css", "text/css")}
 for module in ("app", "catalog", "questions", "account", "layers", "directory", "desk", "context", "research", "studies", "share", "tracking"):
     ASSETS["/" + module + ".js"] = (ROOT / (module + ".js"), "text/javascript")
@@ -43,7 +44,7 @@ READ = re.compile(
     r"|vendor/ol\.(?:js|css)|local-osm\.json|govmap-focus\.html"
     r"|(?:map-focus|govmap-focus|local-map|local-geography)\.js)"
 )
-WRITE = {notices.PREFIX + "preferences", "/context-api/ask", "/_account/login", "/_account/register", "/_account/logout", "/_account/google"}
+WRITE = {notices.PREFIX + "preferences", "/context-api/ask", "/_account/katzrin-reader", "/_account/login", "/_account/register", "/_account/logout", "/_account/google"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -79,6 +80,16 @@ class Handler(BaseHTTPRequestHandler):
             return notices.request(self, self.server.notices, f"http://{HOST}:{PORT}")
         if path == "/cities.json":
             return self.cities()
+        # Keep the session cookie confined to its original /_account/ path.
+        # Never forward it to the archive or broaden its cookie path.
+        if path == "/":
+            return self.reply(302, b"", "text/plain", [("Location", "/_account/reader/" + self.path[1:])])
+        if re.fullmatch(r"/_account/reader/[a-z.-]*", path):
+            return self.relay(port=ACCOUNTS, target=path)
+        if path == "/_account/katzrin.js":
+            return self.relay(port=ACCOUNTS)
+        if path in ("/terms", "/privacy"):
+            return self.relay()
         if path in ASSETS:
             file, mime = ASSETS[path]
             return self.reply(200, file.read_bytes(), mime + "; charset=utf-8", [
@@ -114,6 +125,11 @@ class Handler(BaseHTTPRequestHandler):
                 fields = json.loads(body)
             except (ValueError, RecursionError):
                 return self.send_error(400)
+            if self.path == "/_account/katzrin-reader":
+                if (not isinstance(fields, dict) or set(fields) != {"side","view","search"}
+                        or fields["side"] != "current" or not all(isinstance(v,str) for v in fields.values())):
+                    return self.send_error(400)
+                return self.relay(body, port=ACCOUNTS)
             allowed = set() if self.path in {"/_account/logout", "/_account/google"} else {"email", "password"}
             if not isinstance(fields, dict) or set(fields) != allowed or not all(
                     isinstance(value, str) for value in fields.values()):
@@ -139,19 +155,21 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             upstream.close()
 
-    def relay(self, body=None):
+    def relay(self, body=None, *, port=READER, target=None):
         headers = {k: self.headers[k] for k in ("Accept", "Accept-Encoding", "Cookie", "X-Reader-Search", "X-Municipal-Edition") if k in self.headers}
         dashboard = urlsplit(self.path).path == "/municipalities/ask"
         if dashboard:
             headers.pop("Accept-Encoding", None)
+        if target == "/_account/reader/":
+            headers["X-Reader-Shell"] = "1"
         if body is not None:
-            headers.update({"Content-Type": "application/json", "Origin": f"http://{HOST}:{READER}"})
+            headers.update({"Content-Type": "application/json", "Origin": f"http://{HOST}:{port}"})
         # A full archive text search can outlast other reads. The Reader's
         # public gateway already limits that request to 135 seconds.
         timeout = 140 if urlsplit(self.path).path == "/context-api/corpus" else 35
-        upstream = HTTPConnection(HOST, READER, timeout=timeout)
+        upstream = HTTPConnection(HOST, port, timeout=timeout)
         try:
-            upstream.request(self.command, self.path, body=body, headers=headers)
+            upstream.request(self.command, target or self.path, body=body, headers=headers)
             res = upstream.getresponse()
             carry = [(k, v) for k, v in res.getheaders() if k.lower() in {
                 "content-security-policy", "content-disposition", "set-cookie", "x-municipal-edition",

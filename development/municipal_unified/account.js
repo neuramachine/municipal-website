@@ -30,7 +30,10 @@ function paint(){
 }
 export function refresh(){
   if(!pending)pending=json("/_account/session").then(data=>{
-    session=data;paint();return data;
+    session=data;
+    if(location.pathname==="/_account/reader/"&&!!session.admin!==!!window.localKatzrin)
+      window.dispatchEvent(new Event("reader-account-change"));
+    paint();return data;
   }).finally(()=>{pending=null});
   return pending;
 }

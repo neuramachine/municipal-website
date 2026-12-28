@@ -541,6 +541,10 @@ class Proxy(BaseHTTPRequestHandler):
             if not server.ready:
                 return self.reply(503)
             return self.public_activity.handle(self, public_origin, reader)
+        # Only the loopback development Reader mounts the three-level application.
+        # Existing archive links, data requests and public deployments keep their routes.
+        reading = (reader and getattr(server,'katzrin_admin',False)
+                   and public_origin == f'http://{LOCAL}:{server.server_port}')
         if server.accounts is not None and path.startswith('/_account/'):
             if not server.ready:
                 return self.reply(503)
@@ -564,7 +568,7 @@ class Proxy(BaseHTTPRequestHandler):
             return self.reply(503, b'Starting. Please check back shortly.\n', [
                 ('Content-Type', 'text/plain; charset=utf-8'), ('Retry-After', '10')])
         if path == '/':
-            return self.reply(302, headers=[('Location', PAGE)])
+            return self.reply(302, headers=[('Location', '/_account/reader/' if reading else PAGE)])
         try:
             query = parse_qs(urlsplit(self.path).query, keep_blank_values=True, max_num_fields=24)
         except ValueError:
@@ -833,6 +837,8 @@ class Proxy(BaseHTTPRequestHandler):
                 if pages:
                     body = pages.render(body, parse_qs(urlsplit(target).query, keep_blank_values=True))
                 body = self.instrument(self.server.question_menu(body, self.reader_activity))
+                if getattr(self.server,'katzrin_admin',False) and self.request_origin().startswith('http://127.0.0.1:'):
+                    body=body.replace(b'</head>',b'<script src="/_account/katzrin.js"></script></head>',1)
                 if self.server.release_pin:
                     from release_assets import page
                     body, policy = page(body, policy, self.server.release_pin)

@@ -6,7 +6,60 @@ const november="doc-65a7eaee1fe1c578c427", register="doc-041cbc893c1517c0db7c";
 const tender="doc-434fe73ee9b9fe12e1b8", award="doc-8091aff202cc2f9c81a8";
 
 // Question copy is checked against the revision of the answer and its sources.
+// These public summaries and alternate question titles are usable only
+// while questionCards verifies the full published answer and sources.
+const residentBriefs=[
+  {
+    id:"katzrin/yovel-daycare:opening",
+    revision:"e2ac0044a567560dc87f3bf15c53fd32525b697e0a653ef19e976cd541433b68",
+    title:"מתי ייפתח המעון המתוכנן ברובע היובל?",
+    label:"מעון יום",where:"רובע היובל · רובע 11",whenLabel:"מכרז הבנייה",when:"54/2026",
+    discovery:"לקראת רישום ילדים",subjects:["מעון יום"],aliases:["מתי ייפתח המעון ביובל?","מתי אפשר יהיה לרשום ילדים למעון ביובל?"],
+    whatLabel:"מתי נפתחת ההרשמה?",what:"עדיין אין במקורות שנבדקו מועד מאומת לפתיחת המעון או לרישום ילדים.",
+    whoLabel:"מה כבר קרה?",who:"פורסם מכרז לבניית המעון והמקווה ברובע 11.",
+    hook:"מה עדיין חסר?",why:"עשרת חודשי הבנייה נספרים מקבלת צו התחלת העבודה. לא נמצא צו מתוארך. לרישום דרושים גם מפעיל והודעה על מועד הפתיחה וקבוצות הגיל.",
+    primary:{part:1,source:0,page:13},support:"מה קובע המכרז?"
+  },
+  {
+    id:"katzrin/streets:existing-homes",
+    revision:"0485409be6d988b4f1970b3298d02880af2bd1464cd9601d0e7fffaac94fad76",
+    title:"כמה דירות חדשות באמת נוספו בנווה ובגמלא?",
+    label:"תכנון ובנייה",where:"גמלא ונווה",whenLabel:"שנת התוכניות",when:"2025",
+    discovery:"לפני בדיקת מגרש",subjects:["גמלא","נווה"],
+    sourceFeatures:[
+      {zone:"zone-24427",id:"plan-220-1120864",lead:"what"},
+      {zone:"zone-24428",id:"plan-220-1120856",lead:"who"}
+    ],
+    what:"בגמלא הספירה עלתה מ־534 ל־550 בעקבות הסדרה של 16 דירות קיימות. השינוי הזה לא מעיד על בניית 16 דירות חדשות.",
+    whoLabel:"ומה בנווה?",who:"בנווה בוטלו 18 דירות שלא נבנו והוסדרו 15 דירות קיימות. הספירה ירדה מ־579 ל־576.",
+    hook:"מה המשמעות למגרש שלי?",why:"מיקום בשכונה לבדו אינו מספיק. צריך לבדוק את גבולות התוכנית בתשריט ואת טבלת הזכויות לפי מספר התוכנית שעל השער.",
+    primary:{part:0,source:0,page:2},support:"איך השתנתה הספירה?"
+  },
+  {
+    id:"katzrin/gamla-access:pupil-access",
+    revision:"b82325416c1d4ae4294f2660a53b6e4bf01a33317db39b537f45d6934104969f",
+    title:"האם תלמיד שצריך מעלית יכול היום לעבור בין הקומות בבית הספר גמלא?",
+    label:"נגישות",where:"בית הספר גמלא",whenLabel:"עדכון במליאה",when:"26.08.2025",
+    discovery:"לפני הגעה לבית הספר",feature:"schools-213389",
+    what:"במסמכים שנבדקו אין אישור שהמעלית זמינה לתלמידים.",
+    whoLabel:"מה דווח?",who:"ראש המועצה הזכיר את המעלית לצד עבודות ההרחבה. האישור על השלמת העבודות התייחס לחדרי הטיפול.",
+    hook:"מה כדאי לבדוק?",why:"אם נדרש מעבר בין הקומות, כדאי לברר עם בית הספר איזה מסלול נגיש פתוח ביום ההגעה.",
+    primary:{part:0,source:1,page:3}
+  },
+  {
+    id:"katzrin/yovel-daycare:money",
+    revision:"db7245a1df6d2d09d60c02824c4e51dde08c0343a5ef8ba9f1c241c385ee2d51",
+    title:"האם שני מיליון השקלים למעון ולמקווה אושרו פעמיים, ומה קרה ל־3.2 מיליון הנוספים?",
+    label:"מימון המעון והמקווה",where:"רובע היובל · רובע 11",whenLabel:"עדכון במליאה",when:"29.07.2025",
+    discovery:"מה הובטח ומה שולם",subjects:["מעון יום"],
+    what:"אין בסיס לחבר את שני האזכורים של 2 מיליון ש״ח ל־4 מיליון. ביולי דווח על עוד 3.2 מיליון ש״ח שצפויים להתקבל.",
+    whoLabel:"מה מקור הכסף?",who:"בינואר וביולי הוזכר מימון מאותו משרד לאותו מעון ומקווה.",
+    hook:"איך מוודאים שהכסף הגיע?",why:"צריך לבדוק את הרשאות המימון ואת תאריכי התקבולים והתשלומים בכרטסת הפרויקט.",
+    primary:{part:1,source:0,page:11}
+  }
+];
 export const questionBriefs=[
+  ...residentBriefs,
   {
     id:"katzrin/north-sport:funds",
     revision:"19d0da418b541098e60ed29dbbe813f2b596d165724d5876324424dbb8d1675e",

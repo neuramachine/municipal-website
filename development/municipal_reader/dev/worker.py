@@ -10,7 +10,7 @@ import sys
 from threading import Thread
 import traceback
 from time import monotonic
-from urllib.parse import parse_qsl, urlencode, urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from sources import ROOT, MAC
 sys.path.insert(0, str(ROOT/MAC))
@@ -22,6 +22,32 @@ try:
 except Exception as error:
     (ROOT/'error').write_text(f'{type(error).__name__}: {error}')
     raise
+
+
+class ReaderEntry(gateway.Proxy):
+    """The managed account listener serves data, not a second resident app."""
+    def reply(self, code, body=b'', headers=()):
+        parsed = urlsplit(self.path)
+        if self.command == 'GET' and code in (200,302) and self.server.ready:
+            page = parsed.path
+            old = page in ('/', '/_account/guide/current/') or (
+                page == '/_account/reader/' and self.headers.get('X-Reader-Shell') != '1')
+            # Retain archive and operations routes, as well as the launcher's
+            # non-document metadata probe on /progress-timeline/.
+            query = parse_qs(parsed.query)
+            if (page in (gateway.PAGE, gateway.PAGE+'index.html')
+                    and self.headers.get('Sec-Fetch-Dest') in ('document','iframe','frame')
+                    and query.get('municipality', [gateway.CITY])[0] == gateway.CITY
+                    and not (self.server.katzrin_admin and query.get('research') == ['updates'])):
+                old = True
+            if old:
+                target = 'http://127.0.0.1:31990/'
+                if query.get('archive') == ['1'] and len(query) == 1:
+                    target += '?browse=discover&classic=1'
+                elif parsed.query:
+                    target += '?' + parsed.query
+                return super().reply(302, headers=[('Location',target)])
+        return super().reply(code,body,headers)
 
 
 class DevelopmentProxy(gateway.Proxy):
@@ -61,14 +87,15 @@ class DevelopmentProxy(gateway.Proxy):
     def reply(self, code, body=b'', headers=()):
         path = getattr(self,'path','').split('?')[0]
         if code == 200 and path in (gateway.PAGE,gateway.PAGE+'index.html','/municipalities/ask'):
-            # Only send browser visits to the unified preview. The preview's
+            # Only browser visits use the canonical account-enabled Reader. The
             # own metadata request, the launcher probe and test ports need HTML.
             if (path != '/municipalities/ask' and self.command == 'GET'
                     and self.request_origin() == f'http://{gateway.LOCAL}:{local.reader_port}'
-                    and self.headers.get('Sec-Fetch-Dest') == 'document'):
-                public = {'record', 'question', 'view', 'topic', 'section', 'layer'}
-                args = [(k, v) for k, v in parse_qsl(urlsplit(self.path).query) if k in public]
-                target = f'http://{gateway.LOCAL}:31990/' + ('?' + urlencode(args) if args else '')
+                    and self.headers.get('Sec-Fetch-Dest') in ('document','iframe','frame')):
+                target = f'http://{gateway.LOCAL}:{local.admin_port+1}{gateway.PAGE}'
+                query = urlsplit(self.path).query
+                if query:
+                    target += '?' + query
                 return super().reply(302, headers=[('Location', target)])
             version = (ROOT/'version').read_text()
             if path != '/municipalities/ask':
@@ -116,6 +143,10 @@ def serve(options):
         private = stack.enter_context(ThreadingHTTPServer((gateway.LOCAL,main+1),
                                       backend.RequestHandlerClass, bind_and_activate=False))
         private.server_port, private.edition = main+1, backend.edition
+        if main == local.reader_port:
+            for site in sites:
+                if site.server_port in (local.admin_port,local.admin_port+1):
+                    site.RequestHandlerClass = ReaderEntry
         if options['reload']:
             sites[0].RequestHandlerClass = DevelopmentProxy
         threads = []

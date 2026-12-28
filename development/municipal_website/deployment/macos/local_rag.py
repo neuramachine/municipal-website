@@ -185,6 +185,7 @@ def application(edition, manifest, cities, ports, backend_port, model_port, *, d
                  for port in ports]
         for site in sites:
             site.resource_edition = edition_id
+            site.katzrin_admin = site.server_port == admin_port+1
         tools = None
         if selected == str(reviewed):
             from enrichment_desk import EnrichmentDesk

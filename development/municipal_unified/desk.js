@@ -418,6 +418,11 @@ export function investigation(c,views,{action,visit,save,current,openDoc}){
     s.doc=doc;s.root=root;
     try{
       watchSourceLinks(doc,s.abort.signal);
+      if(location.pathname!=="/"){
+        const sheet=doc.createElement("link");
+        sheet.rel="stylesheet";sheet.href=new URL("./desk.css",location.href).href;
+        doc.head.append(sheet);
+      }
       const css=doc.createElement("link");
       css.rel="stylesheet";css.href="/progress-timeline/timeline.css?v=48";
       css.onload=()=>{s.styled=true;reveal(s);};css.onerror=()=>error(s);

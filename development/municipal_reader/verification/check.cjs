@@ -304,6 +304,7 @@ async function check(browserType,phone,sizes){
         assert.equal(await current(),taxId);
       }
       console.log('Question return, grouped search, selection and search clearing OK');
+      const readerOrigin=new URL(page.url()).origin;
       await find('#narrative-municipality').selectOption('municipality-afula');
       // This crosses to the separate live archive, with its own full page load.
       await page.waitForURL(url=>url.port==='31981'&&url.searchParams.get('municipality')==='municipality-afula',
@@ -363,7 +364,9 @@ async function check(browserType,phone,sizes){
       await links.first().waitFor();
       assert.deepEqual(await links.evaluateAll(ns=>ns.map(n=>n.dataset.documentId)),results.map(r=>r.id));
       await find('#narrative-municipality').selectOption('municipality-katzrin');
-      await page.waitForURL(u=>u.port==='31982'&&u.searchParams.get('municipality')==='municipality-katzrin');
+      // The archive returns to the account-enabled Reader used by start.command.
+      await page.waitForURL(u=>u.origin===readerOrigin&&
+        u.pathname==='/progress-timeline/'&&u.searchParams.get('municipality')==='municipality-katzrin');
       await page.locator('#reader-home:visible [data-tab=area]').waitFor();
       console.log('Afula full-width records, archive history, Akko documents and return to Katzrin OK');
     });

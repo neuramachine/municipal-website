@@ -12,7 +12,8 @@ const errors={login:"כדי לנהל עדכונים יש להיכנס שוב ל�
   item:"אין אפשרות להוסיף את הפריט לעדכונים.",unavailable:"העדכון לא נשמר. נסו שוב."};
 const control=(action,title,extra="")=>`<button type="button" data-track="${action}" ${extra}>${title}</button>`;
 
-export function tracking(c,{watched,watchTile,toggle,openItem,changed}){
+export function tracking(c,{watched,watchTile,toggle,openItem,changed,updatesPanel}){
+  const localOnly=!!c.data.resident_questions||location.port!=="31990"&&location.pathname==="/_account/reader/";
   const storageKey=()=>"reader.alerts.v2."+c.city+"."+state.scope;
   const body=document.createElement("div");
   body.className="follow-center";
@@ -55,6 +56,7 @@ export function tracking(c,{watched,watchTile,toggle,openItem,changed}){
     changed();
   }
   async function refresh(){
+    if(localOnly)return;
     const id=++revision;
     let next;
     try{
@@ -91,6 +93,7 @@ export function tracking(c,{watched,watchTile,toggle,openItem,changed}){
     return row?.kind==="record"?c.event(row.id)?.heading||row.title:row?.title;
   }
   function mailPane(){
+    if(localOnly)return '<p>המעקב נשמר בדפדפן הזה בלבד. לא נשלחות הודעות.</p>';
     if(!stopToken){
       if(available===undefined)return '<div class="watch-loading" role="status">טוענים את המעקב…</div>';
       if(!available)return '<p role="status">העדכונים אינם זמינים כרגע. הפריטים השמורים נשארו בדפדפן.</p>';
@@ -147,7 +150,7 @@ export function tracking(c,{watched,watchTile,toggle,openItem,changed}){
       const label=!state.scope?"כניסה לקבלת עדכונים":enabled?"כיבוי עדכונים בדוא״ל":"הפעלת עדכונים בדוא״ל";
       return `<div class="tracked-item">${watchTile(row,hot.has(key))}
         <div class="watch-tools">
-        ${control("bell",bell,`${attrs} title="${label}" aria-label="${label} · ${esc(itemTitle(row))}" aria-pressed="${enabled}"`)}
+        ${localOnly?"":control("bell",bell,`${attrs} title="${label}" aria-label="${label} · ${esc(itemTitle(row))}" aria-pressed="${enabled}"`)}
         ${control("remove",trash,`${attrs} title="הסרה מהמעקב" aria-label="הסרה מהמעקב · ${esc(itemTitle(row))}"`)}
         </div></div>`;
     }).join("");
@@ -156,13 +159,13 @@ export function tracking(c,{watched,watchTile,toggle,openItem,changed}){
         ${e.meaning?`<strong>מה זה אומר עבורי?</strong><p>${esc(e.meaning)}</p>`:""}
         ${control("read","לצפייה בעדכון "+ic("arrow"),`data-seq="${e.seq}"`)}
       </article>`).join("");
-    body.innerHTML=`${mailPane()}
+    body.innerHTML=`${updatesPanel?.()||""}${mailPane()}
       <p role="alert" ${error?"":"hidden"}>${esc(error)}</p>
       ${list.length?tabs+`<div class="follow-list">${selected==="all"?cards:messages||'<div class="watch-empty">'+ic("check")+'<strong>קראתם את כל העדכונים</strong></div>'}</div>`:
         `<div class="watch-empty">${ic("bookmark")}<strong>עדיין אין פריטים במעקב</strong>
           <p>לחצו על ״+ למעקב״ ליד שאלה, החלטה או אזור שמעניינים אתכם.</p>
           ${control("browse","למפה ולחיפוש "+ic("arrow"))}</div>`}
-      ${list.length&&selected==="all"?`<small class="watch-hint">${state.scope?"הפעמון קובע אילו פריטים ייכללו בסיכום היומי.":"הפריטים נשמרים בדפדפן הזה גם בלי כניסה לחשבון."}</small>`:""}`;
+      ${!localOnly&&list.length&&selected==="all"?`<small class="watch-hint">${state.scope?"הפעמון קובע אילו פריטים ייכללו בסיכום היומי.":"הפריטים נשמרים בדפדפן הזה גם בלי כניסה לחשבון."}</small>`:""}`;
   }
 
   async function remove(key){

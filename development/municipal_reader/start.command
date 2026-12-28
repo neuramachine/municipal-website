@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -eu
 root="${0:A:h}"
-# The unified launcher starts the managed Reader when its backend is absent.
+# Open the managed Reader. The investigation guide now uses its account and source gateway.
 port="${MUNICIPAL_READER_PORT:-31982}"
 if [[ "$port" == 31982 ]]; then
   if (( $# == 0 )); then
