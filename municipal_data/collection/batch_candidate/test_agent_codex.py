@@ -183,6 +183,63 @@ class SignedAgent(unittest.TestCase):
         self.manager=runs.Manager(supervised_agent=True)
         self.addCleanup(self.manager.shutdown)
 
+    def test_external_only_shortlisted_documents(self):
+        self.external_collection('agency.test')
+
+    def test_external_government_review(self):
+        self.external_collection('example.gov.il')
+
+    def external_collection(self,host):
+        web=runs.web_discovery
+        reading=check.T.reading
+        self.enterContext(patch.object(check.T,'reading',side_effect=lambda **kw:reading(relationship='external_context',**kw)))
+        self.manager.models=[dict(name='fixture',efforts=['low'])]
+        args=start()
+        args['spec'].update(lanes=['file','process','classify'],outsideWeb=True,webProvider='brave',
+                            model='fixture',provider='codex',effort='low',mode='new')
+        args.update(allowSearch='brave')
+        args['spec']['catalogueModel']='gpt-6.2-sol'
+        with self.db:
+            self.db.execute("update authorities set he='Ashdod' where city='Ashdod'")
+        hits=[dict(url='https://'+host+'/'+name,title='Ashdod') for name in ('f.pdf','b.pdf','error.pdf')]
+        self.enterContext(patch.object(web,'key',return_value='fixture'))
+        search=self.enterContext(patch.object(web,'search',return_value=hits))
+        screen=self.enterContext(patch.object(web,'screen',return_value=dict(choices=[
+            dict(id=i,reason='Municipal report') for i in (1,3)],added=2)))
+        def fetch(row,hosts):
+            if row['url']==hits[2]['url']:
+                return b'<html>error</html>',dict(final_url=row['url'],request_url=row['url'],
+                                      http_status=200,authentication='none',media='text/html')
+            return check.fetch(row,hosts)
+        calls=self.enterContext(patch.object(check.intake,'fetch',side_effect=fetch))
+        ident=self.manager.command(self.db,args)['id']
+        self.manager.tick(self.control)
+        self.manager.tick(self.control)
+        calls.assert_not_called()
+        for action in ('pause','resume'):
+            self.manager.command(self.db,dict(action=action,id=ident,city='Ashdod'))
+        for _ in range(24):
+            if not self.manager.tick(self.control):
+                break
+        job=runs.activity(self.control,ident=ident)['runs'][0]
+        steps=[tuple(r) for r in self.control.execute('select lane,status,substr(detail,1,160) from steps where run=?',(ident,))]
+        self.assertEqual(job['status'],'finished',(job['message'],steps))
+        self.assertEqual([c.args[0]['url'] for c in calls.call_args_list],[hits[0]['url'],hits[2]['url']],steps)
+        self.assertEqual(job['counts'].get('classify'),1,steps)
+        self.assertIn('initial',self.client.turns)
+        self.assertIn('independent',self.client.turns)
+        item,=self.control.execute('SELECT item FROM field_work WHERE run=?',(ident,)).fetchone()
+        with closing(check.A.open_managed(item)) as worker:
+            packet=check.S.packet(worker,item)
+            self.assertEqual(packet['bound']['external_publication']['review_only'],host=='agency.test')
+            self.assertIsNone(packet['bound']['published'])
+            if host=='agency.test':
+                self.assertIn('Publisher verification',L.get(self.db,'items',item)['detail'])
+        self.assertEqual(job['failures'],1)
+        self.assertFalse(self.db.execute("select 1 from sources where origin='external_shortlist' and status='ready'").fetchone())
+        search.assert_called_once()
+        screen.assert_called_once()
+
     def scan_run(self, mode, *, budget=100, lost=False, api=False, failed_page=False):
         import local_ocr as O
         import test_local_ocr as local
@@ -777,8 +834,14 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual(credit.call_count,1)
         self.assertEqual(snapshot['credit'],runs.api_credit(self.control))
 
+    def restore_capped_fixture(self,batch=1):
+        """Exercise a batch that was created under the earlier funding terms."""
+        with self.control:
+            self.control.execute("DELETE FROM desk_settings WHERE name=?",(f'unlimited-classification-{batch}',))
+
     def test_connected_batch_uses_api_again_when_shared_credit_returns(self):
         self.manager.command(self.db,self.hybrid(500))
+        self.restore_capped_fixture()
         update=dict(action='updateCredit',confirmed=True,grantUntil='')
         self.manager.command(self.db,dict(update,creditRevision=1,availableCents=0))
         observed=[]
@@ -852,13 +915,11 @@ class SignedAgent(unittest.TestCase):
         self.assertEqual((first['status'],first['spent'],first['held']),('staged',0,0))
         self.assertGreater(self.client.calls,0)
 
-    def test_uncapped_start_and_keychain_restore_are_explicit_and_no_auto_resume(self):
+    def test_api_classification_and_keychain_restore_do_not_auto_resume(self):
         import dashboard
         args=self.hybrid(1)
-        args.update(unlimitedClassification=True,availableCents=0)
-        with self.assertRaisesRegex(ValueError,'Confirm uncapped'):
-            self.manager.command(self.db,args)
-        args.update(confirmUnlimited=True,restoreKey=True)
+        args.update(availableCents=0,restoreKey=True)
+        args['spec']['budgetCents']=0
         key=args.pop('apiKey')
         ref='mac-'+'r'*43
         args['tabRef']=ref
@@ -873,7 +934,6 @@ class SignedAgent(unittest.TestCase):
         job=data['runs'][0]
         self.assertEqual(job['status'],'paused')
         self.assertTrue(job['apiConnected'] and job['keyRestorable'] and not job['keyMissing'])
-        self.assertTrue(data['defaultUnlimitedClassification'])
         self.assertTrue(data['budgets'][1]['unlimitedClassification'])
         self.assertFalse(job['fundingReason'])
         for sensitive in (ref,key):
@@ -1025,6 +1085,7 @@ class SignedAgent(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'signed-in'):
             self.manager.command(self.db,dict(args,allowCodex=False))
         self.manager.command(self.db,args)
+        self.restore_capped_fixture()
         with (patch.object(F.Provider,'count',side_effect=[1000,100000]) as count,
               patch.object(F.Provider,'create_response',side_effect=self.client.script.reply) as send):
             for _ in range(15):
@@ -1052,6 +1113,7 @@ class SignedAgent(unittest.TestCase):
         args=self.hybrid(6)
         args['spec']['backgroundReview']=True
         self.manager.command(self.db,args)
+        self.restore_capped_fixture()
         replies={}
         def submit(job,rid,body,mode):
             self.assertEqual(mode,'8h')
@@ -1087,11 +1149,6 @@ class SignedAgent(unittest.TestCase):
     def test_uncapped_classification_still_accounts_and_respects_cutoffs(self):
         args=self.hybrid(1)
         self.manager.command(self.db,args)
-        update=dict(action='budget',batch=1,previous=1,cents=1,
-                    previousUnlimited=False,unlimitedClassification=True)
-        with self.assertRaisesRegex(ValueError,'Confirm uncapped'):
-            self.manager.command(self.db,update)
-        self.manager.command(self.db,dict(update,confirmUnlimited=True))
         self.manager.command(self.db,dict(action='updateCredit',confirmed=True,
             availableCents=0,creditRevision=runs.api_credit(self.control)['revision'],grantUntil=''))
         balance=runs.batch_budget(self.control,1)
@@ -1108,13 +1165,15 @@ class SignedAgent(unittest.TestCase):
                     break
         self.assertGreaterEqual(send.call_count,2)
         self.assertGreater(runs.batch_budget(self.control,1)['spent'],0)
-        self.manager.command(self.db,dict(update,unlimitedClassification=False,previousUnlimited=True,cents=500))
-        self.assertFalse(runs.batch_budget(self.control,1)['unlimitedClassification'])
+        self.assertEqual(runs.batch_budget(self.control,1)['left'],10_000_000)
+        self.manager.command(self.db,dict(action='budget',batch=1,previous=1,cents=500))
+        self.assertTrue(runs.batch_budget(self.control,1)['unlimitedClassification'])
 
     def test_api_first_credit_binds_before_batch_limit(self):
         args=self.hybrid(500)
         args['availableCents']=9
         self.manager.command(self.db,args)
+        self.restore_capped_fixture()
         with (patch.object(F.Provider,'count',return_value=2000) as count,
               patch.object(F.Provider,'create_response',side_effect=self.client.script.reply) as send):
             for _ in range(20):
@@ -1351,6 +1410,7 @@ class SignedAgent(unittest.TestCase):
     def test_api_first_lost_signed_turn_never_restarts_api(self):
         args=self.hybrid(1)
         self.manager.command(self.db,args)
+        self.restore_capped_fixture()
         self.client.fail='lost'
         with (patch.object(F.Provider,'count',return_value=1000) as count,
               patch.object(F.Provider,'create_response') as send):
@@ -1672,6 +1732,7 @@ class SignedAgent(unittest.TestCase):
         first['spec'].update(city='Karmiel',lanes=['classify'])
         self.manager.command(self.db,first)
         self.manager.command(self.db,self.hybrid(1))
+        self.restore_capped_fixture(2)
         with patch.object(F.agent_codex,'dispatch',dispatch),patch.object(F.Provider,'count',return_value=10000),ThreadPoolExecutor(1) as pool:
             thread=pool.submit(tick)
             self.assertTrue(entered.wait(5))
@@ -1703,6 +1764,7 @@ class SignedAgent(unittest.TestCase):
 
     def test_resume_after_api_cutoff_without_key(self):
         self.manager.command(self.db,self.hybrid(1))
+        self.restore_capped_fixture()
         self.client.fail='pause'
         with patch.object(F.Provider,'count',return_value=10000):
             self.run_to_pause()

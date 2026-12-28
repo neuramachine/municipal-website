@@ -296,6 +296,8 @@ def check_years(result,selected,*,recover=False):
 def eligible(p,r,*,already_stored=False):
     """Apply archive policy to the resolver's output. No fallback to issue dates for meetings."""
     b,g,label=p['bound'],r['gates'],r['label']
+    L.require(not (b.get('external_publication') or {}).get('review_only'),
+              'External publisher needs independent verification before archiving.')
     general = r.get('archive_policy')==agent.review.ARCHIVE_POLICY and p.get('agent_policy') in agent_source.SUBJECT_CHECKS
     context = general and r['classification']=='context_only'
     context_years=information_dates.historical_context(p,label,r.get('information_dates',[])) if context else ()

@@ -80,6 +80,102 @@ class Results(unittest.TestCase):
         self.assertEqual(self.case.job(run)['status'],'finished',self.case.job(run)['message'])
         return run
 
+    def outside(self,**changes):
+        spec=dict(dict(SPEC,lanes=[],outsideWeb=True,provider='codex',model='fixture',effort='low'),**changes)
+        return self.case.command('start',spec=spec,allowSearch=spec['webProvider'],allowCodex=True)['id']
+
+    def test_outside_shortlist_uses_one_screen_and_never_enters_collection(self):
+        external='https://ministry.test/a.pdf'
+        old='https://agency.test/known.pdf'
+        with self.db:
+            L.add_source(self.db,CITY,'file',old,'',[],[],'fixture',{},[])
+            self.db.execute("UPDATE authorities SET he='עיר לדוגמה' WHERE city=?",(CITY,))
+        rows=[dict(url=u,title='Report',description='Municipal report 2025') for u in (
+            BASE+'a.pdf','https://files.example.test/b.pdf',external,external+'#p=1',old,
+            'javascript:alert(1)','https://127.0.0.1/x.pdf','https://x.test/p?token=x',
+            'https://press.test/story')]
+        spec=dict(SPEC,lanes=[],outsideWeb=True,provider='codex',model='fixture',effort='low')
+        with patch.object(web,'search',return_value=rows) as provider,patch.object(intake,'fetch') as fetch, \
+                patch.object(web.codex_plan,'session') as session,patch.object(web.codex_plan,'signed_in'):
+            client=unittest.mock.Mock()
+            session.return_value.__enter__.return_value=(client,None)
+            client.turn.return_value=(dict(choices=[dict(id=1,reason='Council report on a ministry site.')]),
+                                      dict(totalTokens=33,inputTokens=25,outputTokens=8))
+            preview=self.case.command('preview',spec=spec,cities=[CITY])
+            self.assertEqual(preview['counts'],{})
+            self.assertEqual(preview['turns'],1)
+            query=preview['rows'][0]['search']['query']
+            self.assertIn('"עיר לדוגמה"',query)
+            self.assertIn('-site:example.test',query)
+            provider.assert_not_called()
+            with self.assertRaisesRegex(ValueError,'confirm the selected model'):
+                self.case.command('start',spec=spec,allowSearch='brave')
+            run=self.outside()
+            self.case.tick()
+            self.assertEqual(self.case.job(run)['status'],'queued')
+            client.turn.assert_not_called()
+            self.case.command('pause',id=run,city=CITY)
+            self.case.command('resume',id=run,city=CITY)
+            self.case.tick()
+            job=self.case.job(run)
+            self.assertEqual(job['status'],'finished',job['message'])
+            self.assertEqual(job['counts'],dict(web=1,codex=1))
+            self.assertEqual(job['results']['links'],1)
+            self.assertEqual(job['charges']['total']['unpriced'],33)
+            self.assertEqual(job['charges']['total']['webUSD'],5000000)
+            result=self.results(run)
+            self.assertIsNone(result['downloads'])
+            got=result['web']
+            self.assertEqual(got['excluded'],dict(municipal=2,invalid=3,duplicate=1,known=1))
+            self.assertEqual(got['candidates'],2)
+            self.assertEqual([r['url'] for r in got['shortlist']],[external])
+            self.assertEqual(got['shortlist'][0]['reason'],'Council report on a ministry site.')
+            self.assertEqual(self.db.execute('SELECT count(*) FROM sources').fetchone()[0],1)
+            self.assertFalse(self.db.execute('SELECT 1 FROM items').fetchone())
+            self.assertFalse(self.case.fixture.arc.execute('SELECT 1 FROM documents').fetchone())
+            repeat=self.outside()
+            self.case.tick()
+            self.case.tick()
+            self.assertEqual(self.results(repeat)['web']['previous']['run'],run)
+            provider.assert_called_once_with('brave',query)
+            client.turn.assert_called_once()
+            self.assertTrue(client.turn.call_args.kwargs['isolated'])
+            fetch.assert_not_called()
+            provider.return_value=rows[2:3]
+            another=self.outside(webQuery='another query')
+            self.case.tick()
+            self.case.tick()
+            self.assertEqual(self.results(another)['web']['excluded']['known'],1)
+            client.turn.assert_called_once()
+
+    def test_outside_rejects_collection_and_skips_empty_screen(self):
+        for changes in (dict(lanes=['register']),dict(lanes=['file']),dict(lanes=['classify']),
+                        dict(provider='responses'),dict(effort='high'),dict(workflow='quick'),
+                        dict(webProvider=''),dict(seed=BASE),dict(model='')):
+            with self.assertRaises(ValueError):
+                self.outside(**changes)
+        with patch.object(web,'search',return_value=[dict(link=KNOWN)]) as provider,patch.object(web,'screen') as screen:
+            run=self.outside(webProvider='serper',webQuery='2025 reports')
+            self.case.tick()
+            self.case.tick()
+            self.assertEqual(self.case.job(run)['status'],'finished')
+            self.assertEqual(self.results(run)['web']['shortlist'],[])
+            self.assertIn('2025 reports -site:example.test',provider.call_args.args[1])
+            screen.assert_not_called()
+
+    def test_outside_unknown_id_fails_closed(self):
+        with patch.object(web,'search',return_value=[dict(url='https://agency.test/a.pdf')]), \
+                patch.object(web.codex_plan,'session') as session,patch.object(web.codex_plan,'signed_in'):
+            client=unittest.mock.Mock()
+            session.return_value.__enter__.return_value=(client,None)
+            client.turn.return_value=(dict(choices=[dict(id=44,reason='Invalid')]),None)
+            run=self.outside()
+            self.case.tick()
+            self.case.tick()
+            self.assertEqual(self.case.job(run)['status'],'failed')
+            self.assertFalse(self.results(run)['web']['screened'])
+            self.assertFalse(self.db.execute('SELECT 1 FROM sources').fetchone())
+
     def test_search_to_approval_updates_the_original_run(self):
         spec=dict(SPEC,lanes=['file','process','store'],reviewBeforeMerge=True)
         raw=fixtures.fixture()

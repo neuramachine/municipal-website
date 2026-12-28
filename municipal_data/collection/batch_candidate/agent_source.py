@@ -162,7 +162,9 @@ def authenticated(b, *, external=False):
         record=b['external_publication']
         if (not isinstance(record,dict) or not record.get('registered_name')
                 or not record.get('publisher_host') or record['publisher_host']!=L.domain(b['url'])
-                or not record['publisher_host'].endswith('.gov.il') or not b['url'].startswith('https://')):
+                or not b['url'].startswith('https://')
+                or not record['publisher_host'].endswith('.gov.il') and not
+                (record.get('review_only') is True and record.get('shortlist_run') and record.get('intake_sha256'))):
             return False
         identity=record.get('candidate')
     else:
@@ -335,7 +337,7 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after", cells=False, prefer_c
     if external:=bound.get('external_publication'):
         L.require(ext=='.pdf' and any(authority_named(external['registered_name'],t,separators=policy==V5)
                                      for t in texts.values()),
-                  'No citable municipal name in this government original. Verify jurisdiction before classification.')
+                  'No citable municipal name in this external original. Verify jurisdiction before classification.')
     flags, headings, images = {}, {}, {}
     direct=None
     if prefer_cells and ext=='.xlsx' and policy==V5 and not bound['archive']:

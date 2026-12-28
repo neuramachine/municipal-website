@@ -24,12 +24,22 @@ try:
     new_pdf=f.fixtures.fixture()
     changed_pdf=f.fixtures.fixture()
     def search(provider,q):
+        if '-site:example.test' in q:
+            return [dict(url=f.KNOWN), dict(url='https://ministry.test/budget-2025.pdf',
+                    title='Budget <img onerror=alert(1)>',description='Council budget 2025')]
         calls.append(q)
         assert len(calls)<=2
         return f.hits(provider,q)
     f.web.search=search
-    f.runs.codex_plan.models=lambda:[]
+    f.runs.codex_plan.models=lambda:[dict(name=m,efforts=['low','medium']) for m in ['gpt-6.2-sol','gpt-6.1-terra','gpt-6-luna','gpt-6.3-astra']]
+    def screen(spec,hits,years):
+        assert len(hits)==1 and hits[0]['host']=='ministry.test' and set(spec['lanes'])=={'file','process','classify'}
+        return dict(choices=[dict(id=1,reason='Municipal budget hosted by a ministry.')],added=1)
+    f.web.screen=screen
+    case.manager.supervised_agent=True
     def fetch(row,hosts):
+        if row['url']=='https://ministry.test/budget-2025.pdf':
+            return f.response(row,b'<html>Expired URL</html>')
         if row['url']==f.KNOWN:
             assert len(calls)==2
         return f.response(row,{f.ALIAS:raw,f.NEW:new_pdf,f.KNOWN:changed_pdf}[row['url']])
@@ -195,6 +205,22 @@ async function test(browser,width){
   await page.click('#runList [data-control=copy][data-job="4"]')
   await page.waitForSelector('#runForm:visible')
   assert.equal(await page.inputValue('[name=mode]'),'new')
+  await page.click('[data-goal="outside"]')
+  await page.selectOption('#classificationWorkflowProvider','codex')
+  await page.selectOption('#classificationWorkflowArchive','manual')
+  await page.waitForFunction(()=>document.querySelector('#runModel').value==='gpt-6.2-sol')
+  await page.click('#previewRun')
+  await page.waitForSelector('#runPreview:has-text("-site:example.test")')
+  await page.click('#startRun:enabled')
+  await completed(5)
+  await page.reload()
+  await results(5)
+  assert.match(await page.innerText('.webResults'),/1 shortlisted from 1 candidates/)
+  assert.match(await page.innerText('.webResults'),/Municipal budget hosted by a ministry/)
+  assert.equal(await page.locator('.webResults img').count(),0)
+  assert.equal(await page.locator('.webResults a').getAttribute('href'),'https://ministry.test/budget-2025.pdf')
+  assert.equal(await page.locator('.resultGroups').count(),1)
+  await fit()
   assert.deepEqual(errors,[])
   console.log(width,'passed. Archive, files, OCR, gap search, repeat prevention and changed URL edition.')
  }catch(error){
@@ -209,6 +235,6 @@ async function test(browser,width){
  }
 }
 ;(async()=>{
- const browser=await chromium.launch({headless:true})
+ const browser=await chromium.launch({headless:true,channel:process.env.DESK_BROWSER_CHANNEL})
  try{for(const width of [1340,390])await test(browser,width)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

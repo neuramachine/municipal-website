@@ -615,6 +615,8 @@ def execute(worker,control,ledger,job,item,api,admit):
                     L.require(packet.get('require_year') and job['spec'].get('requireYear'),'Year requirement changed')
                     raise OutsideScope(result['label']['uncertainty'])
                 raise OutsideScope('Verified year outside selected scope · '+result['scope']['date'])
+            if (packet['bound'].get('external_publication') or {}).get('review_only'):
+                raise DocumentHold('External classification saved. Publisher verification required before archiving.')
             blocked=[v for v in result.get('resolution_issues',[]) if v['outcome']=='blocked']
             if blocked:
                 if (S.agent_source.active(packet) and job['spec'].get('requireYear')

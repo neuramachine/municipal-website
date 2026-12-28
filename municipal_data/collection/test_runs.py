@@ -916,6 +916,72 @@ class Controls(unittest.TestCase):
         self.assertEqual(job['charges']['total']['unpriced'],60)
         self.assertEqual(job['plan']['discovery']['rounds'],3)
 
+    def test_discovery_moves_past_twelve_saved_menus_and_downloads(self):
+        # Only an older index points to a repository. None of these indexes
+        # is due for a refresh. The run may only fetch the new route and file.
+        for n in range(14):
+            url=INDEX+'/'+str(n) if n else INDEX
+            raw=b'<a href="/deep">Reports</a>' if n==1 else b'<html>Menu</html>'
+            with self.db:
+                sid=L.add_source(self.db,CITY,'register',url,'Index',[],[],'fixture',{},['example.test'])
+            intake.poll(self.db,L.get(self.db,'sources',sid),lambda *_:(raw,dict(final_url=url,media='text/html')))
+            with self.db:
+                self.db.execute('UPDATE sources SET last=?,due=? WHERE id=?',(n,time.time()+3600,sid))
+        spec=dict(MODEL,workflow='complete',lanes=['register','file'],mode='new',seed=INDEX,
+                  start=2025,end=2025,undated=True)
+        run=self.start(**spec)
+        def choose(s,packet):
+            links=packet['registers']
+            if links:
+                self.assertEqual([r['path'] for r in links],['/deep'])
+            return dict(routes=[r['id'] for r in links],aliases=[],tokens=12,coverage=packet['coverage'],
+                        assessment=dict(sufficient=False,reason='Open gaps',issues=[]))
+        def receive(row,hosts):
+            if row['url'].endswith('/deep'):
+                return b'<a href="/new.pdf">Report 2025</a>',dict(final_url=row['url'],media='text/html')
+            return b'pdf fixture',dict(final_url=row['url'],media='application/pdf')
+        with patch.object(intake,'fetch',side_effect=receive) as fetch,patch.object(
+                runs.exploration,'signed_plan',side_effect=choose):
+            for _ in range(15):
+                if not self.manager.tick(self.control):
+                    break
+        job=self.job(run)
+        self.assertEqual([r.args[0]['url'] for r in fetch.call_args_list],
+                         ['https://example.test/deep','https://example.test/new.pdf'],job['message'])
+        self.assertEqual(job['results']['deliveries'],1)
+        self.assertEqual(job['status'],'incomplete')
+
+    def test_discovery_prioritizes_new_files_and_previously_unoffered_menus(self):
+        spec=dict(MODEL,workflow='complete',lanes=['register','file'],mode='new',seed=INDEX,
+                  start=2025,end=2025,undated=True)
+        with self.db:
+            L.add_source(self.db,CITY,'file',fixtures.URL,'Old',[],[2025],'fixture',{},['example.test'])
+        earlier=self.start(**spec)
+        with self.control:
+            runs.log(self.control,dict(id=earlier,**{'pass':1}),'codex',None,'fixture','ok',
+                     dict(offered=[L.sha(b'https://example.test/prior')]))
+            self.control.execute("UPDATE runs SET status='finished' WHERE id=?",(earlier,))
+        ident=self.start(**spec)
+        raw=b'<a href="/fresh.pdf">Report</a><a href="/prior">Earlier</a><a href="/new">New</a>'
+        def receive(row,hosts):
+            if row['url']==INDEX:
+                return raw,dict(final_url=INDEX,media='text/html')
+            return row['url'].encode(),dict(final_url=row['url'],media='application/pdf')
+        def choose(s,packet):
+            self.assertEqual([link['title'] for link in packet['registers']],['New','Earlier'])
+            return dict(routes=[],aliases=[],tokens=12,coverage=packet['coverage'],
+                        assessment=dict(sufficient=False,reason='Open gaps',issues=[]))
+        with patch.object(intake,'fetch',side_effect=receive) as fetch,patch.object(
+                runs.exploration,'signed_plan',side_effect=choose) as planner:
+            for _ in range(15):
+                if not self.manager.tick(self.control):
+                    break
+        job=self.job(ident)
+        self.assertEqual([r.args[0]['url'] for r in fetch.call_args_list],
+                         [INDEX,'https://example.test/fresh.pdf',fixtures.URL],job['message'])
+        self.assertEqual(job['status'],'incomplete',job['message'])
+        planner.assert_called_once()
+
     def test_discovery_checks_existing_coverage_without_new_downloads(self):
         with self.db:
             self.db.execute('DELETE FROM gaps')

@@ -97,6 +97,7 @@ def inputs(control, db, job):
     pages = []
     collecting=scope.discover(s)
     limited=False
+    more_pages=False
     if collecting:
         # Revisit previous menus for overflow, giving the newest selected pages priority.
         recent=set(plan.get('routes',[]))
@@ -109,10 +110,16 @@ def inputs(control, db, job):
         # Check both attachment-rich indexes and recently visited menus.
         for row in sorted(checked,key=lambda r:json.loads(r['detail']).get('found',0),reverse=True)[:6]:
             pages.append(L.get(db,'sources',row['ref'])['url'])
-        pages.extend(url for url, in db.execute("""SELECT url FROM sources WHERE city=?
+        # A long-running archive can have hundreds of saved indexes. Move beyond
+        # the same 12 recent pages, while preserving overflow from earlier menus.
+        pages=list(dict.fromkeys(url for url in pages if not seed or L.domain(url)==L.domain(seed)))
+        page_limit=len(pages)+12*(plan.get('rounds',0)+1)
+        saved=[url for url, in db.execute("""SELECT url FROM sources WHERE city=?
             AND kind='register' AND status='ready' AND sha IS NOT NULL
-            ORDER BY last DESC,id LIMIT 12""",(city,)))
-        pages=[url for url in pages if not seed or L.domain(url)==L.domain(seed)]
+            ORDER BY last DESC,id""",(city,))
+               if url not in pages and (not seed or L.domain(url)==L.domain(seed))]
+        limited=len(saved)>12*scope.EXPLORE_ROUNDS
+        pages.extend(saved[:12*scope.EXPLORE_ROUNDS])
     elif not plan:
         pages.append(seed)
         # Existing indexes can expose menus absent on a landing page. Never fetch
@@ -127,9 +134,21 @@ def inputs(control, db, job):
     seen = set()
     for body, in control.execute("SELECT detail FROM steps WHERE run=? AND lane='codex' AND status='ok'",(job['id'],)):
         seen.update(json.loads(body).get('offered',[]))
+    # Deprioritize links already offered on earlier batches. They remain eligible.
+    previous=set()
+    if collecting:
+        for raw, in control.execute("""SELECT st.detail FROM steps st JOIN runs r ON st.run=r.id
+                WHERE r.city=? AND r.id!=? AND st.lane='codex' AND st.status='ok'
+                AND json_type(st.detail,'$.offered')='array' ORDER BY st.id DESC LIMIT 16""",(city,job['id'])):
+            previous.update(json.loads(raw)['offered'])
     choices = {}
     selection=dict(s,topics=[],families=[],types=[]) if collecting else s
-    for url in dict.fromkeys(pages):
+    for position,url in enumerate(dict.fromkeys(pages)):
+        # Move past empty menus locally. An empty first group should neither end
+        # discovery nor consume a model turn just to read more saved HTML.
+        if collecting and position>=page_limit and choices:
+            more_pages=True
+            break
         L.running()
         try:
             menu=scope.navigation(db,dict(s,seed=url),limit=600)
@@ -147,11 +166,14 @@ def inputs(control, db, job):
     pool = {}
     links = []
     size = 0
-    for r in choices.values():
+    ordered=sorted(choices.values(),key=lambda row:L.sha(row['url'].encode()) in previous) if previous else choices.values()
+    for r in ordered:
         # Compact anchor text leaves room for links late in a long menu.
         title = ' '.join(r['title'].split()) or unquote(urlsplit(r['url']).path)
         ident = -len(pool)-1
         link = dict(id=ident,title=title[:90])
+        if collecting and r['title'].strip():
+            link['path']=unquote(urlsplit(r['url']).path)[:90]
         size += len(L.encode(link).encode())+1
         if size>17000 or len(links)>=360:
             break
@@ -167,7 +189,8 @@ def inputs(control, db, job):
     if collecting:
         evidence=coverage(control,db,job,prior)
         evidence['remaining']=len(choices)-len(pool)
-        evidence['limited']=limited or evidence['remaining']>0
+        evidence['more_pages']=more_pages
+        evidence['limited']=limited or more_pages or evidence['remaining']>0
         packet['coverage']=evidence
         packet['coverage_gaps']=scope.coverage_targets(db,s,ys)
     return packet,pool
@@ -208,7 +231,7 @@ def advance(previous,reply):
              aliases=list(dict.fromkeys(previous.get('aliases',[])+reply['aliases'])),
              tokens=(previous.get('tokens') or 0)+(reply.get('tokens') or 0),
              estimated_usd=previous.get('estimated_usd',0)+reply.get('estimated_usd',0))
-    if not routes and not reply.get('coverage',{}).get('remaining'):
+    if not routes and not reply.get('coverage',{}).get('remaining') and not reply.get('coverage',{}).get('more_pages'):
         out['stop']='No further indexes selected'
     elif n>=scope.EXPLORE_ROUNDS:
         out['stop']='Planning limit reached'

@@ -28,7 +28,9 @@ def provenance(p, reads=None):
         record=b['external_publication']
         claims=dict(publisher=dict(field='publisher',value=record['publisher_host'],sources=['publisher'],
                     verified_by=['provenance'],evidence=dict(publisher=record),
-                    reason='Verified government delivery of these bytes. Issuer and jurisdiction checked separately.'))
+                    reason=('Verified delivery of these bytes from this host. Issuer and jurisdiction checked separately.'
+                            if record.get('review_only') else
+                            'Verified government delivery of these bytes. Issuer and jurisdiction checked separately.')))
         evidence={}
         for stage in C.READS:
             rows=reads[stage]['rows']

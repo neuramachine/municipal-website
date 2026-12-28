@@ -64,11 +64,12 @@ def reserve_call(control,job,step,attempt,name,extended=False):
             needed=ceiling*{'initial':4,'independent':3,'adjudicate':2}[phase]
     batch=control.execute('SELECT batch FROM batches WHERE run=?',(job['run'],)).fetchone()[0]
     control.execute('UPDATE review_windows SET remaining=0 WHERE job=?',(job['id'],))
-    if runs.batch_budget(control,batch)['left']<needed*10_000_000:
+    budget=runs.classification_budget(control,batch)
+    if budget and budget['left']<needed*10_000_000:
         raise BudgetPause(f"Insufficient remaining batch budget for #{job['item']} at {step}. "
                           f"Next reservation ${needed/100:.2f}. Saved replies will be reused on continue.")
     funds=runs.credit_left(control)
-    if funds is not None and funds<needed*10_000_000:
+    if budget and funds is not None and funds<needed*10_000_000:
         raise BudgetPause(runs.CREDIT_PAUSE)
     control.execute('UPDATE review_windows SET remaining=? WHERE job=?',(needed-charge,job['id']))
     control.execute('INSERT INTO review_rates VALUES(?,?,?)',(job['id'],attempt,name))
@@ -431,10 +432,11 @@ def run_file(db,control,job,key,until):
                 import runs
                 batch=control.execute('SELECT batch FROM batches WHERE run=?',(job['run'],)).fetchone()[0]
                 cents=model.OPTIONS[body['model']]['cents']//4
+                budget=runs.classification_budget(control,batch)
                 funds=runs.credit_left(control)
-                if funds is not None and funds<cents*10_000_000:
+                if budget and funds is not None and funds<cents*10_000_000:
                     raise BudgetPause(runs.CREDIT_PAUSE)
-                if runs.batch_budget(control,batch)['left']<cents*10_000_000:
+                if budget and budget['left']<cents*10_000_000:
                     raise BudgetPause(f"Insufficient remaining batch budget for reviewer on #{ident}. Reserve ${cents/100:.2f} more and continue.")
             elif automatic and not job['run']:
                 L.require(len(calls)<4*job['units'],'Review limit reached. No additional request sent.')

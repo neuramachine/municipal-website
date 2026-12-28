@@ -69,6 +69,8 @@ def fetch(row, hosts):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
             nonlocal binding
             L.running()
+            L.require('shortlisted' not in row or urlsplit(newurl).hostname==urlsplit(row['url']).hostname,
+                      'External document redirected to a different host.')
             L.require(row['kind']!='table','Review the changed table endpoint')
             L.require(code in (301,302,303,307,308) and len(hops)<self.max_redirections
                       and not (req.type=='https' and urlsplit(newurl).scheme!='https')
@@ -348,11 +350,18 @@ def delivery(db,row,raw,receipt):
 
 def poll(db,row,request=None):
     L.running()
-    L.require(row['status']=='ready','Source is on hold')
+    external='shortlisted' in row and row['shortlisted']
+    if external:
+        from web_discovery import public_host
+        L.require(row['origin']=='external_shortlist' and row['kind']=='file' and row['status']=='check'
+                  and L.run_id.get() and json.loads(row['proof'])['run']==L.run_id.get()
+                  and public_host(row['url']) and not row['last'],'Invalid external document selection.')
+    else:
+        L.require(row['status']=='ready','Source is on hold')
     L.require(shutil.disk_usage(L.STATE).free>=DOWNLOAD_DISK_RESERVE,'Archive disk reserve reached')
     hosts = json.loads(db.execute('SELECT hosts FROM authorities WHERE city=?',(row['city'],)).fetchone()[0])
     from source_registry import request_hosts
-    hosts = request_hosts(db,row,hosts)
+    hosts = [L.domain(row['url'])] if external else request_hosts(db,row,hosts)
     direct=None
     if row['kind']=='file' and L.domain(row['url']) not in hosts:
         direct=storage.listing(db,row)
@@ -377,6 +386,15 @@ def poll(db,row,request=None):
     # Fetch outside the writer. A simultaneous identical delivery must see the
     # first committed hash and attach its provenance instead of inserting twice.
     try:
+        if external:
+            L.require(response and response[1]['http_status']==200 and response[1]['authentication']=='none'
+                      and response[1]['request_url']==row['url']
+                      and urlsplit(response[1]['final_url']).hostname==urlsplit(row['url']).hostname
+                      and response[1]['media'] not in ('text/html','application/xhtml+xml')
+                      and b'%PDF-' in response[0][:1024]
+                      and not re.search(br'<(?:!doctype\s+html|html)\b',response[0][:700],re.I),
+                      'Shortlisted link did not deliver a public PDF.')
+            response[1]['media']='application/pdf'
         with L.worker_write(db):
             result=record_response(db,row,response,hosts,archive_page,interval)
         if row['kind']=='register' and result.get('added'):
@@ -437,6 +455,8 @@ def failure(db,row,exc):
     transient=(code==404 and tries==1 and row['kind']=='file' and row['origin']=='register'
                and not row['sha'])
     status = 'failed' if tries>=3 or code in (401,403,404,410) and not transient else 'ready'
+    if 'shortlisted' in row and row['shortlisted']:
+        status='failed'
     db.execute('UPDATE sources SET status=?,attempts=?,last=?,due=? WHERE id=?',
                (status,tries,time.time(),time.time()+min(7*DAY,1800*4**(tries-1)),row['id']))
     L.event(db,'source',row['id'],'failure',{'error':str(exc),'attempt':tries,

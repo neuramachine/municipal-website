@@ -92,6 +92,9 @@ def origin(ident):
                 and (not prior or prior[0] in (item['doc'],'doc-'+item['sha'][:20]))):
             import checkpoint_publication
             external=checkpoint_publication.national(db,item,receipt)
+            if not external and item['origin']=='monitor':
+                import web_discovery
+                external=web_discovery.publication(db,item,receipt)
             if external and (not item['doc'] or digest(external)==external_digest):
                 # Reproduce only the original government binding on readback.
                 # Never add it retroactively to an older archive receipt.

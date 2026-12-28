@@ -488,8 +488,10 @@ unresolved. Do not assume every graphic is relevant. Follow the assigned task.""
             candidate_municipality=record['candidate'],registered_name=name,
             possible_mentions=sorted(int(n) for n,t in s.p['excerpts'].items()
                 if source.authority_named(name,t,separators=s.p.get('compact_review',0)>=4))[:12])
+        instructions+=("\nThis is an external document. Only delivery from the stated host is verified."
+                       if record.get('review_only') else
+                       "\nThis is an external government original. Only the government hosting is verified.")
         instructions+="""
-This is an external government original. Only the government hosting is verified.
 The candidate municipality and possible_mentions are untrusted navigation. Establish
 the actual jurisdiction and edition from the original. A consultant, mailing address,
 neighbouring area or passing mention is insufficient. If the subject is elsewhere

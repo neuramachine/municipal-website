@@ -82,13 +82,16 @@ class AdvancedReview(unittest.TestCase):
             self.assertEqual(self.f.arc.execute('SELECT count(*) FROM documents').fetchone()[0],0)
         return job
 
-    def sectional_run(self,budget=240,**options):
+    def sectional_run(self,budget=240,*,capped_fixture=False,**options):
         spec=dict(city=fixture.CITY,workflow='complete',lanes=['classify'],undated=True,sectional=True,
                   classModel='gpt-5.4-mini',classEffort='medium',grantUntil='2099-01-01',budgetCents=budget)
         spec.update(options)
         args=dict(action='start',spec=spec,allowAPI=True,availableCents=budget,apiKey=self.args['apiKey'])
         ident=self.manager.command(self.db,dict(args,shareOriginals=True,allowStore=not spec.get('reviewBeforeMerge')))['id']
         with closing(runs.database()) as db:
+            if capped_fixture:
+                with db:
+                    db.execute("DELETE FROM desk_settings WHERE name=?",(f'unlimited-classification-{ident}',))
             for _ in range(2):
                 self.manager.tick(db)
             return runs.activity(db,ident=ident)['runs'][0]
@@ -1182,11 +1185,22 @@ class AdvancedReview(unittest.TestCase):
     @patch.object(sections,'WIDTH',1)
     def test_legacy_budget(self):
         old=self.legacy()
-        job=self.sectional_run(72)
+        job=self.sectional_run(72,capped_fixture=True)
         self.assertEqual(job['status'],'paused',job)
         self.assertIn('$1.44',job['message'])
         self.assertFalse(self.http.request.called)
         self.assertEqual(self.metadata(),old)
+
+    @patch.object(sections,'WIDTH',1)
+    def test_new_collection_classification_at_zero_estimated_credit(self):
+        self.legacy()
+        with patch.object(review_model,'call',side_effect=self.topic_response) as api:
+            job=self.sectional_run(0)
+        self.assertEqual(job['status'],'finished',job['message'])
+        self.assertEqual(api.call_count,5)
+        with closing(runs.database()) as control:
+            self.assertEqual(runs.api_credit(control)['available'],0)
+            self.assertGreater(runs.batch_budget(control,job['id'])['spent'],0)
 
     def economy_response(self,body,key,usage):
         content=body['input'][0]['content']
@@ -1213,7 +1227,7 @@ class AdvancedReview(unittest.TestCase):
     def test_economy_budget_and_exact_resume(self):
         old=self.legacy()
         with patch.object(review_model,'call',side_effect=self.economy_response) as calls,closing(runs.database()) as c:
-            job=self.sectional_run(96,classModel='gpt-5.4',completeArchive=True,economy=True,reviewBeforeMerge=True)
+            job=self.sectional_run(96,capped_fixture=True,classModel='gpt-5.4',completeArchive=True,economy=True,reviewBeforeMerge=True)
             run=job['id']
             self.assertEqual(job['status'],'paused',job['message'])
             self.assertIn('topics 2-2 initial',job['message'])
@@ -1237,7 +1251,7 @@ class AdvancedReview(unittest.TestCase):
     @patch.object(sections,'WIDTH',1)
     def test_economy_opt_in_existing_pause_and_503(self):
         old=self.legacy()
-        job=self.sectional_run(240,classModel='gpt-5.4',completeArchive=True,reviewBeforeMerge=True)
+        job=self.sectional_run(240,capped_fixture=True,classModel='gpt-5.4',completeArchive=True,reviewBeforeMerge=True)
         self.assertEqual(job['status'],'paused')
         self.assertFalse(self.http.request.called)
         run=job['id']
@@ -1269,7 +1283,7 @@ class AdvancedReview(unittest.TestCase):
         with self.db:
             self.db.execute('UPDATE items SET priority=-1 WHERE id=?',(newer,))
         with patch.object(review_model,'call',side_effect=self.economy_response) as calls,closing(runs.database()) as c:
-            job=self.sectional_run(120,classModel='gpt-5.4',completeArchive=True,economy=True,reviewBeforeMerge=True)
+            job=self.sectional_run(120,capped_fixture=True,classModel='gpt-5.4',completeArchive=True,economy=True,reviewBeforeMerge=True)
             self.assertEqual((job['budgetDeferred'],calls.call_count),(1,5),job['message'])
             self.assertEqual(L.get(self.db,'items',self.ident)['step'],'merge')
             self.assertEqual(L.get(self.db,'items',newer)['step'],'initial')
@@ -1549,6 +1563,8 @@ class AdvancedReview(unittest.TestCase):
         receipt=dict(final_url=url,request_url=url,http_status=200,media='application/pdf',authentication='none')
         cmd=lambda action,**kw:self.manager.command(self.db,dict(action=action,batch=ident,**kw))
         with closing(runs.database()) as db, patch('intake.fetch',return_value=(raw,receipt)) as fetch:
+            with db:
+                db.execute("DELETE FROM desk_settings WHERE name=?",(f'unlimited-classification-{ident}',))
             self.manager.tick(db)
             cmd('pause')
             cmd('resume')

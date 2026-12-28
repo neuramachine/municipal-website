@@ -188,7 +188,7 @@ def pipeline_next(db,ledger,job):
     if not row or row['status']!='ok' or row['lane']=='classify':
         return None
     ref=row['item'] if row['lane']=='file' else row['ref']
-    if not ref and spec.get('sectional') and row['lane']=='file':
+    if not ref and spec.get('sectional') and row['lane']=='file' and not spec.get('outsideWeb'):
         ref=row['duplicate']
     if not ref or db.execute("""SELECT 1 FROM verification_jobs j
              WHERE run=? AND item=? AND EXISTS(SELECT 1 FROM verification_calls c WHERE c.job=j.id)""",
@@ -294,6 +294,7 @@ def batch_budget(db,batch,*,editing=False):
                 held+=reserve*10_000_000
     if not all_runs and limit is None:
         return None
+    cost=inflight=0
     if all_runs or class_reserve(spec) or spec.get('agentReview'):
         cost,inflight,_,_=class_usage(db,batch=batch)
         held+=inflight
@@ -307,7 +308,10 @@ def batch_budget(db,batch,*,editing=False):
         return dict(spent=spent,held=held)
     unlimited = db.execute('SELECT 1 FROM desk_settings WHERE name=?',
                            (f'unlimited-classification-{batch}',)).fetchone()
-    return dict(unlimitedClassification=bool(unlimited),limit=limit,until=spec.get('grantUntil',''),source=source_choice(spec),spent=spent,held=held,left=max(0,limit*10_000_000-spent-held),editable=editable)
+    limited_spend=spent+held-(cost+inflight if unlimited else 0)
+    return dict(unlimitedClassification=bool(unlimited),limit=limit,until=spec.get('grantUntil',''),
+                source=source_choice(spec),spent=spent,held=held,left=max(0,limit*10_000_000-limited_spend),
+                limitedSpend=limited_spend,editable=editable)
 
 
 def api_credit(db):
@@ -393,12 +397,18 @@ def bind_access(db,ids,body):
         db.executemany('INSERT INTO run_keychain VALUES(?,?)',((i,body['_macRef']) for i in ids))
 
 
-def default_uncapped(db):
-    row=db.execute("SELECT value FROM desk_settings WHERE name='default-uncapped'").fetchone()
-    if row:
-        return bool(row[0])
-    # Honor a previous explicit opt-in on older Desks. This is a preview preference only.
-    return bool(db.execute("SELECT 1 FROM desk_settings WHERE name LIKE 'unlimited-classification-%'").fetchone())
+def collection_classification(spec):
+    """Normal collection jobs use classification without a Desk spending cap."""
+    return 'classify' in spec.get('lanes',[]) and not spec.get('reviewFile')
+
+
+def classification_budget(db,batch):
+    budget=batch_budget(db,batch)
+    if budget['unlimitedClassification']:
+        if api_credit(db).get('expired') or api_plan.cutoff_reached(budget['until']):
+            raise verification.BudgetPause('API cutoff reached. Check the stop time in Funding.')
+        return None
+    return budget
 
 
 def funding_reason(credit,budget,*,connected=True,minimum=1,classification=False):
@@ -445,27 +455,16 @@ def adjust_budget(db,body):
     L.require(body.get('previous')==current['limit'],'Budget changed. Refresh before editing.')
     until=body.get('grantUntil',current['until'])
     choice=body.get('source',current['source'])
-    L.require(amount or (choice=='codex' and not current['limit']),'Enter a positive API limit.')
+    L.require(amount or current['unlimitedClassification'] or choice=='codex' and not current['limit'],
+              'Enter a positive API limit.')
     if 'grantUntil' in body or 'source' in body:
         L.require(body.get('previousUntil')==current['until'] and body.get('previousSource')==current['source'],
                   'Settings changed. Refresh before editing.')
     if until!=current['until']:
         api_plan.check_expiry(until)
-    unlimited=body.get('unlimitedClassification',current['unlimitedClassification']) is True and choice!='codex'
-    L.require(amount*10_000_000>=current['spent']+current['held'] or
-              unlimited and amount==current['limit'],'Limit below spent or reserved amount.')
-    if unlimited!=current['unlimitedClassification']:
-        L.require(body.get('previousUnlimited') is current['unlimitedClassification'],
-                  'Classification limit changed. Refresh before editing.')
-        name=f'unlimited-classification-{batch}'
-        if unlimited:
-            L.require(choice in ('api','apiFirst') and body.get('confirmUnlimited') is True,
-                      'Confirm uncapped classification charges.')
-            db.execute('INSERT INTO desk_settings VALUES(?,1)',(name,))
-        else:
-            db.execute('DELETE FROM desk_settings WHERE name=?',(name,))
-        if choice=='apiFirst':
-            db.execute("INSERT OR REPLACE INTO desk_settings VALUES('default-uncapped',?)",(int(unlimited),))
+    unlimited=current['unlimitedClassification']
+    L.require(amount*10_000_000>=current['limitedSpend'] or unlimited and amount==current['limit'],
+              'Limit below spent or reserved amount.')
     changed=choice!=current['source']
     connect=body.get('connectAPI') is True
     if changed:
@@ -511,9 +510,12 @@ def adjust_budget(db,body):
 
 def start_reserve(spec,count=1):
     # One-off reclassification is quoted as a fixed job. Collections reserve as they go.
-    if spec.get('codexFallback'):
-        # Each planner or reader reserves independently. Never pre-fund all cities.
-        return int(bool(count))
+    if collection_classification(spec):
+        # API-first can use signed-in Codex. Search and paid OCR apply their
+        # own limits when dispatching a paid request.
+        if spec.get('codexFallback'):
+            return 0
+        return count*api_plan.allowance(spec)+int(bool(count and spec.get('paidOcr')))
     if spec.get('reviewFile') and class_reserve(spec):
         return spec['budgetCents'] if count else 0
     return count*api_plan.allowance(spec)+(initial_reserve(spec) if count else 0)
@@ -619,7 +621,7 @@ def editable_models(spec,plan,pending):
     fields={}
     if spec.get('classModel') and not spec.get('fieldReview') and not (spec.get('reviewFile') and pending):
         fields['classModel']='codex' if codex_review.agent(spec['classModel']) else 'api'
-    if not plan and (spec.get('model') or ('register' in spec['lanes'] and not spec.get('history')
+    if not plan and not spec.get('outsideWeb') and (spec.get('model') or ('register' in spec['lanes'] and not spec.get('history')
                      and not (spec.get('seed') and spec.get('workflow')=='advanced' and spec['limit']==1))):
         fields['model']='api' if spec.get('provider')=='responses' else 'codex'
     if spec.get('investigator') and 'followup' not in (plan or {}):
@@ -1109,7 +1111,7 @@ def activity(db,city='',ident=0):
         ORDER BY s.value DESC,r.id DESC""",(city,city,ident,ident))]
     costs=run_costs.reported(db,usage)
     return dict(usage=usage,usageCosts=costs,credit=credit,budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),classificationLimit=worker_limit(db,"classificationLimit"),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
-                defaultUnlimitedClassification=default_uncapped(db),explorationRounds=scope.EXPLORE_ROUNDS,
+                explorationRounds=scope.EXPLORE_ROUNDS,outsideWeb=True,
                 key=pause_key() if paused else '',free=shutil.disk_usage(L.STATE).free//2**30,
                 reserve=intake.DOWNLOAD_DISK_RESERVE//2**30,
                 active=db.execute("SELECT count(*) FROM runs WHERE status IN ('queued','waiting','running','pausing','stopping')").fetchone()[0])
@@ -1514,7 +1516,7 @@ class Manager:
                 raise ValueError(f'{city} · {exc}') from None
         return result
 
-    def preview(self,ledger,specs,*,uncapped=False):
+    def preview(self,ledger,specs):
         searches={}
         with closing(database()) as db:
             claimed=claimed_reviews(db,ledger)
@@ -1547,14 +1549,14 @@ class Manager:
                              largest=max(r.get('largest',0)*class_reserve(s),initial_reserve(s) if r.get('topicCount') else 0),
                              unreadable=r.get('unreadable',0)))
         count=sum(not x['skip'] for x in rows)
-        reserve=0 if uncapped else start_reserve(specs[0],count)
+        reserve=start_reserve(specs[0],count)
         reason=''
         if specs[0].get('codexFallback') and count:
             with closing(database()) as db:
                 credit=api_credit(db)
                 if credit.get('expired') or api_plan.cutoff_reached(specs[0]['grantUntil']):
                     reason=funding_reason(credit,dict(left=specs[0]['budgetCents']*10_000_000,until=specs[0]['grantUntil'],
-                                                      unlimitedClassification=uncapped),classification=True)
+                                                      unlimitedClassification=collection_classification(specs[0])),classification=True)
         if specs[0]['workflow']!='advanced':
             maximum=None
         return dict(rows=rows,counts=counts,discoveryRounds=scope.EXPLORE_ROUNDS if scope.discover(specs[0]) else 0,archiveScope=specs[0].get('_archiveScope'),archiveUpdates=sum(r['archiveUpdates'] for r in rows if not r['skip']),turns=turns,maximum=maximum,sample=sample,reserve=reserve,fundingReason=reason)
@@ -1940,17 +1942,14 @@ class Manager:
                         if body.get('diagnoseSections') is True and selection.get('sectional'):
                             selection['diagnoseSections']=True
             spec = specs[0]
-            uncapped=body.get('unlimitedClassification') is True
-            L.require(not uncapped or (source_choice(spec)=='apiFirst' and not spec.get('reviewFile')),
-                      'Uncapped starts require API-first Source Agent classification.')
             if action=='preview':
                 if 'cities' in body:
-                    return self.preview(ledger,specs,uncapped=uncapped)
+                    return self.preview(ledger,specs)
                 with closing(database()) as control:
                     claimed=claimed_reviews(control,ledger) if spec.get('fieldReview') else None
                 result=scope.preview(ledger,spec,seen=claimed)
                 if class_reserve(spec) or spec['provider']=='responses':
-                    result['reserve']=0 if uncapped else start_reserve(spec)
+                    result['reserve']=start_reserve(spec)
                 return result
             if spec.get('archiveMode','manual')!='manual':
                 L.require(body.get('authorizeArchive')==spec['archiveMode'] and spec.get('agentReview'),
@@ -1966,9 +1965,6 @@ class Manager:
                 with closing(database()) as control:
                     L.require(api_credit(control).get('expired') or api_plan.cutoff_reached(spec['grantUntil']),
                               'API first requires a connected project key. Choose signed-in Codex only to skip the API.')
-                uncapped=False
-            L.require(not uncapped or body.get('confirmUnlimited') is True,
-                      'Confirm uncapped classification charges.')
             L.require(not fallback_start or spec.get('codexFallback') and not body.get('allowAPI'),
                       'Starting without API access requires API first and signed-in Codex.')
             if spec.get('codexFallback'):
@@ -1988,7 +1984,7 @@ class Manager:
             if spec['provider']=='responses' or class_reserve(spec):
                 L.require(not class_reserve(spec) or (body.get('shareOriginals') is True and body.get('allowStore') is (not spec['reviewBeforeMerge'])),
                           'Confirm sending original documents for classification and the selected merge mode.')
-                reserve=0 if uncapped else start_reserve(spec,len(specs))
+                reserve=start_reserve(spec,len(specs))
                 # Legacy clients omitted the limit. They only authorized the exact initial reservation.
                 budget=spec['budgetCents'] if 'budgetCents' in body['spec'] else reserve
                 for settings in specs:
@@ -2021,7 +2017,7 @@ class Manager:
                     db.execute('BEGIN IMMEDIATE')
                     if 'creditRevision' in body or class_reserve(spec) and not spec.get('reviewFile'):
                         check_balance(db,body,spec['grantUntil'],reserve)
-                    L.require(spec.get('codexFallback') or self.pending(db)+reserve<=body['availableCents'],
+                    L.require(not reserve or spec.get('codexFallback') or self.pending(db)+reserve<=body['availableCents'],
                               'Include credit for other pending API runs or reduce the selection.')
                 ids = []
                 # All inserts use the same transaction. A race with another start rolls back the whole selection.
@@ -2031,6 +2027,9 @@ class Manager:
                             s['_archiveConsent']=dict(policy=s['archiveMode'],at=now)
                             if (s.get('agentReview') and body.get('allowCodex') is True and body.get('checkPending') is True):
                                 s['_checkPending']=True
+                        if scope.discover(s):
+                            # Newly registered attachments go first, without dropping older uncollected files.
+                            s['_sourceStart']=ledger.execute('SELECT coalesce(max(id),0) FROM sources').fetchone()[0]
                         s['_costTariff']=run_costs.TARIFF
                         if s.get('agentReview'):
                             s['agentPolicy']=approval.agent_source.POLICY
@@ -2043,10 +2042,8 @@ class Manager:
                 db.executemany('INSERT INTO batches(run,batch) VALUES(?,?)',[(i,ids[0]) for i in ids])
                 if key:
                     bind_access(db,ids,body)
-                    if spec.get('codexFallback') and 'unlimitedClassification' in body:
-                        db.execute("INSERT OR REPLACE INTO desk_settings VALUES('default-uncapped',?)",(int(uncapped),))
-                    if uncapped:
-                        db.execute('INSERT INTO desk_settings VALUES(?,1)',(f'unlimited-classification-{ids[0]}',))
+                if collection_classification(spec):
+                    db.execute('INSERT INTO desk_settings VALUES(?,1)',(f'unlimited-classification-{ids[0]}',))
                 db.commit()
                 if key:
                     self.keys.update(dict.fromkeys(ids,key))
@@ -2393,6 +2390,8 @@ class Manager:
                 AND s.status NOT IN ('ok','skipped') LIMIT 1''',(job['id'],)).fetchone():
                 with db:
                     log(db,job,'web',0,provider,'skipped',dict(reason='Earlier batch search failed'))
+                if job['spec'].get('outsideWeb'):
+                    return 'failed','Skipped because a previous provider request failed in this batch.',0
                 return 'paused','Batch web search interrupted. Continue without further external queries.',0
             q,hosts=web_discovery.query(ledger,job['spec'])
             with db:
@@ -2401,18 +2400,65 @@ class Manager:
                 if previous:
                     log(db,job,'web',0,provider,'skipped',dict(query=q,previous=previous,
                         reason='Identical query within the repeat window. Using saved links.'))
+                    if job['spec'].get('outsideWeb'):
+                        return 'finished',f"Skipped a recent query. See run #{previous['run']}.",0
                     return 'queued','Recent web search skipped. Checking saved links.',0
                 step=log(db,job,'web',0,provider,'running',dict(query=q))
             try:
                 result=web_discovery.discover(ledger,job,q,hosts)
+                if job['spec'].get('outsideWeb'):
+                    web_discovery.omit_shortlisted(db,job['spec']['city'],result)
             except Exception as exc:
                 message=str(exc) if isinstance(exc,ValueError) else 'Web search interrupted.'
                 with db:
                     db.execute("UPDATE steps SET status='error',detail=? WHERE id=?",(L.encode(dict(query=q,error=message)),step))
+                if job['spec'].get('outsideWeb'):
+                    return 'failed',message,0
                 return 'paused',message+' Continue to skip web search.',0
             with db:
                 db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(result),step))
+            if job['spec'].get('outsideWeb'):
+                return 'queued',f"{provider} returned {result['results']} hits. Checking outside links.",0
             return 'queued',f"{provider} added {result['added']} new official document links.",0
+
+    def screen_web(self,db,ledger,job):
+        """Save the isolated screening result before queuing any downloads."""
+        ident,s=job['id'],job['spec']
+        row=db.execute("SELECT status,detail FROM steps WHERE run=? AND lane='web'",(ident,)).fetchone()
+        info=json.loads(row['detail'])
+        if row['status']=='skipped' and info.get('previous'):
+            return 'finished',f"Skipped a recent query. See run #{info['previous']['run']}.",0
+        if row['status']!='ok':
+            return 'failed','No completed search to screen. Check the provider before starting a new search.',0
+        if not job['plan']:
+            if db.execute("SELECT 1 FROM steps WHERE run=? AND lane='codex'",(ident,)).fetchone():
+                return 'failed','Screening interrupted. No automatic retry.',0
+            candidates=info['candidates']
+            plan=dict(choices=[],added=0,skipped='No new outside links.')
+            if candidates:
+                with db:
+                    L.running()
+                    step=log(db,job,'codex',None,'codex:'+s['model'],'active',dict(count=len(candidates)))
+                    set_state(db,ident,'running','Screening search titles and snippets')
+                try:
+                    plan=web_discovery.screen(s,candidates,scope.years(ledger,s))
+                except (Exception,SystemExit) as exc:
+                    self.failed_step(db,step,exc)
+                    raise
+            with db:
+                if candidates:
+                    db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(plan),step))
+                db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(plan),ident))
+        else:
+            plan=job['plan']
+        if s['lanes'] and plan['choices']:
+            if 'externalFiles' not in plan:
+                with L.desk_slot(),L.worker_write(ledger):
+                    plan['externalFiles']=web_discovery.pin_files(ledger,job,info,plan)
+                with db:
+                    db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(plan),ident))
+            return 'queued','Shortlist saved. Downloading selected documents.',0
+        return 'finished',f"{plan['added']} shortlisted from {info['results']} web results. No downloads.",0
 
     def save_progress(self,db,sql,params):
         """Keep the worker's result until its separate history transaction commits."""
@@ -2445,6 +2491,8 @@ class Manager:
                     return 'queued',wait,0
                 self.slots[job['id']]='web'
             return self.web_search(db,ledger,job)
+        if s.get('outsideWeb') and 'externalFiles' not in job['plan']:
+            return self.screen_web(db,ledger,job)
         followup=job['plan'].get('followup',{})
         if 'pending_routes' in followup:
             # Delayed until an explicit Resume. Recovery never downloads, calls a
@@ -2869,14 +2917,15 @@ class Manager:
                         db.execute('BEGIN IMMEDIATE')
                     if retry:
                         db.execute("UPDATE steps SET status='retried' WHERE id=?",(retry['id'],))
-                    if not signed and batch_budget(db,batch)['left']<amount*10_000_000:
+                    capped=not signed and not batch_budget(db,batch)['unlimitedClassification']
+                    if capped and batch_budget(db,batch)['left']<amount*10_000_000:
                         if rolling and not recover:
                             log(db,job,lane,ref,label,'deferred',dict(sha=row['sha'],revision=row['revision'],reserve=amount))
                             return 'queued',f'Deferred #{ref}. Next section reserves ${amount/100:.2f}. Checking other files.',0
                         return 'paused',f'Insufficient remaining batch budget for classification #{ref}. Need ${amount/100:.2f} for {units} review unit(s). Edit budget and resume.',0
                     if not signed:
                         funds=credit_left(db)
-                        if funds is not None and funds<amount*10_000_000:
+                        if api_credit(db).get('expired') or capped and funds is not None and funds<amount*10_000_000:
                             return 'paused',CREDIT_PAUSE,0
                         api_plan.check_expiry(s['grantUntil'])
                     key=None if signed else self.keys[job['id']]
@@ -2941,6 +2990,10 @@ class Manager:
                         # An intermediate menu without file links is expected during exploration.
                         navigation=explore or (discover and lane=='register' and
                                                 (row['url']==s['seed'] or ref in discovery.get('routes',[])))
+                        if s.get('outsideWeb'):
+                            L.require(lane=='file' and job['plan']['externalFiles'].get(str(ref))==row['url'],
+                                      'Outside URL does not match the saved shortlist.')
+                            row=dict(row,shortlisted=True)
                         outcome = collect.do_work(ledger,lane,dict(row,exploring=True) if navigation else row)
                 if lane=='file' and s.get('completeArchive') and outcome.get('unchanged'):
                     prior=unchanged_item(ledger,row)

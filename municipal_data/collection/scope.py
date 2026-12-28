@@ -28,7 +28,7 @@ DEFAULT = dict(archiveMode='manual',archiveOnly=False,finishSaved=False,webProvi
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
 
 def validate(db, args):
-    L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city','startAt','catalogueModel','explore'},'Unknown collection setting')
+    L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city','startAt','catalogueModel','explore','outsideWeb'},'Unknown collection setting')
     s = {**DEFAULT,**args}
     if (s['webProvider'] or s['workflow'] in ('complete','quick')) and 'mode' not in args:
         s['mode']='new'
@@ -67,9 +67,9 @@ def validate(db, args):
     if s['fieldReview']:
         signed = s['agentReview'] and s['classModel']==AGENT_CODEX_MODEL
         L.require('classify' in s['lanes'] and s['reviewBeforeMerge'] and not s['economy']
-                  and (signed or s['classModel']=='gpt-6.2-sol' and s['budgetCents']>0) and s['classEffort']=='low'
+                  and (signed or s['classModel']=='gpt-6.2-sol') and s['classEffort']=='low'
                   and s['completeArchive'],
-                  'Choose Sol Low, review before import and a spending limit for API classification.')
+                  'Choose Sol Low and the review-before-import workflow.')
     L.require(type(s['reviewBeforeMerge']) is bool and (not s['reviewBeforeMerge'] or
               'classify' in s['lanes'] or 'store' in s['lanes']),'Select classification or pending imports for review.')
     L.require(type(s['completeArchive']) is bool and isinstance(s['history'],str),'Invalid archive options')
@@ -113,7 +113,16 @@ def validate(db, args):
     for key in ('model','effort','seed','gap','mode'):
         L.require(isinstance(s[key],str) and len(s[key])<=2200,'Invalid '+key)
     L.require(all(type(s[k]) is bool for k in ('articles','undated','fresh','broad','onlySeed')),'Invalid option')
-    L.require(s['lanes'] and set(s['lanes'])<=set(LANES),'Select at least one collection stage')
+    L.require(type(s.get('outsideWeb',False)) is bool,'Invalid web search mode.')
+    if s.get('outsideWeb'):
+        L.require(s['webProvider'] and s['workflow']=='complete' and s['mode']=='new'
+                  and s['provider']=='codex' and s['model'] and s['effort']=='low'
+                  and (not s['lanes'] or set(s['lanes'])=={'file','process','classify'} and s['agentReview']
+                       and s.get('catalogueModel')=='gpt-6.2-sol')
+                  and not (s['finishSaved'] or s['seed'] or s['onlySeed'] or s['history'] or s.get('explore')
+                           or s['investigator'] or s['articles'] or s['fresh']),
+                  'Outside search requires low-effort Codex screening and Source Agent for shortlisted documents.')
+    L.require((s['lanes'] or s.get('outsideWeb')) and set(s['lanes'])<=set(LANES),'Select at least one collection stage')
     # Pin the expenditure purpose once. Older saved runs have no such field and
     # retain their original selection, including in-progress paid continuations.
     L.require(type(s['archiveOnly']) is bool and (not s['archiveOnly'] or
@@ -140,7 +149,7 @@ def validate(db, args):
     L.require(s['webProvider'] in ('','serper','brave') and isinstance(s['webQuery'],str)
               and len(s['webQuery'])<=200,'Choose a search provider and up to 200 characters.')
     if s['webProvider']:
-        L.require('file' in s['lanes'] and not s['onlySeed'] and not s['history'],
+        L.require(s.get('outsideWeb') or 'file' in s['lanes'] and not s['onlySeed'] and not s['history'],
                   'Web search requires downloads and cannot be combined with a single index.')
         import web_discovery
         web_discovery.query(db,s)
@@ -307,6 +316,20 @@ def candidates(db,s,plan,seen,planning=False,*,dispatch=False,skipped=None,repor
     selected=set(s['_items']) if s.get('history') else None
     if not ys:
         return
+    if s.get('outsideWeb'):
+        # Only the pinned search results can start a chain. pipeline_next handles
+        # extraction and classification of that delivery without a backlog sweep.
+        for key,url in plan.get('externalFiles',{}).items():
+            ref=int(key)
+            if ('file',ref) in seen:
+                continue
+            row=dict(L.get(db,'sources',ref))
+            proof=json.loads(row['proof'])
+            if (row['city']==s['city'] and row['url']==url and row['kind']=='file'
+                    and row['origin']=='external_shortlist' and row['status']=='check'
+                    and proof['run']==L.run_id.get() and not row['last']):
+                yield 'file',row
+        return
     now = time.time()
     if {'register','file'}.intersection(s['lanes']):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
@@ -344,6 +367,8 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,r
         rows=sorted(rows,key=rank)
     if order:
         rows=sorted(rows,key=lambda row:order.get(row['url'],0))
+    if dispatch and '_sourceStart' in s:
+        rows=sorted(rows,key=lambda r:r['kind']=='file' and r['id']<=s['_sourceStart'])
     for found in rows:
         r = dict(found)
         lane = 'file' if r['kind'] in ('file','article') else 'register'
