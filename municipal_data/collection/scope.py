@@ -10,6 +10,7 @@ import time
 from urllib.parse import unquote, urlsplit, urldefrag
 
 import ledger as L
+import intake
 import publisher_context
 from bootstrap import survey_tools
 from document_links_2020 import extract
@@ -229,6 +230,15 @@ def eligible(row,s,ys,plan,lane,ignore_topics=False):
 
 def file_decision(db,arc,r,s,ys,plan,now):
     """One reason per link, shared by previews, dispatch and Results."""
+    decision=delivery_decision(db,arc,r,s,ys,plan,now)
+    if (decision=='fetch' and r['kind']=='file' and r.get('origin')=='register'
+            and not json.loads(r['years'])):
+        year=intake.saved_listing_year(db,s['city'],r['url'])
+        if year is not None and year not in ys:
+            return 'year'
+    return decision
+
+def delivery_decision(db,arc,r,s,ys,plan,now):
     if r['kind']=='article' and not s['articles']:
         return 'articles'
     if not json.loads(r['years']) and not s['undated']:

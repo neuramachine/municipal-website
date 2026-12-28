@@ -9,7 +9,7 @@ import sqlite3
 import sys
 import threading
 import time
-from urllib.parse import urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 NORMAL_BYTES = 80_000_000
 PDF_BYTES = 256_000_000
@@ -163,6 +163,24 @@ def score(hints, years):
 
 def domain(url):
     return (urlsplit(url).hostname or '').lower().removeprefix('www.')
+
+def request_url(url):
+    """The literal HTTP request target used by intake. Preserve escapes and versions."""
+    return quote(url,safe=":/?&=+#,$;!@%'()*[]")
+
+def url_spellings(url):
+    """Only accept an alternate spelling if it produces the identical request."""
+    wire=request_url(url)
+    yield url
+    if wire!=url:
+        yield wire
+    elif '%' in url:
+        try:
+            decoded=unquote(url,errors='strict')
+        except UnicodeDecodeError:
+            return
+        if decoded!=url and request_url(decoded)==wire:
+            yield decoded
 
 def allowed(url, hosts):
     from document_links_2020 import public_pointer

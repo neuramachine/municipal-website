@@ -105,6 +105,47 @@ class Workflow(unittest.TestCase):
             with patch.object(intake.shutil,'disk_usage',return_value=type('Usage',(),dict(free=0))),self.assertRaises(ValueError):
                 intake.read_body(io.BytesIO(data),'file',0)
 
+    def test_saved_undated_files_follow_current_unambiguous_listing_dates(self):
+        import scope
+        page=self.route('register','https://example.test/index')
+        other=self.route('register','https://example.test/archive')
+        def listing(date):
+            return f'''<base href="https://example.test/files/"><table>
+                <tr><td>{date}</td><td><a href="minutes.pdf?v=1">Scan</a></td></tr>
+                <tr><td>11/04/2025</td><td><a href="minutes.pdf?v=2">Scan</a></td></tr>
+                <tr><td>2016-01-02</td><td>2025-04-01</td><td><a href="mixed.pdf">Scan</a></td></tr>
+                </table><a href="unknown.pdf">Scan</a>'''.encode()
+        self.poll(page,listing('11/04/2016'),'text/html')
+        with self.db:
+            self.db.execute("UPDATE sources SET years='[]' WHERE kind='file'")
+        spec=scope.validate(self.db,dict(city=CITY,lanes=['file'],start=2023,end=2026,mode='new',undated=True))
+        def selected():
+            return {row['url'].split('/')[-1] for lane,row in scope.candidates(self.db,spec,{},set(),dispatch=False)}
+        expected={'minutes.pdf?v=2','mixed.pdf','unknown.pdf'}
+        self.assertEqual(selected(),expected)
+        self.assertEqual(scope.preview(self.db,spec)['counts']['file'],3)
+        self.assertEqual(self.poll(page,None),{'unchanged':True})
+        self.assertEqual(selected(),expected)
+        self.poll(other,listing('11/04/2024'),'text/html')
+        self.assertEqual(selected(),expected|{'minutes.pdf?v=1'})
+        self.poll(other,listing('11/04/2016'),'text/html')
+        self.assertEqual(selected(),expected)
+        self.poll(page,listing('11/04/2025'),'text/html')
+        self.assertEqual(selected(),expected|{'minutes.pdf?v=1'})
+        self.assertFalse(self.db.execute("SELECT 1 FROM sources WHERE kind='file' AND years!='[]'").fetchone())
+
+    def test_missing_or_damaged_listing_cannot_exclude_a_file(self):
+        page=self.route('register','https://example.test/index')
+        raw=b'<table><tr><td>2015-03-01</td><td><a href="a.pdf">Scan</a></td></tr></table>'
+        self.poll(page,raw,'text/html')
+        url='https://example.test/a.pdf'
+        self.assertEqual(intake.saved_listing_year(self.db,CITY,url),2015)
+        path=L.save_bytes(raw,'.response')
+        path.write_bytes(b'broken')
+        self.assertIsNone(intake.saved_listing_year(self.db,CITY,url))
+        path.unlink()
+        self.assertIsNone(intake.saved_listing_year(self.db,CITY,url))
+
     def test_public_pages_and_duplicate_editions(self):
         r = self.route('register','https://example.test/index')
         self.assertEqual(self.poll(r,REGISTER,'text/html'),{'found':3,'added':3})

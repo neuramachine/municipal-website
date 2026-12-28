@@ -1,6 +1,7 @@
 """Bounded public downloads. Each observation is retained even when the URL is reused."""
 from contextlib import closing
 from datetime import datetime, timezone
+from functools import lru_cache
 import ipaddress
 import mmap
 import tempfile
@@ -10,7 +11,7 @@ import re
 import shutil
 import socket
 import time
-from urllib.parse import quote, urljoin, urldefrag, urlsplit
+from urllib.parse import urljoin, urldefrag, urlsplit
 from urllib.request import build_opener, Request, HTTPRedirectHandler
 from urllib.error import HTTPError
 
@@ -89,7 +90,7 @@ def fetch(row, hosts):
         headers['If-None-Match'] = row['etag']
     if row['modified']:
         headers['If-Modified-Since'] = row['modified']
-    url = quote(row['url'],safe=":/?&=+#,$;!@%'()*[]")
+    url = L.request_url(row['url'])
     body = None
     if row['kind']=='table':
         from registers import request_data
@@ -122,6 +123,83 @@ def fetch(row, hosts):
         return read_body(response,row['kind'],size),dict(final_url=final,media=response.headers.get_content_type(),**extra,
                   etag=response.headers.get('ETag'),modified=response.headers.get('Last-Modified'),
                   http_status=200,request_url=row['url'],authentication='none')
+
+def calendar_cell(text):
+    """A bare number may be a row ID. Free text may refer to a different period."""
+    value=text.strip().replace('/','-').replace('.','-')
+    if not re.fullmatch(r'(?:[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}|[0-9]{4}-[0-9]{1,2}-[0-9]{1,2})',value):
+        return False
+    for fmt in ('%Y-%m-%d','%d-%m-%Y','%m-%d-%Y'):
+        try:
+            datetime.strptime(value,fmt)
+            return True
+        except ValueError:
+            pass
+    return False
+
+def row_context(container):
+    # A sibling attachment's caption can refer to another edition.
+    cells=[] if container.find('table') else [
+        t.strip() for t in container.strings if t.strip() and not t.find_parent('a')]
+    return (' '.join(t for t in cells if calendar_cell(t)),
+            cells[0] if len(cells)==1 else '')
+
+@lru_cache(maxsize=32)
+def listing_years(path,digest,base,modified):
+    """Index a checked HTML capture once, keeping only unambiguous row years."""
+    raw=path.read_bytes()
+    if L.sha(raw)!=digest:
+        return {}
+    soup=BeautifulSoup(raw,'html.parser')
+    root=soup.find('base',href=True)
+    if root:
+        base=urljoin(base,root['href'])
+    years={}
+    contexts={}
+    tools=survey_tools()
+    for anchor in soup.find_all('a',href=True):
+        href=anchor['href'].strip()
+        if not href or href.startswith('#'):
+            continue
+        url=L.request_url(urldefrag(urljoin(base,href)).url)
+        row=anchor.find_parent('tr')
+        if row is None:
+            years[url]=None
+            continue
+        if id(row) not in contexts:
+            contexts[id(row)]=set(tools.YEARS.findall(row_context(row)[0]))
+        dates=contexts[id(row)]
+        labels=[anchor.get_text(' ',strip=True),anchor.get('aria-label',''),anchor.get('title','')]
+        for icon in anchor.find_all('img'):
+            labels.extend([icon.get('alt',''),icon.get('aria-label','')])
+        if len(dates)!=1 or not dates.issuperset(tools.YEARS.findall(' '.join(labels))):
+            years[url]=None
+            continue
+        year=next(iter(dates))
+        years[url]=year if years.get(url,year)==year else None
+    return years
+
+def saved_listing_year(db,city,url):
+    """An older undated queue entry can appear in several current listings."""
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='publication_members'").fetchone():
+        return None
+    years=set()
+    for spelling in L.url_spellings(url):
+        for digest,base,kind in db.execute("""SELECT DISTINCT m.capture,m.base,s.kind
+                FROM publication_members m JOIN sources s ON s.id=m.register
+                AND s.city=m.city AND s.sha=m.capture WHERE m.city=? AND m.url=?""",(city,spelling)):
+            if kind!='register' or not re.fullmatch('[0-9a-f]{64}',digest or ''):
+                return None
+            path=L.STATE/'objects'/digest[:2]/(digest+'.response')
+            try:
+                indexed=listing_years(path,digest,base,path.stat().st_mtime_ns)
+                year=indexed.get(L.request_url(url))
+            except (OSError,ValueError,RecursionError):
+                return None
+            if not year:
+                return None
+            years.add(int(year))
+    return years.pop() if len(years)==1 else None
 
 def entries(raw, row, final_url, hosts):
     """API field paths are configured per register. Never guess hidden requests or follow scripts."""
