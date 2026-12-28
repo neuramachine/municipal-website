@@ -53,7 +53,6 @@ async function test(browserType,width,height){
     assert.match(await get('#near-latest').innerText(),/מה כדאי לדעת בקצרין/);
     await query.fill('מעון');
     await get('.suggestions .line').waitFor();
-    await query.press('Enter');
     assert.match(await get('.suggestions').innerText(),/מתי ייפתח המעון/);
     assert.doesNotMatch(await get('.suggestions').innerText(),/סטודנט|תוצאות במאגר/);
     await query.fill('יובל');
@@ -134,14 +133,14 @@ async function test(browserType,width,height){
       await get('#near-latest .choice').waitFor();
     }
     await query.fill('מתי ייפתח המעון ביובל?');
-    await query.press('Enter');
+    await click('.suggestions [data-key="question:katzrin/yovel-daycare:opening"]');
     await get('.brief .facts').waitFor();
     assert.equal(new URL(p.url()).searchParams.get('question'),'katzrin/yovel-daycare:opening');
     assert.equal(sent.length,1);
     await click('#top [data-do=home]');
     await get('#near-latest .choice').waitFor();
     await query.fill('מתי ייפתח המעון המתוכנן ברובע היובל?');
-    await query.press('Enter');
+    await click('.suggestions [data-key="question:katzrin/yovel-daycare:opening"]');
     await get('.brief .facts').waitFor();
     assert.match(await get('.brief .kicker').innerText(),/בקצרה/);
     assert.match(await get('.brief .facts .what').innerText(),/אין.*מועד מאומת/);
@@ -438,6 +437,23 @@ async function test(browserType,width,height){
       assert.doesNotMatch(JSON.stringify(payload),/264620|766520|265131|766201|zone-24427|schools-213389/);
     }
     assert.equal(sent.length,first+2);
+    // Even when the catalogue has an exact title or alias, submit the original text.
+    for(const [text,enter] of [['מתי ייפתח המעון ביובל?',true],['מתי ייפתח המעון המתוכנן ברובע היובל?',false],['מעון',true]]){
+      await p.goto(base);
+      await get('#near-latest .choice').waitFor();
+      await query.fill(text);
+      await get('.suggestions .line').waitFor();
+      const count=sent.length;
+      const response=p.waitForResponse(origin+'/context-api/ask');
+      if(enter)await query.press('Enter');
+      else await click('#top button[type=submit]');
+      await response;
+      await get('.details .ask-state').waitFor();
+      assert.equal(sent.length,count+1);
+      assert.equal(sent.at(-1).query,text);
+      assert.equal(sent.at(-1).scope,'city');
+      assert.equal(await get('.details .headline').innerText(),text);
+    }
     for(const port of [31982,31985,31986]){
       const old='http://127.0.0.1:'+port+'/progress-timeline/';
       await p.goto(old+'?record=intake-kz-noam-wing-nov&layer=2',{waitUntil:'domcontentloaded'});

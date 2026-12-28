@@ -295,6 +295,23 @@ body:has(.background) #depth{width:var(--article)}
   .feature-copy{padding-block:13px}
   .article-body{padding-block:20px}
 }
+/* With a single connection, use both columns for the dates. Keep the
+   connection beside the selected stage, including when its text wraps. */
+@media(min-width:801px){
+  @supports (grid-template-rows:subgrid){
+    .overview .columns:has(>.chapters>.chronology:only-child):has(>.connections>.chapter:only-child>.link-note:only-of-type){
+      --stage-width:min(63% - var(--gutter) * .63,100% - var(--gutter) - 270px);
+      container-type:inline-size;grid-template-columns:var(--stage-width) 1fr;
+      grid-template-rows:auto auto 1fr;
+      row-gap:0;
+      & > .chapters{grid-area:1 / 1 / 4 / -1;display:grid;grid-template-rows:subgrid;gap:0}
+      & .chronology{container-type:normal;grid-row:1 / 4;grid-template-rows:subgrid}
+      & .moment-copy{grid-row:3;width:var(--stage-width);justify-self:start}
+      & > .connections{grid-area:3 / 2;z-index:1;padding-top:clamp(6px,5dvh - 25px,22px)}
+      & .link-note{margin-block:0}
+    }
+  }
+}
 @media(max-width:1000px){
   .overview .columns{grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr)}
 }

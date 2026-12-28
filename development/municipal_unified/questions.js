@@ -403,7 +403,7 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
       ${rows.map(row=>`<div class="line">${choice(row,category(row),symbol(row))}</div>`).join("")}
       ${moreAvailable?button("more-hits",resident?"עוד תוצאות":`עוד תוצאות · ${rows.length} מתוך ${choices.length}`,"tiny outline"):""}
       ${home()&&!selection&&readerQuestion(query)?button("choose-map",ic("pin")+"בחירת מקום במפה","tiny outline"):""}
-      ${resident||choices.length||shortcuts.length||numbered(query)||typedAction(form,query)?button("submit",ic("search")+"חיפוש במקורות","tiny","data-submit"):""}`;
+      ${resident||choices.length||shortcuts.length||numbered(query)||typedAction(form,query)?button("submit",ic("search")+(resident?"שליחת השאלה לחיפוש במקורות":"חיפוש במקורות"),"tiny","data-submit"):""}`;
     open.hidden=false;
     if(home())document.body.classList.add("choosing-question");
     for(const site of open.querySelectorAll("[data-do=find-site]"))site.onclick=e=>{
@@ -437,6 +437,9 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
   function send(form,askOnly=false) {
     const input=form.querySelector("textarea"), query=input.value.trim();
     if(!query) {input.focus();suggestions(input);return;}
+    // Only selecting a suggestion should open a saved answer to a question.
+    const resident=residentSearch();
+    if(resident&&readerQuestion(query))askOnly=true;
     if(!askOnly&&home()&&/^\d+$/.test(query)&&local.stop(query)){input.value=current().draft="";dismiss();return;}
     if(residentSearch()&&!askOnly&&!here()&&!readerQuestion(query)&&!c.geo&&c.sourcesReady&&!c.mapFailed){
       const owner=current();
@@ -469,27 +472,17 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
       return;
     }
     const direct=!askOnly&&typedAction(form,query);
-    const exact=matches(query).filter(r=>[r.title,...(r.aliases||[])].some(label=>normalize(label)===normalize(query)));
+    const exact=askOnly?[]:matches(query).filter(r=>[r.title,...(r.aliases||[])].some(label=>normalize(label)===normalize(query)));
     const selection=here(),wide=scopeOwner().wide;
-    if(residentSearch()&&!askOnly&&!selection?.investigation){
-      const leads=directions(query,selection);
-      const direct=leads.filter(({row})=>row&&c.describe(row).card?.aliases?.some(q=>normalize(q)===normalize(query)));
-      const checks=claimMatches(query,selection);
-      const supported=new Set([...direct.map(x=>x.row.id),...checks.map(e=>e.q.id)]);
-      if(supported.size===1&&!exact.length){
-        current()[form.dataset.field]=input.value="";
-        dismiss();return visit("question:"+[...supported][0],1);
-      }
-      if(!readerQuestion(query)&&!exact.length&&leads.length>1)return suggestions(input);
-    }
     if(!askOnly&&!exact.length&&!here()&&exactPlace?.query===query)return setPlace(input,exactPlace);
     current()[form.dataset.field]="";
     input.value="";
     dismiss();
     if(direct)return direct==="source"?openDoc(source()):command(direct);
-    if(!askOnly&&(!residentSearch()||!selection)&&reviewed?.(query))return;
-    if(!askOnly&&exact.length===1&&!selection?.investigation&&(!residentSearch()||inSelection(selection,exact[0])))return visit(keyOf(exact[0]));
-    const options=directory(query).filter(([, ,name])=>normalize(name)===normalize(query));
+    if(!askOnly&&!resident&&reviewed?.(query))return;
+    if(!askOnly&&exact.length===1&&!selection?.investigation&&
+        (!resident||exact[0].kind!=="question"&&inSelection(selection,exact[0])))return visit(keyOf(exact[0]));
+    const options=askOnly?[]:directory(query).filter(([, ,name])=>normalize(name)===normalize(query));
     if(!askOnly&&!exact.length&&options.length===1)return openDirectory(options[0][0],options[0][1]);
     const fields=scopeFields(selection,c);
     const ask={query,selection,wide,record:fields.record,id:crypto.randomUUID(),state:"loading"};
@@ -509,14 +502,13 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
     const timer=setTimeout(()=>ask.controller?.abort(),24000);
     try {
       await refresh();
-      if(!ask.selection&&guide?.entries){
-        // A matching question is navigation only. It cannot supply a passage
-        // to the model or replace the answer to a different free-text query.
-        ask.related=await window.localKatzrin.matches(ask.query).then(rows=>rows.map(q=>q.id),()=>[]);
-      }else if(ask.selection?.investigation){
-        // A related answer can only be linked within its reviewed project.
-        // The document search below receives no investigation prose or IDs.
-        ask.related=(await window.localKatzrin.matches(ask.query)).map(q=>q.id);
+      if((!ask.selection&&guide?.entries)||ask.selection?.investigation){
+        // Related links are optional. Their lookup must never block the source search.
+        Promise.resolve().then(()=>window.localKatzrin.matches(ask.query)).then(rows=>{
+          if(t.ask!==ask)return;
+          ask.related=rows.map(q=>q.id);
+          if(ask.related.length&&ask.state!=="loading")update(t);
+        },()=>{});
       }
       // Match the department's published page locally. Do not send a URL,
       // phone number or free-form label from the screen to retrieval.
@@ -653,15 +645,35 @@ function cited(row,selection) {
     return cite(source,"outline tiny");
   }).join("");
 }
+// Separate the dated search hit from a later decision explicitly linked
+// by the published timeline. Never expand a scoped search to other records.
+function laterDecision(c,event,ask){
+  if(ask.selection||ask.data.statements.length!==1||ask.data.results.length!==1)return "";
+  if(!event?.observed||event.undatedLabel)return "";
+  const links=c.data.links.filter(l=>l.src===event.id&&l.relation==="history"&&l.reason);
+  const next=c.stages.get(event.issue)?.findLast(e=>e.record&&e.display_date&&!e.undatedLabel&&
+    e.observed>event.observed&&links.some(l=>l.dst===e.id));
+  if(!next||c.event(next.record)?.id!==next.id||c.changes.get(next.record)?.step.warning)return "";
+  const refs=sources(c).forEvent(next).filter(s=>s.doc&&s.page);
+  if(!refs.length)return "";
+  const reason=links.find(l=>l.dst===next.id).reason;
+  const card=button("go",ic("path")+"להחלטה המאוחרת","outline tiny",`data-key="record:${esc(next.record)}"`);
+  return `<div class="answer-finding"><strong>החלטה מאוחרת יותר · <bdi>${esc(next.display_date)}</bdi></strong>
+    <p dir="auto">${passage(reason)}</p><div class="row">${card}${refs.map(s=>cite(s,"outline tiny")).join("")}</div></div>`;
+}
 // A published follow-up can explain a discrepancy missing from a short
 // decision summary. Do not borrow context from another vote on the page.
-function decisionContext(c,row,text,ask) {
+function matchedDecision(c,row) {
   const event=row.record&&c.event(row.record);
   const doc=resultSource(row)?.doc;
-  if(!event||!doc||event.record!==row.record||c.data.source_copies[event.source?.sha]!==doc)return "";
+  if(!event||!doc||event.record!==row.record||c.data.source_copies[event.source?.sha]!==doc)return null;
   const pages=(row.sources?.length?row.sources:[row]).map(s=>s.page);
   const samePages=pp=>pp?.length===pages.length&&pages.every(p=>pp.includes(p));
-  if(!samePages(event.pages))return "";
+  return samePages(event.pages)?event:null;
+}
+function decisionContext(c,row,text,ask,event){
+  if(!event)return "";
+  const samePages=pp=>pp?.length===event.pages.length&&event.pages.every(p=>pp.includes(p));
   // The card may explain what was still unknown at the time of a
   // decision. Show the same qualification, with its own attribution,
   // only for a question about that record in the original screen.
@@ -1050,9 +1062,12 @@ export function reply(t,c,tile,reviewed="") {
         claim.basis==="summary"?"<strong>לפי תמצית המפרסם שנשמרה</strong>":
         lines.length>1?`<strong>${passage(lines.shift())}</strong>`:
         row.contact&&selection?.directory?"<strong>לפי מדריך המועצה</strong>":"";
+      const event=matchedDecision(c,row);
+      const later=claim.basis==="decision"&&laterDecision(c,event,t.ask);
+      if(later)parts.push(later);
       parts.push(`<div class="answer-finding">${heading}${lines.map(s=>`<p dir="auto">${passage(s)}</p>`).join("")}
         ${row.record&&claim.background?`<details><summary>ההחלטה והסייגים</summary>${claim.background.split("\n").map(s=>`<p dir="auto">${passage(s)}</p>`).join("")}</details>`:""}
-        ${decisionContext(c,row,claim.background||claim.text,t.ask)}
+        ${decisionContext(c,row,claim.background||claim.text,t.ask,event)}
         ${quote?`<details><summary>${esc(row.title)} · פרטים מהמקור</summary><blockquote dir="auto">${passage(claim.quote)}</blockquote></details>`:
           `<small>${esc(row.title)}</small>`}
         <div class="row">${links}${actions(claim.actions)}</div></div>`);
