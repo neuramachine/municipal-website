@@ -1002,6 +1002,40 @@ class Controls(unittest.TestCase):
         runs.retry_timeouts(self.control,self.db,self.job(i),seen)
         self.assertIn(('register',sid),seen)
 
+    def test_public_index_redirects_require_exact_https_origin(self):
+        nav=runs.public_navigation
+        import base64
+        ok=dict(status=200,ip='1.1.1.1',body=base64.b64encode(DATA),type='text/html')
+        with patch.object(nav,'request',side_effect=[dict(status=308,location='/index'),ok]) as get:
+            raw,receipt=nav.exact_get(INDEX+'/', ['example.test'],'register',navigation=True)
+            self.assertEqual(raw,DATA)
+            self.assertEqual(receipt['request_url'],INDEX+'/')
+            self.assertEqual(receipt['final_url'],INDEX)
+            self.assertEqual(receipt['redirects'][0]['status'],308)
+            self.assertEqual(get.call_args.args[0],INDEX)
+        for target in ['http://example.test/a','https://other.test/a','//user@example.test/a',
+                       'https://example.test:444/a','/index','//127.0.0.1/path','']:
+            with patch.object(nav,'request',return_value=dict(status=308,location=target)) as get:
+                with self.assertRaises(ValueError):
+                    nav.exact_get(INDEX,['example.test','other.test'],'register',navigation=True)
+                self.assertEqual(get.call_count,1)
+        for kind in ('register','file'):
+            with patch.object(nav,'request',return_value=dict(status=301,location='/another')) as get:
+                with self.assertRaises(ValueError):nav.exact_get(INDEX,['example.test'],kind)
+                self.assertEqual(get.call_count,1)
+        with patch.object(nav,'request',side_effect=[dict(status=302,location='/page'+str(n)) for n in range(7)]) as get:
+            with self.assertRaises(ValueError):nav.exact_get(INDEX,['example.test'],'register',navigation=True)
+            self.assertEqual(get.call_count,6)
+
+    def test_scripted_index_with_only_a_home_link_needs_a_menu(self):
+        nav=runs.public_navigation
+        raw=b'<a href="/lang">Home</a><script>render()</script>'
+        url='https://example.test/lang/meetings'
+        with patch.object(nav,'request',return_value=dict(html='<a href="/lang/archive">Archive</a>')):
+            self.assertTrue(nav.rendered_links(url,['example.test'],raw,'text/html'))
+        with patch.object(nav,'request',return_value=dict(html=raw.decode())), self.assertRaises(ValueError):
+            nav.rendered_links(url,['example.test'],raw,'text/html')
+
     def test_rendered_menu_is_only_a_checked_navigation_hint(self):
         parent=self.fixture.route('register',INDEX)
         raw=b'<html><script>render()</script></html>'
@@ -1035,7 +1069,7 @@ class Controls(unittest.TestCase):
                 with self.assertRaises(intake.URLError):intake.fetch(dict(row,**flags),['example.test'])
             opener.return_value.open.side_effect=intake.URLError(intake.ssl.SSLCertVerificationError())
             with self.assertRaises(intake.URLError):intake.fetch(row,['example.test'])
-            get.assert_called_once_with(INDEX,['example.test'],'register')
+            get.assert_called_once_with(INDEX,['example.test'],'register',navigation=True)
 
     def test_host_cools_down_after_two_timeout_sources(self):
         ids=[self.fixture.route('register',INDEX+str(n)) for n in range(2)]

@@ -9,13 +9,28 @@ const ips = input.ip
 if (!ips.length || !ips.every(ip=>net.isIP(ip)) || start.protocol !== 'https:' || start.port || start.username || start.password)
   throw Error('Invalid public origin')
 const agent = new https.Agent({keepAlive:true,maxSockets:4})
+// Queue a whole script fetch, including failover, rather than queuing
+// every script on an address before learning whether it responds.
+const queue=[]
+let open=4, preferred=ips[0]
+async function script(url){
+  if(open)open--
+  else await new Promise(resolve=>queue.push(resolve))
+  try { return await get(url) }
+  finally {
+    if(queue.length)queue.shift()()
+    else open++
+  }
+}
 let remaining = 24000000, requests = 0
 async function get(url) {
   if (url.origin !== start.origin || url.username || url.password || ++requests > 64)
     throw Error('Unexpected resource')
-  for(const ip of ips.slice(0,2)){
+  for(const ip of [preferred,...ips.filter(x=>x!==preferred)].slice(0,2)){
+    if(closing)throw Error("Browser closed")
     try {
       const reply=await read(url,ip)
+      if(reply.status===200)preferred=ip
       if (!input.html)reply.ip=ip
       return reply
     }
@@ -23,6 +38,7 @@ async function get(url) {
   }
   throw Error('Connection failed')
 }
+let closing=false
 const pending=new Set()
 function read(url,ip){
   return new Promise((resolve,reject)=>{
@@ -72,20 +88,22 @@ async function run(){
         }
         if(req.resourceType()!=='script'||!u.pathname.endsWith('.js')||u.search)
           return await route.abort()
-        const res=await get(u)
+        const res=await script(u)
         if(res.status!==200 || !/javascript|ecmascript/i.test(res.type))return await route.abort()
         await route.fulfill({body:res.body,contentType:res.type})
       }catch{await route.abort().catch(()=>{})}
     })
-    await page.goto(start.href,{waitUntil:'domcontentloaded',timeout:26000})
+    await page.goto(start.href,{waitUntil:'commit',timeout:5000})
     await page.waitForFunction(()=>[...document.links].some(a=>a.origin===location.origin&&
-      (a.pathname!==location.pathname||a.search!==location.search)),null,{timeout:12000}).catch(()=>{})
+      (a.pathname!==location.pathname||a.search!==location.search)&&
+      (a.search||!(location.pathname.replace(/\/$/,'')+'/').startsWith(a.pathname.replace(/\/$/,'')+'/'))),null,{timeout:32000})
     await page.waitForTimeout(400)
     if(page.url()!==start.href)throw Error('Page changed')
     const html=await page.content()
     if(Buffer.byteLength(html)>4000000)throw Error('Large page')
     return {html}
   } finally {
+    closing=true
     for (const req of pending)req.destroy()
     agent.destroy()
     await browser.close()

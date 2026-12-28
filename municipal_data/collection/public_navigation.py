@@ -43,14 +43,31 @@ def request(url,hosts,*,html=None,media=None,preferred=None):
     return json.loads(result.stdout)
 
 
-def exact_get(url,hosts,kind):
+def exact_get(url,hosts,kind,*,navigation=False):
+    import delegated_storage as storage
+    original=url
+    hops=[]
+    seen={L.request_url(url)}
     data=request(url,hosts)
+    while navigation and kind=='register' and data['status'] in (301,302,303,307,308):
+        location=data.get('location')
+        L.require(location and len(hops)<5,'Missing or excessive municipal redirects.')
+        target=urljoin(url,location)
+        parts=urlsplit(target)
+        L.require(parts[:2]==urlsplit(original)[:2] and parts.scheme=='https'
+                  and not parts.fragment and L.allowed(target,hosts)
+                  and L.request_url(target) not in seen,'Unsafe or circular municipal redirect.')
+        seen.add(L.request_url(target))
+        hops.append(dict(status=data['status'],target=storage.public(target),target_sha256=storage.digest(target)))
+        url=target
+        # request revalidates DNS and pins a public address for every hop.
+        data=request(url,hosts,preferred=data.get('ip'))
     L.require(data['status']==200,'Public site HTTP '+str(data['status'])+'. Redirects require separate verification.')
     raw=base64.b64decode(data['body'],validate=True)
     media=data['type'].partition(';')[0].strip().lower()
     L.require(raw and (kind!='register' or media in ('text/html','application/xhtml+xml')),
               'Expected a complete public response.')
-    return raw,dict(request_url=url,final_url=url,media=media,http_status=200,
+    return raw,dict(request_url=original,final_url=url,redirects=hops,media=media,http_status=200,
                     authentication='none',transport='node_https',address=data['ip'])
 
 
@@ -60,14 +77,18 @@ def rendered_links(url,hosts,raw,media,preferred=None):
         return None
     from document_links_2020 import extract
     links=extract(raw,url,hosts)['items']
-    if any(L.document_link(p) or (p['route_kind']=='page' and p['resolved_url'].split('#')[0]!=url)
-           for p in links):
+    def useful(p):
+        route=urlsplit(p['resolved_url'])
+        here=urlsplit(url)
+        # A site logo linking to a parent page is not a usable menu.
+        return (p['route_kind']=='page' and route[:2]==here[:2] and L.allowed(p['resolved_url'],hosts)
+                and (route.query or not (here.path.rstrip('/')+'/').startswith(route.path.rstrip('/')+'/'))
+                and route[:4]!=here[:4])
+    if any(L.document_link(p) or useful(p) for p in links):
         return None
     with _browser:
         html=request(url,hosts,html=raw,media=media,preferred=preferred)['html'].encode()
-    if not any(p['route_kind']=='page' and L.allowed(p['resolved_url'],hosts)
-               and urlsplit(p['resolved_url'])[:2]==urlsplit(url)[:2] and p['resolved_url'].split('#')[0]!=url
-               for p in extract(html,url,hosts)['items']):
+    if not any(useful(p) for p in extract(html,url,hosts)['items']):
         raise ValueError('No navigable routes after browser rendering.')
     path=L.save_bytes(html,'.dom')
     return dict(path=str(path),sha256=path.stem,original=L.sha(raw))

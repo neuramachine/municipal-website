@@ -122,7 +122,7 @@ def fetch(row, hosts):
                 or getattr(exc.reason,'reason',None)!='SSLV3_ALERT_HANDSHAKE_FAILURE'):
             raise
         import public_navigation
-        return public_navigation.exact_get(row['url'],hosts,row['kind'])
+        return public_navigation.exact_get(row['url'],hosts,row['kind'],navigation=row['kind']=='register')
     with response:
         L.require(response.status==200,'Expected a complete HTTP 200 response')
         if row.get('exploring'):

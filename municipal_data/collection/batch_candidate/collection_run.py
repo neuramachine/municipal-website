@@ -1,5 +1,5 @@
 """One ordinary Desk classification step. The run controller owns scheduling and credit."""
-from contextlib import closing
+from contextlib import closing, nullcontext
 import json
 import os
 import sqlite3
@@ -873,7 +873,7 @@ def skipped_ids(db,run=None):
     return skipped
 
 
-def progress(db,job):
+def progress(db,job,*,ledger=None):
     from runs import history_ids
     ids=history_ids(db,job['id'])
     counts=dict(discovered=job['results']['links'],downloaded=job['results']['deliveries'],
@@ -888,7 +888,7 @@ def progress(db,job):
     unchanged=unchanged_ids(db,job['id'])
     retrying={r[0] for r in db.execute("SELECT item FROM field_work WHERE run=? AND status='active' AND message=?",
                                        (job['id'],RETRY))}
-    with closing(L.ledger('ro')) as ledger:
+    with (closing(L.ledger('ro')) if ledger is None else nullcontext(ledger)) as ledger:
         for i,step,stage,extraction in ledger.execute("""select id,step,stage,extraction
                 from items where city=? and id in (select value from json_each(?))""",
                 (job['city'],L.encode(list(ids)))):

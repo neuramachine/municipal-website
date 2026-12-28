@@ -891,6 +891,11 @@ def link_outcomes(db,ledger,job,at):
 
 
 def completion(db,job):
+    with closing(L.ledger('ro')) as ledger, closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        return _completion(db,job,ledger,arc)
+
+
+def _completion(db,job,ledger,arc):
     ids=history_ids(db,job['id'])
     pending=waiting=rejected=held_reviews=storing=field_imports=0
     outside={r[0] for r in db.execute('''SELECT ref FROM steps WHERE run=? AND lane='classify'
@@ -899,40 +904,39 @@ def completion(db,job):
         outside.update(fields.skipped_ids(db,job['id']))
     job['outside']=len(outside)
     if ids:
-        with closing(L.ledger('ro')) as ledger,closing(L.connect(L.ARCHIVE,'ro')) as arc:
-            held={r['item'] for r in merge_queue.held_rows(ledger,db,arc,job['city'],ids)}
-            held_reviews=len(held)
-            for ident in ids-outside:
-                if ident in held:
-                    pending+=1
-                    continue
-                item=ledger.execute("SELECT doc,sha,step,stage,receipt FROM items WHERE id=? AND city=?",
-                                    (ident,job['city'])).fetchone()
-                if item and item['step']=='meeting_skip':
-                    job['outside']+=1
-                    continue
-                if item and item['step']==approval.STORING:
-                    storing+=1
-                    continue
-                if item and item['step']=='merge':
-                    waiting+=1
-                    continue
-                if item and item['step']=='rejected':
-                    rejected+=1
-                    continue
-                if item and (item['step']!='done' or item['stage']!='stored'):
-                    item=None
-                row=item and arc.execute("""SELECT metadata_json,text_pages FROM documents WHERE id=? AND sha256=?
-                        AND municipality=? AND retrieval_status!='sealed_not_opened'""",
-                        (item['doc'],item['sha'],job['city'])).fetchone()
-                receipt=json.loads(item['receipt'] or '{}') if item else {}
-                field=bool(row and receipt.get('verification')==approval.FORMAT and receipt.get('document_id')==item['doc'])
-                if field:
-                    field_imports+=1
-                metadata=json.loads(row[0] or '{}') if row else {}
-                general=(metadata.get('collection_evidence') or {}).get('policy')==approval.agent.review.ARCHIVE_POLICY
-                if not row or not general and ((not row['text_pages'] and not field) or archive_review.gaps(metadata)):
-                    pending+=1
+        held={r['item'] for r in merge_queue.held_rows(ledger,db,arc,job['city'],ids)}
+        held_reviews=len(held)
+        for ident in ids-outside:
+            if ident in held:
+                pending+=1
+                continue
+            item=ledger.execute("SELECT doc,sha,step,stage,receipt FROM items WHERE id=? AND city=?",
+                                (ident,job['city'])).fetchone()
+            if item and item['step']=='meeting_skip':
+                job['outside']+=1
+                continue
+            if item and item['step']==approval.STORING:
+                storing+=1
+                continue
+            if item and item['step']=='merge':
+                waiting+=1
+                continue
+            if item and item['step']=='rejected':
+                rejected+=1
+                continue
+            if item and (item['step']!='done' or item['stage']!='stored'):
+                item=None
+            row=item and arc.execute("""SELECT metadata_json,text_pages FROM documents WHERE id=? AND sha256=?
+                    AND municipality=? AND retrieval_status!='sealed_not_opened'""",
+                    (item['doc'],item['sha'],job['city'])).fetchone()
+            receipt=json.loads(item['receipt'] or '{}') if item else {}
+            field=bool(row and receipt.get('verification')==approval.FORMAT and receipt.get('document_id')==item['doc'])
+            if field:
+                field_imports+=1
+            metadata=json.loads(row[0] or '{}') if row else {}
+            general=(metadata.get('collection_evidence') or {}).get('policy')==approval.agent.review.ARCHIVE_POLICY
+            if not row or not general and ((not row['text_pages'] and not field) or archive_review.gaps(metadata)):
+                pending+=1
     job.update(waitingMerge=waiting,awaitingStorage=storing,fieldImports=field_imports,rejected=rejected,heldReviews=held_reviews)
     job['localFiles']=len(ids)
     job['incomplete']=pending
@@ -1002,6 +1006,13 @@ def batch_activity(db,batch):
 
 
 def activity(db,city='',ident=0):
+    # Reuse read-only handles for this poll. Autocommit releases readers
+    # between queries, including while the Desk verifies cost receipts.
+    with closing(L.ledger('ro')) as items,closing(L.connect(L.ARCHIVE,'ro')) as archive:
+        return _activity(db,city,ident,items,archive)
+
+
+def _activity(db,city,ident,items,archive):
     # Do not lose paused cities when more recent runs fill the history.
     cond = 'id=?' if ident else 'city=?' if city else """(status NOT IN ('finished','failed','stopped','incomplete')
              OR id IN (SELECT id FROM runs WHERE status IN ('finished','failed','stopped','incomplete')
@@ -1020,7 +1031,7 @@ def activity(db,city='',ident=0):
             job[key] = json.loads(r[key]) if r[key] else None
         step_totals(db,job)
         if job['status'] in ('finished','stopped','paused','failed','incomplete'):
-            completion(db,job)
+            _completion(db,job,items,archive)
         elif db.execute("SELECT 1 FROM verification_jobs WHERE run=? AND status='held' LIMIT 1",
                         (job['id'],)).fetchone():
             # A live run can already have unresolved originals. Keep the
@@ -1100,7 +1111,7 @@ def activity(db,city='',ident=0):
         if ident:
             job['steps'] = [dict(t) for t in db.execute('SELECT * FROM steps WHERE run=? ORDER BY id DESC LIMIT 150',(ident,))]
         if job['spec'].get('fieldReview'):
-            job['fieldCounts']=fields.progress(db,job)
+            job['fieldCounts']=fields.progress(db,job,ledger=items)
             job['reviewRemaining']=review_remaining(db,job)
         output.append(job)
     paused = L.paused()
