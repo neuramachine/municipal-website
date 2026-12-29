@@ -4,11 +4,13 @@ const {execFileSync}=require('node:child_process');
 const path=require('node:path');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home}=require(process.env.C+'/reader-url.cjs');
-const {checkCircle}=require(process.env.C+'/check-resident.cjs');
+const {checkCircle:legacyCircle}=require(process.env.C+'/check-resident.cjs');
+const {checkCircle:groupedCircle}=require('../../../../municipal_reader/verification/check-resident.cjs');
 const {monitorMap,verifiedWorkflow}=require('../../../../municipal_reader/verification/map-retry.cjs');
 const city='municipality-katzrin',start=home+'progress-timeline/?municipality='+city;
 
-async function check(engine,mobile,observe){
+async function check(engine,mobile,observe,{groupCounts=false}={}){
+  const checkCircle=groupCounts?(...args)=>groupedCircle(...args,{groupCounts:true}):legacyCircle;
   const browser=await engine.launch(),errors=[],cancellations=[];
   let page,map,menu,pack,circle,lookup;
   const log=(...args)=>console.log(engine.name(),...args);
@@ -29,7 +31,7 @@ async function check(engine,mobile,observe){
     await page.locator('.rh-caption p').filter({hasText:'בחרו נקודה'}).waitFor();
     log('map controls ms',mobile,Date.now()-step);
     // Observe the actual numbered GovMap drawings, including removals on a new pin.
-    await map.evaluate(n=>{
+    await map.evaluate((n,groupCounts)=>{
       if(n.contentWindow.municipalMapState.provider!=='govmap')throw Error('GovMap required');
       const sdk=n.contentWindow.govmap,display=sdk.displayGeometries,clear=sdk.clearGeometriesByName;
       n.markers=new Map();
@@ -37,7 +39,15 @@ async function check(engine,mobile,observe){
         for(const [i,name] of options.names.entries()){
           if(name.startsWith('nearby-')){
             const [x,y]=options.wkts[i].match(/[\d.]+/g).map(Number);
-            n.markers.set(name,{x,y,title:options.data.tooltips[i],number:Number(name.split('-').at(-1))});
+            const marker={x,y,title:options.data.tooltips[i],number:Number(name.split('-').at(-1))};
+            if(groupCounts){
+              const prefix='data:image/svg+xml;charset=utf-8,';
+              const source=options.defaultSymbol?.url||'';
+              marker.glyph=source.startsWith(prefix)?Array.from(new DOMParser()
+                .parseFromString(decodeURIComponent(source.slice(prefix.length)),'image/svg+xml')
+                .querySelectorAll('text'),node=>node.textContent):null;
+            }
+            n.markers.set(name,marker);
           }
         }
         return display.call(this,options,...args);
@@ -46,7 +56,7 @@ async function check(engine,mobile,observe){
         for(const name of names)n.markers.delete(name);
         return clear.call(this,names,...args);
       };
-    });
+    },groupCounts);
   }
   async function verify(mode,ids,aliases){
     const selected=await menu.locator('[data-national][aria-pressed=true]').evaluateAll(ns=>ns.map(n=>Number(n.dataset.national)));
@@ -59,9 +69,28 @@ async function check(engine,mobile,observe){
     },[...aliases].sort());
     log(mode,ids.join(','),aliases.join(','));
   }
+  // The grouped Reader can finish its reset after the caption changes.
+  // Sample the rendered provider extent before projecting a physical tap.
+  async function settledCamera(center=null){
+    await map.evaluate(n=>{delete n.nearbyCameraProbe;});
+    await page.waitForFunction(center=>{
+      const frame=document.querySelector('.rh-map');
+      const {status,extent,level,focus}=frame.contentWindow.municipalMapState;
+      if(!extent||status!=='rendered'||(center?
+        level!==8||Math.hypot((extent.xmin+extent.xmax)/2-center.x,(extent.ymin+extent.ymax)/2-center.y)>=5:
+        !!focus?.orientation_ring)){
+        delete frame.nearbyCameraProbe;
+        return false;
+      }
+      const key=[extent.xmin,extent.ymin,extent.xmax,extent.ymax,level].join(',');
+      if(frame.nearbyCameraProbe?.key!==key)frame.nearbyCameraProbe={key,at:performance.now()};
+      return performance.now()-frame.nearbyCameraProbe.at>650;
+    },center);
+  }
   async function resetPin(){
     await page.locator('.rh-reset').click();
     await page.locator('.rh-caption p').filter({hasText:'בחרו נקודה'}).waitFor();
+    if(groupCounts)await settledCamera();
   }
   async function drop(id,center=false){
     const [x,y]=Array.isArray(id)?id:pack.area_pins[id]||pack.features[id].geometry.bounds;
@@ -70,7 +99,8 @@ async function check(engine,mobile,observe){
     await map.scrollIntoViewIfNeeded();
     if(center){
       await map.evaluate((n,p)=>n.contentWindow.govmap.zoomToXY({...p,level:8,marker:false},'map'),{x,y});
-      await page.waitForFunction(({x,y})=>{
+      if(groupCounts)await settledCamera({x,y});
+      else await page.waitForFunction(({x,y})=>{
         const e=document.querySelector('.rh-map').contentWindow.municipalMapState.extent;
         return Math.hypot((e.xmin+e.xmax)/2-x,(e.ymin+e.ymax)/2-y)<5;
       },{x,y});
@@ -131,6 +161,11 @@ async function check(engine,mobile,observe){
       const anchor=pack.decision_places.objects[sites[0].key].geometry;
       const [x,y,east,north]=anchor.bounds;
       assert.ok(marker.x>=x&&marker.x<=east&&marker.y>=y&&marker.y<=north);
+      if(groupCounts){
+        assert.equal(marker.number,sites.length,'Badge must show the number of grouped places');
+        assert.deepEqual(marker.glyph,sites.length===1?[]:[String(sites.length)],
+          'Native symbol must display the group count and leave singleton dots unnumbered');
+      }
       const ids=new Set(sites.flatMap(site=>site.ids));
       if(sites.length>1){
         assert.equal(marker.title,sites.length+' מקומות · '+(ids.size===1?'החלטה אחת':ids.size+' החלטות'));
@@ -147,7 +182,7 @@ async function check(engine,mobile,observe){
   }
   // Project the same screen pixel through the real provider extents on
   // both sides of a wheel event. The pin itself can move across the screen.
-  async function wheelAt(pos,step=1){
+  async function wheelAt(pos,step=1,fitGroup=false){
     const project=()=>map.evaluate((n,p)=>{
       const b=n.getBoundingClientRect(),{extent:e,level,focus}=n.contentWindow.municipalMapState;
       const sx=(e.xmax-e.xmin)/n.clientWidth,sy=(e.ymax-e.ymin)/n.clientHeight;
@@ -167,7 +202,8 @@ async function check(engine,mobile,observe){
     const after=await project();
     const drift=Math.hypot((before.x-after.x)/after.sx,(before.y-after.y)/after.sy);
     log('wheel',before.level,after.level,'anchor drift',drift.toFixed(2),'px');
-    assert.ok(drift<2,'The same ground point must stay under the cursor');
+    if(fitGroup)await page.locator('.rh-overview').waitFor();
+    else assert.ok(drift<2,'The same ground point must stay under the cursor');
     assert.deepEqual(after.pin,before.pin);
     return checkCircle(page,map,pack);
   }
@@ -234,7 +270,7 @@ async function check(engine,mobile,observe){
         return {x:b.left+n.clientLeft+(marker.x-e.xmin)*n.clientWidth/(e.xmax-e.xmin),
           y:b.top+n.clientTop+(e.ymax-marker.y)*n.clientHeight/(e.ymax-e.ymin)};
       });
-      await wheelAt(pos);
+      await wheelAt(pos,1,groupCounts);
     }
     await page.locator('.rh-nearby:not([aria-busy]) .rh-overview').waitFor({timeout:7000});
     const zoomed=await checkCircle(page,map,pack);
@@ -242,6 +278,10 @@ async function check(engine,mobile,observe){
     assert.deepEqual([zoomed.x,zoomed.y,zoomed.r],[original.x,original.y,original.r]);
     const children=await decisionSites(null,groups[0]);
     assert.ok(children.length>1);
+    if(groupCounts)assert.ok(await map.evaluate(n=>{
+      const {extent:e}=n.contentWindow.municipalMapState;
+      return [...n.markers.values()].every(m=>m.x>=e.xmin&&m.x<=e.xmax&&m.y>=e.ymin&&m.y<=e.ymax);
+    }),'Zooming into a cluster must leave its child markers on the map');
     if(mobile)await page.locator('.rh-overview').tap();
     else{
       const b=await map.boundingBox();

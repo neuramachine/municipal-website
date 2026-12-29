@@ -12,12 +12,13 @@ const address='דליות 6';
 const find=(p,s)=>p.frameLocator('main > iframe').locator(s).first();
 // Independently check the rendered links against coordinates in the published
 // WKT, including disconnected parts and holes. Avoid the UI's rings and bounds.
-async function checkCircle(page,map,pack){
+async function checkCircle(page,map,pack,{groupCounts=false}={}){
   const view=await map.evaluate(n=>{
     const w=n.contentWindow,{level,extent,focus}=w.municipalMapState;
     const {x,y,radius_m:r}=focus.orientation_ring;
     return {level,x,y,r,pixels:r*w.innerWidth/(extent.xmax-extent.xmin),
-      numbers:Array.isArray(n.markers)?n.markers.map(marker=>marker.number):null,
+      numbers:n.markers instanceof Map?[...n.markers.values()].map(marker=>marker.number):
+        Array.isArray(n.markers)?n.markers.map(marker=>marker.number):null,
       shapes:focus.shapes.filter(s=>s.type!=='point').map(s=>s.wkts)};
   });
   const {x,y,r}=view;
@@ -33,17 +34,24 @@ async function checkCircle(page,map,pack){
   assert.ok(badges.length<=(page.viewportSize().width<=740?3:5));
   assert.equal(badges.length,await panel.locator('.rh-circle-list>article').count());
   assert.ok(badges.every(b=>Number.isInteger(b.number)&&b.number>0));
-  if(view.numbers&&badges.length)assert.deepEqual(badges.map(b=>b.number),view.numbers.slice(-badges.length));
+  if(groupCounts)assert.deepEqual(badges.map(b=>b.number),view.numbers);
+  else if(view.numbers&&badges.length)assert.deepEqual(badges.map(b=>b.number),view.numbers.slice(-badges.length));
   if(pack){
     const {records,objects}=pack.decision_places;
     const included=new Set(Object.keys(objects).filter(key=>fits(objects[key].geometry)));
-    const valid=p=>!p.orientation_only&&!p.context_for&&!p.fallback&&included.has(p.object);
-    const expected=Object.keys(records).filter(id=>records[id].some(valid));
+    const valid=(p,id)=>{
+      if(p.orientation_only||p.context_for||p.fallback||!included.has(p.object))return false;
+      // The reviewed geography distinguishes direct sites from orientation.
+      if(!groupCounts)return true;
+      const story=pack.map_stories?.['record:'+id];
+      return !story||story.mode==='decision'&&story.places.some(([record,site])=>record===id&&site===p.site_id);
+    };
+    const expected=Object.keys(records).filter(id=>records[id].some(p=>valid(p,id)));
     const ids=await panel.locator('article a.rh-link').evaluateAll(ns=>ns.map(a=>new URL(a.href).searchParams.get('record')));
     // Separate map objects can lead to the same decision.
     assert.deepEqual([...new Set(ids)].sort(),expected.sort());
     view.links=new Map();
-    for(const id of expected)for(const {object} of records[id].filter(valid)){
+    for(const id of expected)for(const {object} of records[id].filter(p=>valid(p,id))){
       if(!view.links.has(object))view.links.set(object,new Set());
       view.links.get(object).add(id);
     }
@@ -58,7 +66,7 @@ async function checkCircle(page,map,pack){
     const places=Object.values(pack.features).filter(f=>f.name_he&&fits(f.geometry)&&!represented(f)).map(f=>f.name_he);
     places.push(...stops.filter(s=>fits(s.geometry)).map(s=>s.name));
     assert.deepEqual((await panel.locator('article>strong').allTextContents()).sort(),places.sort());
-    for(const shape of view.shapes)assert.ok(badges.some(({id})=>records[id].some(p=>valid(p)&&
+    for(const shape of view.shapes)assert.ok(badges.some(({id})=>records[id].some(p=>valid(p,id)&&
       JSON.stringify(objects[p.object].geometry.wkts)===JSON.stringify(shape))));
   }
   console.log('Circle',r,'m',view.pixels.toFixed(1),'px',badges.length,'markers');

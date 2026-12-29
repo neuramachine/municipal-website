@@ -114,7 +114,7 @@ async function run(profile){
         }).map(r=>r.pathHash);
         assert.deepEqual(current.unresolved,[]);
       };
-    });
+    },{groupCounts:manifest.unified_reader===true});
     row.workflow=true;
   }catch(e){
     row.workflow=false;
