@@ -134,9 +134,11 @@ def resident_place(record, collection, features, archive=None):
 class Edition:
     def __init__(self, *, local_suggestions=False):
         self.archive_capture = None
-        if DATA == ROOT / 'resident' and (ROOT / 'archive-pages.json').is_file():
+        record = DATA.parent.parent / 'release.json'
+        if DATA == ROOT / 'resident' or (record.is_file() and 'published_map' in json.loads(record.read_bytes())):
             from archive_capture import load
-            self.archive_capture = load(ROOT, os.environ.get('MUNICIPAL_ARCHIVE_PARTNER'))
+            self.archive_capture = load(DATA.parent, os.environ.get('MUNICIPAL_ARCHIVE_PARTNER'))
+        preview = DATA != ROOT / 'resident' and not getattr(self.archive_capture, 'frozen', False)
         self.collection = data('presentation.json')
         self.records = {row['id']:row for row in self.collection['episodes']}
         self.edition = data('local-map.json')
@@ -160,7 +162,7 @@ class Edition:
         pin_area = self.area if self.municipality is None else self.municipality
         if pins := map_objects.area_pins(self.geography.get('features', {}).values(), pin_area):
             self.geography['area_pins'] = pins
-        if DATA != ROOT / 'resident' and self.geography.get('local_map'):
+        if preview and self.geography.get('local_map'):
             # The local preview can use an older immutable snapshot. Complete
             # its index in memory only when the captured source hash matches.
             # Packaged releases always use their own published map data.
@@ -188,12 +190,12 @@ class Edition:
         timeline = data('timeline.json')
         # A reused index can predate map navigation. Derive only missing
         # navigation from this release's sealed inputs, never a preview tree.
-        if DATA != ROOT / 'resident':
+        if preview:
             from municipal_website import reader_relationships
             titles = {q['id']: q['title'] for q in timeline['menu_questions']
                       if q['kind'] == 'map-question' and q.get('city') == self.geography.get('city')}
             reader_relationships.project_geography(self.geography, titles)
-        if DATA != ROOT / 'resident' or 'map_stories' not in self.geography:
+        if preview or 'map_stories' not in self.geography:
             self.geography['map_stories'] = compose_map_stories(self.geography, timeline, self.collection, versions)
         decision_places = self.geography.get('decision_places', {})
         self.parcel_documents = map_objects.parcel_documents(decision_places, archive)

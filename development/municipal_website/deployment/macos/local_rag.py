@@ -136,6 +136,15 @@ def application(edition, manifest, cities, ports, backend_port, model_port, *, d
     # Load the reviewed companion index alongside the base index on every
     # local start. An explicit empty override allows baseline troubleshooting.
     reviewed = edition/'reviewed-search.sqlite3'
+    published = 'published_map' in manifest
+    if published:
+        from manage import reviewed_environment
+        for key in ('MUNICIPAL_WEB_DIGEST','MUNICIPAL_REVIEWED_QUESTIONS','MUNICIPAL_REVIEWED_QUESTIONS_SHA256'):
+            os.environ.pop(key, None)
+        os.environ.update(reviewed_environment(edition.parent, manifest))
+        if 'resident/official-web.json' in manifest['files']:
+            os.environ['MUNICIPAL_WEB_DIGEST'] = manifest['files']['resident/official-web.json']
+        os.environ['MUNICIPAL_REVIEWED_ENRICHMENT'] = str(reviewed)
     selected = os.environ.setdefault('MUNICIPAL_REVIEWED_ENRICHMENT', str(reviewed))
     print('Reviewed search:', selected or 'disabled', flush=True)
     os.environ.setdefault("GOVMAP_KEY_FILE", str(verification.parent/".local/govmap-key"))
@@ -151,6 +160,8 @@ def application(edition, manifest, cities, ports, backend_port, model_port, *, d
         from manage import snapshot_id
         import resident_content as content
         prepared = content.packaged(edition.parent, manifest)
+        if published and prepared is None:
+            raise ValueError('Published preview requires packaged Reader content')
         if prepared is None:
             # Managed development overlays only the retained pre-migration base.
             # The authoring data and validators are in the worker source fingerprint.
@@ -161,7 +172,7 @@ def application(edition, manifest, cities, ports, backend_port, model_port, *, d
         edition_id = snapshot_id({**manifest['files'], content.FILE:sha256(prepared).hexdigest()})
         # This opt-in companion is local only. The signed release and research
         # index are still verified above and remain the rollback baseline.
-        if selected:
+        if selected and not published:
             from official_web import WebIndex
             web_root = weekly/'state'/app.catalog.research.city
             if not (web_root/'current.json').is_file():

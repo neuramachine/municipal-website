@@ -3,7 +3,7 @@
 import argparse
 from collections import Counter, defaultdict
 from contextlib import closing
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 from io import BytesIO
 import json
 from pathlib import Path
@@ -835,6 +835,28 @@ def stage_content(resident, citations, checkout, commit, editorial=None):
     (site/resident_content.FILE).write_bytes(resident_content.encoded(content))
 
 
+def preserve_edition(package, pin, site, manifest):
+    """Code-only builds keep the entire approved data edition and dated map."""
+    from macos import archive_capture as archive
+    from macos.manage import source_package
+    raw = (package/'release.json').read_bytes()
+    if sha256(raw).hexdigest() != pin:
+        raise ValueError('Unexpected approved release fingerprint')
+    _, prior = source_package(package, manifest=raw)
+    if (prior['snapshot'] != manifest['snapshot'] or prior['citations'] != manifest['citations']
+            or prior['files'].get(str(REVIEWED)) != manifest['files'].get(str(REVIEWED))):
+        raise ValueError('Resident data changed during a code-only build')
+    if prior.get('published_map') != archive.edition_id(prior):
+        raise ValueError('Expected an approved published map')
+    source = package/'site'/archive.FILE
+    target = site/archive.FILE
+    with target.open('xb') as output:
+        output.write(source.read_bytes())
+    manifest['files'][archive.FILE] = sha(target)
+    if archive.edition_id(manifest) != prior['published_map']:
+        raise ValueError('Published map changed during copy')
+
+
 def stage_archive(site, files, previous=None, *, verified=None):
     # Run the staged edition against its own local extracts. Add the raw pages
     # to the package inventory without changing the approved resident snapshot.
@@ -860,6 +882,8 @@ def main():
                         help='Publisher-verified additions to the pinned catalog')
     parser.add_argument('--archive-capture', nargs=2, metavar=('PATH','SHA256'),
                         help='Use this independently pinned recent capture for an identical edition')
+    parser.add_argument('--published-edition', metavar='APPROVED_MANIFEST_SHA256',
+                        help='Require identical resident data and map from --reuse-corpus')
     parser.add_argument('--reuse-corpus', type=Path, help='Previously prepared resident source package')
     parser.add_argument('--rebuild-search', action='store_true',
                         help='Regenerate text from a reused approved archive with the staged code')
@@ -880,6 +904,11 @@ def main():
     parser.add_argument('--reader-only', action='store_true',
                         help='Use Reader for every public hostname, keeping the shared backend')
     args = parser.parse_args()
+    if args.published_edition and (not args.reader_only or not args.reuse_corpus or args.archive_capture):
+        parser.error('--published-edition requires --reader-only and --reuse-corpus without --archive-capture')
+    if (args.reader_only and args.reuse_corpus and not args.published_edition
+            and 'published_map' in load(args.reuse_corpus/'release.json')):
+        parser.error('Supply --published-edition for code-only reuse or build a fresh data edition')
     if args.unified_reader and not (args.reader_only and args.google_accounts and args.email_accounts):
         parser.error('--unified-reader requires Reader-only delivery with email and Google accounts')
     if args.reader_only and not (args.original_commit and args.reader_commit):
@@ -1017,7 +1046,7 @@ def main():
     check_lookups(resident.parent, citations, CITY)
     files = {str(path.relative_to(resident.parent)):sha(path) for path in sorted(resident.parent.rglob('*'))
              if path.is_file()}
-    if args.reader_only:
+    if args.reader_only and not args.published_edition:
         stage_archive(resident.parent, files, args.reuse_corpus, verified=args.archive_capture)
     manifest = {'release':args.release, 'commit':args.commit, 'snapshot':snapshot_id(files),
          'resident_scope_approved': False, 'files':files,
@@ -1042,7 +1071,14 @@ def main():
         reference = json.loads(subprocess.check_output(
             ['git','-C',args.checkout,'show',f'{args.commit}:{source}']))
         attach_questions(resident.parent, manifest, args.reviewed_questions, reference)
+    if args.reader_only:
+        from macos import archive_capture
+        if args.published_edition:
+            preserve_edition(args.reuse_corpus, args.published_edition, resident.parent, manifest)
+        manifest['published_map'] = archive_capture.edition_id(manifest)
     dump(args.package / 'release.json', manifest)
+    if args.reader_only:
+        archive_capture.load(resident.parent)
     print('Scoped files prepared', {'documents':len(sources), 'decisions':len(ids), 'stories':len(stories),
                                      'source_types':dict(Counter(row['mime'] for row in sources.values()))})
 

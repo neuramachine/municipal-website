@@ -176,7 +176,13 @@ Save the commit, release name, reviewed origin, package and data checksums, and 
 
 When Reader adds transport stops to the archive, pass `--reviewed-reader-origin http://127.0.0.1:31982` to the builder. It verifies every stop against the local Reader and saves only the additional fingerprints. The original archive and served Reader are checked separately.
 
-### Temporary spatial archive outages
+### Published Reader map
+
+For a code-only build pass `--reuse-corpus PACKAGE --published-edition SHA256` with the independently recorded SHA-256 of the approved package's release.json. The builder verifies the source package, resident snapshot (including databases, geographic files and source archives), citations and reviewed questions. It copies the original map pages byte for byte. Any mismatch stops the build. For a data update, capture and review a fresh edition separately. Never refresh dates or edit hashes to resolve a difference.
+
+New Reader packages bind the reviewed map pages and parity evidence to their snapshot. The same published package selected by the local Reader uses its own search, content and geography. Covered archive requests read the dated pages even when the provider is available. Other areas, other layers and GovMap imagery can still change. Verify both packages independently, including a restart without the archive. Public approval remains separate.
+
+### Temporary spatial archive outages for legacy packages
 
 Reader-only builds include private, manifest-pinned `archive-pages.json`. The builder reads the external spatial tables serially and verifies the click, combined circle and full circle against the existing approved geography. This includes checking the final page of layers without markers. A transport failure during a code-only build permits reuse from the verified previous package for the identical snapshot. To carry forward a separately verified capture, supply `--archive-capture PATH SHA256` with its original independent digest. Never refresh a timestamp by copying a file.
 

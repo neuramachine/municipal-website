@@ -12,6 +12,7 @@ READER = Path('development/municipal_reader')
 GEO = Path('development/municipal_intelligence_refresh/resident_geography')
 # Include lazily imported search, map and presentation modules as well as startup imports.
 DIRECTORIES = {
+    WEB/'deployment': '.py',
     WEB: '.py .json .sql', WEB/'data': '.json', MAC: '.py .json .html .js .css',
     READER: '.py', READER/'dev': '.py .js',
     Path('development'): '.py', Path('municipal_data/explorer'): '.py',
@@ -35,6 +36,8 @@ def included(path):
     if any(p in SKIP or p.startswith(('.', '~', '#')) for p in path.parts):
         return False
     if path.name.startswith(('test_', 'test-', 'tmp-', 'tmp_')) or path.stem.endswith(('.tmp','.bak','.test')):
+        return False
+    if path.parent == WEB/'deployment' and path.name != 'packing_parity.py':
         return False
     if path == READER/'dev/watch.py':  # Supervisor itself is outside the application.
         return False

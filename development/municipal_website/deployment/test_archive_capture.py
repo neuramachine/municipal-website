@@ -76,6 +76,61 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), raw)
         self.assertEqual(archive.load(self.site).at, self.capture.at)
 
+    def test_published_map_keeps_original_date_and_refuses_drift(self):
+        record = self.site.parent/'release.json'
+        manifest = json.loads(record.read_bytes())
+        key = 'resident/' + parity.REFERENCE_FILE
+        manifest['files'][key] = sha256((self.site/key).read_bytes()).hexdigest()
+        manifest['published_map'] = archive.edition_id(manifest)
+        record.write_text(json.dumps(manifest))
+        with patch.object(archive, 'time', return_value=100000 + 90*86400):
+            self.get.side_effect = AssertionError('external request')
+            for _ in range(2):
+                frozen = archive.load(self.site)
+                self.assertEqual(frozen.at, 100000)
+                self.assertTrue(self.check(frozen))
+                self.assertTrue(frozen.covers(150010,600010,50,['71']))
+                self.assertFalse(frozen.covers(150000,600000,5000,['71']))
+                self.assertFalse(frozen.covers(150000,600000,10,['900']))
+            self.get.assert_not_called()
+            record.write_text(json.dumps(dict(manifest, snapshot='different')))
+            with self.assertRaises(ValueError):
+                archive.load(self.site)
+            record.write_text(json.dumps(manifest))
+            self.path.write_bytes(self.path.read_bytes()+b' ')
+            with self.assertRaises(ValueError):
+                archive.load(self.site)
+            self.path.unlink()
+            with self.assertRaises(ValueError):
+                archive.load(self.site)
+
+    def test_code_only_release_rejects_source_database_and_map_drift(self):
+        import build_resident as build
+        from macos import manage as controller
+        package = self.site.parent
+        record = package/'release.json'
+        prior = json.loads(record.read_bytes())
+        key = 'resident/' + parity.REFERENCE_FILE
+        prior['files'][key] = sha256((self.site/key).read_bytes()).hexdigest()
+        prior.update(citations={'doc':'digest'}, published_map=archive.edition_id(prior))
+        record.write_text(json.dumps(prior))
+        pin = build.sha(record)
+        dest = package/'out'
+        dest.mkdir()
+        with patch.object(controller, 'source_package', return_value=(package, prior)):
+            for change in (dict(snapshot='changed'),dict(citations={}),
+                           dict(files={**prior['files'],str(controller.REVIEWED):'new'})):
+                with self.assertRaises(ValueError):
+                    build.preserve_edition(package, pin, dest, dict(prior, **change))
+            with self.assertRaises(ValueError):
+                build.preserve_edition(package, '0'*64, dest, prior)
+            build.preserve_edition(package, pin, dest, dict(prior, files=prior['files'].copy()))
+            self.assertEqual((dest/archive.FILE).read_bytes(), self.path.read_bytes())
+            (dest/archive.FILE).unlink()
+            self.path.write_bytes(b'changed')
+            with self.assertRaises(ValueError):
+                build.preserve_edition(package, pin, dest, dict(prior, files=prior['files'].copy()))
+
     def test_cold_restart_then_live_recovery(self):
         for error in [HTTPError('archive', status, 'temporary', {}, None) for status in [502,503]] + [
                 TimeoutError(), URLError(TimeoutError())]:

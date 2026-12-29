@@ -15,10 +15,19 @@ FILE = 'archive-pages.json'
 MAX_AGE = 24 * 3600
 
 
+def edition_id(manifest):
+    """Bind the archived pages, evidence and all resident inputs to one edition."""
+    files = manifest['files']
+    inputs = [manifest['snapshot'], files[FILE], files['resident/' + parity.REFERENCE_FILE]]
+    return sha256(json.dumps(inputs, separators=(',', ':')).encode()).hexdigest()
+
+
 class Capture:
+    frozen = False
+
     """Re-parse the original spatial pages, including proof of empty layers."""
 
-    def __init__(self, data, snapshot, reference):
+    def __init__(self, data, snapshot, reference, *, directory=None):
         query = parity.MAP_POINT
         self.source = maps.ARCHIVE
         self.at = data['captured']
@@ -30,7 +39,7 @@ class Capture:
         if sorted(self.tables) != self.ids or len(data['tables']) != len(self.ids):
             raise ValueError('Incomplete archive directory')
         x, y = query['x'], query['y']
-        saved = maps.circle_points(dict(query, radius=parity.CIRCLE_RADIUS))
+        saved = maps.circle_points(dict(query, radius=parity.CIRCLE_RADIUS), directory=directory)
         self.pending = sorted(saved['remaining_layers'])
         pages = data['pages'].copy()
 
@@ -78,9 +87,28 @@ class Capture:
                 and resolution == parity.CLICK_RESOLUTION and level == parity.CLICK_LEVEL)
 
     def notice(self, layers):
-        logging.warning('Archive transport unavailable, using verified capture from %s for layers %s',
-                        self.at, sorted(layers))
+        if not self.frozen:
+            logging.warning('Archive transport unavailable, using verified capture from %s for layers %s',
+                            self.at, sorted(layers))
         return {'captured': self.at, 'digest': self.digest, 'layers': sorted(layers), 'source': maps.ARCHIVE}
+
+
+class PublishedMap(Capture):
+    """A dated source of record. Never a substitute for a fresh live survey."""
+    frozen = True
+
+    def valid(self):
+        return type(self.at) is int and 0 < self.at <= time()
+
+    def covers(self, x, y, radius, ids):
+        # Only claim the intersection covered by every requested source page.
+        west, south, east, north = bounds(parity.MAP_POINT['x'], parity.MAP_POINT['y'], parity.CIRCLE_RADIUS)
+        left, bottom, right, top = bounds(x, y, radius)
+        return (self.valid() and set(ids) <= set(self.ids)
+                and west <= left <= right <= east and south <= bottom <= top <= north)
+
+    def covers_point(self, x, y, resolution, ids, level):
+        return self.covers(x, y, maps.click_radius(resolution), ids)
 
 
 def bounds(x, y, radius):
@@ -90,9 +118,26 @@ def bounds(x, y, radius):
 def load(site, peer=None):
     path = site / FILE
     if not path.is_file():
+        record = site.parent / 'release.json'
+        if record.is_file() and 'published_map' in json.loads(record.read_bytes()):
+            raise ValueError('Missing published map')
         return None
     manifest = json.loads((site.parent / 'release.json').read_bytes())
     reference = json.loads((site / 'resident' / parity.REFERENCE_FILE).read_bytes())
+
+    if 'published_map' in manifest:
+        if manifest['published_map'] != edition_id(manifest):
+            raise ValueError('Published map belongs to another edition')
+        digest = manifest['files'][FILE]
+        raw = path.read_bytes()
+        key = 'resident/' + parity.REFERENCE_FILE
+        if (sha256(raw).hexdigest() != digest or
+                sha256((site / key).read_bytes()).hexdigest() != manifest['files'][key]):
+            raise ValueError('Published map inventory changed')
+        result = PublishedMap(json.loads(raw), manifest['snapshot'], reference['map_behavior'],
+                              directory=site/'development/municipal_intelligence_refresh/resident_geography')
+        result.digest = digest
+        return result
 
     def checked(path, digest):
         raw = path.read_bytes()
