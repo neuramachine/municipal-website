@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 import answer_timing
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from gzip import GzipFile
 from hashlib import sha256
@@ -16,6 +17,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+from threading import Lock
 from time import monotonic, time
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
@@ -136,6 +138,22 @@ HEALTH_TABLES = {
 }
 
 
+# One spatial archive supplies the directory and all of its feature pages.
+# A retry on a different layer still spends the same provider allowance.
+_archive_resume = 0.0
+_archive_lock = Lock()
+
+
+def _archive_delay(headers):
+    value = (headers or {}).get('Retry-After', '').strip()
+    if value.isascii() and value.isdigit() and len(value) <= 10:
+        return int(value)
+    try:
+        return max(0, parsedate_to_datetime(value).timestamp() - time())
+    except (ValueError, TypeError, OverflowError, OSError):
+        return 30
+
+
 def fetch_json(url, limit, *, timeout=6):
     # Ask the archive for compression on cold directory and spatial reads.
     # Bound both wire and decoded bytes; a damaged stream is an upstream error.
@@ -144,8 +162,21 @@ def fetch_json(url, limit, *, timeout=6):
     provider = {'www.govmap.gov.il':'GovMap','open.govmap.gov.il':'GovMap',
                 'ags.iplan.gov.il':'Planning','apps.land.gov.il':'Land','www.over.org.il':'Archive',
                 'data.gov.il':'Census','services2.arcgis.com':'Census'}.get(urlsplit(url).hostname,'Metadata')
+    global _archive_resume
     with answer_timing.span(provider):
-        return _fetch_json(request,limit,timeout,archive)
+        if not archive:
+            return _fetch_json(request,limit,timeout,archive)
+        with _archive_lock:
+            if monotonic() < _archive_resume:
+                raise HTTPError(url, 429, 'Spatial archive rate limit still active', {}, None)
+        try:
+            return _fetch_json(request,limit,timeout,archive)
+        except HTTPError as error:
+            if error.code == 429:
+                until = monotonic() + _archive_delay(error.headers)
+                with _archive_lock:
+                    _archive_resume = max(_archive_resume, until)
+            raise
 
 
 def _fetch_json(request,limit,timeout,archive):
@@ -456,9 +487,9 @@ def facility_addresses(directory, atlas, town):
     return addresses
 
 
-def read_saved_layer(layer_id, point, radius, bbox):
+def read_saved_layer(layer_id, point, radius, bbox, directory=None):
     title, labels = CAPTURED_POINT_LAYERS[layer_id]
-    for as_of, (west, south, east, north), archive, features, _ in layer_snapshots(layer_id):
+    for as_of, (west, south, east, north), archive, features, _ in layer_snapshots(layer_id, directory):
         if not (west <= bbox[2] and south <= bbox[3] and east >= bbox[0] and north >= bbox[1]):
             continue
         try:
@@ -504,13 +535,13 @@ def circle_point_features(features, layer_id, center, radius):
 
 
 @lru_cache(maxsize=64)
-def saved_circle_points(x, y, radius, ids):
+def saved_circle_points(x, y, radius, ids, directory=None):
     center = Point(x, y)
     bbox = TO_WGS84.transform_bounds(x-radius, y-radius, x+radius, y+radius)
     points, remaining = [], []
     for layer_id in ids:
         covered = False
-        for _, (west, south, east, north), _, features, partial in layer_snapshots(layer_id):
+        for _, (west, south, east, north), _, features, partial in layer_snapshots(layer_id, directory):
             if not (west <= bbox[2] and south <= bbox[3] and east >= bbox[0] and north >= bbox[1]):
                 continue
             points.extend(circle_point_features(features, layer_id, center, radius))
@@ -605,7 +636,7 @@ def archived_circle_points(x, y, radius, ids, backup=None):
     return result
 
 
-def circle_points(query, *, capture=None):
+def circle_points(query, *, capture=None, directory=None):
     x, y, radius = (float(query[key]) for key in ('x', 'y', 'radius'))
     ids = tuple(dict.fromkeys(query.get('layers', '').split(',')))
     if (not (0 <= x <= 400_000 and 0 <= y <= 900_000 and 0 < radius <= 50_000)
@@ -615,7 +646,7 @@ def circle_points(query, *, capture=None):
     if query.get('archive') == '1':
         backup = capture if capture and capture.covers(x, y, radius, ids) else None
         return archived_circle_points(x, y, radius, ids, backup)
-    return saved_circle_points(x, y, radius, ids)
+    return saved_circle_points(x, y, radius, ids, directory)
 
 
 def municipal_boundary(geography, city):
@@ -1176,7 +1207,7 @@ def click_radius(resolution):
     return min(32, max(5, 12 * resolution))
 
 
-def read_archive_layers(ids, x, y, resolution, *, backup=None, status=None):
+def read_archive_layers(ids, x, y, resolution, *, backup=None, status=None, directory=None):
     if not ids:
         return [], False
     # Approximate the clickable icon area with a small radius, then check
@@ -1186,7 +1217,7 @@ def read_archive_layers(ids, x, y, resolution, *, backup=None, status=None):
     point = Point(x, y)
     matches, remote_ids = [], []
     for layer_id in ids:
-        saved = read_saved_layer(layer_id, point, radius, bbox) if layer_id in CAPTURED_POINT_LAYERS else []
+        saved = read_saved_layer(layer_id, point, radius, bbox, directory) if layer_id in CAPTURED_POINT_LAYERS else []
         if saved:
             matches.extend(saved)
         else:
@@ -1442,7 +1473,7 @@ def read_plans(x, y):
     return list(plans.values()), incomplete
 
 
-def lookup(query, *, capture=None):
+def lookup(query, *, capture=None, directory=None):
     x, y, resolution = (float(query[k]) for k in ('x', 'y', 'resolution'))
     layers = query.get('layers', '')
     ids = layers.split(',') if layers else BASE_POINT_LAYER_IDS
@@ -1490,7 +1521,8 @@ def lookup(query, *, capture=None):
              and layer not in JURISDICTIONS and layer not in ('203', '125', '13', '53')]
     status = {}
     backup = capture if capture and capture.covers_point(x, y, resolution, other, int(query['level'])) else None
-    matches, limited = read_archive_layers(other, x, y, resolution, backup=backup, status=status)
+    matches, limited = read_archive_layers(other, x, y, resolution, backup=backup, status=status,
+                                           directory=directory)
     result = {'govmap_url':source, 'matches':matches[:6], 'limited':limited or len(matches)>6, **status}
     for layer in transport:
         try:

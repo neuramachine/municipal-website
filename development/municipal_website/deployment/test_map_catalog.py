@@ -22,6 +22,33 @@ def layer(n):
                 source_url=f'https://www.govmap.gov.il/?lay={n}', field_flags=dict(has_geometry=True))
 
 
+class ArchiveRateTests(unittest.TestCase):
+    def test_rate_limit_applies_to_next_layer_only_until_retry_after(self):
+        url = maps.ARCHIVE+'/api/tables'
+        limit = maps.HTTPError(url,429,'busy',{'Retry-After':'60'},None)
+        self.addCleanup(limit.close)
+        with (patch.object(maps,'_archive_resume',0), patch.object(maps,'monotonic',return_value=10) as now,
+              patch.object(maps,'_fetch_json',side_effect=[limit,{},{}]) as fetch):
+            with self.assertRaises(maps.HTTPError):
+                maps.fetch_json(url,100)
+            now.return_value=69
+            with self.assertRaises(maps.HTTPError) as stopped:
+                maps.fetch_json(url+'/other/features',100)
+            self.assertTrue(maps.archive_outage(stopped.exception))
+            stopped.exception.close()
+            fetch.assert_called_once()
+            self.assertEqual(maps.fetch_json(maps.GOVMAP,100),{})
+            now.return_value=70
+            self.assertEqual(maps.fetch_json(url+'/other/features',100),{})
+            self.assertEqual(fetch.call_count,3)
+
+    def test_archive_retry_date_and_missing_header(self):
+        with patch.object(maps,'time',return_value=10):
+            self.assertEqual(maps._archive_delay({'Retry-After':'Thu, 01 Jan 1970 00:01:10 GMT'}),60)
+            self.assertEqual(maps._archive_delay(None),30)
+            self.assertEqual(maps._archive_delay({'Retry-After':'invalid'}),30)
+
+
 class CatalogTests(unittest.TestCase):
     def setUp(self):
         self.state = Path(self.enterContext(TemporaryDirectory()))

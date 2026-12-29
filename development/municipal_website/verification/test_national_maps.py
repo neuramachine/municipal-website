@@ -478,6 +478,30 @@ class MunicipalCoverageChecks(unittest.TestCase):
             get.assert_called_once()
 
 
+    def test_point_and_radius_share_the_current_edition(self):
+        import resident_server
+        x, y = maps.TO_ITM.transform(35, 32)
+        self.state.area = box(x-100, y-100, x+100, y+100)
+        query = dict(x=x, y=y, level=11, resolution=1, layers='17', radius=50)
+        self.addCleanup(maps.saved_circle_points.cache_clear)
+        with patch.object(maps, 'fetch_json', side_effect=AssertionError('Unexpected remote lookup')):
+            # Repeat the same coordinates and layer after changing editions.
+            # A cached circle from the previous source must not survive.
+            for name in ('first', 'second'):
+                folder = Path('/example') / name
+                sources = folder / 'development/municipal_intelligence_refresh/resident_geography'
+                row = dict(geometry=mapping(Point(35, 32)), properties={'shem_misgeret': name})
+                sample = [('2026-11-07', (34,31,36,33), 'https://example.org/', [row], False)]
+                with (patch.object(resident_server, 'DATA', folder/'resident'),
+                      patch.object(maps, 'layer_snapshots', return_value=sample) as load):
+                    point = self.state.map_lookup(query)
+                    circle = self.state.circle_points(query)
+                self.assertEqual([r['name'] for r in point['matches']], [name])
+                self.assertEqual([r['name'] for r in circle['points']], [name])
+                self.assertEqual(circle['remaining_layers'], [])
+                self.assertEqual([c.args for c in load.call_args_list], [('17', sources)] * 2)
+
+
 class CensusChecks(unittest.TestCase):
     query = dict(x=215000, y=647000, layers='13', resolution=90, level=5)
     area = dict(attributes={'SEMEL_YISHUV': 42, 'STAT_2022': 7})

@@ -115,6 +115,15 @@ class Logs(unittest.TestCase):
 
     @patch('gateway.HTTPConnection')
     def test_search_in_flight_and_completed_replay(self,client):
+        # The client can finish before the handler queues its log record.
+        # Wait for the real enqueue before draining the asynchronous log.
+        queued = Event()
+        emit = self.log.emit
+        def observed(service, *args, **kwargs):
+            emit(service, *args, **kwargs)
+            if service == 'Ollama':
+                queued.set()
+        self.enterContext(patch.object(self.log, 'emit', side_effect=observed))
         start,finish = Event(),Event()
         response = client.return_value.getresponse.return_value
         response.status = 200
@@ -146,6 +155,7 @@ class Logs(unittest.TestCase):
         self.assertEqual(original[0][0],200)
         self.assertIsNone(original[0][2].get('X-Municipal-Steps'))
         self.assertEqual(client.call_count,1)
+        self.assertTrue(queued.wait(2))
         row, = self.rows()
         self.assertEqual((row['service'],row['event'],row['detail']),('Ollama','insufficient_evidence',detail[:1]))
         with closing(self.users.db()) as db:

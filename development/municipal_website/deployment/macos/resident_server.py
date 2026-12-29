@@ -51,6 +51,12 @@ def data(name):
     return json.loads((DATA / name).read_bytes())
 
 
+def geography_sources():
+    # Address, point and radius lookups must use the same verified edition,
+    # even when the development code is outside its release directory.
+    return DATA.parent / 'development/municipal_intelligence_refresh/resident_geography'
+
+
 def load_app_page(path, *, map_sdk=False, reader=False):
     """Build the script policy once from a verified, immutable release template."""
     body = path.read_bytes()
@@ -170,10 +176,7 @@ class Edition:
             if inventory := atlas.get('transport_inventory'):
                 local['transport_inventory'] = inventory
                 local['objects'].update({k: atlas['objects'][k] for k in inventory['ids']})
-            # Read only the public facility captures in this verified release,
-            # even when development code runs outside the release directory.
-            directory = DATA.parent / 'development/municipal_intelligence_refresh/resident_geography'
-            local['facility_addresses'] = map_objects.facility_addresses(directory, local, self.geography['name'])
+            local['facility_addresses'] = map_objects.facility_addresses(geography_sources(), local, self.geography['name'])
             areas = (dict(id=key, geometry=item['geometry'], role_links=[item['url']])
                      for key, item in local['objects'].items()
                      if item.get('layer') in ('neighborhoods', 'plans', 'cadaster', 'blocks')
@@ -308,13 +311,13 @@ class Edition:
                 return {'parcels': parcels, 'status': 'matched' if parcels else 'unconfirmed'}
             except (ValueError, OSError, KeyError, AttributeError, TypeError, IndexError, map_objects.ShapelyError):
                 return {'parcels': [], 'status': 'unavailable'}
-        return map_objects.lookup(query, capture=self.archive_capture)
+        return map_objects.lookup(query, capture=self.archive_capture, directory=geography_sources())
 
     def circle_points(self, query):
         archive = (query.get('archive') == '1' and 0 < float(query['radius']) <= 2000
                    and set(query.get('layers', '').split(',')) <= map_objects.HEALTH_TABLES.keys())
         self.map_point(query, national=archive)
-        return map_objects.circle_points(query, capture=self.archive_capture)
+        return map_objects.circle_points(query, capture=self.archive_capture, directory=geography_sources())
 
 
 class Handler(BaseHTTPRequestHandler):
