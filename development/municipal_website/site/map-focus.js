@@ -1899,7 +1899,7 @@
   }
   function mapProvider(frame,button,city,reset,signal){
     let local=top.readerMapProvider==='local', epoch='', generation=0, timer, navigation, message, camera;
-    let pending=false, changing=false, rendered=false,startedAt,booting=false, retries=0;
+    let pending=false, changing=false, rendered=false,startedAt,booting=false;
     // Only the supervising host knows whether the selected viewer really recovered.
     let incident, attempt;
     const reported=new Set();
@@ -1945,20 +1945,9 @@
     function fallback(reason='provider_timeout'){
       if(local||signal?.aborted)return;
       diagnose(reason);
-      stop();
-      const retry=()=>{
-        if(signal?.aborted||local)return;
-        if(document.hidden||!frame.getClientRects().length){
-          timer=setTimeout(retry,2500);
-          return;
-        }
-        // A confirmed outage must leave the selected shape usable.
-        // Keep one fresh GovMap attempt, then show the reviewed local map.
-        const useLocal=retries>=1;
-        retries++;
-        switchTo(useLocal);
-      };
-      timer=setTimeout(retry,1000);
+      // Keep the selected feature and its camera usable when GovMap fails.
+      // The resident can return to GovMap from the same selection.
+      switchTo(true);
     }
     function switchTo(next){
       if(signal?.aborted)return;
@@ -2039,7 +2028,6 @@
       if(data.status==='unavailable'&&!local){fallback('unavailable');return false;}
       if(data.status==='unavailable')diagnose(local&&!incident?'local_unavailable':'unavailable');
       if(data.status==='rendered'){
-        retries=0;
         if(!local&&data.layer_statuses?.some(r=>['unavailable','unconfirmed'].includes(r.status)))
           diagnose('layers_partial');
         else if(incident)diagnose(local?'local_fallback':'recovered');
