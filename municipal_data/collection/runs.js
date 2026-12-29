@@ -171,9 +171,21 @@ function costSummary(jobs,button){
   for(const [key,value] of Object.entries(row.total))total[key]=(total[key]||0)+value
   reserved+=row.reserved
  }
- return '<small class="costSoFar"><b>Estimated cost so far</b> · '+esc(costParts(total,reserved))+' '+button('costs','Breakdown')+'</small>'
+ return '<small class="costSoFar"><b>Estimated cost so far</b> · '+(all.length===jobs.length?esc(costParts(total,reserved)):'On request')+' '+button('costs','Breakdown')+'</small>'
 }
-function showCosts(jobs){
+async function showCosts(jobs,scope){
+ if(jobs.some(j=>!j.charges)){
+  const first=jobs[0]
+  const prior=new Map(jobs.map(j=>[j.id,j]))
+  openDialog('Collection costs','<p id="loadingCosts">Checking usage receipts…</p>')
+  const loading=$('#loadingCosts')
+  try{
+   const rows=await api('run-costs',scope||{batch:first.batch})
+   if(!drawer.open||!loading.isConnected)return
+   if(!rows.length||jobs.some(j=>!rows.some(r=>r.id===j.id)))throw Error('Cost details unavailable. Refresh and try again.')
+   jobs=rows.map(r=>({...prior.get(r.id),...r}))
+  }catch(e){loading.textContent=e.message;return}
+ }
  const html=jobs.map(j=>{
   const c=j.charges,t=c.total,ready=(j.fieldCounts?.verified||0)+(j.fieldCounts?.context||0)
   const stored=j.fieldCounts?.stored||0
@@ -192,7 +204,7 @@ function showCosts(jobs){
    (c.documents.length?'<h3>'+(c.stages.ocr?'Classification and OCR':'Classification')+' by document</h3>'+c.documents.map(x=>line('#'+x.item+' · '+human(x.state==='active'&&j.status==='paused'?'paused':x.state)+' · '+fmt(x.calls||0)+' calls',costParts(x,x.reserved))).join(''):'')+
    '<small>Rate card '+esc(c.tariff)+'</small></section>'
  }).join('')
- openDialog('Collection costs','<h2>Cost so far</h2><p>Estimates from recorded usage. Codex allowance, API dollars and search credits are separate. Reservations are excluded from spending. Unpriced work and separate optional opinions are excluded. The estimate assumes Standard rates. Your provider records actual billing.</p>'+html)
+ openDialog('Collection costs','<h2>Cost so far</h2><p>Estimates from recorded usage. Codex allowance, API dollars and search credits are separate. Reservations are excluded from spending. Unpriced work and separate optional opinions are excluded. The estimate assumes Standard rates. Your provider records actual billing.</p>'+costSummary(jobs,()=>'')+html)
 }
 function fieldProgress(jobs){
  const rows=jobs.map(j=>j.fieldCounts).filter(Boolean)
@@ -2986,7 +2998,7 @@ async function commandRun(action,id,batch){
   if($('#workNotice'))$('#workNotice').textContent=''
   if(action==='costs'){
    if(batch)return showCosts([...batchRows(batch),...(runsData.groups.find(g=>g.batch===batch)?.extraCosts||[])])
-   return showCosts([job||(await api('runs',{id})).runs[0]])
+   return showCosts([job||(await api('runs',{id})).runs[0]],{id})
   }
   if(action==='increaseLimit')return increaseLimit(job)
   if(action==='deleteWork'){

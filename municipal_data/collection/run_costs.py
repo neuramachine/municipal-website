@@ -101,8 +101,8 @@ def opinion_progress(db):
                 creditUnits=cost.get('creditUnits'),usd=cost.get('usd'),unknown=cost['unknown'],awaiting=awaiting)
 
 
-@lru_cache(maxsize=8192)
-def _receipts(path, timestamp, size):
+@lru_cache(maxsize=65536)
+def _receipts(path, timestamp, size, inode, changed):
     """Cache only sums. An active worker may change between two polls."""
     by_stage=defaultdict(Counter)
     with closing(L.connect(path,'ro')) as worker:
@@ -115,7 +115,8 @@ def _receipts(path, timestamp, size):
             info=json.loads(detail)
             if info['last_error']['http'] in workflow.REJECTED_BEFORE_ACCEPTANCE:
                 by_stage[info['refused_stage']]['rejected_before_inference']+=1
-        for row in worker.execute("""SELECT r.*,j.detail job_detail,j.state job_state,j.remote FROM requests r
+        for row in worker.execute("""SELECT r.stage,r.response,r.job,r.state,r.id,r.cost,r.model,
+                j.detail job_detail,j.state job_state,j.remote FROM requests r
                 JOIN jobs j ON j.id=r.job WHERE r.job IS NOT NULL"""):
             counts=by_stage[row['stage']]
             counts['calls']+=1
@@ -143,7 +144,7 @@ def _receipts(path, timestamp, size):
     return dict(by_stage)
 
 
-def reported(db,usage=None):
+def reported(db,usage=None,*,documents=None):
     """Price the same reported calls as Usage & settings, including hidden runs."""
     import review_model
     total=Counter()
@@ -174,8 +175,12 @@ def reported(db,usage=None):
             total['usd']+=i*round(rate['input']*1000)+o*round(rate['output']*1000)
         else:
             total.update(unknown=1,unpriced=i+(o or 0))
+    # Reuse this request's verified sums. Hidden and off-screen runs still count.
     for run, in db.execute('SELECT DISTINCT run FROM field_work'):
-        for doc in breakdown(db,run,{'fieldReview':True},{},(0,0,0,0))['documents']:
+        rows=documents.get(run) if documents is not None else None
+        if rows is None:
+            rows=breakdown(db,run,{'fieldReview':True},{},(0,0,0,0))['documents']
+        for doc in rows:
             for key in ('usd','equivalent','creditUnits','unpriced','unknown'):
                 total[key]+=doc.get(key,0)
     total['usd']+=db.execute('SELECT coalesce(sum(spent),0) FROM scan_calls WHERE run IS NULL').fetchone()[0]
@@ -201,7 +206,7 @@ def breakdown(db, run, spec, plan, class_cost):
                 stat=path.stat()
                 if path.resolve()!=path or stat.st_nlink!=1:
                     raise ValueError('Unsafe receipt path')
-                parts=_receipts(path,stat.st_mtime_ns,stat.st_size)
+                parts=_receipts(path,stat.st_mtime_ns,stat.st_size,stat.st_ino,stat.st_ctime_ns)
                 for k,v in parts.items():
                     amount.update(v)
                     stages[k].update(v)

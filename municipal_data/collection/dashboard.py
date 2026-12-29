@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import api_plan
 import mac_key
 import threading
+from concurrent.futures import Future
 import ledger as L
 import local_ocr
 import date_search
@@ -624,6 +625,37 @@ def history_files(db,control,q):
             link['reason']=reasons.get(str(link['id']))
     return dict(files=files,links=links,localTotal=len(refs),linkTotal=count,linksReport=report)
 
+_poll_lock = threading.Lock()
+_polls = {}
+
+
+def status_snapshot(city, ident, quick=False):
+    """Share only overlapping read requests. Never cache a completed poll or a command."""
+    key = (L.STATE, city, ident, quick)
+    with _poll_lock:
+        pending = _polls.get(key)
+        if pending is None:
+            _polls[key] = pending = Future()
+            owner = True
+        else:
+            owner = False
+    if owner:
+        try:
+            with closing(L.connect(L.STATE/'runs.sqlite3','ro')) as control:
+                control.execute('BEGIN')
+                snapshot = runs.activity(control,city,ident,costs=False) if quick else runs.activity(control,city,ident)
+                snapshot['opinionBatch'] = runs.run_costs.opinion_progress(control)
+            pending.set_result(snapshot)
+        except BaseException as exc:
+            pending.set_exception(exc)
+        finally:
+            with _poll_lock:
+                del _polls[key]
+    snapshot = pending.result()
+    # Queue and funding annotations are per request.
+    return dict(snapshot,runs=[dict(job) for job in snapshot['runs']])
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,fmt,*args):
         # Do not log query text or create unbounded access logs for auto-refresh.
@@ -796,6 +828,18 @@ class Handler(BaseHTTPRequestHandler):
                 with closing(runs.database()) as control:
                     data=runs.console_log.page(control,int(q.get('run',0)),int(q.get('after',0)),
                                                int(q.get('before',0)),batch=int(q.get('batch',0)))
+            elif url.path=='/api/run-costs':
+                batch,ident=int(q.get('batch',0)),int(q.get('id',0))
+                L.require((batch>0 and ident==0) or (ident>0 and batch==0),'Select one batch or run.')
+                with closing(L.connect(L.STATE/'runs.sqlite3','ro')) as control:
+                    control.execute('BEGIN')
+                    data=[]
+                    for row in control.execute('''SELECT id,city,status,spec,plan FROM runs
+                            LEFT JOIN batches ON run=id WHERE id=? OR batch=?''',(ident or -1,batch or -1)):
+                        spec=json.loads(row['spec'])
+                        usage=runs.class_usage(control,run=row['id']) if spec.get('agentReview') or runs.class_reserve(spec) else (0,0,0,0)
+                        charges=runs.run_costs.breakdown(control,row['id'],spec,json.loads(row['plan'] or '{}'),usage)
+                        data.append(dict(id=row['id'],city=row['city'],status=row['status'],charges=charges))
             elif url.path=='/api/runs' and 'batch' in q:
                 batch=int(q['batch'])
                 L.require(batch>0 and not ('city' in q or 'id' in q),'Select one batch.')
@@ -804,11 +848,8 @@ class Handler(BaseHTTPRequestHandler):
                     data=runs.batch_activity(control,batch)
                 data['workerErrors']=self.server.manager.worker_errors
             elif url.path=='/api/runs':
-                with closing(runs.database()) as control:
-                    # Use one snapshot so running counts, batch totals and the live steps agree.
-                    control.execute('BEGIN')
-                    data = runs.activity(control,q.get('city',''),int(q.get('id',0)))
-                    data['opinionBatch']=runs.run_costs.opinion_progress(control)
+                quick=q.get('quick')=='1' and not ('id' in q or 'city' in q)
+                data = status_snapshot(q.get('city',''),int(q.get('id',0)),quick)
                 # Open tabs outlive the server. Refresh the same local token as
                 # /overview on a live poll, without replaying a control request.
                 with closing(runs.database()) as control:

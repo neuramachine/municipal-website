@@ -322,6 +322,21 @@ class Controls(unittest.TestCase):
         a,b,_=api_plan.RATES['gpt-5.4-mini']
         self.assertEqual(r['usd'],round(a*1e6+b*2e5))
 
+    def test_usage_reuses_visible_documents_and_includes_hidden_costs(self):
+        first,second=self.start(),self.start(OTHER)
+        with self.control:
+            self.control.executemany("""INSERT INTO field_work(item,run,revision,sha,status,spent,calls)
+                VALUES(?,?,0,'missing','failed',?,1)""",[(91,first,100),(92,second,200)])
+        costs=runs.run_costs
+        expected=costs.reported(self.control)
+        visible=costs.breakdown(self.control,first,{'fieldReview':True},{},(0,0,0,0))
+        with patch.object(costs,'breakdown',wraps=costs.breakdown) as prices:
+            actual=costs.reported(self.control,documents={first:visible['documents']})
+        self.assertEqual(actual,expected)
+        self.assertEqual(actual['usd'],300)
+        self.assertEqual(actual['unknown'],2)
+        self.assertEqual([c.args[1] for c in prices.call_args_list],[second])
+
     def test_mixed_run_costs_and_missing_usage(self):
         record=runs.run_costs.breakdown
         model='gpt-6.2-sol'
@@ -1840,6 +1855,30 @@ class Controls(unittest.TestCase):
         self.assertEqual(runs.activity(self.control)['usage'],dict(inputs=9,outputs=2400,calls=1))
         self.manager=runs.Manager()
         self.assertEqual(runs.activity(self.control)['usage']['calls'],1)
+
+    def test_codex_hold_applies_to_unfunded_fallback_only(self):
+        spec=dict(agentReview=True,classModel='gpt-6.2-sol',codexFallback=True)
+        hold='Codex authorization unavailable'
+        self.assertTrue(runs.classification_waits_for_codex(spec,hold,True))
+        self.assertFalse(runs.classification_waits_for_codex(spec,hold,False))
+        self.assertFalse(runs.classification_waits_for_codex(spec,'',True))
+        self.assertTrue(runs.classification_waits_for_codex(
+            dict(spec,classModel=scope.AGENT_CODEX_MODEL),hold))
+        self.assertFalse(runs.classification_waits_for_codex(
+            dict(spec,codexFallback=False),hold,True))
+
+    def test_quick_status_does_not_read_historical_receipts(self):
+        ident=self.start()
+        full=runs.activity(self.control)
+        with patch.object(runs.run_costs,'breakdown',side_effect=AssertionError), \
+             patch.object(runs.run_costs,'reported',side_effect=AssertionError):
+            quick=runs.activity(self.control,costs=False)
+        self.assertIsNone(quick['usageCosts'])
+        for key in ('usage','budgets','credit','active','groups'):
+            self.assertEqual(quick[key],full[key])
+        job=next(j for j in quick['runs'] if j['id']==ident)
+        self.assertNotIn('charges',job)
+        self.assertIn('charges',full['runs'][0])
 
     def test_batch_poll_uses_only_selected_steps_without_global_accounting(self):
         a=self.start()

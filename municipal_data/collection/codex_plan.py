@@ -175,7 +175,7 @@ class Client:
             if info=='usageLimitExceeded':
                 raise AccessUnavailable('Codex usage limit reached. Resume when allowance returns.')
             if info=='unauthorized':
-                raise AccessUnavailable('Sign in to Codex again, then resume.')
+                raise AccessUnavailable('Codex refused authorization for this worker. Check Codex access, then resume.')
             raise IncompleteTurn('Codex did not finish this turn.')
         if review:
             return (answer if raw else json.loads(answer)),usage

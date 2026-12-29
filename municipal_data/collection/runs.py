@@ -429,6 +429,13 @@ def funding_reason(credit,budget,*,connected=True,minimum=1,classification=False
     return ' · '.join(reasons)
 
 
+def classification_waits_for_codex(spec, hold, api_unavailable=False):
+    return bool(hold and spec.get('agentReview') and (
+        spec['classModel']==scope.AGENT_CODEX_MODEL or
+        spec.get('codexFallback') and api_unavailable
+    ))
+
+
 def signed_readers(first,consent):
     """Check the actual PDF readers and the full-document reader before starting."""
     if first not in (pricing.SOL, pricing.LUNA, pricing.TERRA):
@@ -1034,14 +1041,14 @@ def batch_activity(db,batch):
     return dict(runs=jobs,progress=batch_progress(db,batch))
 
 
-def activity(db,city='',ident=0):
+def activity(db,city='',ident=0,*,costs=True):
     # Reuse read-only handles for this poll. Autocommit releases readers
     # between queries, including while the Desk verifies cost receipts.
     with closing(L.ledger('ro')) as items,closing(L.connect(L.ARCHIVE,'ro')) as archive:
-        return _activity(db,city,ident,items,archive)
+        return _activity(db,city,ident,items,archive,costs)
 
 
-def _activity(db,city,ident,items,archive):
+def _activity(db,city,ident,items,archive,costs):
     # Do not lose paused cities when more recent runs fill the history.
     cond = 'id=?' if ident else 'city=?' if city else """(status NOT IN ('finished','failed','stopped','incomplete')
              OR id IN (SELECT id FROM runs WHERE status IN ('finished','failed','stopped','incomplete')
@@ -1113,22 +1120,23 @@ def _activity(db,city,ident,items,archive):
             job['agentTokens']=dict(db.execute("""SELECT sum(c.inputs) inputs,sum(c.outputs) outputs,
                 count(c.step)-count(c.inputs) pending FROM verification_jobs j
                 JOIN verification_calls c ON c.job=j.id WHERE j.run=?""",(job['id'],)).fetchone())
-        charges=class_usage(db,run=job['id']) if job['spec'].get('agentReview') or class_reserve(job['spec']) else (0,0,0,0)
-        job['charges']=run_costs.breakdown(db,job['id'],job['spec'],plan,charges)
-        if job['spec'].get('agentReview') and codex_review.agent(job['spec']['classModel']):
-            total=job['charges']['total']
-            job['agentTokens']=dict(inputs=total.get('inputs',0),outputs=total.get('outputs',0))
-        if class_reserve(job['spec']) or job['spec'].get('agentReview'):
-            cost,_,i,o=charges
-            if codex_review.agent(job['spec'].get('classModel')):
-                i=o=0  # Signed-in classification is accounted for separately.
-            scan=job['charges']['stages'].get('ocr',{})
-            cost+=scan.get('usd',0)
-            i+=scan.get('apiInputs',0)
-            o+=scan.get('apiOutputs',0)
-            job['estimate']+=cost/1e9
-            job['input_tokens']=(job['input_tokens'] or 0)+i
-            job['output_tokens']=(job['output_tokens'] or 0)+o
+        if costs:
+            charges=class_usage(db,run=job['id']) if job['spec'].get('agentReview') or class_reserve(job['spec']) else (0,0,0,0)
+            job['charges']=run_costs.breakdown(db,job['id'],job['spec'],plan,charges)
+            if job['spec'].get('agentReview') and codex_review.agent(job['spec']['classModel']):
+                total=job['charges']['total']
+                job['agentTokens']=dict(inputs=total.get('inputs',0),outputs=total.get('outputs',0))
+            if class_reserve(job['spec']) or job['spec'].get('agentReview'):
+                cost,_,i,o=charges
+                if codex_review.agent(job['spec'].get('classModel')):
+                    i=o=0  # Signed-in classification is accounted for separately.
+                scan=job['charges']['stages'].get('ocr',{})
+                cost+=scan.get('usd',0)
+                i+=scan.get('apiInputs',0)
+                o+=scan.get('apiOutputs',0)
+                job['estimate']+=cost/1e9
+                job['input_tokens']=(job['input_tokens'] or 0)+i
+                job['output_tokens']=(job['output_tokens'] or 0)+o
         if job['batch'] and (job['spec'].get('agentReview') or job['spec'].get('provider')=='responses' or class_reserve(job['spec'])):
             if job['batch'] not in budgets:
                 budget=batch_budget(db,job['batch'],editing=True)
@@ -1161,7 +1169,7 @@ def _activity(db,city,ident,items,archive):
     for group in groups:
         group['progress']=batch_progress(db,group['batch'])
         visible={j['id'] for j in output if j['batch']==group['batch']}
-        if not ident and not city and len(visible)<group['total']:
+        if costs and not ident and not city and len(visible)<group['total']:
             # The 500-row history cutoff and hidden results must not discount a live batch.
             group['extraCosts']=[]
             for row in db.execute('SELECT id,city,status,spec,plan FROM runs JOIN batches ON run=id WHERE batch=?',(group['batch'],)):
@@ -1188,7 +1196,8 @@ def _activity(db,city,ident,items,archive):
         LEFT JOIN batches b ON b.run=r.id WHERE r.status IN ('stopped','finished','failed','incomplete')
         AND (?='' OR r.city=?) AND (?=0 OR r.id=?)
         ORDER BY s.value DESC,r.id DESC""",(city,city,ident,ident))]
-    costs=run_costs.reported(db,usage)
+    documents={job['id']:job['charges']['documents'] for job in output if costs and job['spec'].get('fieldReview')}
+    costs=run_costs.reported(db,usage,documents=documents) if costs else None
     return dict(usage=usage,usageCosts=costs,credit=credit,budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),classificationLimit=worker_limit(db,"classificationLimit"),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
                 explorationRounds=scope.EXPLORE_ROUNDS,outsideWeb=True,
                 key=pause_key() if paused else '',free=shutil.disk_usage(L.STATE).free//2**30,
@@ -2666,17 +2675,30 @@ class Manager:
         # Their ordinary field_work claims preserve the exact revision on resume.
         with self.lock:
             hold=self.codex_hold if s.get('agentReview') else ''
-            signed_hold=hold and s['classModel']==scope.AGENT_CODEX_MODEL
-        waiting_review=False
+            connected=job['id'] in self.keys
+            blocked_reviews=frozenset(self.blocked_reviews) if hold else ()
+        funding_blocked=False
+        if hold and s.get('codexFallback') and s['classModel']!=scope.AGENT_CODEX_MODEL:
+            batch=db.execute('SELECT batch FROM batches WHERE run=?',(job['id'],)).fetchone()[0]
+            funding_blocked=funding_reason(api_credit(db),batch_budget(db,batch),classification=True,
+                                           connected=connected or not s.get('_resumeSigned'))
+        signed_hold=classification_waits_for_codex(s,hold,funding_blocked)
+        waiting_review=bool(follow_item and follow_item[0]=='classify' and
+                            (signed_hold or follow_item[1] in blocked_reviews))
+        if waiting_review:
+            follow_item=None
         if s.get('fieldReview'):
             self.check_workflow(s)
             for item, in db.execute("SELECT item FROM field_work WHERE run=? AND status='active' ORDER BY message IS ? DESC,item",
                                     (job['id'],fields.RETRY)):
-                if signed_hold or hold and item in self.blocked_reviews:
+                if signed_hold or item in blocked_reviews:
                     waiting_review=True
                     continue
                 follow_item=('classify',item)
                 break
+        if retry and (signed_hold or retry['ref'] in blocked_reviews):
+            waiting_review=True
+            retry=None
         if not follow_item and retry:
             # This document was previously selected in this exact run, before
             # any API calls. Never substitute changed bytes or another revision.
@@ -2952,7 +2974,7 @@ class Manager:
                 deferred_files={}
                 for k,r in scope.candidates(ledger,selection,job['plan'],seen,dispatch=not limited and not cooling,
                                             skipped=skipped if not limited else None):
-                    if k=='classify' and signed_hold:
+                    if k=='classify' and (signed_hold or r['id'] in blocked_reviews):
                         waiting_review=True
                         continue
                     if k=='register' and r.get('verified_parent'):
@@ -3113,9 +3135,10 @@ class Manager:
                                 # transaction. reserve() checks actual funds at dispatch.
                                 job['fundingReason']=funding_reason(api_credit(db),batch_budget(db,batch),classification=True,
                                     connected=key is not None or not s.get('_resumeSigned'))
-                            fields.claim(db,job['id'],row,complete=scope.archive_work(s),spec=s)
-                            if self.codex_hold and s['classModel']==scope.AGENT_CODEX_MODEL:
+                            if self.codex_hold and (ref in self.blocked_reviews or
+                                    classification_waits_for_codex(s,self.codex_hold,job.get('fundingReason'))):
                                 return 'queued',self.codex_hold,0
+                            fields.claim(db,job['id'],row,complete=scope.archive_work(s),spec=s)
                             if s.get('codexFallback') and job['fundingReason']:
                                 # Preserve the key for receipt reconciliation on an existing review.
                                 held=db.execute("SELECT held FROM field_work WHERE item=?",(ref,)).fetchone()[0]

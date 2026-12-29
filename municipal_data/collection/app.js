@@ -320,16 +320,20 @@ function table(d){
  (d.total>25?'<div class="row pager"><button class="secondary" data-page="-25" '+(d.offset?'':'disabled')+'>Previous</button><span>'+fmt(d.offset+1)+'–'+fmt(d.offset+d.items.length)+' of '+fmt(d.total)+'</span><button class="secondary" data-page="25" '+(d.offset+25>=d.total?'disabled':'')+'>Next</button></div>':'')
 }
 async function api(path,params={},body){
- const status=!body&&path==='runs'&&!params.catalog
+ const status=!body&&path==='runs'
+ if(status&&!params.id&&!params.city&&!params.batch)params={...params,quick:1}
+ const opening=status&&params.catalog||!body&&path==='overview'
  if(body&&!connection.hidden)throw Error('Live updates are disconnected. Wait for the current status before trying again.')
  let r,d
  try{
   r=await fetch('/api/'+path+'?'+new URLSearchParams(params),body?{method:'POST',headers:{'Content-Type':'application/json','X-Desk-Token':data.token},body:JSON.stringify(body)}:
-   status?{signal:AbortSignal.timeout(15000)}:(['review-page','scan'].includes(path)||params.stored)?{headers:{'X-Desk-Token':data.token}}:{})
+   status||opening?{signal:AbortSignal.timeout(45000)}:(['review-page','scan'].includes(path)||params.stored)?{headers:{'X-Desk-Token':data.token}}:{})
   d=await r.json()
  }catch(e){
   // A lost reply does not tell us whether a command ran. Never resend it.
   if(body)throw Error('No confirmation from the desk. Check the current status before trying again.')
+  if(opening&&(e.name==='TimeoutError'||e.name==='AbortError'))throw Error('The Desk took too long to respond. Use Refresh data to try again.')
+  if(status&&(e.name==='TimeoutError'||e.name==='AbortError'))throw Error('Could not refresh the collection status in time. Wait for live updates, then try again.')
   throw e
  }
  if(body&&r.status===403)throw Error('The desk rejected this request. Refresh the page and check the current status.')
@@ -425,6 +429,8 @@ async function showList(selectDocuments=false){
 }
 async function show(){
  const n=++seq
+ const opening=!data||(state.view==='runs'&&!$('#runForm'))
+ if(opening)screenEl.innerHTML='<div class="panel empty">Connecting to the Collection Desk…</div>'
  $('#error').hidden=true
  try{
   const d=await api('overview',{city:state.city})
@@ -449,11 +455,19 @@ async function show(){
     missing:'No active register route in this ledger. Earlier archived documents are still available.',
     issues:'Open an issue to review it or add a note. Resolving it does not retry the file.'}[v]
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===(v==='missing'?'gaps':v==='registry'?'sources':v)))
-  if(v==='runs'){await renderRuns(n);stamp()}
+  if(v==='runs'){
+   if(opening)screenEl.innerHTML='<div class="panel empty">Loading collections…</div>'
+   await renderRuns(n)
+   if(n===seq)stamp()
+  }
   else if(v==='overview'){screenEl.innerHTML=overview();setupOverviewTrigger();stamp()}
   else if(v==='registry'){await renderRegistry(n);stamp()}
   else{screenEl.innerHTML=(v==='sources'?registryTabs(false):'')+toolbar();await showList()}
- }catch(e){report(e)}
+ }catch(e){
+  if(n!==seq)return
+  if(opening)screenEl.innerHTML='<div class="panel empty">Collection status unavailable. <button class="secondary" id="retryOpen">Try again</button></div>'
+  report(e)
+ }
 }
 
 function openDialog(title,html){
@@ -667,6 +681,7 @@ document.addEventListener('click',async e=>{
  try{
   if(d.view)go(d.view,d.filter,d.city)
   else if(d.detail||b.closest('[data-detail]')){const row=b.closest('[data-detail]').dataset;await details(row.detail,row.id)}
+  else if(b.id==='retryOpen')await openDesk()
   else if(b.id==='refresh')await (state.view==='runs'&&$('#runForm')?refreshRuns():show())
   else if(b.id==='help'||b.id==='explain')explain()
   else if(b.id==='close')drawer.close()
@@ -706,7 +721,7 @@ window.addEventListener('hashchange',()=>{
 $('#pin').innerHTML=icon('pin');$('#refresh').innerHTML=icon('refresh')
 async function openDesk(){
  await show()
- if(!data)return
+ if(!data||$('#retryOpen'))return
  const work=new URLSearchParams(location.search).get('work')
  if(state.view==='runs'&&work&&/^\d+$/.test(work)){
   const card=$('[data-work="'+work+'"]')
@@ -1146,7 +1161,7 @@ function openSimpleDesk(){
   $('#simpleSummary').innerHTML=progress(b)+'<div class="simpleNumbers">'+counts.map(([v,k,filter])=>{
    const content=`<strong>${fmt(v)}</strong><small>${k}</small>`
    return filter&&v&&b.jobs.length>1?'<button data-status="'+filter+'">'+content+'</button>':'<div>'+content+'</div>'
-  }).join('')+'</div><small class="costSoFar"><b>Estimated usage</b> · '+esc(costParts(total,reserved))+' <button class="link" id="simpleCosts">Breakdown</button></small>'+coverage
+  }).join('')+'</div><small class="costSoFar"><b>Estimated usage</b> · '+(usage.some(j=>!j.charges)?'On request':esc(costParts(total,reserved)))+' <button class="link" id="simpleCosts">Breakdown</button></small>'+coverage
   const follow=$('#simpleFollow')
   if(follow){
    follow.disabled=busy||!!blocked||!connection.hidden

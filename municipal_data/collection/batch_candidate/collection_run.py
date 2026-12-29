@@ -714,6 +714,8 @@ def execute(worker,control,ledger,job,item,api,admit):
             except NoFunds as exc:
                 if not fallback or legacy:
                     raise
+                if job.get('codexGate'):
+                    job['codexGate']()
                 continue_signed(worker,control,i,str(exc))
                 signed=True
                 continue
