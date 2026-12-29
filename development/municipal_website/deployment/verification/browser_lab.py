@@ -27,6 +27,7 @@ JOURNEY_SHA256 = {
     'journeys_v2/map.cjs': '7bdbea887b9f94e57d7336a84f8e5a7d112ee40b08b3e7b39ad8edfe8d279b8a',
     'journeys_v2/tab-contrast.cjs': '0a67e171e0e531d82b91e4069c640799edf39c612d8f100fbb9a4c1a43feabf6',
     'journeys_v2/search-delivery.cjs': '545a4933648040aa6cdee8c032e885f74c27d4511ba36ef79c10d492532c2a41',
+    'journeys_v2/witness.cjs': '6a99550c47e5d1e0e326a338810ace7eeb2647099bd5436e01579b7b0546f8c3',
     'journeys_v2/nearby.cjs': '80350628dec53411820ccda6e0cbd04e973ca67a977b096f9d337ff4b2aef473',
     'journeys_v2/layers.cjs': '2902a1243512c1094e3a3f0a79a11064a15bea1ec1ecf62b9108933fe9c707e7',
     '../../../municipal_reader/verification/check-resident.cjs': 'ac90349aa6122fce5f60b27e8bd54fb5bd7c62686b89503e97e9af5ac8bef377',
@@ -83,9 +84,11 @@ def run(args):
             config=lab.root/'config.json'
             save(config,dict(port=lab.port,root=str(dest/'releases/candidate'),out=str(out),
                              identity=identity,profiles=regression.PROFILES,axe=str(nav/'axe.min.js')))
+            manifest=json.loads((args.candidate/'release.json').read_bytes())
+            witness=observers/'witness.cjs' if manifest.get('unified_reader') is True else nav/'witness.cjs'
             tasks=[qa/'p1/access.cjs',b/'reader-recheck/instrument/accessible.cjs',follow/'manual.cjs',
                    observers/tabs,disclosure_observer(),args.reader/'check-reader-reflow.cjs',qa/'p1/focused.cjs',
-                   nav/'witness.cjs',observers/'search-delivery.cjs',Path(__file__).with_name('timing.cjs')]
+                   witness,observers/'search-delivery.cjs',Path(__file__).with_name('timing.cjs')]
             if args.reflow_only:
                 tasks=[args.reader/'check-reader-reflow.cjs']
             if args.full:
