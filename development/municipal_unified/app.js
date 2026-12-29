@@ -1071,8 +1071,12 @@ function fitStory(){
   const card=story.querySelector(".brief");
   if(card){
     const body=card.querySelector(".brief-body");
-    card.classList.remove("compact");
-    if(!narrow.matches&&body.scrollHeight>body.clientHeight)card.classList.add("compact");
+    // Try the wider text column before asking the labels to share a line.
+    card.classList.remove("compact","inline-labels");
+    if(!narrow.matches&&body.scrollHeight>body.clientHeight){
+      card.classList.add("compact");
+      if(body.scrollHeight>body.clientHeight)card.classList.add("inline-labels");
+    }
   }
   const grid=story.querySelector(".listing");
   if(grid)fitListing(grid);

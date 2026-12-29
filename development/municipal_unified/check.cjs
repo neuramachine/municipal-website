@@ -1518,4 +1518,5 @@ async function check(engine,width,height){
   await check(chromium,1376,832);
   await check(webkit,390,844);
   await check(webkit,320,640);
+  await require("./check-presentation.cjs")();
 })().catch(e=>{console.error(e);process.exitCode=1;});

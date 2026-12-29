@@ -77,6 +77,12 @@ A detailed specification or passing component tests alone cannot establish that 
 - Put the assignment in a fenced text block. Start it with “You are the implementation agent. Complete this assignment and report the results without writing a follow-up prompt.” Include the goal, actual project and inputs, decisions already made, allowed changes, exclusions, checks for success, stop conditions and expected outputs. Use verified paths or identifiers where available. Make it usable without reading the planning chat.
 - Give one assignment by default. If I request multiple prompts, identify dependencies and repeat the guidance lines for each. If a decision is unresolved, give a bounded investigation with a clear stopping point. Avoid repeating completed work or granting permissions I withheld.
 
+## Municipal website UI changes
+
+- Preserve the approved Reader design outside the requested change. Follow the [Reader UI rules](development/municipal_unified/UI.md) even when content, data or logic causes the visual difference.
+- Run the layout and visual checks. Show me comparable desktop and phone images before and after the change. Keep proposals separate and report any failing or unavailable checks.
+- Only I can approve a specific change to the design references, rules, tests or tolerances. Never approve your own work, replace a reference or weaken a check to make it pass. A request to fix, commit, push or deploy does not confer visual approval.
+
 ## Verification and delivery
 
 - Check important claims against original evidence and current behavior. Separate observations, interpretations and unknowns. Prior reports and generated answers can guide the search. Verify the facts they rely on.

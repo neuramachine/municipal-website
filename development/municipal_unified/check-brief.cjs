@@ -23,7 +23,18 @@ async function metadata(all){
     if(!bounds.width||(!all&&parts.length!==4)||rects.some((a,i)=>a.left<bounds.left-1||a.right>bounds.right+1||
       (parts[i].tagName==="DD"&&parts[i].scrollWidth>parts[i].clientWidth+1)||
       rects.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)))
-      failures.push(key);
+      failures.push(key+" metadata");
+    const card=story.querySelector(".brief"),body=card.querySelector(".brief-body"),actions=card.querySelector(".actions");
+    const footer=actions.getBoundingClientRect();
+    for(const el of [card,body,actions,facts,...facts.children,...actions.children]){
+      if(el.clientWidth&&el.scrollWidth>el.clientWidth+1)failures.push(key+" width "+el.className);
+    }
+    if(!body.clientHeight||!footer.height||body.getBoundingClientRect().bottom>footer.top+1||
+      footer.bottom>card.getBoundingClientRect().bottom+1)failures.push(key+" footer");
+    if(body.scrollHeight>body.clientHeight+1&&!["auto","scroll"].includes(getComputedStyle(body).overflowY))
+      failures.push(key+" inaccessible answer");
+    if(facts.querySelector(".who + .gap")&&footer.top-body.lastElementChild.getBoundingClientRect().bottom>body.clientHeight/5)
+      failures.push(key+" unused space above footer");
     checked++;
   }
   return {checked,failures};
@@ -119,7 +130,7 @@ async function check(engine,width,height){
     for(const [w,h] of [[width,height],mobile?[320,640]:engine===chromium?[1476,860]:[1024,600]]){
       await page.setViewportSize({width:w,height:h});
       const {checked,failures}=await page.evaluate(metadata,true);
-      console.log(engine.name(),w,checked,"briefs,",failures.length,"metadata failures");
+      console.log(engine.name(),w,checked,"briefs,",failures.length,"layout failures");
       assert.ok(checked>0);
       assert.deepEqual(failures,[]);
     }

@@ -7,6 +7,11 @@
 - For local website development, use the managed Reader on 127.0.0.1:31982 via `development/municipal_reader/start.command`. Before reporting success, run `development/municipal_website/deployment/macos/local-rag.command --check` from the active checkout, confirm the loaded source fingerprint and edition in **Dev**, and verify the affected behavior in a browser. Confirm automatic reload picked up the change. If a restart is needed, the user preapproves restarting the affected managed development backend, including a shared instance. Restart it, repeat the checks and leave it running. Protect active jobs and unrelated services.
 - When I request only `GIT`, verify, commit and push only the requested changes. Skip data capture and deployment.
 
+## Reader presentation
+
+- Before changing anything that can affect a Reader screen, including content, data and logic, follow [the Reader UI rules](development/municipal_unified/UI.md). Capture the current desktop and phone views first. Keep the requested scope and reuse existing components.
+- Run `check.cjs`, `check-brief.cjs` and the screenshot comparison in that guide. Inspect each difference and show Igor the affected before and after pairs. Report failures and pending approval separately. Only Igor can approve specific references or changes to the protected rules and checks. Never update a reference to clear a failure.
+
 ## Production releases
 
 - For an authorized production update, use a clean checkout of the verified `origin/main` commit and follow [the Mac release guide](development/municipal_website/deployment/macos/RELEASE.md). Keep Reader on both public addresses, verify the reviewed data and pass the release checks before switching traffic. If any required check fails, keep the current release serving.
