@@ -261,6 +261,19 @@ class Qualification(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Changed independent QA disclosure'):
                 browser_lab.disclosure_observer()
 
+    def test_navigation_witness_follows_the_packaged_interface(self):
+        import browser_lab
+        observers = qa.HERE/'journeys_v2'
+        legacy = self.root/'legacy-witness.cjs'
+        package = self.root/'navigation-package'
+        package.mkdir()
+        manifest = package/'release.json'
+        manifest.write_text('{"unified_reader":true}')
+        self.assertEqual(browser_lab.navigation_witness(package,observers,legacy),
+                         observers/'witness.cjs')
+        manifest.write_text('{"reader_only":true}')
+        self.assertEqual(browser_lab.navigation_witness(package,observers,legacy),legacy)
+
     def test_journey_sources_are_frozen(self):
         import browser_lab
         sources = qa.load(qa.HERE/'qa_inputs.json')['fixtures']['paths']

@@ -1,6 +1,7 @@
 """Run the existing independent QA browser journeys under the private P0 lab."""
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -56,6 +57,11 @@ def journey_observers():
     return root/'journeys_v2'
 
 
+def navigation_witness(package, observers, legacy):
+    manifest = json.loads((package/'release.json').read_bytes())
+    return observers/'witness.cjs' if manifest.get('unified_reader') is True else legacy
+
+
 def run(args):
     b = args.workspace
     qa = b.parent/'reader-phase3b/municipal-website/development/municipal_reader/verification'
@@ -84,8 +90,7 @@ def run(args):
             config=lab.root/'config.json'
             save(config,dict(port=lab.port,root=str(dest/'releases/candidate'),out=str(out),
                              identity=identity,profiles=regression.PROFILES,axe=str(nav/'axe.min.js')))
-            manifest=json.loads((args.candidate/'release.json').read_bytes())
-            witness=observers/'witness.cjs' if manifest.get('unified_reader') is True else nav/'witness.cjs'
+            witness=navigation_witness(args.candidate,observers,nav/'witness.cjs')
             tasks=[qa/'p1/access.cjs',b/'reader-recheck/instrument/accessible.cjs',follow/'manual.cjs',
                    observers/tabs,disclosure_observer(),args.reader/'check-reader-reflow.cjs',qa/'p1/focused.cjs',
                    witness,observers/'search-delivery.cjs',Path(__file__).with_name('timing.cjs')]
