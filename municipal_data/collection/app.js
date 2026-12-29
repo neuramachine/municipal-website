@@ -645,12 +645,16 @@ function explain(){
  '<h3>Controls</h3><p>Choose Collect to configure, preview or stop work. Opening the desk never starts collection. Use the review workflow for independent source and text checks. Only verified items can be stored.</p>')
 }
 function go(view,filter='',city){
+ if(state.view==='simple'){
+  location.assign(view==='runs'?'/#collect':view==='documents'?'/'+(Object.keys(docFilters).find(k=>docFilters[k]===filter)||'#review'):'/?full')
+  return
+ }
  const cities=view==='documents'&&state.view==='documents'&&city===undefined?state.cities:undefined
  city??=state.city
  clearTimeout(queryTimer)
  documentSelection.clear()
  if(drawer.open)drawer.close()
- history.replaceState(null,'',location.pathname+(view==='runs'?'#collect':view==='registry'?(city?'?city='+encodeURIComponent(city):'')+'#registry':''))
+ history.replaceState(null,'',location.pathname+(view==='runs'?'#collect':view==='registry'?(city?'?city='+encodeURIComponent(city):'')+'#registry':'?full'))
  state={view,city,filter,q:'',year:'',family:'',offset:0}
  if(cities)state.cities=cities
  window.scrollTo(0,0);show()
@@ -692,6 +696,7 @@ document.addEventListener('submit',async e=>{
 })
 // Direct links should also work when the desk is already open in this tab.
 window.addEventListener('hashchange',()=>{
+ if(state.view==='simple')return
  const filter=docFilters[location.hash]
  if(filter)go('documents',filter,'')
  else if(location.hash==='#registry')go('registry')
@@ -699,16 +704,567 @@ window.addEventListener('hashchange',()=>{
  else if(!location.hash)go('overview','','')
 })
 $('#pin').innerHTML=icon('pin');$('#refresh').innerHTML=icon('refresh')
-show().then(()=>{
+async function openDesk(){
+ await show()
+ if(!data)return
+ const work=new URLSearchParams(location.search).get('work')
+ if(state.view==='runs'&&work&&/^\d+$/.test(work)){
+  const card=$('[data-work="'+work+'"]')
+  if(card){
+   collectionView('work')
+   card.scrollIntoView({block:'center'})
+  }else if(runsData.runs.some(j=>j.batch===Number(work))){
+   $('#historyBatch').value=work
+   $('#historyFilter').value=$('#historyStatus').value=''
+   filterHistory()
+   collectionView('results')
+  }
+ }
  const doc=new URLSearchParams(location.search).get('archive')
  if(doc)return details('archive',doc)
  const proposal=new URLSearchParams(location.search).get('proposal')
  if(proposal&&/^\d+$/.test(proposal))return openProposal(Number(proposal))
-}).catch(report)
+}
+// Keep existing full-desk deep links and give the default view a distinct URL.
+if(!location.search&&!location.hash)history.replaceState(null,'','/?simple')
+if(new URLSearchParams(location.search).has('simple'))openSimpleDesk()
+else openDesk().catch(report)
 setInterval(()=>{
  if(!document.hidden&&!drawer.open&&state.view==='overview'){
   if($('#overviewTrigger details[open]'))refreshOverviewSchedule()
   else show()
  }
 },60000)
+
+// A second entry point to the same local controller. Keep its selection, consent
+// and polling separate from full-desk drafts, saved keys and scheduled work.
+function openSimpleDesk(){
+ state.view='simple'
+ document.body.classList.add('simpleMode')
+ document.title='Simple collection desk'
+ $('#deskSwitch').textContent='Full desk ↗'
+ screenEl.replaceChildren($('#simpleTemplate').content.cloneNode(true))
+ screenEl.removeAttribute('aria-live')
+ const form=$('#simpleForm'), fields=form.elements, picked=new Set()
+ const draftKey='collection.simple.scope', sol='gpt-6.2-sol'
+ const years=Array.from({length:currentYear-2018},(_,i)=>currentYear+1-i)
+ const yearOptions=value=>years.map(y=>'<option'+(value===y?' selected':'')+'>'+y+'</option>').join('')
+ fields.start.innerHTML=yearOptions(2023)
+ fields.end.innerHTML=yearOptions(currentYear)
+ const batchId=()=>Number(new URLSearchParams(location.search).get('batch'))||0
+ const current=()=>batches.get(batchId())
+ const live=j=>activeRuns.includes(j.status)
+ const period=s=>s.start===s.end?String(s.start):s.start+'–'+s.end
+ const pendingCount=j=>j.fieldCounts?.approval??j.waitingMerge??0
+ const awaitingStorage=j=>j.fieldCounts?.storage??j.awaitingStorage??0
+ const heldCount=j=>j.fieldCounts?.held??j.heldReviews??0
+ const coverageGap=j=>finishedBuild(j)&&(j.status==='incomplete'||unassessed(j))
+ const filters={active:live,pending:pendingCount,held:heldCount,storage:awaitingStorage,
+  reviewFailed:j=>j.fieldCounts?.failed,uncertain:j=>j.fieldCounts?.uncertain,coverage:coverageGap,attention:j=>runIssue(j)}
+ const runIssue=j=>['failed','incomplete'].includes(j.status)||j.resumeBlocked||j.failures
+ const matches=(c,q)=>[c.city,c.he,c.code].some(t=>String(t??'').toLowerCase().includes(q))
+ const error=e=>{report(e);$('#error').scrollIntoView({block:'nearest'})}
+ let selectedOnly=false, batches=new Map(), shown=5, visibleJobs=25, busy=false, loading=false, generation=0
+ let towns=[],matchesShown=[],blocked='Connecting to the Desk…'
+ const previewButton=$('#simplePreview')
+ function updateForm(){
+  const n=picked.size
+  $('#simplePicked').textContent=selectedOnly?'Show all':fmt(n)+' selected'
+  $('#simplePicked').disabled=!n
+  $('#simplePicked').setAttribute('aria-pressed',String(selectedOnly))
+  $('#simpleClear').disabled=!n
+  $('#simpleAll').disabled=!matchesShown.some(c=>!picked.has(c.city))
+  fields.end.setCustomValidity(+fields.start.value>+fields.end.value?'Choose an end year on or after the start year.':'')
+  const all=fields.documents.value==='all'
+  $('#simpleHint').textContent=all?'Searches official sites for new links. No document or credit cap. Only verified years qualify.':
+   'Checks known municipal sources once, skips saved URLs and requires a verified year.'
+  previewButton.disabled=!!blocked||!n||busy||!connection.hidden
+  previewButton.innerHTML=busy?'Checking '+cityCount(n)+'…':'Preview collection '+icon('arrow')
+ }
+ function saveDraft(){
+  try{sessionStorage.setItem(draftKey,JSON.stringify({cities:[...picked],start:+fields.start.value,end:+fields.end.value,limit:fields.documents.value}))}catch{}
+  updateForm()
+ }
+ function cities(){
+  const q=$('#simpleFind').value.trim().toLowerCase()
+  matchesShown=towns.filter(c=>(!selectedOnly||picked.has(c.city))&&matches(c,q))
+  $('#simpleAll').textContent=q?'Select matches ('+matchesShown.length+')':'Select all '+towns.length
+  $('#simpleAll').hidden=selectedOnly
+  $('#simpleCities').innerHTML=matchesShown.map(c=>`<label><input type="checkbox" value="${esc(c.city)}" ${picked.has(c.city)?'checked':''}>
+   <span>${esc(c.city)}</span><bdi>${esc(c.he)}</bdi></label>`).join('')||'<p>No municipalities match this search.</p>'
+  $('#simpleCities').scrollTop=0
+  updateForm()
+ }
+ $('#simpleFind').oninput=cities
+ $('#simpleFind').onkeydown=e=>{
+  if(e.key!=='Enter')return
+  e.preventDefault()
+  if(matchesShown.length===1)$('#simpleCities input').click()
+ }
+ $('#simpleCities').onchange=e=>{
+  const box=e.target
+  if(box.checked)picked.add(box.value)
+  else picked.delete(box.value)
+  if(selectedOnly){selectedOnly=!!picked.size;cities()}
+ }
+ $('#simplePicked').onclick=()=>{selectedOnly=!selectedOnly;$('#simpleFind').value='';cities()}
+ $('#simpleAll').onclick=()=>{for(const c of matchesShown)picked.add(c.city);cities();saveDraft()}
+ $('#simpleClear').onclick=()=>{picked.clear();selectedOnly=false;cities();saveDraft()}
+ // Search isn't part of the scope. Replacing button text on search blur
+ // between pointerdown and pointerup can swallow the first click in WebKit.
+ form.onchange=e=>{if(e.target.id!=='simpleFind')saveDraft()}
+
+ function scope(all=fields.documents.value==='all',start=+fields.start.value,end=+fields.end.value){
+  return {start,end,mode:'new',lanes:stageSets.all,
+   ...(all?{workflow:'complete',provider:'codex',model:sol,effort:'low',broad:true}:
+    {workflow:'quick',documents:Number(fields.documents.value)}),
+   undated:true,requireYear:true,fieldReview:true,agentReview:true,reviewBeforeMerge:true,
+   sectional:true,completeArchive:true,classModel:'codex:'+sol,classEffort:'low',catalogueModel:sol,
+   ...(runsData.agentOcr&&runsData.localOcr?{scanOcr:true,ocrMode:'local'}:{}),archiveMode:'manual'}
+ }
+ function preview(r,s,followup=0){
+  const ready=r.rows.filter(t=>!t.skip).map(t=>t.city),skipped=r.rows.filter(t=>t.skip)
+  const reasons=new Map()
+  for(const t of skipped)reasons.set(t.skip,(reasons.get(t.skip)||0)+1)
+  const summary=[...reasons].map(([reason,n])=>esc(reason)+(reasons.size>1?' ('+fmt(n)+')':'')).join(' · ')
+  const count=ready.length
+  const total=s.workflow==='quick'?'Up to '+fmt(s.documents*count)+(s.documents*count===1?' document':' documents')+(count>1?' · '+fmt(s.documents)+' per municipality':''):
+   'All available documents · no limit'
+  const names=count===1?esc(ready[0]):cityCount(count)
+  openDialog('Collection preview',`<div id="simplePlan">
+   ${followup?'<p>Coverage follow-up for collection #'+followup+' · New official links only</p>':''}
+   <h2>${count?names:'Nothing to start'}</h2>
+   ${count>1?'<details><summary>See included municipalities</summary>'+ready.map(esc).join(' · ')+'</details>':''}
+   ${skipped.length?`<details class="simpleNotice" ${!count&&skipped.length<=3?'open':''}><summary>${fmt(skipped.length)} skipped · ${summary}</summary>
+    ${skipped.map(t=>'<p><b>'+esc(t.city)+'</b> · '+esc(t.skip)+'</p>'+(t.exclusions?exclusionDetails(t):'')).join('')}</details>`:''}
+   ${count?`<div class="simpleReceipt">
+    <strong>${esc(total)}</strong><p>${period(s)} · New documents only</p>
+    <p>${r.counts.register||r.counts.file?
+     fmt(r.counts.register)+(r.counts.register===1?' index':' indexes')+' and '+fmt(r.counts.file)+(r.counts.file===1?' file link':' file links')+' ready now. New links may appear during collection.':
+     'No known links are ready. Searching official sites can use credits even if it finds no new documents.'}</p>
+    ${s.model?'<p>Includes search planning and up to '+fmt(r.discoveryRounds)+' additional searches per municipality.</p>':''}
+   </div>
+   <h3>Signed-in Codex</h3>
+   <p>OpenAI receives public originals and extracted text for two independent readings. This uses your account allowance and may spend credits. There is no credit cap.</p>
+   <p>No API key, paid web search or paid OCR. Only documents with a verified year in range qualify.</p>
+   <label class="simpleConsent"><input type="checkbox" id="simpleArchive"><span>Automatically archive eligible results with extra checks<small>Includes verified and context-only records. Context stays out of decision extraction. Signed-in Codex checks disputed PDFs and audits about 5% of automatically archived PDFs at high reasoning, using up to one extra turn per selected PDF. Leave unchecked for manual approval.</small></span></label>
+   <p id="simpleAccess" role="status">Checking Codex sign-in…</p>`:''}
+   <div class="flex"><button class="secondary" id="simpleEdit">Edit selection</button>
+    ${count?'<button class="primary" id="simpleStart" disabled>Start with Codex</button>':''}</div></div>`)
+  $('#simpleEdit').onclick=()=>drawer.close()
+  if(!count)return
+  const start=$('#simpleStart'),access=$('#simpleAccess')
+  postRun({action:'models'}).then(d=>{
+   if(!d.models.some(m=>m.name===sol&&m.efforts.includes('low')))throw Error('Sol Low is unavailable on this Codex account. Check access in the full desk.')
+   access.textContent='Signed in · Sol Low · Astra Low for critical PDF conflicts'
+   start.disabled=false
+  }).catch(e=>{access.textContent=e.message;access.setAttribute('role','alert')})
+  start.onclick=async()=>{
+   if(busy||start.disabled||!drawer.open)return
+   const archive=$('#simpleArchive').checked
+   const request={action:'start',cities:ready,spec:{...s,archiveMode:archive?'eligible':'manual'},
+    ...(archive?{authorizeArchive:'eligible',checkPending:true,sampleArchive:true}:{}),shareOriginals:true,allowStore:false,allowCodex:true}
+   busy=true
+   updateForm()
+   $('#close').disabled=true
+   for(const el of $('#simplePlan').querySelectorAll('button,input'))el.disabled=true
+   start.textContent='Starting…'
+   try{
+    if(followup){
+     const fresh=await api('runs')
+     const eligible=coveragePlan(followup,fresh).targets
+     if(fresh.paused||ready.some(city=>!eligible.some(j=>j.city===city&&j.spec.start===s.start&&j.spec.end===s.end)))
+      throw Error('Coverage changed. Review the latest work before starting another search.')
+    }
+    const result=await postRun(request)
+    drawer.close()
+    if(!followup){picked.clear();selectedOnly=false;$('#simpleFind').value='';cities();saveDraft()}
+    showBatch(result.batch)
+   }catch(e){
+    // A lost response is ambiguous. Invalidate the preview and reconcile on GET.
+    drawer.close()
+    error(e)
+   }finally{
+    $('#close').disabled=false
+    busy=false
+    updateForm()
+    refresh(true)
+   }
+  }
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(previewButton.disabled||!form.reportValidity())return
+  const spec=scope(),chosen=[...picked]
+  $('#error').hidden=true
+  busy=true
+  $('#simpleScope').disabled=true
+  updateForm()
+  try{
+   const result=await postRun({action:'preview',spec,cities:chosen})
+   if(!batchId())preview(result,spec)
+  }catch(e){error(e)}
+  finally{busy=false;$('#simpleScope').disabled=false;updateForm()}
+ }
+
+ function indexBatches(d){
+  batches=new Map()
+  for(const j of d.runs){
+   const id=j.batch||j.id
+   if(!batches.has(id))batches.set(id,{id,jobs:[],active:0,paused:0,finished:0,failed:0,incomplete:0,stopped:0,
+    downloaded:0,stored:0,pending:0})
+   const b=batches.get(id),f=j.fieldCounts
+   b.jobs.push(j)
+   if(live(j))b.active++
+   else if(Object.hasOwn(b,j.status))b[j.status]++
+   b.downloaded+=j.results.deliveries
+   b.stored+=f?.stored??j.results.imports
+   b.pending+=pendingCount(j)
+  }
+  for(const b of batches.values()){
+   const j=b.jobs[0]
+   b.title=b.jobs.length===1?j.city:cityCount(b.jobs.length)
+   b.subtitle='#'+b.id+' · '+date(j.created)+' · '+period(j.spec)
+   const group=d.groups.find(g=>g.batch===b.id)
+   b.partial=group?.total>b.jobs.length
+   b.extraCosts=group?.extraCosts||[]
+   const states=new Map()
+   for(const job of b.jobs)states.set(job.status,(states.get(job.status)||0)+1)
+   b.status=[...states].map(([k,n])=>fmt(n)+' '+k).join(' · ')
+   b.working=b.jobs.reduce((n,j)=>n+(j.fieldCounts?.working||0),0)
+   b.jobs.sort((a,z)=>Number(live(z))-Number(live(a))||a.city.localeCompare(z.city))
+  }
+ }
+ function progress(b){
+  const ended=b.finished+b.incomplete+b.failed+b.stopped
+  return `<div class="simpleProgress"><span>${esc(b.status)}</span>
+   ${b.working?'<small>'+fmt(b.working)+(b.working===1?' document':' documents')+' being classified</small>':''}
+   ${b.jobs.length>1&&(b.active||b.paused)?`<progress aria-label="Municipalities that finished or stopped" value="${ended}" max="${b.jobs.length}"></progress>`:''}
+   ${b.partial?'<small>Counts cover visible runs only.'+(b.extraCosts.length?' Usage includes hidden runs.':'')+'</small>':''}</div>`
+ }
+ function historyRows(){
+  const ordered=[...batches.values()].sort((a,b)=>Number(!!b.active)-Number(!!a.active)||b.id-a.id)
+  $('#simpleActive').textContent=runsData.active?'· '+cityCount(runsData.active)+' active':''
+  $('#simpleReview').hidden=!runsData.mergeCount
+  $('#simpleReview').textContent='Review all pending ('+fmt(runsData.mergeCount)+')'
+  $('#simpleStorage').hidden=!runsData.storageCount
+  $('#simpleStorage').textContent=fmt(runsData.storageCount)+' awaiting storage'
+  const markup=ordered.slice(0,shown).map(b=>`<a class="simpleRow" href="/?simple&amp;batch=${b.id}" data-batch-link="${b.id}">
+   <div><strong>${esc(b.title)}</strong><small>${esc(b.subtitle)}</small></div>
+   ${progress(b)}
+   <div class="simpleTotals"><strong>${fmt(b.stored)} stored</strong>
+    <small>${b.pending?fmt(b.pending)+' pending review':b.jobs[0].spec.history?'From saved files':fmt(b.downloaded)+' downloaded'}</small></div>
+    ${icon('right')}</a>`).join('')
+  $('#simpleList').innerHTML=markup||'<p class="empty">Your collections will appear here.</p>'
+  $('#simpleMore').hidden=shown>=ordered.length
+ }
+ function showBatch(id){
+  history.pushState(null,'',id?'/?simple&batch='+id:'/?simple#collections')
+  changeView()
+ }
+ function changeView(){
+  visibleJobs=25
+  $('#simpleLookup').value=''
+  $('#simpleState').value=''
+  $('#simpleHome').hidden=!!batchId()
+  $('#simpleBatch').hidden=!batchId()
+  $('#deskSwitch').href=batchId()?'/?work='+batchId()+'#collect':'/#collect'
+  if(batchId())renderBatch()
+  else if(runsData)historyRows()
+  if(!batchId()&&location.hash==='#collections')$('#collections').scrollIntoView()
+  else window.scrollTo(0,0)
+  if(batchId())$('#simpleTitle').focus({preventScroll:true})
+ }
+ $('#simpleList').onclick=e=>{
+  const link=e.target.closest('[data-batch-link]')
+  if(!link||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  showBatch(Number(link.dataset.batchLink))
+ }
+ $('#simpleBack').onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  showBatch(0)
+ }
+ window.addEventListener('popstate',changeView)
+ $('#simpleMore').onclick=()=>{shown+=10;historyRows()}
+ $('#simpleReview').onclick=()=>openMergeList().catch(error)
+ $('#simpleStorage').onclick=()=>openMergeList(0,'storage').catch(error)
+
+ function showJobs(){
+  const b=current()
+  if(!b)return
+  const q=$('#simpleLookup').value.trim().toLowerCase(),status=$('#simpleState').value
+  const jobs=b.jobs.filter(j=>(!q||matches(towns.find(c=>c.city===j.city)||j,q))&&
+   (!status||(filters[status]?filters[status](j):j.status===status)))
+  const markup=jobs.slice(0,visibleJobs).map(j=>{
+   const f=j.fieldCounts,pending=pendingCount(j),held=heldCount(j),storage=awaitingStorage(j)
+   const counts=[[j.results.deliveries,'downloaded'],[f?.stored??j.results.imports,'stored'],[pending,'pending review'],
+    [held,'held'],[f?.uncertain,'unconfirmed'],[f?.failed,'failed reviews'],[storage,'awaiting storage'],[j.failures,'step errors']]
+    .filter(([n])=>n).map(([n,k])=>fmt(n)+' '+(n===1?k.replace(/s$/,''):k))
+   const warning=f?.uncertain?'Unconfirmed submission '+(f.unconfirmedItems||[]).map(i=>'#'+i).join(', ')+'. Check activity before retrying. No automatic retry.':
+    j.status==='paused'?'Paused · '+(j.resumeBlocked||j.message||'Check the full desk before resuming.'):''
+   const activity=status==='attention'||status==='reviewFailed'||status==='uncertain'||status==='failed'||
+    (f?.uncertain&&!['held','pending','storage'].includes(status))
+   const tone=live(j)?'blue':j.status==='failed'?'fail':j.status==='paused'||j.status==='incomplete'?'warn':j.status==='stopped'?'neutral':''
+   return `<article class="simpleJob">
+    <div><strong>${esc(j.city)}</strong> ${pill(human(j.status),tone)}
+     <small>${counts.join(' · ')||'No new files yet'}</small></div>
+    <div class="simpleMessage" dir="auto">${esc(warning||j.resumeBlocked||j.message||'')}
+     ${unassessed(j)?'<small>Coverage unassessed</small>':''}
+     ${j.due>0&&live(j)?'<small>Next check · '+esc(date(j.due))+'</small>':''}</div>
+    <div class="simpleTools">
+     ${activity?`<button class="link" data-activity="${j.id}">Activity</button>`:
+       pending&&!['held','storage'].includes(status)?`<button class="link" data-pending="${j.id}">Review (${fmt(pending)})</button>`:
+       storage&&status!=='held'?`<button class="link" data-storage="${j.id}">Storage (${fmt(storage)})</button>`:
+       held?`<button class="link" data-held="${j.id}">Held (${fmt(held)})</button>`:
+       runIssue(j)||f?.failed?`<button class="link" data-activity="${j.id}">Activity</button>`:''}
+     <button class="secondary" data-files="${j.id}">Documents</button>
+    </div></article>`
+  }).join('')
+  $('#simpleJobs').innerHTML=markup||'<p class="empty">No matching municipalities.</p>'
+  $('#simpleNext').hidden=jobs.length<=visibleJobs
+ }
+ $('#simpleLookup').oninput=$('#simpleState').onchange=()=>{visibleJobs=25;showJobs()}
+ $('#simpleNext').onclick=()=>{visibleJobs+=25;showJobs()}
+ async function reviewJob(j){
+  if(pendingCount(j)!==1)return openMergeList(j.id)
+  // For one proposal, go straight to its evidence and the usual approval checks.
+  openDialog('Review before merge','<p id="simpleOpening" role="status">Loading proposal…</p>')
+  const panel=$('#simpleOpening'),mounted=()=>panel.isConnected&&drawer.open
+  try{
+   const {rows}=await api('merge',{run:j.id,status:'pending',progress:1})
+   if(!mounted())return
+   if(rows.length===1&&!rows[0].pdfCheck&&!rows[0].comparison)await openProposal(rows[0].item,j.id,'','',mounted)
+   else await openMergeList(j.id)
+  }catch(e){if(mounted())panel.textContent=e.message}
+ }
+ $('#simpleJobs').onclick=e=>{
+  const el=e.target.closest('button')
+  if(!el)return
+  const j=current()?.jobs.find(j=>j.id===Number(el.dataset.pending||el.dataset.held||el.dataset.storage||el.dataset.files||el.dataset.activity))
+  if(!j)return
+  if(el.dataset.activity)return showConsole(j.id)
+  if(el.dataset.files)finalResults(j).catch(error)
+  else if(el.dataset.pending)reviewJob(j).catch(error)
+  else openMergeList(j.id,el.dataset.storage?'storage':'held').catch(error)
+ }
+
+ // Other providers, schedules and interrupted paid requests retain the full
+ // desk's confirmation and recovery controls.
+ function canResume(j){
+  const s=j.spec
+  return s.agentReview&&s.classModel==='codex:'+sol&&!usesAPI(s)&&!s.webProvider&&
+   ['quick','complete'].includes(s.workflow)&&s.mode==='new'&&s.requireYear&&s.lanes.includes('file')&&
+   !s.history&&!s.finishSaved&&!s.codexFallback&&!j.needsKey&&
+   !j.retryDiscovery&&!j.resumeBlocked&&!j.fieldCounts?.uncertain&&j.reviewRemaining!==0&&
+   !j.classificationRecovery?.retry&&!j.classificationRecovery?.citation
+ }
+ // A previous gap is historical evidence, not permission to repeat newer work.
+ function coveragePlan(id,d){
+  const group=d.groups.find(g=>g.batch===id)
+  const jobs=d.runs.filter(j=>j.batch===id)
+  const gaps=jobs.filter(coverageGap)
+  // An older run updated recently may be visible without the newer collection
+  // that superseded it. Only suggest a follow-up with sufficient history.
+  const ended=d.runs.filter(j=>!live(j)&&j.status!=='paused')
+  const cutoff=ended.length>=500?Math.min(...ended.map(j=>j.updated)):0
+  function exclusion(j){
+   const s=j.spec,first=jobs[0].spec
+   const other=d.runs.filter(x=>x.city===j.city&&x.id!==j.id)
+   if(other.some(x=>x.id>j.id&&x.spec.lanes.includes('file')&&x.spec.end>=s.start&&x.spec.start<=s.end))
+    return 'with newer searches'
+   if(other.some(x=>live(x)||x.status==='paused'))return 'with active or paused work'
+   if(j.created<cutoff||group?.total>jobs.length||d.deletedResults?.some(x=>x.city===j.city&&x.id>j.id))
+    return 'with incomplete history'
+   if(s.start!==first.start||s.end!==first.end||s.outsideWeb||s.webProvider||s.seed||s.gap||s.onlySeed||
+      s.fresh||s.articles||s.topics?.length||s.types?.length||s.families?.length||s.exclude?.length)
+    return 'with custom settings'
+  }
+  const reasons=new Map()
+  const targets=gaps.filter(j=>{
+   const reason=exclusion(j)
+   if(reason)reasons.set(reason,(reasons.get(reason)||0)+1)
+   return !reason
+  })
+  const summary=[fmt(targets.length)+' eligible for another official search',
+   ...[...reasons].map(([why,n])=>fmt(n)+' '+why)].join(' · ')
+  return {gaps,targets,summary}
+ }
+ async function previewCoverage(id){
+  if(busy||blocked||!connection.hidden)return
+  busy=true
+  $('#error').hidden=true
+  $('#simpleFollow').disabled=true
+  $('#simpleFollow').textContent='Checking coverage…'
+  try{
+   const {targets}=coveragePlan(id,await api('runs'))
+   if(!targets.length)throw Error('No remaining eligible municipalities. Refresh to see newer work.')
+   const {start,end}=targets[0].spec
+   const spec=scope(true,start,end)
+   const result=await postRun({action:'preview',cities:targets.map(j=>j.city),spec})
+   if(batchId()===id&&!drawer.open)preview(result,spec,id)
+  }catch(e){error(e)}
+  finally{busy=false;updateForm();if(batchId())renderBatch()}
+ }
+ function renderBatch(){
+  const b=current()
+  $('#simpleFilter').hidden=!b||b.jobs.length===1
+  if(!b){
+   $('#simpleTitle').textContent=runsData&&!busy?'Collection unavailable':'Loading collection…'
+   $('#simpleDescription').textContent=runsData&&!busy?'Check older or hidden results in the full desk.':''
+   for(const id of ['Actions','Jobs','Summary'])$('#simple'+id).replaceChildren()
+   $('#simpleNext').hidden=true
+   return
+  }
+  $('#simpleTitle').textContent=b.title
+  $('#simpleDescription').textContent=b.subtitle
+  const paused=b.jobs.filter(j=>j.status==='paused')
+  const resumable=paused.length&&paused.every(canResume)&&!blocked&&!b.partial
+  const active=b.jobs.some(j=>live(j)&&!['pausing','stopping'].includes(j.status))
+  const buttons=[active&&!b.partial?'<button class="secondary" data-do="pause">Pause</button>':'',
+   resumable?'<button class="primary" data-do="resume">Resume</button>':'',
+   (paused.length&&!resumable)||b.partial?'<a class="secondary" href="/?work='+b.id+'#collect">Manage in full desk ↗</a>':'',
+   (active||paused.length)&&!b.partial?'<button class="secondary" data-do="stop">Stop</button>':'']
+  $('#simpleActions').innerHTML=buttons.join('')
+  for(const el of document.querySelectorAll('#simpleActions button'))el.disabled=busy||!connection.hidden
+  const sum=k=>b.jobs.reduce((n,j)=>n+(filters[k](j)||0),0)
+  const counts=[[b.downloaded,'Downloaded'],[b.stored,'Stored'],[b.pending,'Pending review','pending'],
+   [sum('held'),'Held','held'],[sum('reviewFailed'),'Failed reviews','reviewFailed'],[sum('uncertain'),'Unconfirmed','uncertain']]
+  if(sum('storage'))counts.push([sum('storage'),'Awaiting storage','storage'])
+  const {gaps,targets,summary}=coveragePlan(b.id,runsData)
+  const coverage=gaps.length?`<div class="simpleCoverage">
+    <div><strong>Coverage incomplete or unassessed · ${cityCount(gaps.length)}</strong>
+    <small>${esc(summary)}</small></div>
+    ${targets.length?'<button class="secondary" id="simpleFollow">Preview follow-up ('+fmt(targets.length)+')</button>':''}
+    <a href="/?coverageBatch=${b.id}#collect">Inspect in full desk ↗</a></div>`:''
+  // Keep the API equivalent out of the amount spent. It remains in Breakdown.
+  const usage=[...b.jobs,...b.extraCosts],total={},reserved=usage.reduce((acc,j)=>acc+(j.charges?.reserved||0),0)
+  for(const job of usage)for(const [key,value] of Object.entries(job.charges?.total||{})){
+   if(key!=='equivalent')total[key]=(total[key]||0)+value
+  }
+  $('#simpleSummary').innerHTML=progress(b)+'<div class="simpleNumbers">'+counts.map(([v,k,filter])=>{
+   const content=`<strong>${fmt(v)}</strong><small>${k}</small>`
+   return filter&&v&&b.jobs.length>1?'<button data-status="'+filter+'">'+content+'</button>':'<div>'+content+'</div>'
+  }).join('')+'</div><small class="costSoFar"><b>Estimated usage</b> · '+esc(costParts(total,reserved))+' <button class="link" id="simpleCosts">Breakdown</button></small>'+coverage
+  const follow=$('#simpleFollow')
+  if(follow){
+   follow.disabled=busy||!!blocked||!connection.hidden
+   follow.onclick=()=>previewCoverage(b.id)
+  }
+  for(const el of document.querySelectorAll('#simpleSummary [data-status]'))el.onclick=()=>{
+   $('#simpleLookup').value=''
+   $('#simpleState').value=el.dataset.status
+   $('#simpleState').onchange()
+   $('#simpleFilter').scrollIntoView({block:'nearest'})
+  }
+  $('#simpleCosts').onclick=()=>showCosts(usage)
+  showJobs()
+ }
+ $('#simpleActions').onclick=async e=>{
+  const action=e.target.closest('button')?.dataset.do,b=current()
+  if(!action||!b||busy||!connection.hidden||b.partial)return
+  const target=b.jobs[0].batch?{batch:b.id}:{id:b.id,city:b.jobs[0].city}
+  const paused=b.jobs.filter(j=>j.status==='paused')
+  if(action==='resume'&&(!paused.length||!paused.every(canResume)||blocked))return
+  const signature=action==='resume'&&resumeScope(target,runsData).signature
+  const warning=action==='resume'?cityCount(paused.length)+' will continue. OpenAI receives public originals and text. Signed-in Codex has no credit cap. '+
+   (paused.some(j=>j.spec.archiveMode!=='manual')?('Automatic archiving is enabled.'+(paused.some(j=>j.spec._checkPending)?' Additional signed-in PDF checks may use credits.':'')):'Results wait for your review.'):
+   (action==='stop'?'This cannot be resumed. ':'')+'Saved work is kept. Requests already sent may still use credits.'
+  if(!confirm(human(action)+' collection #'+b.id+' · '+b.title+'? '+warning))return
+  $('#error').hidden=true
+  busy=true
+  renderBatch()
+  try{
+   if(action==='resume'){
+    const fresh=resumeScope(target,await api('runs'))
+    if(signature!==fresh.signature||fresh.blocked.length||!fresh.jobs.every(canResume))
+     throw Error('The paused work changed. Check the updated collection before resuming.')
+   }
+   const result=await postRun({action,...target})
+   if(result.skipped?.length)error(Error(result.skipped.map(x=>x.city+' · '+x.reason).join(' / ')))
+  }catch(e){error(e)}
+  finally{busy=false;refresh(true)}
+ }
+
+ function loadTowns(){
+  towns=data.cities
+  try{
+   const v=JSON.parse(sessionStorage.getItem(draftKey))
+   if(v){
+    for(const c of towns)if(v.cities.includes(c.city))picked.add(c.city)
+    if(years.includes(v.start)&&years.includes(v.end)){fields.start.value=v.start;fields.end.value=v.end}
+    if([...fields.documents.options].some(o=>o.value===v.limit))fields.documents.value=v.limit
+   }
+  }catch{}
+  cities()
+ }
+ async function refresh(force=false){
+  if(!force&&(loading||busy||document.hidden||drawer.open))return
+  const n=++generation
+  loading=true
+  $('#simpleRefresh').disabled=true
+  try{
+   if(!data){
+    const d=await api('overview')
+    if(n!==generation)return
+    data=d
+    loadTowns()
+   }
+   const d=await api('runs',runsData?{}:{catalog:1})
+   if(n!==generation)return
+   runsData=d
+   if(d.classOptions)classificationRates=d.classOptions
+   connection.hidden=true
+   $('#status').textContent=d.paused?'Paused':'Connected'
+   $('#status').className='badge'+(d.paused?' warn':'')
+   $('#simpleTime').textContent='Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+   blocked=d.paused?'Collection is paused for everyone. Open the full desk to check the pause.':
+    !d.supervisedAgent||!d.agentCodex||d.sourceAgentPolicy!=='source-agent-5'||d.catalogueModel!==sol||!(d.catalogueReviewFormat>=10)?
+    'This server needs Source Agent 5 with signed-in Codex. Use Open Simple Collection Desk.command when the existing Desk is stopped.':
+    d.free<d.reserve?'Low disk space. Collection needs '+fmt(d.reserve)+' GB free.':''
+   $('#simpleBlock').hidden=!blocked
+   $('#simpleBlock').textContent=blocked
+   renderOpinions(d.opinionBatch)
+   if(d.opinionBatch&&!d.opinionBatch.finishedAt&&d.opinionBatch.activeCount==null){
+    // Older running servers expose individual review jobs but no aggregate.
+    api('verification').then(({jobs,opinionBatch})=>{
+     if(n!==generation||opinionBatch?.batch!==d.opinionBatch.batch)return
+     const rows=jobs.filter(j=>j.batch===opinionBatch.batch&&j.comparison!=null)
+     if(rows.length===opinionBatch.total)
+      renderOpinions({...opinionBatch,activeCount:rows.filter(j=>j.status==='working').length})
+    }).catch(()=>{}) // Keep the last confirmed batch summary.
+   }
+   indexBatches(d)
+   const focused=document.activeElement
+   const selector=focused.closest('#simpleList,#simpleActions,#simpleJobs,#simpleSummary')&&['batch-link','do','files','pending','held','storage','activity','status'].find(k=>focused.hasAttribute('data-'+k))
+   if(batchId())renderBatch()
+   else historyRows()
+   if(selector)$('[data-'+selector+'="'+focused.getAttribute('data-'+selector)+'"]')?.focus({preventScroll:true})
+  }catch(e){
+   if(n!==generation)return
+   connection.hidden=false
+   $('#lastContact').textContent=runsData?'Showing the last known status.':'Could not load collections.'
+   $('#status').textContent='Offline'
+   $('#status').className='badge warn'
+   if(!runsData)$('#simpleList').innerHTML='<p class="empty">Could not load collections. Use Refresh to try again.</p>'
+   for(const el of document.querySelectorAll('#simpleActions button,#simpleFollow'))el.disabled=true
+  }finally{
+   if(n===generation){
+    loading=false
+    $('#simpleRefresh').disabled=false
+    updateForm()
+   }
+  }
+ }
+ $('#simpleRefresh').onclick=()=>refresh(true)
+ drawer.addEventListener('cancel',e=>{if(busy)e.preventDefault()})
+ drawer.addEventListener('close',()=>{if(!busy)refresh()})
+ document.addEventListener('visibilitychange',()=>refresh())
+ changeView()
+ refresh()
+ // The full history includes itemized usage. Never overlap requests, and leave
+ // the queue alone when the tab is hidden or the operator is reading a dialog.
+ setInterval(()=>refresh(),15000)
+}
 

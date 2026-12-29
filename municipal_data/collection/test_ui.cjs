@@ -393,7 +393,7 @@ async function run(){
    const wait=async s=>page.locator(s).first().waitFor()
    const click=async s=>page.locator(s).first().click()
    const fits=async label=>assert.ok(await page.evaluate(()=>document.body.scrollWidth<=window.innerWidth),label+' overflow at '+width)
-   await page.goto(url);await wait('.metric')
+   await page.goto(url+'/?full');await wait('.metric')
    await fits('overview')
    assert.equal(await page.locator('.metric').count(),4)
    await click('.metric[data-filter=stored]');await wait('tr[data-detail=item]')

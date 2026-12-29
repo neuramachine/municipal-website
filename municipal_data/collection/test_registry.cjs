@@ -61,7 +61,7 @@ async function test(){
   const publisher=p.locator('[data-publisher]').filter({hasText:host})
   const btn=name=>p.getByRole('button',{name,exact:true})
   const checkWidth=async()=>assert.ok(await p.evaluate(()=>[document.documentElement,document.querySelector('dialog[open]')].filter(Boolean).every(el=>el.scrollWidth<=el.clientWidth+1)))
-  await p.goto(url)
+  await p.goto(url+'/?full')
   await p.click('nav [data-view=sources]')
   await btn('Source registry').click()
   await p.check('#registryMissing')

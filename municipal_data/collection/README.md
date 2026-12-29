@@ -1,6 +1,15 @@
 # Municipal collection desk
 
-Open [the local desk](http://127.0.0.1:8817/) or double-click [Open Collection Desk.command](Open%20Collection%20Desk.command). The launcher starts the desk only. It leaves the public website, existing explorer and collection switches alone. Local search and text extraction need no API credits. On a supervised Source Agent Desk, new classifications default to API first with signed-in Codex fallback. API use requires confirmed access. Optional planning can use the linked OpenAI API project or signed-in Codex.
+Open [the local desk](http://127.0.0.1:8817/) or double-click [Open Collection Desk.command](Open%20Collection%20Desk.command). The launcher starts the desk only. It leaves the public website, existing explorer and collection switches alone. Local search and text extraction need no API credits. In the [Full Desk](http://127.0.0.1:8817/?full) with supervised Source Agent, new classifications default to API first with signed-in Codex fallback. API use requires confirmed access. Optional planning can use the linked OpenAI API project or signed-in Codex.
+
+## Simple view
+
+The main launcher and local root open [Simple Collection Desk](http://127.0.0.1:8817/?simple). You can also double-click [Open Simple Collection Desk.command](Open%20Simple%20Collection%20Desk.command). Both views use the same queue, files and archive. The launcher reuses the running Desk. When starting the service itself, it enables supervised Source Agent with `COLLECTION_SUPERVISED_AGENT=1`.
+
+1. Choose municipalities, years and the number of new documents per municipality. The default is **All available** from 2023 through this year, with extended official-site discovery and no document or credit cap. A numeric limit checks known sources once. This tab remembers your selection.
+2. **Preview collection** is free. Check which municipalities can start and which were skipped. **Start with Codex** sends public originals and extracted text to OpenAI for independent review. New Simple runs use signed-in Codex only, with no credit cap. They skip saved URLs and require a verified year in range.
+3. Open a collection to track progress, usage and documents. Eligible results wait for review unless you explicitly select automatic archiving in the preview. Automatic archiving includes context-only records, which stay out of decision extraction. It also authorizes extra signed-in checks on disputed PDFs and sampling of about 5% of automatically archived PDFs. Use **Full desk** for saved-file processing, schedules, other providers and interrupted requests needing separate approval.
+4. **Preview follow-up** checks incomplete or unassessed municipalities against more recent searches before preview and again before starting. It skips active or paused work, newer searches with overlapping years, and custom scopes. A new preview requires its own confirmation. Check **Unconfirmed** in the batch before considering any retry.
 
 ## Optional field review
 
@@ -566,6 +575,7 @@ The work ledger is [state/collection.sqlite3](state/collection.sqlite3). The [ru
 "$py" "$root/collection/test_runs.py"
 "$py" "$root/collection/test_verification.py"
 NODE_PATH="$(npm root -g)" node "$root/collection/test_ui.cjs"
+NODE_PATH="$(npm root -g)" node "$root/collection/test_simple.cjs"
 ```
 
 The Python checks use a fabricated PDF, mocked public responses and a temporary archive with the real table definitions. The browser checks use a disposable ledger copy. These checks do not validate live publisher availability, production imports, real source judgments or ongoing coverage.
