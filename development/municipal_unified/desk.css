@@ -132,12 +132,13 @@ html body.reader #rag-dashboard#rag-dashboard{
 .u-case,.u-sources,.u-investigation{
   min-width:0;overflow-wrap:anywhere;text-align:start;color:var(--text);font:420 16px/1.5 Assistant,Arial,sans-serif}
 :is(.u-case,.u-analysis,.u-sources,.u-document) :is(button,a,summary){cursor:pointer}
-:is(.u-case,.u-sources,.u-investigation,.u-document) svg{height:18px;width:18px;flex:none;stroke-width:1.75}
-:is(.u-case,.u-sources,.u-investigation,.u-document) button{
+:is(.u-case,.u-sources,.u-investigation,.u-document) svg,.protocolMapObject [data-pick-point] svg{height:18px;width:18px;flex:none;stroke-width:1.75}
+:is(.u-case,.u-sources,.u-investigation,.u-document) button,.protocolMapObject [data-pick-point]{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:35px;padding:6px 10px;
   font:600 15px/1.35 Assistant,Arial,sans-serif;color:var(--brand);background:var(--light);
   border:1px solid transparent;border-radius:8px;text-align:start}
-:is(.u-case,.u-sources,.u-investigation,.u-document) button:hover{color:#514397;background:#e2def6}
+.protocolMapObject [data-pick-point]{cursor:pointer;flex:none}
+:is(.u-case,.u-sources,.u-investigation,.u-document) button:hover,.protocolMapObject [data-pick-point]:hover{color:#514397;background:#e2def6}
 :is(.u-case,.u-sources,.u-investigation) :is(.row,.pages,.reference-title,.file-links,.finding>div,.sheet-meta,.u-subject-tools,.reference){
   display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 :is(.u-case,.u-sources,.u-investigation) a{color:var(--brand);text-decoration:underline;text-decoration-color:#bfb9e5;text-underline-offset:3px;font-weight:570}

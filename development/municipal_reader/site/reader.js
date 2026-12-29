@@ -496,7 +496,7 @@
   // Reuse the existing same-origin GovMap host and its geometry renderer.
   // Listen for free clicks only in this picker. Evidence maps retain their
   // normal click-to-inspect behaviour. Nothing puts the pin in a URL.
-  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,restarting,onPick,hover,inspect,national,nationalMenu,density,providerButton,explore}){
+  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,restarting,onPick,hover,inspect,national,nationalMenu,density,providerButton,explore,pinView}){
     const boundary=pack.local_map?.municipality_area?.geometry;
     if(boundary?.crs!==2039||!boundary.bounds?.every(Number.isFinite)||boundary.bounds.length!==4){
       failed();return;
@@ -664,7 +664,7 @@
       const point=type==='point'?{x:bounds[0],y:bounds[1]}:{};
       return !!visibleSite(point,place,extent,frame.contentWindow.MunicipalMapFocus);
     };
-    function draw(level,zoomOnly=false,recenter=!zoomOnly){
+    function draw(level,zoomOnly=false,recenter=!zoomOnly,viewCenter){
       if(signal.aborted)return;
       preview=null;
       canopyResult=null;
@@ -681,16 +681,16 @@
       if(names.length){govmap.clearGeometriesByName(names,'map');names=[];}
       clearTimeout(timer);timer=timeout();
       // The picked map uses a shorter viewport. Measure after that change.
+      if(!zoomOnly)matches=[[],[]];
       loading(zoomOnly);
       // A search can resolve before the map iframe has loaded its helpers.
       // Its ready message will draw the latest pin.
       if(!geometry)return;
       const branch=path.at(-1);
-      const center=branch?.center||pin||{x:(x0+x1)/2,y:(y0+y1)/2};
+      const center=viewCenter||branch?.center||pin||{x:(x0+x1)/2,y:(y0+y1)/2};
       const focus={kind:'neighborhood',local_only:true,level:7,radius_m:0,
         center:{...center,crs:2039},fit_radius_m:pin?selection.radius:Math.max(x1-x0,y1-y0)/2,
         shapes:[],note_he:'מיקום משוער בלבד'};
-      if(!zoomOnly)matches=[[],[]];
       const previous=zoomOnly?marks:[];
       marks=[];
       if(pin){
@@ -698,7 +698,9 @@
         // camera and marker spacing, even when a footprint crosses the view.
         if(!zoomOnly){
           overviewLevel=geometry.fittedLevel(focus,frame.clientWidth,frame.clientHeight,true);
-          if((recenter&&ringLevel==null)||level==null)level=Math.max(level??0,overviewLevel);
+          // Placing a pin keeps the clicked map's scale, even on first draw.
+          // Only fit the circle when no camera level was supplied.
+          if(level==null)level=overviewLevel;
         }
         ringLevel=level;
         // Reuse the camera on a zoom so an off-centre gesture is respected.
@@ -783,6 +785,8 @@
     }
     // Resolve only the sites actually drawn for this circle. Always use
     // the live extent so a pan never leaves a target at its old position.
+    // Query the current circle while the provider is still painting it.
+    draw.decisions=()=>matches?.[0]||[];
     draw.contains=(point,object)=>!!measure(point,object,0,window.MunicipalMapFocus,{relation:"contains"});
     draw.featuresIn=area=>Object.keys(pack.features).filter(id=>
       measure({},pack.features[id],0,window.MunicipalMapFocus,{relation:"area",pin:{area}}));
@@ -824,6 +828,9 @@
       let best,score=Infinity;
       for(const place of study.places){
         const {type,bounds}=place.geometry;
+        // An isolated outline is context for the next pin. Keep distinct
+        // point targets (e.g. bus stops) selectable even inside that area.
+        if(study.box&&type==='polygon')continue;
         const tolerance=type==="point"?(touch?18:12):(touch?6:2);
         const hit=measure(point,place,scale*tolerance,win.MunicipalMapFocus,{relation:"intersects"});
         if(!hit)continue;
@@ -837,26 +844,31 @@
     function select(point,level,double=false,touch=false){
       const {x,y}=point;
       if(signal.aborted||!Number.isFinite(x)||!Number.isFinite(y))return;
-      if(preview){
+      // Keep a tap on a point or line in its detail view. A district can
+      // cover the entire map, so allow another pin inside its preview.
+      if(preview&&preview.geometry.type!=='polygon'){
         const geometry=frame.contentWindow.MunicipalMapFocus;
         if(measure(point,preview,(touch?18:12)*geometry.metersPerPixel(level),geometry,{relation:'intersects'}))return;
       }
-      if(study&&!double){
+      if(!preview&&study&&!double){
         if(revision!==delivered)return;
         const place=studyPlace(point,touch);
         if(place)return study.select(place);
       }
-      const item=hitTest(point,touch);
+      const item=!preview&&hitTest(point,touch);
       if(double&&draw.zoomGroup(item))return;
       if(!double&&item){inspect(item);return;}
-      if(selection.vertices){
-        if(selection.complete||double||selection.vertices.length>=100)return;
+      if(selection.vertices&&double)return;
+      if(selection.vertices&&!selection.complete){
+        if(selection.vertices.length>=100)return;
         const prev=selection.vertices.at(-1);
         if(prev&&Math.hypot(x-prev[0],y-prev[1])<0.05)return;
         selection.vertices=[...selection.vertices,[x,y]];
         selection.pin={x,y};
       }else{
-        if(['boundary','area'].includes(selection.relation)){
+        if(selection.complete||['boundary','area'].includes(selection.relation)){
+          selection.vertices=null;
+          selection.complete=false;
           selection.relation='within';
           selection.radius=selection.preset??500;
         }
@@ -864,7 +876,7 @@
       }
       selection.label='';
       onPick(level);
-      draw(level);
+      draw(level,false,false);
     }
     function pick({mapPoint},double=false){
       if(signal.aborted||mapPoint?.spatialReference?.wkid!==2039)return;
@@ -886,7 +898,7 @@
         event.data?.type!=='municipal-map-status'||!provider.accept(event.data))return;
       const {status,requestId,layer_statuses}=event.data;
       if(status==='ready'){
-        if(lastFocus)sendLayers();else draw();
+        if(lastFocus)sendLayers();else draw(pinView?.level,false,true,pinView?.center);
         return;
       }
       if(status==='unavailable'){clearTimeout(timer);failed();return;}

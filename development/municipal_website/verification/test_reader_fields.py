@@ -116,6 +116,23 @@ class ReaderFields(TestCase):
         self.assertFalse(dc.within(scoped,dict(contact,directory='b'*64)))
         self.assertFalse(dc.within(dict(records=['a']),contact))
 
+    def test_radius_does_not_implicitly_select_one_naming_vote(self):
+        fields = facts.ReaderFacts.__new__(facts.ReaderFacts)
+        row = dict(kind='naming', subject='רובע 8', name='הגבעה', principle='עיקרון',
+                   vote='פה אחד', street_count=5, rationale='נימוק', doc='d', pages=[2])
+        fields.rows = [(row, dict(record='vote', observed='2024'))]
+        fields.verify = Mock(return_value=False)
+        area = dict(records=['vote', 'project'], directory='map')
+        chat = Mock()
+        self.assertIsNone(fields.lookup(None, 'מה מתוכנן כאן?', '', area, chat, 0))
+        fields.verify.assert_not_called()
+        fields.lookup(None, 'מה השם של רובע 8?', '', area, chat, 0)
+        fields.verify.assert_called_once_with(None, row)
+        fields.verify.reset_mock()
+        fields.lookup(None, 'מה הוחלט?', 'vote', None, chat, 0)
+        fields.verify.assert_called_once_with(None, row)
+        chat.assert_not_called()
+
     def test_different_permit_number_never_crosses_open_page(self):
         row = dict(kind='permit',doc='doc',pages=[1],number='7834',block='3200',parcel='35',lot='97')
         fields = facts.ReaderFacts.__new__(facts.ReaderFacts)

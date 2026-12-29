@@ -570,7 +570,7 @@ async function inspectLayer(container,params,signal) {
   }
 }
 
-export function makeMap(c,openInfo,go) {
+export function makeMap(c,openInfo,go,pickPoint) {
   const M=window.MunicipalMapFocus;
   const frame=$("#map"), status=$("#mapstatus"), toggle=$("#provider"), tools=$("#map-tools");
   const drawer=$("#layers"),panel=$("#layer-panel"),quick=$("#quick-layers"),aerial=$("#imagery");
@@ -613,7 +613,7 @@ export function makeMap(c,openInfo,go) {
     const body=document.createElement("div");
     body.className="place-notes";
     body.innerHTML=`<p>${provider.local?"מפה מקומית · OpenLayers ו־OpenStreetMap. הכיסוי המקומי חלקי.":"GovMap · המרכז למיפוי ישראל."}</p>
-      <p>לחצו על סימון כדי לראות מה הוא מייצג ומאיפה הגיע המידע. שכבות הרקע מציגות את הסביבה ואינן מעידות על קשר להחלטה.</p>
+      <p>${pickPoint?"לחצו במקום פנוי כדי לבחור נקודה חדשה ולראות מה יש בסביבה. ":""}לחצו על סימון כדי לראות מה הוא מייצג ומאיפה הגיע המידע. שכבות הרקע מציגות את הסביבה ואינן מעידות על קשר להחלטה.</p>
       ${external(current.focus.map_url,"פתיחת האזור ב־GovMap")}`;
     const more=mapChoice("השוואה במפה","שלבים, שכבות ותצלומי אוויר",()=>{close();explore(infoButton);});
     body.prepend(more);
@@ -631,7 +631,13 @@ export function makeMap(c,openInfo,go) {
   frame.onfocus=()=>{drawer.open=false;};
 
   function explain({reference,point,local,layerIds=[],level,resolution},opener=frame) {
-    if(!reference&&!layerIds.length)return;
+    const tab=current?.tab;
+    const canPick=pickPoint&&tab&&frame.getClientRects().length&&[point?.x,point?.y,level].every(Number.isFinite);
+    const select=()=>pickPoint(tab,{x:point.x,y:point.y},level,frame);
+    if(!reference&&!layerIds.length){
+      if(canPick)select();
+      return;
+    }
     const request=new AbortController(),signal=request.signal;
     const refs=reference?.members||(reference?[reference]:[]);
     const body=document.createElement("div");
@@ -641,6 +647,7 @@ export function makeMap(c,openInfo,go) {
     const marker=refs.length===1&&reference.note?{name:title,note:reference.note,
       labels:(reference.links||[]).map(l=>l.label).filter(Boolean)}:undefined;
     if(!openInfo({opener,title,label,icon:"pin",body,marker,onClose:()=>request.abort()}))return;
+    if(canPick)body.append(mapChoice("סימון נקודה כאן","מה יש בסביבה?",select));
     const lot=point&&!local&&reference?.parcelOutline;
     for(const item of refs) {
       const card=document.createElement("section");
@@ -912,7 +919,7 @@ export function makeMap(c,openInfo,go) {
     restore=recenter?tab.camera:null;
     if(recenter)pending();
     provider.send({type:"municipal-map-focus",requestId:++requestId,focus,selection_key:last,recenter,
-      decision_places:true,background:imagery?.checked?tab.aerialYear||1:0,
+      decision_places:true,pick_location:!!pickPoint,background:imagery?.checked?tab.aerialYear||1:0,
       density:M.densityPlan(density,rows,menu,atlas,picked?.place.geometry.wkts||guidance.anchors),
       layers:enabled.flatMap(l=>l.aliases),public_url:focus.map_url});
   }

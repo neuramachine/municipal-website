@@ -291,6 +291,8 @@ export async function load() {
   const catalog={
     projects,finance,officials,duties,roleSources,byIssue,stages,answerSections,evidence,
     decisionContext:collection.resident_decision_context||{},
+    mapRecordIndex:new Map(collection.episodes.filter(r=>r.municipality_id===city)
+      .map(r=>r.id).sort().map((id,i)=>[id,i])),
     city, name:municipality.label, data, issues, records, event, answers, council, decisions,
     topics, categories, changes, timeline, questions, insights, insightsFailed, items, search,
     history:indexDecisionHistory(data), subscriptions:subscriptions(city),

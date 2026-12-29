@@ -52,7 +52,7 @@ function bindMapTools({doc,root}){
 
 // Mount the Reader's actual dashboard and timeline inside the existing tab.
 // Only public identifiers cross the frame boundary. Search and sign-in live here.
-export function investigation(c,views,{action,visit,save,current,openDoc}){
+export function investigation(c,views,{action,visit,save,current,openDoc,pickPoint}){
   const host=$("#desk");
   let state;
   const selected=s=>s===state&&s.t===current()&&!host.hidden;
@@ -416,6 +416,9 @@ export function investigation(c,views,{action,visit,save,current,openDoc}){
     const doc=s.frame.contentDocument,root=doc?.getElementById("rag-dashboard");
     if(!root?.readerIcon||!doc.querySelector(".layoutTimelineStrip"))return;
     s.doc=doc;s.root=root;
+    if(pickPoint)root.pickResidentPoint=(point,level)=>{
+      if(selected(s))pickPoint(s.t,point,level,doc.querySelector("#layout-govmap"));
+    };
     try{
       watchSourceLinks(doc,s.abort.signal);
       if(location.pathname!=="/"){

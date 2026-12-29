@@ -55,9 +55,12 @@ function reviewedFeature(id){
 }
 function searchSelection(t,modal=false){
   if(modal&&popup?.tracking)return;
+  if(modal&&popup?.mapTools)return searchSelection(t);
   // A camera move can redraw the markers while the resident asks again.
   // Keep the chosen sources until the selection itself changes.
   if(!modal&&t.ask?.onMap)return t.ask.selection;
+  const study=!modal&&isHome(t)&&t.mapView?.study;
+  if(study?.scope||study?.areaScope)return study.scope||study.areaScope;
   const info=infoOf(t), level=layerOf(t);
   const group=modal?popup?.selection:isHome(t)&&local.selection(t.mapView);
   if(group){
@@ -86,7 +89,7 @@ function searchSelection(t,modal=false){
     return {records,site,zone:selected||(focused?.length?feature:undefined),comparisons,links:pages.size?[...pages.values()]:undefined,
       directory:records.length>1&&!pages.size?"map":undefined,entries:records.length,
       ...(modal&&popup?.nearby?{mapPanel:"nearby",nearby:popup.nearby}:{}),
-      label:popup?.title||t.near?.label||"הסביבה שנבחרה",kind:"הבחירה במפה"};
+      label:(modal&&popup?.title)||t.near?.label||"הסביבה שנבחרה",kind:"הבחירה במפה"};
   }
   const check=info.row&&level===3&&views.currentCheck(info,t);
   const file=modal&&t.doc||level===3&&!t.big&&t.preview;
@@ -791,9 +794,8 @@ function toolbar(t,modal) {
   const updates=follows.updates().length>0||!!guide?.unread();
   const dot=`<span class="update-dot" role="img" aria-label="יש עדכונים" ${updates?"":"hidden"}></span>`;
   const tools=`<div class="tools">
-    ${button("discover",ic("compass")+"<span>גילוי</span>","soft discover",rowOf(t)?
-      'title="מה קשור לנושא הזה?" aria-label="גילוי" aria-expanded="false" aria-controls="connections"':
-      'title="סקירות, מימון, נושאים ומועצה" aria-label="גילוי"'+(t.browse==="discover"?' aria-current="page"':''))}
+    ${button("discover",ic("compass")+"<span>גילוי</span>","soft discover",
+      'aria-label="גילוי"'+(t.browse==="discover"?' aria-current="page"':''))}
     ${shareButton}
     ${button("saved",ic("bookmark")+"<span>מעקב</span>"+dot,"soft watches",'aria-label="מעקב" title="מעקב" aria-haspopup="dialog" aria-controls="panel"')}
     ${canIdentify(t)?identityButton():""}</div>`;
@@ -824,6 +826,23 @@ function showTopics(full=false){
 }
 topicList.onclose=()=>topicList.replaceChildren();
 
+// A focused map finding has a catalogue key of its own. Keep the map
+// tab intact and resolve the current finding again after each selection.
+function discoveryRow(t){
+  return rowOf(t)||local.finding(t.mapView)?.row;
+}
+function syncDiscovery(t){
+  const control=$("#top .discover");
+  if(discoveryRow(t)){
+    control.title="מה קשור לנושא הזה?";
+    control.setAttribute("aria-controls","connections");
+    control.setAttribute("aria-expanded",String(!connections.hidden));
+  }else{
+    control.title="סקירות, מימון, נושאים ומועצה";
+    control.removeAttribute("aria-controls");
+    control.removeAttribute("aria-expanded");
+  }
+}
 function hideConnections(restore=false){
   connections.hidden=true;
   const control=$("#top .discover");
@@ -840,7 +859,7 @@ function toggleConnections(t){
   const rect=btn.getBoundingClientRect();
   const level=layerOf(t);
   const selection=desk.inspected(t);
-  const menu=views.connections(infoOf(selection),level,selection);
+  const menu=views.connections(c.describe(discoveryRow(selection)),level,selection,local.finding(t.mapView));
   const label=["","לגלות עוד בנושא","לגלות את ההקשר","לגלות עוד ולבדוק מקורות"][level];
   connections.innerHTML=`<div class="popover-title"><strong>${ic("compass")}${label}</strong>
       ${button("dismiss-connections",ic("close"),"tiny",'aria-label="סגירה"')}</div>
@@ -871,10 +890,10 @@ function clearPopup() {
 // Object details use the same panel and question form as other dialogs.
 // Keep the map usable alongside them and the underlying list in place.
 function placePanel(){
-  const near=isHome(active);
+  const near=!$("#reader-home").hidden;
   const anchor=near?$("#near-layout"):story;
   const box=anchor.getBoundingClientRect();
-  const side=near?$("#near-results").getBoundingClientRect():box;
+  const side=near&&story.hidden?$("#near-results").getBoundingClientRect():box;
   const map=near?$("#near-figure").getBoundingClientRect():$("#geo").getBoundingClientRect();
   const top=narrow.matches?map.bottom+5:box.top;
   const width=side.width||Math.min(box.width*.36,440);
@@ -908,7 +927,7 @@ function openInfo(options) {
 function renderModal() {
   const {doc}=active;
   const showing=!!(doc||popup);
-  const dock=!doc&&popup?.icon==="pin"&&(isHome(active)||
+  const dock=!doc&&popup?.icon==="pin"&&(!$("#reader-home").hidden||
     page.classList.contains("reading")&&!narrow.matches&&!$("#geo").hidden);
   placeSize.disconnect();
   if(panel.open&&panel.classList.contains("map-detail")!==!!dock)panel.close();
@@ -940,10 +959,10 @@ function renderModal() {
     infoBody.append(popup.body);
   }
   if(dock){
-    if(isHome(active))$("#near-layout").scrollTop=0;
+    if(!$("#reader-home").hidden)$("#near-layout").scrollTop=0;
     if(!panel.open)panel.show();
     placePanel();
-    for(const node of isHome(active)?[$("#near-layout"),$("#near-figure")]:[story])placeSize.observe(node);
+    for(const node of !$("#reader-home").hidden?[$("#near-layout"),$("#near-figure")]:[story])placeSize.observe(node);
   }else if(!panel.open)panel.showModal();
   panel.scrollTop=doc?.y||0;
   panel.querySelector(".close").focus({preventScroll:true});
@@ -962,6 +981,13 @@ function showMapAnswer(t){
   pane.innerHTML=pane.hidden?"":reply(t,c,tile,guide?.followUp(t.ask));
 }
 function closeMapAnswer(){
+  // A new pin or filter returns control to the existing nearby selection.
+  if(active.mapOrigin&&story.parentElement===$("#near-layout")){
+    tabs[tabs.indexOf(active)]=active.mapOrigin;
+    active=active.mapOrigin;
+    display(false);
+    return;
+  }
   if(!active.ask?.onMap)return;
   active.ask.controller?.abort();
   delete active.ask;
@@ -981,12 +1007,21 @@ function showNearby(t){
   latest.setAttribute("aria-label",heading);
   latest.innerHTML=notice+(items.length?`<h2>${ic("bulb")}${esc(heading)}</h2>${items.join("")}`:"");
   t.mapView??={
+    askSources:managedReader?query=>requests.askMap(query):undefined,
+    focusQuestion(){
+      t.wide=false;
+      requests?.syncPlace();
+      $("#top textarea")?.focus();
+    },
     get near(){return t.near;},
     set near(selection){
       const label=t.near?.label||"";
       if(t.near?.pin!==selection.pin)t.wide=false;
       t.near=selection;
-      if(t===active)requests?.syncPlace();
+      if(t===active){
+        syncDiscovery(t);
+        requests?.syncPlace();
+      }
       this.group||="records";
       if(t===active&&label!==selection.label){
         const tab=$("#top .strip .tab.selected");
@@ -994,7 +1029,9 @@ function showNearby(t){
       }
     }
   };
-  local.show(t.mapView);
+  local.show(t.mapView,t.pinView);
+  syncDiscovery(t);
+  delete t.pinView;
   requests?.syncPlace();
 }
 function render() {
@@ -1005,18 +1042,23 @@ function render() {
   $("#top").innerHTML=toolbar(t,false);
   if(topicList.open)topicList.close();
   const home=isHome(t);
+  if(!home)syncDiscovery(t);
   const layer=layerOf(t), spread=!!info.row&&layer===2&&!big;
   const deep=!!info.row&&layer===3&&!big;
   const reading=guide?.reading(t);
+  const besideMap=t.mapOrigin&&layer===1&&!big&&(info.row||reading);
+  // Move only the brief. Moving the iframe would restart GovMap.
+  if(besideMap)$("#near-answer").before(story);
+  else if(story.parentElement!==page)$("#geo").before(story);
   $("#desk").hidden=!deep;
   if(!deep)desk.stop();
-  page.className=home?"home":big?"large":t.ask?"answers":
+  page.className=home||besideMap?"home":big?"large":t.ask?"answers":
     deep?"investigate":spread?"background":info.row||reading&&layer===1?"reading":reading?"answers":"explore";
   document.body.dataset.layer=layer;
   syncIdentity();
   depth.hidden=!(info.row||reading)||!!big||layer===1;
   depth.innerHTML=depth.hidden?"":depthBar(t,info);
-  $("#reader-home").hidden=!home;
+  $("#reader-home").hidden=!home&&!besideMap;
   story.hidden=!!big||home||deep;
   if(reading&&!big){
     story.innerHTML=guide.readLayer(t,reading,fact,title);
@@ -1033,7 +1075,13 @@ function render() {
   if(t.ask&&!home)page.classList.toggle("pending",!!story.querySelector(".ask-state"));
   showMapAnswer(t);
   fitStory();
-  if(home)showNearby(t);
+  if(besideMap){
+    local.show(t.mapOrigin.mapView);
+    const tools=story.querySelector(".eyebrow .item-actions");
+    tools.querySelector(".map-link")?.remove();
+    tools.insertAdjacentHTML("afterbegin",button("near-list",ic("back")+"לרשימה","tiny"));
+    $("#near-layout").scrollTop=0;
+  }else if(home)showNearby(t);
   displayMap();
   if(t.update)updateFollows();
   renderModal();
@@ -1097,6 +1145,10 @@ function route(t) {
   else if(t.topic)url.searchParams.set("topic",t.topic);
   else if(t.zone)url.searchParams.set("area",t.zone);
   else if(t.browse)url.searchParams.set("browse",t.browse);
+  if(r&&layerOf(t)>1&&Number.isInteger(t.moment)){
+    const stage=views.currentStage(infoOf(t),t.moment);
+    if(stage)url.searchParams.set("at",stage.id);
+  }
   if(t.published)url.searchParams.set("published","1");
   guide?.write(t,url.searchParams);
   if(guide?.reading(t))url.searchParams.set("layer",layerOf(t));
@@ -1196,7 +1248,7 @@ function capture() {
   if(active.ask||active.near||active.listQuery){
     // Opening a citation mutates the current tab. Keep its source step
     // separate from the answer snapshot, both in memory only.
-    privateViews.set(active.doc?.step||active.slot||active.uid,active.ask?{...active,mapView:undefined}:active);
+    privateViews.set(active.doc?.step||active.slot||active.uid,active.ask?{...active,mapView:undefined}:active.doc?{...active}:active);
     if(privateViews.size>50)privateViews.delete(privateViews.keys().next().value);
   }
 }
@@ -1221,7 +1273,13 @@ function display(push=true) {
 }
 function navigate(fields) {
   remember();
-  const next={uid:active.uid,from:active.from,slot:uid(),...fields};
+  // Only a radius the resident explicitly chose follows this tab. A new
+  // point must never inherit the old address, filters or source selection.
+  const mapRadius=active.near?.preset??active.mapRadius;
+  const next={uid:active.uid,from:active.from,slot:uid(),mapRadius,...fields};
+  if(fields.investigation&&fields.layer===1&&isHome(active)&&active.near?.pin&&!panel.open)
+    next.mapOrigin=active;
+  if(isHome(next)&&mapRadius&&!next.near)next.near={radius:mapRadius,preset:mapRadius};
   tabs[tabs.indexOf(active)]=next;
   active=next;
   display();
@@ -1241,7 +1299,7 @@ function pick(id) {
   display();
 }
 // Following an item keeps the reading depth. Only the overview action can advance to the desk.
-function visit(key,level=layerOf(active)) {
+function visit(key,level=layerOf(active),mapOrigin) {
   if(key?.startsWith("question:")&&guide?.jump(key.slice(9)))return;
   const row=c.items.get(key);
   if(!row)return;
@@ -1257,7 +1315,7 @@ function visit(key,level=layerOf(active)) {
     if(panel.open)closeModal();
     return;
   }
-  navigate({key,layer:level});
+  navigate({key,layer:level,mapOrigin});
 }
 function findZone(id){
   if(!isHome(active)||panel.open)navigate({layer:1});
@@ -1295,7 +1353,7 @@ function openDoc(source,opener) {
   returnFocus=opener||document.activeElement;
   const record=source.record??context(active);
   active.doc={id:source.doc,page:Number(source.page)||1,title:source.title,wide:active.wide,
-    step:active.ask?(active.doc?.step||uid()):undefined,
+    step:active.ask||active.near?(active.doc?.step||uid()):undefined,
     record:c.records.has(record)?record:""};
   if(!alreadyOpen)history.pushState({...publicState(active),sourceStep:active.doc.step||true},"",route(active));
   renderModal();
@@ -1316,7 +1374,16 @@ function action(target) {
     case "resident-guide":
       if(target.dataset.action==="proof")return changeDepth(3);
       return guide?.act(t,target);
-    case "go":case "related":return visit(key,popup?.tracking?1:layerOf(t));
+    case "go":case "related":
+      if(isHome(t)&&target.closest?.("#connections")){
+        const finding=local.finding(t.mapView);
+        if(!finding)return;
+        if(key!==finding.key)return visit(key,1,t);
+        // Open a single mapped decision at its own date, including stage zero.
+        const moment=finding.events?.length===1?finding.events[0].moment:undefined;
+        return navigate({key,layer:2,moment});
+      }
+      return visit(key,popup?.tracking?1:layerOf(t));
     case "depth": {
       const level=Number(target.dataset.depth);
       if(level<layerOf(t))return changeDepth(level);
@@ -1350,7 +1417,7 @@ function action(target) {
     case "maintained":return directoryTab({browse:"discover"});
     case "directory":return directoryTab({browse:"discover",classic:managedReader});
     case "published":return navigate({key,layer:1,published:true});
-    case "brief":return visit(key,1);
+    case "brief":return visit(key,1,target.closest?.("#near-results .nearby-picks")?t:undefined);
     case "ask-map":return navigate({layer:1,draft:t.ask?.query});
     case "find-zone":return findZone(key);
     case "account":return openAccount();
@@ -1362,7 +1429,12 @@ function action(target) {
         reviewed:!popup&&!selection.doc&&guide?.share(selection)});
     }
     case "expand-doc":if(t.preview)return openDoc({...t.preview,doc:t.preview.id},target);return;
-    case "home":if(!isHome(t))navigate({layer:1});return;
+    case "home":
+      if(!isHome(t))return navigate({layer:1});
+      // Panning and zooming change the map even before a pin is placed.
+      if(t.mapView)local.clear();
+      resetNearbySize();$("#near-layout").scrollTop=0;
+      return;
     case "topics-list":return showTopics();
     case "dismiss-topics":return topicList.close();
     case "new":return addTab();
@@ -1391,7 +1463,7 @@ function action(target) {
     case "saved":return showTracking();
     case "dismiss-connections":return hideConnections(true);
     case "discover":
-      if(rowOf(t)&&target.classList?.contains("discover"))return toggleConnections(t);
+      if(discoveryRow(t)&&target.classList?.contains("discover"))return toggleConnections(t);
       return directoryTab({browse:"discover",classic:managedReader});
     case "finance":case "officials":case "projects":
     case "insights":case "topics":case "records":case "areas":case "questions":
@@ -1422,7 +1494,7 @@ function action(target) {
       return openInfo({opener:target,title:info.title,label:target.textContent,icon:"book",body,references:true});
     }
     case "source":{
-      return openDoc(target.dataset,target);
+      return openDoc(target.dataset,connections.contains(target)?$("#top .discover"):target);
     }
     case "close":return closeModal();
     case "prev":return showPage(t.doc.page-1);
@@ -1445,6 +1517,9 @@ function action(target) {
       return;
     }
     case "retry-ask":return requests.retry(t);
+    case "near-list":
+      closeMapAnswer();
+      return ($("#near-results .nearby-picks .choice:not([hidden])")||page).focus({preventScroll:true});
     case "previous":
       if(!t.ask?.onMap)return history.back();
       closeMapAnswer();
@@ -1507,7 +1582,6 @@ async function start() {
     window.addEventListener("reader-account-change",()=>location.reload());
     window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   }
-  if(privateReader)window.readerMapProvider="local";
   c=await load();
   refs=sources(c);
   // Earlier local bookmarks used the same namespace as private questions.
@@ -1544,8 +1618,15 @@ async function start() {
       else if(!isHome(active))navigate({layer:1});
     }});
   views=layers(c,refs,{sourceList,detailStory,brief});
-  desk=investigation(c,views,{action,visit,save,openDoc,current:()=>active});
-  map=makeMap(c,openInfo,navigate);
+  function pickPoint(tab,{x,y},level,frame){
+    if(tab!==active||active.doc||![x,y,level].every(Number.isFinite))return;
+    const preset=tab.mapRadius;
+    const extent=frame?.contentWindow?.municipalMapState?.extent;
+    const center=extent&&{x:(extent.xmin+extent.xmax)/2,y:(extent.ymin+extent.ymax)/2};
+    navigate({layer:1,near:{pin:{x,y},preset,radius:preset??500,label:""},pinView:{level,center}});
+  }
+  desk=investigation(c,views,{action,visit,save,openDoc,pickPoint,current:()=>active});
+  map=makeMap(c,openInfo,navigate,pickPoint);
   trackMapMarkers($("#reader-home"));
   local=nearby(c,choice,()=>{requests?.dismiss();closePlace();closeMapAnswer();resetNearbySize();},openInfo,navigate,
     input=>{
@@ -1581,7 +1662,15 @@ async function start() {
   const mapRoute=/(?:area|(?:map|renter)-question)=/.test(location.href)||saved?.tabs?.some(t=>/^(?:map|renter)-question:/.test(t?.key))||
     c.subscriptions.entries().some(([key])=>/^(area|(?:map|renter)-question):/.test(key));
   if(mapRoute)await loadMap();
-  const routeTab=fromURL(),openSaved=routeTab.browse==="saved";
+  // The loopback Google callback returns to the Reader in the same tab.
+  // Restore only the already saved public tab, never an arbitrary return URL.
+  let login;
+  try{
+    const pending=JSON.parse(sessionStorage.getItem("reader.google"));
+    sessionStorage.removeItem("reader.google");
+    if(managedReader&&location.search==="?view=records"&&pending?.until>Date.now())login=pending;
+  }catch{}
+  const routeTab=fromURL(),openSaved=routeTab.browse==="saved"||login?.following;
   if(!routeTab.published&&routeTab.key?.startsWith("question:")&&guide?.entries?.has(routeTab.key.slice(9))){
     Object.assign(routeTab,{browse:"discover",investigation:routeTab.key.slice(9),key:undefined});
   }
@@ -1594,7 +1683,7 @@ async function start() {
   const selected=tabs.find(t=>t.uid===history.state?.uid);
   const slot=selected||tabs.find(t=>t.uid===saved?.active)||tabs[0];
   for(const t of tabs)if(t.browse==="saved")delete t.browse;
-  if(openSaved&&slot&&!slot.doc)active=slot;
+  if((openSaved||login)&&slot&&!slot.doc)active=slot;
   else if(selected&&route(selected)===route(routeTab))active=selected;
   else if(slot){
     active={...routeTab,uid:slot.uid,from:slot.from,slot:uid()};
@@ -1628,7 +1717,7 @@ async function start() {
       // to the model or using it as evidence for another page.
       if(!panel.open&&!ask.selection&&!ask.wide)ask.card=infoOf(active).mapped?.id;
       if(managedReader&&isHome(active)&&active.near?.pin&&ask.selection?.entries!==undefined&&
-          (!panel.open||popup?.preview)){
+          (!panel.open||popup?.preview||popup?.mapTools)){
         if(panel.open)closeModal();
         $("#top textarea").blur();
         active.ask?.controller?.abort();
@@ -1692,7 +1781,7 @@ async function start() {
     const restoredTab=privateViews.get(e.state?.sourceStep)||privateViews.get(e.state?.slot||e.state?.uid)||
       restored(e.state)||fromURL();
     if(prior===active&&active.slot===restoredTab.slot&&active.doc&&!e.state?.sourceStep&&
-        !restoredTab.doc&&route(active)===route(restoredTab)) {
+        !e.state?.doc&&route(active)===route(restoredTab)) {
       dismissSource();save();return;
     }
     if(prior) {

@@ -278,6 +278,25 @@ class Gateway(ThreadingHTTPServer):
             self.slots.release()
 
 
+def resolve_context(value, records, citations):
+    """Large map areas use positions in the published catalogue, never coordinates."""
+    if not isinstance(value, dict) or 'map_indices' not in value:
+        return value if valid_context(value, records, citations) else None
+    indices = value['map_indices']
+    if (set(value) != {'map_indices', 'digest'} or not isinstance(indices, list)
+            or not 96 < len(indices) <= 512
+            or not all(type(i) is int and 0 <= i < len(records) for i in indices)
+            or indices != sorted(set(indices))):
+        return None
+    catalogue = sorted(records)
+    ids = [catalogue[i] for i in indices]
+    # Fail closed if the browser and server loaded different editions.
+    digest = sha256(json.dumps(ids, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+    if value['digest'] != digest:
+        return None
+    return {'records': ids, 'directory': 'map'}
+
+
 def valid_context(value, records, citations):
     """Accept a bounded selection, never titles, locations, evidence text or URLs."""
     if not isinstance(value, dict) or set(value) - {
@@ -656,7 +675,7 @@ class Proxy(BaseHTTPRequestHandler):
                     return self.reply(400)
                 if 'scope' in data and not (
                         data['scope'] == 'context' and not data.get('record')
-                        and valid_context(data['context'], server.records, server.citations) or
+                        and resolve_context(data['context'], server.records, server.citations) is not None or
                         data['scope'] == 'city' and not data.get('record') or
                         data['scope'] == 'decision' and data.get('record') in server.records):
                     return self.reply(400)

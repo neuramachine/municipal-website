@@ -20,11 +20,13 @@ export function residentGuide(c,{navigate,updateFollows,brief,refs}){
   const extra=data.continuing;
   const managed=extra&&window.localKatzrin?.current&&data.approved&&
     window.localKatzrin.investigations(data,c.city,c.subscriptions);
-  // This isolated Reader forbids third-party scripts. Use its existing local
-  // provider from the first draw, including for deep links into a map.
-  window.readerMapProvider="local";
-  const provider=document.querySelector("#provider");
-  if(provider)provider.hidden=true;
+  // Only isolated review and transfer pages require the offline map.
+  // Signing in to the regular Reader leaves the map choice unchanged.
+  if(location.pathname!=="/_account/reader/"){
+    window.readerMapProvider="local";
+    const provider=document.querySelector("#provider");
+    if(provider)provider.hidden=true;
+  }
   const style=document.createElement("link");
   style.rel="stylesheet";style.href=window.localKatzrin?"./resident-guide.css":"/resident-guide.css";document.head.append(style);
   for(const project of data.projects)for(const q of project.questions){

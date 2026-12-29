@@ -483,11 +483,12 @@ class Handler(BaseHTTPRequestHandler):
             if self.path.endswith('/ask'):
                 record = row.get('record','')
                 if 'context' in row or row.get('scope') == 'context':
-                    from gateway import valid_context
-                    if (record or row.get('scope') != 'context' or not valid_context(
-                            row.get('context'), self.server.edition.records, self.server.edition.publications)):
+                    from gateway import resolve_context
+                    selection = resolve_context(row.get('context'), self.server.edition.records,
+                                                self.server.edition.publications)
+                    if record or row.get('scope') != 'context' or selection is None:
                         return self.send_error(400)
-                    return self.value(local_answers.ask(query, CITY, '', scope='context', selection=row['context']))
+                    return self.value(local_answers.ask(query, CITY, '', scope='context', selection=selection))
                 if 'scope' in row:
                     return self.value(local_answers.ask(query, CITY, record, scope=row['scope']))
                 return self.value(local_answers.ask(query,CITY,record if record in self.server.edition.records else ''))

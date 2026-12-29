@@ -212,13 +212,28 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
     const similar=available.filter(q=>overlap(q)>0);
     return links("שאלות דומות",similar)||note("עדיין לא נמצאו פריטים קשורים.");
   }
-  function connections(info,level,t) {
+  function connections(info,level,t,finding) {
     const {row,entry,issue,insight,answer,mapped}=info;
     const jump=(q,detail,icon="arrow")=>plain(keyOf(q),q.title,detail,icon);
     const record=(e,why)=>plain("record:"+e.record,e.heading,[date(e),why].filter(Boolean).join(" · "),"doc");
     const questions=c.related(info);
     let title=info.title,focus=entry?.heading,sections=[];
-    if(level===1){
+    if(finding?.row===row){
+      // The map can show just one stage of a longer project. Use that
+      // stage for the caption and only explicit links for further reading.
+      const stages=(finding.events||[]).map(item=>item.event);
+      const ids=new Set(stages.map(e=>e.id));
+      if(stages.length===1)focus=[date(stages[0]),stages[0].heading].filter(Boolean).join(" · ");
+      const cited=questions.filter(q=>c.describe(q).answer?.citations?.some(id=>ids.has(id)));
+      if(questions.length){
+        const label=cited.length?(stages.length===1?"שאלות על השלב הזה":"שאלות על השלבים שבמפה"):"שאלות בנושא";
+        sections.push(box(label,group((cited.length?cited:questions).map(q=>jump(q,"","chevron"))),"talk"));
+      }else{
+        const docs=stages.flatMap(refs.forEvent).filter(s=>s.doc);
+        sections.push(box("מקורות לממצא",group(distinct(docs.map(s=>cite(s,"jump source-jump",s.title))),3),"book"));
+      }
+      sections.push(plain(keyOf(row),row.fund?"לפרטי המימון והמקורות":"לציר הזמן ולמקורות","","path"));
+    }else if(level===1){
       const reason=insight?"מתוך הסקירה":entry?"על ההחלטה הזו":mapped?"לפי נתוני המפה":issue?.title;
       sections.push(box("שאלות נוספות",group(questions.map(q=>jump(q,"","chevron")),4),"talk"));
       if(!focus&&questions.length&&reason!==title)focus=reason;

@@ -2,14 +2,13 @@ import {$,button,json} from "./catalog.js";
 
 // Browsing doesn't need a session. Use the same Reader account and search
 // allowance for every layer. Never store a password, address or account in tabs.
-let session, pending, googleWindow;
+let session, pending;
 const dialog=$("#identity");
 const channel=window.BroadcastChannel && new BroadcastChannel("municipal-account");
 const messages={
   invalid_email:"כתובת הדוא״ל אינה תקינה.",invalid_login:"כתובת הדוא״ל או הסיסמה שגויות.",
   short_password:"יש לבחור סיסמה באורך 15 תווים לפחות.",registration_failed:"לא ניתן ליצור את החשבון. אם כבר נרשמת, אפשר לעבור לכניסה.",
   google_unavailable:"הכניסה עם Google אינה מוגדרת כראוי באתר זה. אפשר להיכנס עם דוא״ל וסיסמה.",
-  popup_blocked:"אפשרו חלון כניסה חדש בדפדפן או היכנסו עם דוא״ל וסיסמה.",
   try_later:"בוצעו ניסיונות רבים. אפשר לנסות שוב בעוד חמש דקות."
 };
 
@@ -45,7 +44,6 @@ export function syncIdentity(){
 function sync(){
   if(!$("#top .account")&&!dialog.open){session=null;return;}
   refresh().then(()=>{
-    if(session.email&&googleWindow&&!googleWindow.closed)googleWindow.close();
     if(dialog.open&&session.email){
       if(dialog.dataset.from==="following")dialog.close();
       else contents(false);
@@ -95,11 +93,6 @@ function contents(register){
     status.hidden=true;
     status.textContent="";
     try{
-      if(action==="google"){
-        googleWindow=window.open("about:blank","_blank","popup,width=560,height=730");
-        if(!googleWindow)throw Error("popup_blocked");
-        googleWindow.opener=null;
-      }
       const res=await fetch("/_account/"+action,{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
       const result=await res.json();
@@ -111,7 +104,13 @@ function contents(register){
           !/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(url.searchParams.get("client_id")||"")||
           url.searchParams.get("redirect_uri")!=="http://127.0.0.1:31986/_account/google/callback")
           throw Error("google_unavailable");
-        googleWindow.location.replace(url.href);
+        if(!dialog.open)return;
+        try{
+          sessionStorage.setItem("reader.google",JSON.stringify({
+            until:Date.now()+600000,following:dialog.dataset.from==="following"
+          }));
+        }catch{}
+        location.assign(url.href);
         return;
       }
       if(!result.ok)throw Error(result.error);
@@ -120,7 +119,6 @@ function contents(register){
       if(dialog.open)dialog.close();
       sessionChanged();
     }catch(e){
-      if(action==="google")googleWindow?.close();
       status.textContent=messages[e.message]||"לא ניתן להשלים את הפעולה כעת. יש לנסות שוב.";
       status.hidden=false;
       dialog.scrollTop=0;

@@ -197,6 +197,16 @@
     objectLookup?.abort();
     const request=objectLookup=new AbortController();
     const reference=query.reference;
+    if(root.pickResidentPoint&&query.point&&frame.getClientRects().length){
+      const pick=()=>root.pickResidentPoint(query.point,query.level);
+      if(!reference&&!query.layerIds.length)return pick();
+      // Keep the evidence and layer details first when a marker was hit.
+      objectDialog.querySelector('[data-pick-point]')?.remove();
+      const action=button('סימון נקודה כאן',pick);
+      action.dataset.pickPoint='';
+      action.prepend(root.readerIcon('pin'));
+      objectHeader.after(action);
+    }
     if(query.local){
       const refs=reference?.members||[reference];
       if(reference)openMapObject(mapMessage.public_url,...refs.map(referenceCard));
@@ -556,7 +566,10 @@
     })();
     try{return collectionData=await collectionPending;}catch(_){collectionPending=null;return null;}
   }
-  function sendMap(){provider.send(mapMessage);}
+  function sendMap(){
+    if(mapMessage)mapMessage.pick_location=!!root.pickResidentPoint;
+    provider.send(mapMessage);
+  }
   frame.addEventListener('load',sendMap);
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin)return;

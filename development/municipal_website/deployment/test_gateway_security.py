@@ -15,7 +15,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'macos'))
-from gateway import CITY, Gateway, LOCAL, PAGE, READER_INTERNAL
+from gateway import CITY, Gateway, LOCAL, PAGE, READER_INTERNAL, resolve_context
 from resident_server import Handler, READER, SITE, load_app_page
 
 
@@ -344,6 +344,21 @@ class GatewaySecurityTests(unittest.TestCase):
                 load_app_page(page)
             page.write_bytes(b'<script src="/app.js"></script>')
             self.assertIn("script-src 'self';", load_app_page(page)[1])
+
+    def test_large_map_selection_requires_the_same_published_decisions(self):
+        records = {f'decision-{i:03d}' for i in range(600)}
+        indices = list(range(1, 465, 2))
+        ids = [sorted(records)[i] for i in indices]
+        digest = sha256(json.dumps(ids, separators=(',', ':')).encode()).hexdigest()
+        value = dict(map_indices=indices, digest=digest)
+        self.assertEqual(resolve_context(value, records, {}), dict(records=ids, directory='map'))
+        self.assertIsNone(resolve_context(value, records - {ids[2]}, {}))
+        self.assertIsNone(resolve_context(dict(records=ids, directory='map'), records, {}))
+        for fields in [dict(digest='stale'), dict(links=[]), dict(map_indices=indices[::-1]),
+                       dict(map_indices=[True] + indices[1:]), dict(map_indices=indices + [600]),
+                       dict(map_indices=[-1] + indices), dict(map_indices=indices * 2),
+                       dict(map_indices=list(range(513)))]:
+            self.assertIsNone(resolve_context({**value, **fields}, records, {}))
 
     def test_incomplete_questions_leave_answer_capacity_available(self):
         headers = {**self.public, 'Origin': 'https://residents.example', 'Content-Type': 'application/json'}

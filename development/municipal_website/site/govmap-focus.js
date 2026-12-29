@@ -61,7 +61,7 @@
         MunicipalMapFocus.transportLayers.includes(id)||
         MunicipalMapFocus.natureLayers.includes(id)||MunicipalMapFocus.jurisdictionLayers.includes(id)));
     // A base-map address search still supports lookup at street level.
-    if (!reference && !layerIds.length && (latest.focus?.local_only || layers.length || nativeLevel < 8)) return;
+    if (!latest.pick_location && !reference && !layerIds.length && (latest.focus?.local_only || layers.length || nativeLevel < 8)) return;
     const resolution=(nativeExtent.xmax-nativeExtent.xmin)/innerWidth;
     parent.postMessage({type:'municipal-map-object',epoch,local:latest.local,requestId:latest.requestId,
       point:{x:point.x,y:point.y},level:nativeLevel,resolution,layerIds,reference}, location.origin);
@@ -373,6 +373,13 @@
   // A phone may load the decision before the map scrolls into view.
   // Start the provider timeout only once it can initialise its embedded map.
   function visibleHost() {
+    // WebKit can miss the intersection notification when Back restores
+    // an already loaded, temporarily hidden reading map.
+    if(inline&&ready){
+      const box=window.frameElement?.getBoundingClientRect();
+      if(box?.width&&box.height&&box.bottom>0&&box.top<parent.innerHeight&&
+         box.right>0&&box.left<parent.innerWidth)return Promise.resolve();
+    }
     const host=inline ? document.documentElement : document.getElementById('map');
     return new Promise(resolve=>{
       const observer=new IntersectionObserver(entries=>{
@@ -765,6 +772,12 @@
       await starting;
       if(inline)await visibleHost();
       if (current !== revision) return;
+      // GovMap owns the cursor inside its cross-origin frame. Keep native
+      // gestures and marker targets intact when a reading map accepts pins.
+      if(request.pick_location){
+        if(request.local)document.getElementById('map').style.cursor='crosshair';
+        else govmap.setMapCursor?.(govmap.cursorType.TARGET,'map');
+      }
       if(request.supervised&&!request.local)report('provider_ready');
       if(request.local)state.provider='local';
       else showProvider('govmap');
@@ -899,6 +912,9 @@
       if (!ready || !latest || !innerHeight || !innerWidth) return;
       const focus=inline ? latest.focus : state.focus;
       if (!(focus?.fit_radius_m || focus?.radius_m)) return;
+      // A toolbar resize can settle between a tap and the SDK click event.
+      // Keep a resident's zoom if they have left the fitted level.
+      if(latest.pick_location&&Number.isFinite(nativeLevel)&&nativeLevel!==cameraLevel)return;
       // A real viewport change gets one fresh fit; layer changes do not.
       latest = {...latest, restore:null, recenter: true}; revision++; apply();
     }, 200);

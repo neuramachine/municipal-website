@@ -91,10 +91,17 @@ function scopeFields(selection,c){
     }
     return {record:"",scope:"context",context:{records,card,references,links,topic}};
   }
+  // Larger circles can exceed the request size with full IDs. Keep every
+  // record for citation checks and send only verified catalogue positions.
+  if(directory==="map"&&records.length>96&&records.length<=512&&!links&&!doc){
+    const indices=records.map(id=>c.mapRecordIndex.get(id));
+    if(indices.every(Number.isInteger))return {record:"",scope:"context",context:{map_indices:indices}};
+  }
   if(records.length===1&&!doc&&!links&&!directory&&!selection.directoryUrl)return {record:records[0],scope:"decision"};
   return {record:"",scope:"context",context:{records,doc,page,focus,contact,parent,links,directory,topic}};
 }
 
+const queryLimit=250;
 const chatIcon=`<svg viewBox="0 0 38 38" aria-hidden="true">
      <path fill="#dcd7ff" d="M26 12c5 0 9 4 9 10 0 3-1 5-3 7l1 6-7-3h-4c-4 0-8-3-9-7Z"/>
      <path fill="#6551bb" d="M13 6h5c7 0 12 5 12 11 0 7-5 12-12 12h-5l-8 4 1.5-7.4C4 24 2 21 2 17.3 2 11 6.5 6 13 6Z"/>
@@ -110,7 +117,7 @@ export function controls(t,selection,modal,start) {
     <div class="search-field">${chatIcon}
       ${start?'<button class="tiny soft" type="button" data-clear-area hidden><span></span> ×</button>':""}
       ${start?'<span class="home-query">':""}
-      <textarea dir="rtl" rows="1" aria-label="שאלה או חיפוש" maxlength="250" ${start?'aria-describedby="query-hint"':""}
+      <textarea dir="rtl" rows="1" aria-label="שאלה או חיפוש" maxlength="${queryLimit}" ${start?'aria-describedby="query-hint"':""}
         enterkeyhint="send" placeholder="מה תרצו לדעת?">${esc(t[field]||"")}</textarea>
       ${start?'<small id="query-hint">שאלו שאלה, הקלידו כתובת או בחרו מקום במפה</small></span>':""}
       <button type="submit" class="solid" aria-label="חיפוש ושליחת שאלה" title="שליחת שאלה">${sendIcon}</button>
@@ -135,7 +142,6 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
     chip.form.querySelector("textarea").placeholder=selected?"מה תרצו לדעת כאן?":"מה תרצו לדעת?";
   }
   function dismiss() {
-    document.body.classList.remove("choosing-question");
     clearTimeout(timer);
     lookup?.abort();exactPlace=null;
     if(open) {
@@ -405,7 +411,6 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
       ${home()&&!selection&&readerQuestion(query)?button("choose-map",ic("pin")+"בחירת מקום במפה","tiny outline"):""}
       ${resident||choices.length||shortcuts.length||numbered(query)||typedAction(form,query)?button("submit",ic("search")+(resident?"שליחת השאלה לחיפוש במקורות":"חיפוש במקורות"),"tiny","data-submit"):""}`;
     open.hidden=false;
-    if(home())document.body.classList.add("choosing-question");
     for(const site of open.querySelectorAll("[data-do=find-site]"))site.onclick=e=>{
       e.stopPropagation();
       setPlace(input,{site:site.dataset.key});
@@ -484,11 +489,21 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
         (!resident||exact[0].kind!=="question"&&inSelection(selection,exact[0])))return visit(keyOf(exact[0]));
     const options=askOnly?[]:directory(query).filter(([, ,name])=>normalize(name)===normalize(query));
     if(!askOnly&&!exact.length&&options.length===1)return openDirectory(options[0][0],options[0][1]);
+    submitQuery(query,selection,wide);
+  }
+  // Submitting from the map keeps the top search draft intact.
+  function askMap(query){
+    if(!normalize(query))return "כתבו שאלה במילים שלכם.";
+    if(query.length>queryLimit)return `קצרו את השאלה ל־${queryLimit} תווים כדי לשלוח אותה במלואה.`;
+    dismiss();
+    submitQuery(query,context(),false);
+  }
+  function submitQuery(query,selection,wide){
     const fields=scopeFields(selection,c);
     const ask={query,selection,wide,record:fields.record,id:crypto.randomUUID(),state:"loading"};
     // Do not truncate a large selection or silently broaden an empty one.
     if(selection&&(selection.investigation&&!selection.pages.length||!selection.doc&&!selection.pages&&!selection.links&&!selection.records.length&&!selection.topic&&!selection.card&&!selection.mapPanel||
-        selection.pages?.length>12||fields.context?.links?.length>96||selection.records.length>96||
+        selection.pages?.length>12||fields.context?.links?.length>96||selection.records.length>96&&!fields.context?.map_indices||
         new TextEncoder().encode(JSON.stringify(fields)).length>6800))ask.state="narrow";
     submit(ask);
     if(ask.state==="loading")request(current());
@@ -519,10 +534,15 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
           ask.selection.directory=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
         }
       }
+      const fields=scopeFields(ask.selection,c);
+      if(fields.context?.map_indices){
+        const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(ask.selection.records)));
+        fields.context.digest=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
+      }
       ask.controller.signal.throwIfAborted();
       const res=await fetch("/context-api/ask",{
         method:"POST",headers:{"Content-Type":"application/json","X-Reader-Search":ask.id},
-        body:JSON.stringify({query:ask.query,municipality:c.city,...scopeFields(ask.selection,c)}),
+        body:JSON.stringify({query:ask.query,municipality:c.city,...fields}),
         signal:ask.controller.signal
       });
       const data=await res.json().catch(()=>({}));
@@ -622,7 +642,7 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
     suggestions(input,Number(open.dataset.limit));
     open.scrollTop=y;
   }
-  return {dismiss,retry:request,mapReady,syncPlace};
+  return {dismiss,retry:request,mapReady,syncPlace,askMap};
 }
 
 // Keep arbitrary prose URLs apart from the surrounding RTL text. Only the
@@ -1026,6 +1046,7 @@ export function reply(t,c,tile,reviewed="") {
     insufficient_evidence:esc(evidenceHelp(data,selection))
   };
   if(selection?.description||selection?.entries!==undefined){
+    if(selection.entries===0&&!selection.links?.length)messages.narrow="לא נמצאו במפה מסמכים לחיפוש בנקודה הזו. אפשר להזיז את הסיכה, להגדיל את הרדיוס או לחפש בכל היישוב.";
     messages.needs_context="כדי לבדוק גם את מסמכי המועצה, אפשר לבחור החלטה או לציין נושא. לשאלה כללית אפשר לחפש בכל היישוב.";
     messages.insufficient_evidence="במסמכים שנבחרו לא נמצא מידע נוסף שאפשר לאמת מעבר לפרטי המפה.";
   }else if(selection?.investigation){

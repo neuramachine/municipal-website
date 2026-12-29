@@ -51,6 +51,12 @@ async function test(browserType,width,height){
     await layout();
     assert.equal(await query.getAttribute('placeholder'),'מה תרצו לדעת?');
     assert.match(await get('#near-latest').innerText(),/מה כדאי לדעת בקצרין/);
+    const latestBox=await get('#near-latest').boundingBox();
+    await query.fill('ג');
+    await get('#top .suggestions .line').waitFor();
+    assert.ok(await get('#near-latest').isVisible());
+    assert.deepEqual(await get('#near-latest').boundingBox(),latestBox);
+    assert.deepEqual(await get('#near-map').boundingBox(),map);
     await query.fill('מעון');
     await get('.suggestions .line').waitFor();
     assert.match(await get('.suggestions').innerText(),/מתי ייפתח המעון/);
@@ -87,9 +93,14 @@ async function test(browserType,width,height){
     await click('#near-results .item-actions .save');
     await get('#near-results .save[aria-pressed=true]').waitFor();
     await click('#near-results .item-actions .save');
+    const mapBox=await get('#near-map').boundingBox();
+    const panelBox=await get('#near-results').boundingBox();
     await query.fill('מה ידוע על הבנייה?');
     await get('.suggestions [data-do=scope]').waitFor();
     assert.match(await get('.suggestions [data-do=scope]').innerText(),/יובל/);
+    assert.ok(await get('#near-results').isVisible());
+    assert.deepEqual(await get('#near-results').boundingBox(),panelBox);
+    assert.deepEqual(await get('#near-map').boundingBox(),mapBox);
     assert.deepEqual(sent,[]);
     const answer=p.waitForResponse(origin+'/context-api/ask');
     await query.press('Enter');
@@ -324,9 +335,12 @@ async function test(browserType,width,height){
             setTimeout(()=>move.apply(sdk,args),380);
           };
         });
-        await map.hover({position:{x:camera.width/2+100,y:camera.height/2-80}});
+        // Click coordinates and the GovMap extent use the frame interior.
+        // Choose the upper quarter so the old circle would cross the new edge.
+        const inner=await map.evaluate(f=>({width:f.clientWidth,height:f.clientHeight}));
+        await map.hover({position:{x:inner.width/2+100,y:inner.height/4}});
         await p.mouse.wheel(0,-180);
-        await map.click({position:{x:camera.width/2+110,y:camera.height/2-70}});
+        await map.click({position:{x:inner.width/2+110,y:inner.height/4+10}});
         await p.waitForFunction(x=>{
           const s=document.querySelector('#near-map').contentWindow.municipalMapState;
           return s.status==='rendered'&&s.focus.orientation_ring?.x!==x&&
@@ -334,8 +348,10 @@ async function test(browserType,width,height){
         },original.ring.x);
         const moved=await view();
         assert.equal(moved.level,original.level+1);
-        const scale=(camera.extent.xmax-camera.extent.xmin)/camera.width;
+        const scale=(camera.extent.xmax-camera.extent.xmin)/inner.width;
         assert.ok(Math.abs(moved.ring.x-original.x-105*scale)<4,'use the zoomed extent for the new pin');
+        const edge=(await viewport()).extent.ymax-moved.ring.y;
+        assert.ok(moved.ring.radius_m<edge&&edge<original.ring.radius_m,'the new circle fits the upper edge');
         assert.ok(moved.ring.radius_m<original.ring.radius_m,'fit the new radius to the zoomed view');
         assert.equal(Number(await get('#radius').inputValue()),moved.ring.radius_m);
       }

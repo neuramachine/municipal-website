@@ -504,10 +504,6 @@ class ReaderFacts:
             elif kind == 'permit':
                 if row['number'] not in requested:
                     continue
-            elif kind == 'naming':
-                if not numbers(row['subject']) <= requested or not es.overlap(
-                        {t for t in sp.tokens(row['subject']) if t.isalpha()}, question):
-                    continue
             elif kind == 'floors':
                 if row['plan'] not in requested:
                     continue
@@ -519,6 +515,12 @@ class ReaderFacts:
                     continue
                 choice = permit(row)
             elif kind == 'naming':
+                # A circle with many decisions doesn't select this particular
+                # vote. Require the same subject match as a citywide lookup.
+                if not doc and (not ids or selection.get('directory') == 'map'):
+                    if not numbers(row['subject']) <= requested or not es.overlap(
+                            {t for t in sp.tokens(row['subject']) if t.isalpha()}, question):
+                        continue
                 if not requested <= numbers(row['subject']) | {event.get('observed')}:
                     continue
                 choice = naming(row)

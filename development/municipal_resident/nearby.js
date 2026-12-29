@@ -1,6 +1,6 @@
 import {$,esc,button,ic,keyOf} from "./catalog.js";
 import {explorationLayers,storyPlaces,financePlaces,datedStage,stageDate} from "./map.js";
-import {external,dataFormat} from "./sources.js";
+import {external,dataFormat,documentId} from "./sources.js";
 
 const distance=hit=>({area:"בשטח או בגבול שלו",route:"נוגע בקו",polygon:"בתוך השטח או נוגע בו",boundary:"גבול משותף"}[hit.relation]||
   (hit.inside?"הסיכה בשטח":(hit.relation==="intersects"?"נוגע ברדיוס · ":"")+"כ־"+Math.round(hit.distance)+" מ׳"));
@@ -210,9 +210,27 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     if(!draw)return;
     const body=document.createElement("div");
     body.className="place-notes";
-    const close=openInfo({opener:search,title:"מה לחפש במפה?",label:"בסביבה שלי",icon:"layers",body,
+    const close=openInfo({opener:search,mapTools:true,title:"מה לחפש במפה?",label:"בסביבה שלי",icon:"layers",body,
       onClose:()=>{settings.append(...tools.children);}});
     if(!close)return;
+    if(tab.askSources){
+      body.innerHTML='<input id="near-find" type="search" placeholder="חיפוש תשובה במקורות" aria-label="שאלה במילים שלכם"><p id="near-found" role="status" hidden></p>';
+      const input=body.querySelector("#near-find"),found=body.querySelector("#near-found");
+      const ask=document.createElement("button");
+      input.enterKeyHint="search";
+      ask.type="button";
+      ask.className="tiny outline";
+      ask.id="near-ask";
+      ask.hidden=true;
+      ask.innerHTML=ic("talk")+(selection.pin?"חיפוש תשובה במקורות באזור שנבחר":"חיפוש תשובה במקורות היישוב");
+      ask.onclick=()=>{
+        const error=tab.askSources(input.value.trim());
+        if(error){found.hidden=false;found.textContent=error;input.focus();}
+      };
+      found.before(ask);
+      input.oninput=()=>{ask.hidden=!input.value.trim();found.hidden=true;};
+      input.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();ask.click();}};
+    }
     if(highlights){
       const menu=document.createElement("div");
       menu.className="geo-tools";
@@ -310,10 +328,29 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
   }
   // The same selection drives the list and the map. Repeated map hits
   // never deselect a finding or create a new search around the pointer.
+  function studyScope(group){
+    const records=new Set(),links=new Map(),included=new Set();
+    for(const {event} of group.events||[]){
+      const doc=c.data.source_copies[event.source?.sha];
+      if(!documentId(doc))continue;
+      if(event.record){
+        if(c.items.has("record:"+event.record)&&c.event(event.record)?.id===event.id){
+          records.add(event.record);included.add(event.id);
+        }
+      }else for(const p of event.pages||[]){
+        if(Number.isInteger(p)&&p>0){links.set(doc+":"+p,[doc,p]);included.add(event.id);}
+      }
+    }
+    // The question catalogue stays available for locations without
+    // document pages. Do not substitute unrelated nearby records.
+    return {label:group.row?.title||group.places[0].name,kind:"הממצא במפה",records:[...records],
+      links:links.size?[...links.values()]:undefined,entries:records.size+links.size,included};
+  }
   function focusStudy(index){
     const state=tab.study,row=pageRows[index];
     if(!state||!row?.places.length||state.only===row.key)return;
     state.only=row.key;
+    state.scope=studyScope(row);
     state.filters=false;
     tab.scroll=stack.scrollTop=results.scrollTop=0;
     redrawFocus='[data-near="study-back"]';
@@ -339,6 +376,15 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     if(!state||selection.vertices&&!selection.complete)return;
     events??=mappedEvents(c);
     study=areaStudy(c,events,{...state,area:selection.pin.area},measure,town());
+    // A question on the list uses all matching stages, including later
+    // pages. A focused finding keeps its own narrower set of sources.
+    if(state.view==="changes"||state.view==="money"){
+      const scope=studyScope({row:{title:selection.label||"הממצאים באזור שנבחר"},
+        events:study.rows.flatMap(row=>row.events||[])});
+      scope.records.sort();
+      if(scope.records.length>1&&!scope.links)scope.directory="map";
+      state.areaScope=scope;
+    }
     // Show places in the opening view first without dropping other findings
     // in the chosen area or changing their order as the resident pans.
     if(state.viewport){
@@ -351,6 +397,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     const page=state.page=Math.min(Math.floor(first/perPage),Math.max(0,Math.ceil(study.rows.length/perPage)-1));
     study.start=page*perPage;
     pageRows=study.rows.slice(study.start,study.start+perPage);
+    if(state.only&&!pageRows.some(g=>g.key===state.only)){delete state.only;delete state.scope;}
     const shapes=new Map();
     study.drawn=[];
     pageRows.forEach((group,i)=>{
@@ -518,7 +565,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
   function resetResults() {
     cancelPreview();
     dismiss();
-    if(tab.study){tab.study.page=0;delete tab.study.only;}
+    if(tab.study){tab.study.page=0;delete tab.study.only;delete tab.study.scope;}
     tab.group="";
     tab.expanded=false;
     tab.scroll=stack.scrollTop=0;
@@ -527,13 +574,34 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     results.scrollTop=0;
     if(!home.hidden)window.scrollTo(0,0);
   }
-  function pointRadius(level){
+  function pointRadius(level,extent){
     const requested=selection.preset??500;
-    if(!Number.isFinite(level))return requested;
+    if(selection.preset||!Number.isFinite(level))return requested;
     const span=Math.min(frame.clientWidth,frame.clientHeight);
-    const maxRadius=span*M.metersPerPixel(level)/M.fitMargin;
+    let diameter=span*M.metersPerPixel(level);
+    // A pin can be anywhere in the view. Only narrow the automatic search
+    // to fit the nearest edge, never a resident's explicitly chosen distance.
+    if(extent){
+      const {x,y}=selection.pin;
+      const edge=Math.min(x-extent.xmin,extent.xmax-x,y-extent.ymin,extent.ymax-y);
+      if(edge>0)diameter=Math.min(diameter,2*edge);
+    }
+    const maxRadius=diameter/M.fitMargin;
     return requested<=maxRadius?requested:
       [0.5,1,2,5,10,20,25,50,75,...presets].findLast(r=>r<=maxRadius)??maxRadius;
+  }
+  function fitPinView({level,center}){
+    // A decision map can be wider than the map beside the results. Keep
+    // its centre unless the smaller frame would hide the new pin. If we
+    // have to pan, leave room for the automatic circle as well.
+    const {x,y}=selection.pin,unit=M.metersPerPixel(level);
+    const w=frame.clientWidth*unit/2,h=frame.clientHeight*unit/2;
+    const pad=selection.preset?0:pointRadius(level)*M.fitMargin/2;
+    const fit=(c,p,half,margin)=>Math.abs(c-p)<=half-margin?c:
+      p+Math.sign(c-p)*Math.max(0,half-Math.max(margin,pad));
+    const cx=fit(center?.x??x,x,w,20*unit),cy=fit(center?.y??y,y,h,40*unit);
+    selection.radius=pointRadius(level,{xmin:cx-w,xmax:cx+w,ymin:cy-h,ymax:cy+h});
+    return {level,center:{x:cx,y:cy}};
   }
   function placeAt({place,site,feature,id}) {
     // The directory and the nearby feature list may share an approved
@@ -1058,7 +1126,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
       if(!tab.study||results.hasAttribute("aria-busy"))return;
       if(locate)return focusStudy(Number(locate.dataset.locate));
       const index=pageRows.findIndex(row=>row.key===tab.study.only);
-      delete tab.study.only;
+      delete tab.study.only;delete tab.study.scope;
       redrawFocus=`[data-locate="${index}"]`;
       tab.scroll=stack.scrollTop=results.scrollTop=0;
       draw();
@@ -1082,7 +1150,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     if(compact.matches&&["earlier","later","zoom","overview"].includes(near))stack.scrollTop=0;
     if(near==="earlier"||near==="later"){
       tab.study.page+=near==="later"?1:-1;
-      delete tab.study.only;tab.scroll=0;
+      delete tab.study.only;delete tab.study.scope;tab.scroll=0;
       redrawFocus='[data-near="'+near+'"]:enabled';
       draw.keepView();return;
     }
@@ -1114,7 +1182,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
       placeAt({feature:highlights?f.id:null,place:{name:hit.title,geometry:area?{bounds:c.geo.area_pins[f.id]}:f.geometry,area,links:area?.role_links}});
     }
   };
-  function start(){
+  function start(pinView){
     if(!M||!home.openAreaMap||!c.geo){failed();return;}
     controller?.abort();
     controller=new AbortController();
@@ -1122,7 +1190,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
       const settings=mapSettings();
       loading();
       draw=home.openAreaMap(frame,c.geo,selection,controller.signal,{
-        ...settings,providerButton:provider,loading,ready,failed,hover,inspect,explore,
+        ...settings,pinView,providerButton:provider,loading,ready,failed,hover,inspect,explore,
         restarting:loading,
         onPick(level){
           // A new pin starts in the normal map view. Changing filters or
@@ -1133,7 +1201,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
           // A new point searches the actual circle that fits at this scale.
           // Zooming an existing search or choosing a radius keeps its scope.
           if(!selection.vertices&&!["contains","area","boundary"].includes(selection.relation)){
-            selection.radius=pointRadius(level);
+            selection.radius=pointRadius(level,frame.contentWindow.municipalMapState.extent);
           }
         }
       });
@@ -1142,6 +1210,9 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
   retry.onclick=()=>!c.geo?location.reload():draw?draw.retry():start();
   return {
     sites,
+    finding(next){
+      if(tab===next&&tab?.study?.only)return pageRows?.find(row=>row.key===tab.study.only);
+    },
     features(next){return tab===next&&!tab.study&&!results.hasAttribute("aria-busy")?features.map(hit=>hit.feature):[];},
     clear(){clear.click();},
     zone(id){
@@ -1152,15 +1223,21 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     },
     selection(next){
       if(highlights&&tab===next&&selection.pin){
-        if(tab.study||results.hasAttribute("aria-busy")||!results.childElementCount)return [];
+        if(tab.study||selection.vertices&&!selection.complete)return [];
         if(selection.pin.site)return [...(sites().get(selection.pin.site)?.records||[])];
-        return records.map(hit=>hit.id);
+        if(selection.relation==="area"&&!areas.has(selection.pin.area?.id))return [];
+        if(selection.relation==="area"&&selection.pin.area?.layer==="neighborhoods"&&!c.zones.has(selection.pin.area.id))return [];
+        if(results.hasAttribute("aria-busy")){
+          const pending=draw?.decisions?.()||[];
+          return [...new Set(pending.map(hit=>hit.id).filter(id=>c.items.has("record:"+id)))];
+        }
+        return results.childElementCount?records.map(hit=>hit.id):[];
       }
       if(tab===next&&tab?.study)return;
       if(tab===next&&selection.pin&&(!selection.vertices||selection.complete)&&results.childElementCount&&!results.hasAttribute("aria-busy"))
         return records.map(hit=>hit.id);
     },
-    show(next){
+    show(next,pinView){
       if(tab===next&&draw)return;
       tab=next;
       clearSketch();
@@ -1168,9 +1245,10 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
       syncImagery();
       results.replaceChildren();
       setTools(false);
+      if(selection.pin&&Number.isFinite(pinView?.level))pinView=fitPinView(pinView);
       if(!c.geo&&!c.mapFailed)return;
-      if(!draw)start();
-      else draw();
+      if(!draw)start(pinView);
+      else draw(pinView?.level,false,true,pinView?.center);
     },
     select(place) {
       if(place.site)return chooseSite(place.site);
