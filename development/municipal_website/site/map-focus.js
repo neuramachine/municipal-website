@@ -1952,9 +1952,13 @@
           timer=setTimeout(retry,2500);
           return;
         }
-        switchTo(false);
+        // A confirmed outage must leave the selected shape usable.
+        // Keep one fresh GovMap attempt, then show the reviewed local map.
+        const useLocal=retries>=1;
+        retries++;
+        switchTo(useLocal);
       };
-      timer=setTimeout(retry,Math.min(30000,1000*2**Math.min(retries++,5)));
+      timer=setTimeout(retry,1000);
     }
     function switchTo(next){
       if(signal?.aborted)return;
