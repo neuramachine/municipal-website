@@ -40,9 +40,14 @@ class HistoryMapRead(unittest.TestCase):
             self.assertTrue(qa.replaced_map_read(dict(self.read, url=self.host+path),
                                                 replacements, self.edition))
 
+    def test_browser_can_abort_before_headers(self):
+        read = dict(self.read, start=8)
+        del read['http'], read['edition']
+        self.assertTrue(qa.replaced_map_read(read, self.replacements(self.events), self.edition))
+
     def test_preserve_all_other_failures(self):
         replacements = self.replacements(self.events)
-        for change in (dict(fail=6), dict(start=8), dict(error='net::ERR_FAILED'), dict(http=503),
+        for change in (dict(fail=6), dict(start=10), dict(error='net::ERR_FAILED'), dict(http=503),
                        dict(edition='different'), dict(parent_end=10), dict(document_end=12),
                        dict(url=self.host+'/_account/session'), dict(url='https://outside/local-osm.json')):
             with self.subTest(change=change):

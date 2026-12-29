@@ -380,12 +380,14 @@ def replaced_map_read(r, replacements, edition):
         return False
     action, origin = replaced
     url = urlsplit(r['url'])
-    return (r['start'] < action <= r.get('fail', 0) <= r['document_end']
+    failed = r.get('fail', 0)
+    correct_response = ('http' not in r or (r['http'], r.get('edition')) == (200, edition))
+    return (r['start'] < failed and action <= failed <= r['document_end']
             and (r['parent_end'] is None or r['document_end'] < r['parent_end'])
             and (url.scheme, url.netloc) == origin
             and url.path in ('/local-osm.json', '/context-api/resident-geography')
             and r['typ'] == 'fetch' and r.get('error') in ('net::ERR_ABORTED', 'cancelled')
-            and (r.get('http'), r.get('edition')) == (200, edition))
+            and correct_response)
 
 
 def network(root,out,item,*,unified_reader=False):
