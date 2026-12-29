@@ -87,7 +87,7 @@ class Client:
                 self.pending.append(msg)
 
     def turn(self, cwd, spec, packet, *, rules=RULES, schema=SHAPE, source=None, before_turn=None, raw=False,
-             isolated=False, developer_rules=False):
+             isolated=False, developer_rules=False, continuation=None):
         model, effort = spec['model'],spec['effort']
         review=schema is not SHAPE
         extra=dict(dynamicTools=[source.tool]) if source else {}
@@ -108,12 +108,19 @@ class Client:
         if spec.get('serviceTier')=='default':
             extra['allowProviderModelFallback']=False
             extra['serviceTier']=config['service_tier']='default'
-        start = self.call('thread/start',dict(ephemeral=True,cwd=cwd,model=model,
-            sandbox='read-only',approvalPolicy='never',baseInstructions=rules,**extra,
-            config=config))
-        thread = start['thread']['id']
-        L.require(start.get('modelProvider','openai')=='openai','Use the OpenAI provider with signed-in Codex.')
-        L.require(start.get('model',model)==model,'Codex selected a different model')
+        if continuation is None:
+            start = self.call('thread/start',dict(ephemeral=True,cwd=cwd,model=model,
+                sandbox='read-only',approvalPolicy='never',baseInstructions=rules,**extra,
+                config=config))
+            thread = start['thread']['id']
+            L.require(start.get('modelProvider','openai')=='openai','Use the OpenAI provider with signed-in Codex.')
+            L.require(start.get('model',model)==model,'Codex selected a different model')
+        else:
+            L.require(isolated and developer_rules and continuation==self.review_identity,
+                      'Continue only the same isolated Codex reader')
+            thread=continuation[0]
+        if isolated:
+            self.review_identity=(thread, model, effort, cwd)
         self.check()
         if before_turn:
             before_turn(thread)
@@ -143,6 +150,10 @@ class Client:
                     answer = p['item']['text']
                 if method=='thread/tokenUsage/updated':
                     usage = p['tokenUsage']['total']
+                    if isolated and developer_rules:
+                        self.review_total=usage
+                        if continuation is not None:
+                            usage=p['tokenUsage'].get('last')
                 if method=='turn/completed' and p['turn']['id']==turn:
                     break
         except BaseException:

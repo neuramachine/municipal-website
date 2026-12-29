@@ -614,14 +614,17 @@ async function previewVerification(items,compare=false,run=0,query='',file=null,
  const setup=await api('verification',manual&&!retry?{selection:JSON.stringify(selection)}:{})
  if(retry)setup.reviewUnits=retry.reviewUnits
  const units=manual?setup.reviewUnits.reduce((n,count)=>n+count,0):0
- const calls=file?file.units*4:compare?(await postRun({action:'comparisonPreview',items})).calls:units*4
+ const preview=compare?await postRun({action:'comparisonPreview',items}):null
+ const full=preview?.regular>0
+ const calls=file?file.units*4:compare?preview.calls:units*4
  const pref=compare?'desk.second.':'desk.review.'
  if(file&&(!file.button.isConnected||!drawer.open))return
  const count=items.length
  const preferred=localStorage.getItem(pref+'providerModel')
- const level=compare?'high':localStorage.getItem(pref+'effort')
- const model=Object.hasOwn(setup.options,preferred)||codexClass(preferred)?preferred:'codex'
- const effort=setup.efforts.includes(level)?level:setup.effort
+ const lowAvailable=full&&preview.astraLow&&preview.regular===count
+ const level=lowAvailable?'low':compare?'high':localStorage.getItem(pref+'effort')
+ const model=full?'codex:gpt-6.3-astra':Object.hasOwn(setup.options,preferred)||codexClass(preferred)?preferred:'codex'
+ const effort=(full||setup.efforts.includes(level))?level:setup.effort
  let cents=0
  const saved=creditDetails(),ref=keyRef()
  const same=ref&&ref===saved.ref
@@ -634,15 +637,15 @@ async function previewVerification(items,compare=false,run=0,query='',file=null,
     '<p class="destination">Only this file. Passing results wait in Review for your approval. The original collection stays unchanged.</p>':
     '<h2>'+(retry?'Reclassify ':compare?'Review ':'Classify ')+count+' document'+(count===1?'':'s')+'</h2>')+
   (retry?'<p class="destination">Existing classifications stay in the archive. Compare each proposal in Review → Pending and approve it to replace the original classification.</p>'+skippedArchive(retry):'')+
-  (compare?'<p>'+fmt(calls)+' review sections · You can close the panel after starting and follow progress in Review.</p>':'')+
+  (full?'<p>'+fmt(preview.regular)+' collection documents go through regular processing with the selected model. The two independent readers can inspect more evidence and request adjudication. '+(preview.regular<items.length?fmt(items.length-preview.regular)+' other proposals receive a section comparison. ':'')+'Follow progress in Review.</p>':compare?'<p>'+fmt(calls)+' review sections · You can close the panel after starting and follow progress in Review.</p>':'')+
   (manual?'<p id="manualScope">'+(retry&&count>10?'<details><summary>Show '+count+' document IDs</summary>'+items.map(x=>'#'+x.id).join(', ')+'</details>':'Document IDs · '+items.map(x=>'#'+x.id).join(', '))+
    (units>count?'<br><b>'+units+' review sections</b> · Long PDFs are checked in sections before merging.':'')+'</p>':'')+
-  '<div class="runGrid"><label>'+(compare?'Reviewer':'Classification')+' model<select id="reviewModel">'+classifierOptions(setup.options,model)+'</select></label>'+
-  '<label>Reasoning<select id="reviewEffort">'+options(Object.fromEntries(setup.efforts.map(k=>[k,human(k)])),effort)+'</select></label></div>'+
-  (file?'':compare?'<p>The reviewer checks the original documents independently, one at a time. OpenAI receives the public documents and municipality names. Uncertain results and unresolved differences stay in Review.</p>':
+  '<div class="runGrid"><label>'+(compare?'Reviewer':'Classification')+' model<select id="reviewModel">'+classifierOptions(full?{}:setup.options,model)+'</select></label>'+
+  '<label>Reasoning<select id="reviewEffort">'+options(Object.fromEntries((full?(lowAvailable?['low','high']:['high']):setup.efforts).map(k=>[k,human(k)])),effort)+'</select></label></div>'+
+  (file||full?'':compare?'<p>The reviewer checks the original documents independently, one at a time. OpenAI receives the public documents and municipality names. Uncertain results and unresolved differences stay in Review.</p>':
   '<p>The desk checks each original against a separate reading and checks the retained text. Only passing results can enter the archive.</p>')+
   '<button class="link" id="reviewAccess" type="button">Load Codex models</button>'+
-  '<p id="reviewAgent">'+(compare?'A fresh Codex agent checks the original without seeing the classification. Uses your signed-in allowance. No API key fallback.':codexNote)+'</p>'+
+  '<p id="reviewAgent">'+(full?'Uses your signed-in Codex allowance for multiple turns per document.':compare?'A fresh Codex agent checks the original without seeing the classification. Uses your signed-in allowance. No API key fallback.':codexNote)+'</p>'+
   '<div id="reviewRates"><div class="reviewCost">'+(file?'Required budget ':'Reserve ')+'<b id="reviewReserve"></b> · '+(file?'Up to '+calls+' regular calls':'Up to '+calls+' paid call'+(calls===1?'':'s'))+
   '<small>'+(file?'This is a separate limit for one file. ':'Separate from collection spending. ')+'Actual charges depend on tokens used. Purchased credits may be used.</small></div>'+
   '<details class="reviewScope"><summary>API details · <span id="reviewRate"></span></summary>'+
@@ -654,7 +657,7 @@ async function previewVerification(items,compare=false,run=0,query='',file=null,
   '<label>Grant cutoff date<input id="reviewUntil" type="date" required value="'+esc(until||'')+'"></label></div>'+
   '<label>'+(ref?'Saved project key · optional override':'Project API key')+'<input id="reviewKey" type="password" autocomplete="off" '+(ref?'':'required')+'></label>'+
   '</div><label class="choice"><input type="checkbox" id="manualHold" '+(localStorage.getItem('desk.merge.hold')!=='0'?'checked':'')+'> Review before merge</label>'+
-  (compare?'<label class="choice" id="archiveChoice"><input type="checkbox" id="archiveConfirmed" checked> Automatically archive evidence-confirmed PDFs</label>':'')+
+  (compare?'<label class="choice" id="archiveChoice"><input type="checkbox" id="archiveConfirmed" checked> '+(full?'Automatically archive documents that pass regular collection checks':'Automatically archive evidence-confirmed PDFs')+'</label>':'')+
   '<small id="manualMode"></small>'+
   '<label><input type="checkbox" id="reviewConsent" required> <span id="reviewTerms">I checked the balance and authorize this paid request.</span></label>'+
   '<p id="verifyError" role="alert"></p><button class="primary">'+(file?'Start for this file':compare?'Start independent review':retry?'Start reclassification':'Start classification')+'</button></form>'+
@@ -665,17 +668,26 @@ async function previewVerification(items,compare=false,run=0,query='',file=null,
  if(compare||file||retry){hold.checked=true;hold.closest('label').style.display='none'}
  function mode(){
   $('#reviewConsent').checked=false
-  $('#manualMode').textContent=file?'':compare?($('#archiveConfirmed').checked&& !$('#archiveConfirmed').disabled?'High reasoning checks the original and its citations. Only verified matches within the original scope can be archived.':'Compare only. Results stay in Review.'):hold.checked?'Passing results go to Review. You approve them before they enter the archive.':'Passing results enter the archive automatically.'
+  $('#manualMode').textContent=file?'':full?(!canArchive()?'':$('#archiveConfirmed').checked?'Passing results enter the archive within the original collection scope.':'Results wait in Review for your approval.'):compare?($('#archiveConfirmed').checked&& !$('#archiveConfirmed').disabled?'High reasoning checks the original and its citations. Only verified matches within the original scope can be archived.':'Compare only. Results stay in Review.'):hold.checked?'Passing results go to Review. You approve them before they enter the archive.':'Passing results enter the archive automatically.'
  }
  hold.onchange=()=>{localStorage.setItem('desk.merge.hold',hold.checked?'1':'0');mode()}
- mode()
  const picker=$('#reviewModel'),reasoning=$('#reviewEffort')
- agentPicker($('#reviewAccess'),picker,setup.options)
+ mode()
+ agentPicker($('#reviewAccess'),picker,full?{}:setup.options)
+ function canArchive(){
+  return reasoning.value==='high'||(lowAvailable&&picker.value==='codex:gpt-6.3-astra'&&reasoning.value==='low')
+ }
  function updatePricing(){
   const signed=codexClass(picker.value)
   classReasoning(picker,reasoning)
+  if(full){
+   const low=reasoning.querySelector('option[value="low"]')
+   if(low)low.disabled=low.disabled||picker.value!=='codex:gpt-6.3-astra'
+   if(low?.disabled&&reasoning.value==='low')reasoning.value=reasoning.querySelector('option[value="high"]').disabled?'':'high'
+   reasoning.disabled=!lowAvailable
+  }
   if(compare){
-   $('#archiveConfirmed').disabled=$('#archiveChoice').hidden=reasoning.value!=='high'
+   $('#archiveConfirmed').disabled=$('#archiveChoice').hidden=!canArchive()
    $('#archiveConfirmed').onchange=mode
    mode()
   }
@@ -685,6 +697,10 @@ async function previewVerification(items,compare=false,run=0,query='',file=null,
   $('#reviewConsent').checked=false
   $('#reviewTerms').textContent=signed?'I authorize sending public document content to Codex and using my account allowance for this request.':'I checked the balance and authorize this paid request.'
   $('#verifyError').textContent=file?.blocked||''
+  if(full){
+   $('#verifyForm button').disabled=!canArchive()
+   if(!canArchive())$('#verifyError').textContent='Choose a model that supports this review.'
+  }
   if(file)$('#verifyForm button').disabled=!!file.blocked
   if(signed){cents=0;return}
   const rate=setup.options[picker.value]
@@ -711,11 +727,11 @@ async function previewVerification(items,compare=false,run=0,query='',file=null,
   const signed=codexClass(picker.value)
   const access=signed?{allowCodex:true,shareOriginals:true}:{allowAPI:true,shareOriginals:true,availableCents:balance,tabRef:ref,apiKey:$('#reviewKey').value.trim()}
   const grantUntil=signed?'':$('#reviewUntil').value
-  const archiveConfirmed=compare&&reasoning.value==='high'&&$('#archiveConfirmed').checked
+  const archiveConfirmed=compare&&canArchive()&&$('#archiveConfirmed').checked
   const args=file?{...access,action:'start',allowStore:false,spec:{
    reviewFile:{id:file.id,run:file.run,revision:file.revision,signature:file.signature,...(file.reclassify?{reclassify:true,focus:$('#reviewFocus').value}:{})},
    classModel:picker.value,classEffort:reasoning.value,budgetCents:cents,grantUntil,reviewBeforeMerge:true}}:
-   {...access,action:'verify',compare,...(retry?{archiveSignature:retry.archiveSignature}:{}),items:compare?items:selection,...(manual?{reviewUnits:setup.reviewUnits}:{}),allowStore:archiveConfirmed||!hold.checked,...(archiveConfirmed?{archiveConfirmed:true}:{}),
+   {...access,action:'verify',compare,...(full?{regularReview:true}:{}),...(retry?{archiveSignature:retry.archiveSignature}:{}),items:compare?items:selection,...(manual?{reviewUnits:setup.reviewUnits}:{}),allowStore:archiveConfirmed||!hold.checked,...(archiveConfirmed?{archiveConfirmed:true}:{}),
     reviewBeforeMerge:hold.checked,model:picker.value,effort:reasoning.value,limitCents:cents,grantUntil}
   $('#reviewKey').value=''
   picker.disabled=reasoning.disabled=button.disabled=true
@@ -836,15 +852,15 @@ function renderOpinions(batch,el=$('#liveOpinions')){
   'Est. finish '+new Date(estimatedFinish*1000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})
  const amount=creditUnits!=null?'≈ '+(creditUnits/1e8).toFixed(creditUnits<500000?5:2)+' Codex credits used':
   usd!=null?'≈ $'+(usd/1e9).toFixed(4)+' API cost':unknown?(batch.awaiting?'Cost appears after the first reply':'Usage unavailable'):'No calls yet'
- const missing=unknown-(batch.awaiting?1:0)
+ const missing=unknown-(batch.awaitingCount??(batch.awaiting?1:0))
  const suffix=missing?' · Usage incomplete':''
- const detail=[item&&'Document #'+item,item&&step.replace(/^comparison /,'Section '),
+ const detail=[batch.activeCount>1&&batch.activeCount+' documents reviewing',item&&'Document #'+item,item&&step.replace(/^comparison /,'Section '),
   queued&&queued+' queued',batch.archived&&batch.archived+' automatically archived',
   failed&&failed+' without a result',batch.model?.replace(/^codex:/,'')].filter(Boolean)
- const sections=batch.sections>total
+ const sections=!batch.regular&&batch.sections>total
  const elapsed=Math.max(0,Math.floor(Date.now()/1000-batch.stepStarted))
- const activity=[sections&&batch.sectionsSaved+' of '+batch.sections+' section replies saved',
-  batch.awaiting&&'Review request sent',batch.stepStarted&&Math.floor(elapsed/60)+'m '+elapsed%60+'s on this step'].filter(Boolean)
+ const activity=[batch.regular&&batch.sectionsSaved+' model replies saved',sections&&batch.sectionsSaved+' of '+batch.sections+' section replies saved',
+  batch.awaiting&&(batch.awaitingCount>1?batch.awaitingCount+' review requests sent':'Review request sent'),batch.stepStarted&&Math.floor(elapsed/60)+'m '+elapsed%60+'s on this step'].filter(Boolean)
  const html='<div><strong>AI review #'+batch.batch+' · '+returned+' of '+total+' returned</strong><b>'+esc(when)+'</b></div>'+
   (finishedAt?'':'<progress aria-label="'+(sections?'Section replies saved':'Additional opinions returned')+'" value="'+(sections?batch.sectionsSaved:returned)+'" max="'+(sections?batch.sections:total)+'"></progress>')+
   (!finishedAt&&activity.length?'<div aria-live="off">'+esc(activity.join(' · '))+'</div>':'')+
@@ -1056,7 +1072,7 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   '<p><small>'+({pending:'Open a proposal to see what approval will save. Rejecting keeps existing records and local files unchanged.',skipped:'A year was outside the selection, a required year was missing, or both readers excluded an unrelated government document.',held:'Open a file to check the evidence or reclassify it. Other files can continue.',rejected:'Open a rejected proposal to reconsider it.',storage:'Already approved. Open a file to retry storage without another model call.',approved:'Stored after manual approval or an authorized run policy.'})[status]+'</small></p>'+
   (pending&&runsData?.workerErrors&&Object.keys(runsData.workerErrors).length?sub('Worker results blocked before review',runsData.workerErrors):'')+
   '<div class="reviewFilters"><label class="proposalSearch">Find a result<input type="search" id="proposalQuery" dir="auto" placeholder="Municipality, run, ID, type or title"></label>'+
-  (pending?'<label>Additional opinion<select id="compareFilter"><option value="">All results</option><option value="flags">Differences or uncertain</option><option value="agreement">Agreement</option><option value="none">No additional opinion</option></select></label></div><div class="flex reviewTools"><label id="bulkReading" hidden>Save on approval<select id="pickedReading"><option value="original">Original</option><option value="additional">Additional opinion</option><option value="mixed" disabled>Mixed choices</option></select></label><button class="primary" id="approvePicked" disabled>Approve selected</button><button class="link" id="comparePicked" disabled>Review selected with AI</button><button class="link" id="pickAll">Select all</button><button class="link" id="pickUnreviewed"></button><button class="link" id="removePicked" disabled>Reject selected</button><button class="link" id="stopCompare" hidden>Stop review</button></div><small id="bulkNotice" role="status"></small><small id="opinionTerms" hidden>AI review uses Codex allowance or API credits. High reasoning can archive evidence-confirmed PDFs.</small>':'</div>')+
+  (pending?'<label>Additional opinion<select id="compareFilter"><option value="">All results</option><option value="flags">Differences or uncertain</option><option value="agreement">Agreement</option><option value="none">No additional opinion</option></select></label></div><div class="flex reviewTools"><label id="bulkReading" hidden>Save on approval<select id="pickedReading"><option value="original">Original</option><option value="additional">Additional opinion</option><option value="mixed" disabled>Mixed choices</option></select></label><button class="primary" id="approvePicked" disabled>Approve selected</button><button class="link" id="comparePicked" disabled>Review selected with AI</button><button class="link" id="pickAll">Select all</button><button class="link" id="pickUnreviewed"></button><button class="link" id="removePicked" disabled>Reject selected</button><button class="link" id="stopCompare" hidden>Stop review</button></div><small id="bulkNotice" role="status"></small><small id="opinionTerms" hidden>AI review uses Codex allowance or API credits. Only eligible results can be archived automatically.</small>':'</div>')+
   (pending?'<p class="flagged" role="status" id="approvalWarning" hidden></p><section id="opinionViewer" tabindex="-1" hidden></section>':'')+
   '<small id="proposalCount"></small><div id="proposalRows"></div>')
  const input=$('#proposalQuery'),list=$('#proposalRows')

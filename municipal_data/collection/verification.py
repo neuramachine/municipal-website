@@ -1,5 +1,7 @@
 """Classification for collection runs and individually selected originals."""
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from itertools import groupby
 import json
 import re
 import sqlite3
@@ -24,6 +26,7 @@ import review_source
 import section_diagnosis as diagnosis
 import sections
 import second_read
+import selected_review
 
 SCHEMA=auto.SCHEMA+"""
 CREATE TABLE IF NOT EXISTS archive_retries(job INTEGER PRIMARY KEY,plan TEXT NOT NULL);
@@ -719,12 +722,16 @@ class Verifier:
                   'Select distinct pending documents.' if compare else f'Choose 1–{limit} distinct unclaimed documents.')
         L.require(type(compare) is bool,'Invalid comparison mode.')
         hold=body.get('reviewBeforeMerge',False)
+        full=body.get('regularReview',False)
+        low=full and body.get('model')=='codex:gpt-6.3-astra' and body.get('effort')=='low'
+        L.require(type(full) is bool and (not full or compare and codex_review.agent(body.get('model'))
+                  and (low or body.get('effort')=='high')), 'Select signed-in Astra Low or a high reasoning reviewer')
         archive=body.get('archiveConfirmed',False)
         L.require(not compare or hold is True,'Comparisons require an independent review.')
         L.require(type(hold) is bool and body.get('shareOriginals') is True and body.get('allowStore') is (archive or not hold) and
                   isinstance(body.get('model'),str) and (body['model'] in model.OPTIONS or codex_review.agent(body['model'])) and body.get('effort') in model.EFFORTS,
                   'Confirm the model, sharing public originals and importing verified records.')
-        L.require(type(archive) is bool and (not archive or compare and body['effort']=='high'),
+        L.require(type(archive) is bool and (not archive or compare and (low or body['effort']=='high')),
                   'Automatic approval requires a high reasoning review.')
         until=body.get('grantUntil')
         units=second_read.cost(db,items) if compare else [1]*len(items)
@@ -748,6 +755,9 @@ class Verifier:
             L.require(type(body.get('availableCents')) is int and body['availableCents']>=pending+amount,
                       'Include enough for pending API work and the selected verification batch.')
             key=api_plan.authorize(body,pending+amount)
+        regular_ids={e['id'] for e in items if selected_review.eligible(merge_queue.load(db,e['id'])[2])} if full else set()
+        L.require(not low or len(regular_ids)==len(items),'Astra Low requires full processing for every selected original')
+        L.require(not full or regular_ids,'No selected collection documents support full processing')
         batch=None
         with closing(L.connect(L.ARCHIVE,'ro')) as arc, control:
             if key:
@@ -756,6 +766,8 @@ class Verifier:
                     control.execute('BEGIN IMMEDIATE')
                 funds=runs.credit_left(control)
                 L.require(funds is None or funds>=amount*10_000_000,runs.CREDIT_PAUSE)
+            if regular_ids:
+                control.execute('CREATE TABLE IF NOT EXISTS selected_review_jobs(job INTEGER PRIMARY KEY,authorized REAL,archive INTEGER)')
             for index,(entry,count) in enumerate(zip(items,units,strict=True)):
                 item=L.get(db,'items',entry['id']) if compare or retry else check_item(db,arc,entry['id'],entry['revision'],body)
                 j=control.execute("""INSERT INTO verification_jobs(batch,item,revision,city,status,message,updated,model,effort)
@@ -763,6 +775,8 @@ class Verifier:
                       (batch,item['id'],item['revision'],item['city'],time.time(),body['model'],body['effort'])).lastrowid
                 control.execute('UPDATE verification_jobs SET hold=?,comparison=?,units=? WHERE id=?',
                                 (int(hold),entry['signature'] if compare else None,count,j))
+                if entry['id'] in regular_ids:
+                    control.execute('INSERT INTO selected_review_jobs VALUES(?,?,?)',(j,time.time(),int(archive)))
                 if retry:
                     control.execute('INSERT INTO archive_retries VALUES(?,?)',(j,L.encode(plans[index])))
                 if batch is None:
@@ -775,58 +789,89 @@ class Verifier:
         self.thread.start()
         return dict(batch=batch,reserve=amount)
 
+    def work_job(self,db,control,job,key,until,automatic,archive,grant=None):
+        if self.cancel.is_set() or L.paused():
+            return False
+        set_status(control,job['id'],'working','Preparing original')
+        try:
+            with L.desk_slot():
+                if archive:
+                    job=dict(job,archiveConfirmed=True)
+                if automatic:
+                    job=dict(job,automatic=True)
+                if grant:
+                    stage,msg=selected_review.run(db,control,dict(job,archiveConfirmed=bool(grant['archive']),
+                                                                authorized=grant['authorized']))
+                else:
+                    stage,msg=run_file(db,control,job,key,until)
+            if archive and not grant and stage=='agreement':
+                import pending_review
+                try:
+                    with self.review_lock:
+                        L.running()
+                        stored=pending_review.archive_comparison(db,control,job)
+                    msg='Automatically archived' if stored else 'Agreed. Archive evidence incomplete.'
+                except Exception as exc:
+                    msg='Agreed. Check archive status. '+str(exc)[:170]
+            set_status(control,job['id'],stage,msg)
+            return True
+        except Exception as exc:
+            cancelled=self.cancel.is_set() or L.paused()
+            set_status(control,job['id'],'interrupted' if cancelled else 'needs review',str(exc) or 'Review failed')
+            if cancelled or isinstance(exc,codex_plan.AccessUnavailable):
+                return False
+            # A timeout can leave usage unknown. Never resubmit that turn.
+            if job['comparison'] and (isinstance(exc,(TimeoutError,model.InvalidResponse,
+                                                      json.JSONDecodeError,codex_plan.IncompleteTurn))
+                    or isinstance(exc,model.ServiceUnavailable) and isinstance(exc.__cause__,TimeoutError)):
+                return True
+            if job['comparison'] and not isinstance(exc,(OSError,sqlite3.Error,MemoryError,ReviewPause)):
+                pending=control.execute("""SELECT 1 FROM verification_calls c LEFT JOIN section_reviews s
+                    ON s.job=c.job AND s.step=c.step WHERE c.job=? AND
+                    (s.job IS NULL OR c.inputs IS NULL OR c.outputs IS NULL) LIMIT 1""",(job['id'],)).fetchone()
+                if not pending:
+                    return True
+            return not control.execute('SELECT 1 FROM verification_calls WHERE job=?',(job['id'],)).fetchone()
+
+    def selected_worker(self,job,grant):
+        # Each thread has independent SQLite connections and reader sessions.
+        # A batch cancellation prevents another turn, but a submitted turn is
+        # allowed to return and save its receipt.
+        token=L.cancelled.set(self.cancel)
+        try:
+            with closing(self.database()) as control,closing(L.ledger()) as db:
+                if not self.work_job(db,control,job,None,None,False,False,grant):
+                    self.cancel.set()
+        except Exception:
+            self.cancel.set()
+            raise
+        finally:
+            L.cancelled.reset(token)
+
     def work(self,batch,key,until,automatic=False,archive=False):
         token=L.cancelled.set(self.cancel)
         try:
             with closing(self.database()) as control,closing(L.ledger()) as db:
                 jobs=control.execute('SELECT * FROM verification_jobs WHERE batch=? ORDER BY id',(batch,)).fetchall()
-                for job in jobs:
-                    if self.cancel.is_set() or L.paused():
-                        break
-                    set_status(control,job['id'],'working','Preparing original')
-                    try:
-                        with L.desk_slot():
-                            if archive:
-                                job=dict(job,archiveConfirmed=True)
-                            if automatic:
-                                job=dict(job,automatic=True)
-                            stage,msg=run_file(db,control,job,key,until)
-                        if archive and stage=='agreement':
-                            import pending_review
-                            try:
-                                with self.review_lock:
-                                    L.running()
-                                    stored=pending_review.archive_comparison(db,control,job)
-                                msg='Automatically archived' if stored else 'Agreed. Archive evidence incomplete.'
-                            except Exception as exc:
-                                msg='Agreed. Check archive status. '+str(exc)[:170]
-                        set_status(control,job['id'],stage,msg)
-                        # Held is a completed decision for this original. Keep
-                        # the rest of the authorized selection moving.
-                    except Exception as exc:
-                        cancelled=self.cancel.is_set() or L.paused()
-                        set_status(control,job['id'],'interrupted' if cancelled else 'needs review',str(exc) or 'Review failed')
-                        if cancelled:
+                full={r['job']:dict(r) for r in control.execute('SELECT * FROM selected_review_jobs WHERE job IN (SELECT id FROM verification_jobs WHERE batch=?)',(batch,))} if control.execute("SELECT 1 FROM sqlite_master WHERE name='selected_review_jobs'").fetchone() else {}
+                try:
+                    for regular,group in groupby(jobs,key=lambda job:job['id'] in full):
+                        if self.cancel.is_set() or L.paused():
                             break
-                        # A timeout can leave usage unknown. Keep that call reserved and
-                        # move to a different original, never resubmit the timed-out request.
-                        if job['comparison'] and (isinstance(exc,(TimeoutError,model.InvalidResponse,
-                                                                  json.JSONDecodeError,codex_plan.IncompleteTurn))
-                                or isinstance(exc,model.ServiceUnavailable) and isinstance(exc.__cause__,TimeoutError)):
-                            continue
-                        # Comparison failures after a saved reply are local to this document.
-                        # Stop on provider failures, unknown usage and missing receipts.
-                        if job['comparison'] and not isinstance(exc,(OSError,sqlite3.Error,MemoryError,ReviewPause)):
-                            pending=control.execute("""SELECT 1 FROM verification_calls c LEFT JOIN section_reviews s
-                                ON s.job=c.job AND s.step=c.step WHERE c.job=? AND
-                                (s.job IS NULL OR c.inputs IS NULL OR c.outputs IS NULL) LIMIT 1""",(job['id'],)).fetchone()
-                            if not pending:
-                                continue
-                        if control.execute('SELECT 1 FROM verification_calls WHERE job=?',(job['id'],)).fetchone():
-                            break
-                with control:
-                    control.execute("""UPDATE verification_jobs SET status='interrupted',
-                        message='Batch stopped before this document. No call made.' WHERE batch=? AND status='queued'""",(batch,))
+                        if regular:
+                            with ThreadPoolExecutor(max_workers=5,thread_name_prefix='selected-review') as pool:
+                                futures=[pool.submit(self.selected_worker,job,full[job['id']]) for job in group]
+                                for future in futures:
+                                    future.result()
+                        else:
+                            for job in group:
+                                if not self.work_job(db,control,job,key,until,automatic,archive):
+                                    self.cancel.set()
+                                    break
+                finally:
+                    with control:
+                        control.execute("""UPDATE verification_jobs SET status='interrupted',
+                            message='Batch stopped before this document. No call made.' WHERE batch=? AND status='queued'""",(batch,))
         finally:
             self.reserve=0
             L.cancelled.reset(token)

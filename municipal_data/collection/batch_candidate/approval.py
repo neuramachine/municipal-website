@@ -33,7 +33,7 @@ class ScopeHold(ValueError):
 
 
 def open_managed(i):
-    path=managed_path(i)
+    path=proposal_path(i)
     L.require(path.resolve()==path and path.is_file() and path.stat().st_nlink==1,'Missing or unsafe worker history')
     return L.connect(path,'ro')
 
@@ -43,13 +43,32 @@ def managed_path(i):
     return L.STATE/'field-reviews'/f'{i}.sqlite3'
 
 
+def selected_path(i,job):
+    L.require(type(i) is int and i>0 and type(job) is int and job>0,'Invalid selected review')
+    return L.STATE/'field-reviews'/f'{i}-selected-{job}.sqlite3'
+
+
+def proposal_path(i):
+    # The active evidence pointer switches in the same ledger transaction as
+    # the proposal. Earlier paid readings remain in their original file.
+    with closing(L.ledger('ro')) as db:
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='selected_review_history'").fetchone():
+            row=db.execute("""SELECT h.job FROM selected_review_history h JOIN merge_proposals p
+                ON h.item=p.item AND p.job=h.job WHERE h.item=?""",(i,)).fetchone()
+            if row:
+                return selected_path(i,row[0])
+    return managed_path(i)
+
+
 def authorize_desk(db,worker,i=None):
     """Only the local launch configuration selects a worker. Never accept a path from HTTP."""
     if L.STATE!=LIVE_STATE:
         isolated(db)
         return
     path=Path(worker.execute('pragma database_list').fetchone()[2])
-    L.require((path==LINKED_WORKER or i is not None and path==managed_path(i))
+    selected=S.packet(worker,i).get('selected_review') if i and path!=managed_path(i) and path!=LINKED_WORKER else None
+    L.require((path==LINKED_WORKER or i is not None and (path==managed_path(i)
+               or selected and path==selected_path(i,selected['job'])))
               and L.ARCHIVE.resolve()==L.DATA/'database/corpus.sqlite3'
               and L.corpus.ROOT==L.DATA and collect_2020.OUT==L.DATA/'expansion_2020'
               and Path(db.execute('pragma database_list').fetchone()[2])==LIVE_STATE/'collection.sqlite3'
@@ -256,7 +275,7 @@ def _dated_work_in_scope(result,selected):
     # A context year is not a date claim. Check the two original full days
     # separately and require them to match the confirmed information date.
     for k in C.READS:
-        match=agent.review.agent_dateline(result['readings'][k]['rows']['date'],
+        match=agent.review.agent_dateline(result['readings'][k]['rows']['date'],paired=agent.review.paired_day(result),
                                            text_first=result.get('catalogue_review',{}).get('text_first'))
         if not match or match[0].isoformat()!=day:
             return False
@@ -446,6 +465,8 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
     # Re-read the item, authenticated publisher chain, link history, scope, capture and bytes.
     current,bound=E.origin(item['id'])
     observed=dict(bound)
+    p=S.packet(worker,item['id'])
+    selected=p.get('selected_review')
     changed={'revision','step','updated','detail'}
     if item['doc']:
         L.require(not reassess and bound['archive']==item['doc'] and item['stage']=='stored'
@@ -472,9 +493,8 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
         bound.update(stage='processed')
     L.require(current==L.get(db,'items',item['id']) and not current['owner'] and
               all(current[k]==v for k,v in item.items() if k not in changed)
-              and (item['doc'] or (reassess or item['stage']=='processed' and item['step']=='initial')),
+              and (item['doc'] or (reassess or item['stage']=='processed' and (item['step']=='initial' or selected and item['step']=='merge'))),
               'Document changed since review')
-    p=S.packet(worker,item['id'])
     # A duplicate can arrive between the first inspection and archive review.
     # A changed or removed original link must still fail the complete check.
     history=approved and not item['doc'] and current['step']=='done'
@@ -640,16 +660,26 @@ def needs_type_review(result):
                 and resolution==agent.review.role_resolution(result)))
 
 
-def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsider=None,consent=None,recover=False):
+def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsider=None,consent=None,recover=False,selected=None):
     authorize_desk(db,worker,ident)
     with L.desk_slot(),L.worker_write(db):
         db.execute('begin immediate')
         item=L.get(db,'items',ident)
+        packet_selection=S.packet(worker,ident).get('selected_review')
+        L.require(packet_selection==selected,'Selected review authorization changed')
+        if selected:
+            previous,row,_=queue.load(db,ident)
+            L.require(previous==item and item['step']=='merge' and row['signature']==selected['signature']
+                      and row['run']==run and S.packet(worker,ident)['bound']['revision']==item['revision'],
+                      'Pending proposal changed during selected review')
         if reconsider is not None:
             L.require(item['revision']==reconsider and years is not None,'Stale reassessment')
         L.require(not recover or reconsider is not None and consent and run,'Missing recovery authorization')
         data=proposal(db,item,worker,index=index,reassess=reconsider is not None,years=years,recover=recover)
         r=data['field_review']['resolution']
+        if context:=r.get('use_context'):
+            L.require(type(run) is int and run==context['nonbidder_run'],
+                      'A non-bidder review belongs to its original collection.')
         if years is not None and not r['label']['year_field'] and not r.get('information_dates'):
             if r.get('context_year'):
                 if r['context_year'] not in years:
@@ -663,7 +693,13 @@ def stage(db,ident,worker,*,index=True,run=None,years=None,undated=False,reconsi
             L.event(db,'item',ident,'archive_reassessment',data['field_review']['reassessment'])
         if attachment:=data['field_review'].get('meeting_attachment'):
             meetings.remember(db,item,attachment)
-        result=queue.stage(db,item,run=run,update=data)
+        if selected:
+            db.execute("""CREATE TABLE IF NOT EXISTS selected_review_history(
+                job INTEGER PRIMARY KEY,item INTEGER,signature TEXT,payload TEXT,previous_job INTEGER)""")
+            db.execute('INSERT INTO selected_review_history VALUES(?,?,?,?,?)',
+                       (selected['job'],ident,row['signature'],row['payload'],row['job']))
+            db.execute('DELETE FROM merge_proposals WHERE item=? AND signature=?',(ident,row['signature']))
+        result=queue.stage(db,item,run=run,job=selected['job'] if selected else None,update=data)
         if needs_type_review(r):
             return dict(result,detail='Readers proposed different document types. Check the original in Review before approval.')
         if not consent or reconsider is not None and not recover:
@@ -833,12 +869,16 @@ def _store(arc,item,proof,approval,*,done,revision=None):
               source_topics=b['topics'],issuer_relationship=b['relationship'],
               municipal_context_source=b['relationship']!='municipal',collection_review=proof,
               collection_approval=approval,retrieval_text_extent='Separate verified excerpts only. See collection_review.passages.')
+    if proof['resolution'].get('meeting_context'):
+        meta['meeting_context']=proof['resolution']['meeting_context']
     if proof['resolution'].get('observations'):
         meta['collection_observations']=proof['resolution']['observations']
     if 'topic_coverage' in proof['resolution']:
         meta.update(collection_topic_coverage=proof['resolution']['topic_coverage'],
                     collection_withheld_topics=proof['resolution']['withheld_topics'])
     r=proof['resolution']
+    if r.get('use_context'):
+        meta['collection_use_context'] = r['use_context']
     if r.get('investigation',{}).get('policy') in C.X.DOCUMENT_POLICIES or agent_source.active(r):
         # A compact readback for Decision Desk. Keep the raw readings, proposed
         # subjects and unverified extraction out of the downstream selection data.

@@ -1,5 +1,6 @@
 """One private Sol catalogue reading. Keep canonical findings in the receipt ledger."""
 import re
+import json
 
 import ledger as L
 from review_model import obj, array, STR, BOOL
@@ -41,6 +42,57 @@ def schema(original):
     # empty channel explicit makes it impossible to silently drop a nomination.
     return dict(original, properties=dict(props,findings=array(row),
                                           searchable=dict(array(STR),maxItems=0)))
+
+
+def evidence_first(schema):
+    """Keep every allowed value. Ask for the supporting text and reason before the verdict."""
+    props = schema['properties']
+    current = props['findings']
+    row = current['items']
+    fields = row['properties']
+    order = ('claim', 'refs', 'printed', 'reason', 'status', 'essential')
+    L.require(set(fields)==set(order)==set(row['required']), 'Unexpected review schema')
+    ordered = dict(row, properties={k:fields[k] for k in order}, required=list(order))
+    return dict(schema, properties=dict(props,findings=dict(current,items=ordered)))
+
+
+def action_transport(schema):
+    """Avoid repeating the same date and references for each act at one sitting."""
+    props=schema['properties']
+    dates=props.get('information_dates',{}).get('items',{}).get('properties',{})
+    choices=dates.get('kind',{}).get('enum',[])
+    if 'sitting' not in choices:
+        return schema
+    other=obj(**dict(dates,kind=C.enum(k for k in choices if k!='sitting')))
+    block=obj(printed=STR,value=STR,refs=array(STR),subjects=array(STR))
+    compact=dict(props,information_dates=array(other),sitting_acts=array(block))
+    return dict(schema,properties=compact,required=list(compact))
+
+
+def expand_actions(raw,properties):
+    """Flatten only explicitly supplied groups. Never borrow a date from a finding."""
+    value=json.loads(raw,object_pairs_hook=unique)
+    L.require(type(value) is dict and value.keys()==properties.keys(),'Missing or unexpected response fields')
+    props=dict(properties)
+    groups=value.pop('sitting_acts')
+    block_fields=props.pop('sitting_acts')['items']['properties']
+    L.require(type(groups) is list and type(value['information_dates']) is list,'Supply the assigned date lists')
+    L.require(not any(type(v) is dict and v.get('kind')=='sitting' for v in value['information_dates']),
+              'Use only the assigned group for sitting acts')
+    fields=props['information_dates']['items']['properties']
+    choices=[*fields['kind']['enum'],'sitting']
+    props['information_dates']=array(obj(**dict(fields,kind=C.enum(choices))))
+    for block in groups:
+        # Validate the group structure. Isolate invalid fields in the same canonical
+        # per-fact decoder as ungrouped responses, without accepting empty groups.
+        L.require(type(block) is dict and block.keys()==block_fields.keys()
+                  and type(block['subjects']) is list and block['subjects']
+                  and type(block['refs']) is list and block['refs'],
+                  'Give the action and original evidence or omit the group')
+        for text in block['subjects']:
+            value['information_dates'].append(dict(kind='sitting',scope='fact',subject=text,
+                dates=[dict(value=block['value'],printed=block['printed'])],refs=block['refs']))
+    return L.encode(value),obj(**props)
 
 
 def unique(pairs):
@@ -116,6 +168,17 @@ TITLE = """Title: copy one continuous verbatim main heading or specific subject.
 ROLE = """Role by function. In role.printed quote decisive business verbatim. Explain the closest distinction. Scheduled only agenda. Test for a narrated presentation or exchange at THIS sitting. Even a brief opening explanation counts if delivery to participants is recorded. Identify who communicated what and when. Attributed opinions, confirmations or recommendations as grounds, or merely mentioning discussion, do not establish delivery.
 Outcomes, evaluation, requests, reasons or votes alone: decision_minutes (planning_decision_minutes for land-use authority). Narrated proceedings: council_minutes for council, planning_minutes for planning authority, procurement_minutes for a body conducting a tender (including briefing bidders), committee_minutes otherwise. Property alone isn't planning. Using another's tender or an exempt purchase isn't conducting one. Solicitation/terms/amendments tender, other contracts procurement, staffing recruitment, standalone announcement public_notice, statistical tables statistics. Budget allocates funds, budget_summary describes allocations elsewhere. Use other only if none fits."""
 
+CONTEXT_ROLE = earlier.PROCEEDINGS
+
+def context_schema(schema):
+    def axis(values):
+        return obj(ref=STR,quote=STR,value=C.enum(['',*values]))
+    context=obj(body=obj(ref=STR,quote=STR),
+        proceedings=axis(['scheduled','outcomes','proceedings']),
+        procedure=axis(['formal_competition','exempt_engagement','extension','other']))
+    return dict(schema,**obj(context=context,**schema['properties']))
+
+
 DATE = """Governing date: minutes/agenda actual sitting meeting:YYYY-MM-DD (multiple sittings: abstain, date facts). reporting_roles reporting:YYYY whole period end or edition (cover month may qualify for reports/surveys). Single Gregorian table year else edition. No isolated columns or forecasts. Otherwise issued:YYYY-MM-DD requires explicit issue or dated correspondence to addressee. Signature, effect, print or bare dateline insufficient. A full bare date is document_dateline. Month only belongs in information_dates.
 Date claim and observation: identical refs and printed token alone (reporting: four digits only). function=prefix, normalized ISO, printed weekday else none, century=false. Short year needs separate contemporary full Gregorian dateline (administrative or document_dateline, century=true there only). Year alone needs matching printed meeting weekday plus disjoint administrative four-digit year. Never infer from identifier or selected years."""
 
@@ -133,7 +196,7 @@ section/measurement: local table heading and actual, planned, comparison and foo
 TOPICS = """Check every subject definition including secondary activities, proposals, duties and purchases. Require distinct concrete evidence. Settings/users alone insufficient. Budget execution rules can qualify, incidental costs cannot. essential only if omission misleads. Preserve uncertainty."""
 
 
-def instructions(stage,data,*,external,terms,economy=False):
+def instructions(stage,data,*,external,terms,economy=False,focus=False):
     judge=stage=='adjudicate'
     keys=set(data['required'])
     parts=[BASE]
@@ -144,7 +207,8 @@ def instructions(stage,data,*,external,terms,economy=False):
     if data['turns_left']==1:
         parts.append(earlier.LAST)
     else:
-        parts.append(INSPECT)
+        parts.append(INSPECT if not focus else
+            'Submit inspect=[] and complete answers. For material gaps request needed views together: t2, t2:5-18, context:literal, find:literal (locate then open), p2.image for incomplete or ambiguous print. Explain in notes. Full text stays available. While inspecting, preserve quotes, dates and refs from departing images only. Save the complete catalogue until submission. No routine rechecks.')
         source=data.get('source',{})
         if source.get('pages')==3 and len(source.get('ocr_pages',()))==3:
             parts.append('If all three scans are unclear, request p1.image, p2.image, p3.image together for one comparison.')
@@ -169,9 +233,9 @@ def instructions(stage,data,*,external,terms,economy=False):
         parts.append('Copy actual issuing body as printed, including one recording its own business. Host, logo, address, signatory or participant alone insufficient. Unknown issuer allowed.')
         parts.append(earlier.EXTERNAL if external else 'Establish municipal or external_context separately from actual scope and attribution. Place name or hosting alone insufficient.')
     if 'role' in keys:
-        parts.append(ROLE)
+        parts.append(CONTEXT_ROLE if focus else ROLE)
     if 'date' in keys:
-        parts.append(DATE)
+        parts.append(DATE.replace("administrative or document_dateline", "document_dateline belonging to THIS record, never a deadline, validity, other event or cited work") if focus else DATE)
         if data['source'].get('number_rows'):
             parts.append('number_rows are navigation only. For reversed or ambiguous digits request pN.image and cite that image alone for the literal. Never reorder text citations.')
         if data.get('register_date'):
@@ -185,11 +249,16 @@ def instructions(stage,data,*,external,terms,economy=False):
         if 'meeting_candidates' in data:
             parts.append('Only for THIS annex inspect meeting:literal and cite a unique verified parent ID as attachment. Never borrow a date.')
     if data.get('measurement_pairs'):
-        parts.append(earlier.PAIRS)
+        if focus and any(pair.get('kind')=='sitting' for pair in data['measurement_pairs'].values()):
+            parts.append(earlier.PAIRS.replace(
+                'Choose left or right only for the better supported wording when\nboth refer to that fact.',
+                'When both identify the same verified fact, choose the clearer wording or left on a tie.'))
+        else:
+            parts.append(earlier.PAIRS)
         if any(pair.get('single_bound') for pair in data['measurement_pairs'].values()):
             parts.append('single_bound: choose only the side offering the verified effective or deadline role for that fact. A boundary option alone is ineligible. Otherwise omit the pair.')
     if data.get('subjects'):
-        parts.append(TOPICS)
+        parts.append(earlier.TOPICS if focus else TOPICS)
         if judge:
             parts.append('Return a topic claim per topic/ID with bare ID. Explain the exact condition. Safe incidental omissions: immaterial with evidence.')
         else:

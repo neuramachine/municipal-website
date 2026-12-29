@@ -6,7 +6,7 @@ import agent_inputs
 import codex_plan
 import codex_review
 import ledger as L
-from . import agent, agent_source, contract as C, store as S, workflow as W
+from . import reader_flow, agent, agent_source, contract as C, store as S, workflow as W
 
 
 def usage(tokens):
@@ -32,10 +32,16 @@ def totals(db):
     return stats
 
 
-def receipt(p,row,job,body,actual):
+def uses_developer_rules(p):
+    return bool(p.get('compact_review',0)>=5 or p.get('reader_flow') or p.get('developer_rules') is True)
+
+
+def receipt(p,row,job,body,actual,*,db=None):
     """Replay the exact role, original views, thread, answer and usage recorded for this request."""
     reply=json.loads(row['response'])
     detail=json.loads(job['detail'])
+    if p.get('reader_flow'):
+        reader_flow.verify(db,row,actual or body,reply,detail)
     counts=usage(reply['tokens'])
     rid=row['id']
     seal=C.digest(p)
@@ -43,7 +49,7 @@ def receipt(p,row,job,body,actual):
     isolated = True if p.get('compact_review') else None
     L.require(detail.get('isolated_review') is isolated and reply.get('isolated_review') is isolated,
               'Changed signed-in review isolation')
-    developer = True if p.get('compact_review',0)>=5 else None
+    developer = True if uses_developer_rules(p) else None
     L.require(detail.get('developer_rules') is developer and reply.get('developer_rules') is developer,
               'Changed signed-in review instruction placement')
     L.require(p.get('agent_policy') in agent_source.SUBJECT_CHECKS and row['seal']==seal
@@ -91,13 +97,16 @@ def interrupted(db,p):
     expected=dict(thread=detail['thread'],rendered_sha256=C.digest(body))
     if p.get('compact_review'):
         expected['isolated_review']=True
-    if p.get('compact_review',0)>=5:
+    if uses_developer_rules(p):
         expected['developer_rules']=True
+    if p.get('reader_flow'):
+        previous=detail.get('previous_request')
+        expected.update(previous_request=previous,transmission=C.digest(reader_flow.transmit(db,row,body,previous)))
     return detail==expected
 
 
-def dispatch(db,control,p):
-    """One fresh, tool-disabled thread per question. Never repeat an uncertain submission."""
+def dispatch(db,control,p,*,selected_job=None):
+    """Isolate each document and reader. Never repeat an uncertain submission."""
     i=p['bound']['id']
     row=db.execute("SELECT * FROM requests WHERE doc=? AND state='queued' AND job IS NULL",(i,)).fetchone()
     L.require(row and W.request_mode(db,row['section'])=='codex' and S.setting(db,'config')==W.review_models(p)
@@ -117,7 +126,7 @@ def dispatch(db,control,p):
     detail=dict(rendered_sha256=C.digest(body))
     if p.get('compact_review'):
         detail['isolated_review']=True
-    if p.get('compact_review',0)>=5:
+    if uses_developer_rules(p):
         detail['developer_rules']=True
 
     def record_intent(thread):
@@ -132,8 +141,17 @@ def dispatch(db,control,p):
             # Never queue other municipalities behind a locked private file.
             db.execute('PRAGMA busy_timeout=0')
             with control:
-                L.require(control.execute("""UPDATE field_work SET calls=calls+1
-                          WHERE item=? AND status='active'""",(i,)).rowcount==1,'Inactive Codex review')
+                if selected_job is None:
+                    L.require('selected_review' not in p and control.execute(
+                        "UPDATE field_work SET calls=calls+1 WHERE item=? AND status='active'",
+                        (i,)).rowcount==1,'Inactive Codex review')
+                else:
+                    L.require(p['selected_review']['job']==selected_job and control.execute(
+                        "UPDATE verification_jobs SET message=?,updated=unixepoch() WHERE id=? AND item=? AND status='working' AND comparison=? AND model=? AND effort=?",
+                        (stage+' · '+sid,selected_job,i,p['selected_review']['signature'],'codex:'+model,effort)
+                    ).rowcount==1,'Selected review changed')
+                    control.execute("INSERT INTO verification_calls VALUES(?,?,unixepoch(),NULL,NULL)",
+                                    (selected_job,sid+'/'+stage))
                 with db:
                     db.execute("INSERT INTO jobs(id,state,detail) VALUES(?,'submitting',?)",(job,L.encode(detail)))
                     L.require(db.execute("""UPDATE requests SET job=?,state='submitted'
@@ -141,7 +159,7 @@ def dispatch(db,control,p):
                               'Codex request already started')
         finally:
             db.execute(f'PRAGMA busy_timeout={timeout}')
-        agent_inputs.capture(db,job,body)
+        agent_inputs.capture(db,job,wire)
 
     def check_running():
         # Finish a submitted turn even if Pause is clicked. The controller checks
@@ -149,13 +167,23 @@ def dispatch(db,control,p):
         if 'thread' not in detail:
             L.running()
 
-    with codex_plan.session(check_running,review=True) as (client,cwd):
-        codex_plan.signed_in(client)
-        text,tokens=client.turn(cwd,spec,codex_review.turn_inputs(body,keep_detail=True),
-                                rules=body['instructions'],schema=body['text']['format']['schema'],
-                                before_turn=record_intent,raw=True,isolated=bool(p.get('compact_review')),
-                                developer_rules=bool(detail.get('developer_rules')))
-        turn=client.review_turn
+    if p.get('reader_flow'):
+        with reader_flow.client_for(db,row,body,check_running,detail) as (client,cwd,wire,prior):
+            text,tokens=client.turn(cwd,spec,codex_review.turn_inputs(wire,keep_detail=True),
+                                    rules=wire['instructions'],schema=wire['text']['format']['schema'],
+                                    before_turn=record_intent,raw=True,isolated=True,
+                                    developer_rules=True,continuation=prior)
+            detail['session_usage']=client.review_total
+            turn=client.review_turn
+    else:
+        wire=body
+        with codex_plan.session(check_running,review=True) as (client,cwd):
+            codex_plan.signed_in(client)
+            text,tokens=client.turn(cwd,spec,codex_review.turn_inputs(body,keep_detail=True),
+                                    rules=body['instructions'],schema=body['text']['format']['schema'],
+                                    before_turn=record_intent,raw=True,isolated=bool(p.get('compact_review')),
+                                    developer_rules=bool(detail.get('developer_rules')))
+            turn=client.review_turn
     reply=dict(provider='codex',request=rid,turn=turn,tokens=tokens,text=text,**spec,**detail)
     detail['response_sha256']=C.digest(reply)
     counts=usage(tokens)
@@ -171,3 +199,12 @@ def dispatch(db,control,p):
         db.execute("""UPDATE requests SET response=?,answer=?,counted=?,state=?,error=? WHERE id=?""",
                    (L.encode(reply),L.encode(parsed),(counts or {}).get('input'),
                     'error' if error else 'done',error,rid))
+    if selected_job is not None and counts:
+        step=sid+'/'+stage
+        recorded=dict(model='codex:'+model,effort=effort,input_tokens=counts['input'],
+                      output_tokens=counts['output'],response_id=turn,request=rid)
+        with control:
+            control.execute('UPDATE verification_calls SET inputs=?,outputs=? WHERE job=? AND step=?',
+                            (counts['input'],counts['output'],selected_job,step))
+            control.execute('INSERT INTO section_reviews VALUES(?,?,?,?,?)',
+                            (selected_job,step,p['bound']['sha'],L.encode(parsed),L.encode(recorded)))

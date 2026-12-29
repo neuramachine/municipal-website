@@ -3,6 +3,7 @@ import re
 from datetime import date
 
 import ledger as L
+from . import reader_flow, record_review
 import review
 from . import information_dates, contract as C, document as D, agent_source as source
 
@@ -199,7 +200,9 @@ def date_observations(s, answer, seen):
                 if (s.p.get('compact_review',0)>=4 and len(obs['normalized'])==10
                         and (obs['function'] in ('meeting','issued') or obs['century'])
                         and re.search(r'\d{4}',token)):
-                    L.require(printed_day(obs['normalized'],token),
+                    extra = (s.p.get('layout_review') and obs['function']=='document_dateline'
+                             and information_dates.numeric_day(obs['normalized'],token))
+                    L.require(extra or printed_day(obs['normalized'],token),
                               'Cite a full matching calendar day. Check the original or abstain.')
                 # Preserve real boundaries before tolerating PDF layout gaps.
                 exact = s.p.get('information_dates') in (3,4,5,6) and any(
@@ -280,7 +283,7 @@ def register_year(register, short, stamp, *, equivalent=False):
             and re.findall(dates,caption)==[short] and re.findall(dates,row)==[short])
 
 
-def agent_date(row, refs, observations, *, direct=False, matched=False, nested=False, anchored=False):
+def agent_date(row, refs, observations, *, flow=False, direct=False, matched=False, nested=False, anchored=False, context_date=False):
     """Check the agent's normalized answer and evidence, without interpreting the original."""
     basis, stamp = C.date_parts(row['value'])
     L.require(stamp and basis in ('meeting','issued','reporting'), 'Invalid calendar date or period')
@@ -332,10 +335,13 @@ def agent_date(row, refs, observations, *, direct=False, matched=False, nested=F
                         or not D.dated_line(stamp,full_day,full_year=True)):
                     continue
         elif not full:
+            if flow and basis=='meeting' and reader_flow.adjacent_anchor(obs,stamp,observations):
+                return next((k for k in shared if k.startswith('t')), shared[0])
             if matched and basis=='meeting' and administrative_year(obs, stamp, observations):
                 return next((k for k in shared if k.startswith('t')), shared[0])
             if basis == 'reporting' or not any(
                     anchor['century'] and anchor['function'] not in ('unknown','deadline','referenced_event','register','reporting')
+                    and (not context_date or anchor['function']=='document_dateline')
                     and (anchor['function']!=basis or direct and set(obs['refs']).isdisjoint(anchor['refs']))
                     and anchor.get('normalized','')[:4] == stamp[:4]
                     and C.date_parts('issued:'+anchor['normalized'])[1] and explicit_year(anchor,stamp[:4])
@@ -350,12 +356,25 @@ def agent_date(row, refs, observations, *, direct=False, matched=False, nested=F
     raise ValueError('Cite a matching normalized date observation and original evidence for its century')
 
 
-def validate_date(row, refs, legacy=False, *, extended=False, policy=None, matched=False, nested=False, anchored=False):
+def validate_date(row, refs, legacy=False, *, flow=False, extended=False, policy=None, matched=False, nested=False, anchored=False, context_date=False, record_version=0):
     observations = [v for v in row.get('observations', []) if not v.get('error') and not v.get('undated')]
     if policy in source.DATE_POLICIES:
-        return agent_date(row, refs, observations, direct=policy in source.DIRECT_DATE_POLICIES,
-                          matched=matched,nested=nested,anchored=anchored)
+        if record_version>=5 and (link := record_review.weekday_link(
+                row,refs,image_year=matched and record_version>=6)):
+            return link[0]
+        return agent_date(row, refs, observations, flow=flow, direct=policy in source.DIRECT_DATE_POLICIES,
+                          matched=matched,nested=nested,anchored=anchored,context_date=context_date)
     return check_date(row['value'], refs, row['printed'], legacy=legacy, observations=observations, extended=extended)
+
+
+def weekday_conflict(policy, basis, stamp, observations):
+    if not stamp or len(stamp) != 10:
+        return False
+    day = ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday')[date.fromisoformat(stamp).weekday()]
+    return any(obs['function']==basis and obs['weekday'] not in ('none',day)
+               for obs in observations
+               if not (policy in source.DIRECT_DATE_POLICIES and obs['century']
+                       and obs.get('normalized')!=stamp and not obs.get('error')))
 
 
 def validate(s, row, seen, *, judging):
@@ -384,6 +403,10 @@ def validate(s, row, seen, *, judging):
     L.require('publisher' not in row['refs'] or k in ('publisher','municipality'),
               'Hosting cannot establish this field')
     refs = s.evidence(row['refs'], seen)
+    if (k=='use' and v in ('clear','description_only') and s.p.get('reader_flow',0)>=4
+            and (overlay:=s.p.get('overlay_page'))):
+        L.require(f'p{overlay}.image' in refs,
+                  f'Inspect and cite p{overlay}.image in use. Check any markings before clearance.')
     if k=='relationship' and source.external_pdf(s.p):
         name=s.p['bound']['external_publication']['registered_name']
         L.require(v=='external_context' and row['reason'].strip() and any(
@@ -403,10 +426,17 @@ def validate(s, row, seen, *, judging):
                         and o['function']==C.date_parts(v)[0] for o in row.get('observations',[]))
                 and re.fullmatch(r'\d{1,2}[-./]\d{1,2}[-./]\d{2}',row['printed'])):
             refs['register_date']=s.p['register_date']
-        validate_date(row, refs, legacy, policy=s.p['agent_policy'], matched=source.matched(s.p),
-                      anchored=s.p.get('compact_review',0)>=3,
+        validate_date(row, refs, legacy, flow=s.p.get('reader_flow'), policy=s.p['agent_policy'], matched=source.matched(s.p),
+                      record_version=s.p.get('record_review',0),
+                      anchored=s.p.get('compact_review',0)>=3, context_date=bool(s.p.get('layout_review')),
                       nested=s.p.get('workspace_version')==2,
                       extended=s.p['agent_policy'] in source.PRESERVATION_POLICIES)
+        if s.p.get('record_review',0) >= 5:
+            # Report the existing final check while this reader can still clarify ownership.
+            L.require(not weekday_conflict(s.p['agent_policy'],basis,stamp,row['observations']),
+                      'The governing role has a conflicting weekday. Recheck which observations '
+                      'date this work and which describe other events (referenced_event). '
+                      'Preserve printed weekdays. If the original conflicts, report conflict.')
     return refs
 
 
@@ -434,6 +464,9 @@ def date_repairs(s, proposed, accepted, seen):
         # checked() canonicalizes whole-page aliases, prefers a cited view
         # and may sort dates. None of those changes invalidates evidence.
         keys=[k for k in refs if k.startswith('p')] or refs
+        if s.p.get('layout_review') and g['kind']=='period' and any(
+                a in accepted for a in information_dates.checked(s,[g],seen)):
+            continue
         if any(all(a[k]==g[k] for k in ('kind','scope','subject'))
                and a['refs'] in (refs,keys) and all(d in a['dates'] for d in g['dates']) for a in accepted):
             continue
@@ -494,6 +527,11 @@ def reading(s, answer, seen, questions=None):
         row = assigned(row)
         name = key(row)
         try:
+            if name == 'use' and row.get('value') == 'bidder_only':
+                L.require(not judging and s.p.get('nonbidder_run') and row['status']=='supported'
+                          and row['printed'].strip() and row['reason'].strip(),
+                          'A bidder-only finding requires a non-bidder declaration and a cited clause')
+                row = dict(row, value='description_only', bidder_only=True)
             prior = rows.get(name)
             repeat = (prior and s.catalogue and s.p['review_format'] >= 6 and not judging
                       and row['field']=='topic' and row['value'] in C.VOCAB
@@ -503,9 +541,10 @@ def reading(s, answer, seen, questions=None):
                                judging and row['field']=='topic' and s.p['agent_policy'] in source.SUBJECT_CHECKS):
                 row = dict(row, refs=s.select(row['refs'], seen))
             if judging:
-                L.require(name in questions, 'Outside the assigned disputes')
+                L.require(name in questions or s.p.get('record_review') and record_review.added(name),
+                          'Outside the assigned disputes')
                 if row['status'] == 'supported':
-                    allowed = {r['option']:r['value'] for r in questions[name] if r['status'] == 'supported'}
+                    allowed = {r['option']:r['value'] for r in questions.get(name,[]) if r['status'] == 'supported'}
                     # Readers normalize retain_context to retain plus a limit.
                     # A checker may impose the same limit on supported retention.
                     # Keep competing exclusions and all evidence checks intact.
@@ -514,7 +553,8 @@ def reading(s, answer, seen, questions=None):
                         allowed['limited']='retain_context'
                     if name in ('title','issuer','publisher','subtype','purpose') and row['value'] in allowed:
                         row = dict(row, value=allowed[row['value']])
-                    L.require(row['value'] in allowed.values(), 'A single new judgment cannot establish a fact')
+                    if not s.p.get('record_review') or name in ('decision','use'):
+                        L.require(row['value'] in allowed.values(), 'A single new judgment cannot establish a fact')
                     if name == 'use' and reported_limit(questions[name]):
                         L.require(row['value'] != 'clear', 'A reported limit requires a supported notice finding')
             if (name=='decision' and s.p['agent_policy'] in source.PRESERVATION_POLICIES
@@ -531,6 +571,10 @@ def reading(s, answer, seen, questions=None):
                                       and o['function'] in ('document_dateline', 'register', 'issued', 'meeting', 'reporting'))
                     L.require(not errors, 'Recheck date observations only: ' + ', '.join(errors))
             refs = validate(s, row, seen, judging=judging)
+            if name == 'use' and row.get('bidder_only'):
+                quote = ' '.join(row['printed'].split())
+                L.require(any(quote in ' '.join(v['text'].split()) for k,v in refs.items() if k.startswith('t')),
+                          'Cite the exact bidder-only clause in the original text')
             if (name=='role' and s.p.get('compact_review',0)>=5 and row['status']=='supported'
                     and row['printed'] and C.norm(row['printed'])!=C.norm(row['reason'])):
                 # Match only a unique same-length quote variant in this reader's
@@ -540,6 +584,28 @@ def reading(s, answer, seen, questions=None):
                 literal=D.recover_literal(row['printed'],'\0'.join(cited))
                 if literal and literal!=row['printed'] and any(literal in text for text in cited):
                     row=dict(row,submitted_printed=row['printed'],printed=literal)
+            if (name=='role' and judging and s.p.get('record_review',0)>=5
+                    and row['status']=='supported'):
+                options={v['value']:v for v in questions.get('role',()) if v['status']=='supported'}
+                if len(options)>1 and row['value'] in options:
+                    chosen=options[row['value']]
+                    # Only the verified locations cross the boundary. The reader
+                    # still has to find and quote support for its own conclusion.
+                    original={k:s.location(k) for k in chosen['refs'] if k.startswith('t')}
+                    locations=[k for k,v in original.items()
+                               if chosen.get('printed') and C.norm(chosen['printed']) in C.norm(v['text'])]
+                    extra=record_review.image_role_text(s,row,list(options.values()),seen)
+                    if extra:
+                        row=dict(row,verified_role_text=extra)
+                    L.require(locations or extra,
+                              'The other quotation for this disputed type could not be located verbatim. '
+                              'Reassess what this work does in its stated capacity. A related activity or '
+                              'department alone is insufficient. Never switch types just to pass a check.')
+                    L.require(extra or role_citations(dict(row,evidence=refs),
+                                            dict(chosen,evidence=original),True),
+                              f'The quotations for this disputed type do not share a cited passage. '
+                              f'Recheck {locations} on the original. Cite your own exact phrase there '
+                              'only if it supports your conclusion. Preserve uncertainty or disagreement.')
             if repeat:
                 # Each citation has passed validation separately. Keep one nomination
                 # with all evidence and send it for the same independent topic check.
@@ -569,10 +635,15 @@ def reading(s, answer, seen, questions=None):
             except ValueError as exc:
                 v['selection_error'] = str(exc)
     dates = {}
+    if judging and s.p.get('layout_review') and answer.get('information_dates') and not answer.get('inspect'):
+        dates['action_review'] = information_dates.checked(s, answer['information_dates'], seen)
     if judging and s.p.get('information_dates') in (4,5,6) and answer.get('measurement_rulings') and not answer.get('inspect'):
         dates['measurement_rulings'] = answer['measurement_rulings']
     if s.p.get('information_dates') and not judging:
         proposed = answer.get('information_dates', [])
+        if s.p.get('layout_review'):
+            dates['sitting_actions']=[g for g in proposed if g['kind']=='sitting']
+            proposed=[g for g in proposed if g['kind']!='sitting']
         if s.p.get('information_dates')==6:
             if any(g['kind']=='conditional' for g in proposed):
                 dates['conditional_period']=True
@@ -610,10 +681,35 @@ def reading(s, answer, seen, questions=None):
         if s.p['information_dates']>=2 and information_dates.possible_overlap(
                 proposed,s.p.get('scope_years',[]),series=s.p['information_dates'] in (3,4,5,6)):
             dates['possible_overlap']=True
+    if not judging and s.p.get('layout_review') and answer.get('context'):
+        dates['context']=context_quotes(s,answer['context'],seen)
     return dict(rows=rows, rejected=rejected, missing=missing, seen=sorted(seen), **dates,
                 **(dict(attachment=attachment) if attachment else {}),
                 coverage=[] if judging else s.required(seen), notes=answer['notes'],
                 invalid_output=answer.get('_rejected', []), searchable=searchable)
+
+
+def context_quotes(s, axes, seen):
+    accepted={}
+    for axis, row in axes.items():
+        q=row['quote'].strip()
+        if not q or not row['ref'].startswith('t') or not row.get('value',q):
+            continue
+        try:
+            ref=s.address(row['ref'])
+            ev=s.evidence([ref],seen)[ref]
+        except (ValueError,KeyError,IndexError):
+            continue
+        if q in ev['text']:
+            accepted[axis]=dict(value=row.get('value',q),quote=q,ref=ref)
+    return accepted
+
+
+def paired_context(reads):
+    # Descriptive only. Never use this to admit, reject or change a document.
+    a,b=(reads[k].get('context',{}) for k in C.READS)
+    return {key:dict(value=row['value'],evidence=[row,b[key]])
+            for key,row in a.items() if key in b and row['value']==b[key]['value']}
 
 
 def combine(previous, current, targets):
@@ -629,6 +725,10 @@ def combine(previous, current, targets):
     essential = {x['key'] for x in previous['rejected'] if x['key'].startswith('topic/') and
                  (x.get('essential') or x['submitted'].get('essential') is not False)}
     missing = set(previous['missing'])
+    if 'keep' in previous or 'keep' in current:
+        current['keep']=sorted(set(previous.get('keep',[])) |
+                               (set(current.get('keep',[])) & targets))
+        missing.difference_update(current['keep'])
     # A lock prevents a second positive vote. It must never conceal a new
     # warning, including one with a broken citation.
     def warning(k, row):
@@ -667,6 +767,14 @@ def combine(previous, current, targets):
             current.pop('attachment', None)
         else:
             current['attachment'] = previous['attachment']
+    if 'context' in previous and 'role' not in targets:
+        current['context']=previous['context']
+    if 'sitting_actions' in previous and not previous['coverage']:
+        current['sitting_actions']=previous['sitting_actions']
+    if 'action_review' in previous:
+        current['action_review'] = previous['action_review']
+    if 'review_dates' in previous:
+        current['review_dates'] = previous['review_dates']
     if 'information_dates' in previous and not previous['coverage']:
         current['information_dates'] = previous['information_dates']
         if 'proposed_measurements' in previous:
@@ -801,7 +909,40 @@ def checked_warning_pages(s, reads):
     return all((key,stamp) in facts for key,_,stamp in votes[0])
 
 
+def formatting_agreement(p, reads, pending):
+    """Only skip an otherwise unnecessary turn. Never change options for a real dispute."""
+    # Issuer and relationship are adjudicated together. Recheck the latter
+    # unchanged when an issuer layout mismatch pulled it into the assignment.
+    keys=pending.keys()-({'relationship'} if 'issuer' in pending else set())
+    if not keys or not keys <= {'title','issuer','purpose','subtype'}:
+        return reads
+    left,right=(reads[k]['rows'] for k in C.READS)
+    rows=right.copy()
+    for k in keys:
+        a,b=left.get(k),right.get(k)
+        if not (a and b and a['status']==b['status']=='supported' and a['evidence'] and b['evidence']
+                and a['value']!=b['value'] and a['value'].split()==b['value'].split()):
+            return reads
+        # Preserve literal evidence and the saved replies. Use the first layout
+        # for the catalogue value only when both token sequences are identical.
+        rows[k]=dict(b,value=a['value'])
+    trial=dict(reads,independent=dict(reads['independent'],rows=rows))
+    return reads if catalogue_questions(p,trial) else trial
+
+
 def catalogue_questions(p, reads):
+    pending=_catalogue_questions(p, reads)
+    if p.get('record_review'):
+        return record_review.questions(p, reads, pending)
+    if p.get('reader_flow',0)>=6 and pending and not incomplete(reads):
+        # If an adjudicator is already needed, include even matching topic
+        # nominations. Expose only the source locations, never votes or reasons.
+        options = questions(reads,policy=p['agent_policy'],verify_catalogue=True)
+        pending.update((k,v) for k,v in options.items() if k.startswith('topic/'))
+    return reader_flow.narrow(p, reads, pending) if p.get('reader_flow') else pending
+
+
+def _catalogue_questions(p, reads):
     """Lock only two independently evidenced votes. Never promote a single nomination."""
     # Reconstruct the assignment before any adjudicator ruling was available.
     reads = {stage: reads[stage] for stage in C.READS}
@@ -980,15 +1121,31 @@ def issuer_hint(p, claim):
                 'as a single phrase. It may appear in a logo.')
 
 
-def role_resolution(result):
-    """Require the deciding reader's quote on original text supporting that same choice."""
+def role_citations(ruling,original,paired):
+    quote=C.norm(ruling.get('printed',''))
+    other=C.norm(original.get('printed',''))
+    if not any(ch.isalpha() for ch in quote) or quote==C.norm(ruling['reason']):
+        return
+    if paired and (not any(ch.isalpha() for ch in other) or other==C.norm(original['reason'])):
+        return
+    for ref,loc in ruling['evidence'].items():
+        if not ref.startswith('t') or quote not in C.norm(loc['text']):
+            continue
+        for key,part in original['evidence'].items():
+            if not key.startswith('t') or part['page']!=loc['page'] or quote not in C.norm(part['text']):
+                continue
+            if paired and (other not in C.norm(part['text']) or other not in C.norm(loc['text'])):
+                continue
+            return ref,key
+
+
+def role_resolution(result, *, source_check=None):
+    """Verify both original citations and the adjudicator's own quotation."""
     reads=result['readings']
     paired=result.get('catalogue_review',{}).get('paired_role_quotes')
     ruling=reads.get('adjudicate',{}).get('rows',{}).get('role',{})
     claim=result['claims'].get('role',{})
-    quote=C.norm(ruling.get('printed',''))
     if (ruling.get('status')!='supported' or not ruling.get('reason','').strip()
-            or not any(ch.isalpha() for ch in quote) or quote==C.norm(ruling['reason'])
             or ruling['value']!=claim.get('value') or 'adjudicate' not in claim['verified_by']):
         return
     for stage in C.READS:
@@ -996,21 +1153,25 @@ def role_resolution(result):
         if (stage not in claim['verified_by'] or original.get('status')!='supported'
                 or original.get('value')!=ruling['value']):
             continue
-        other=C.norm(original.get('printed',''))
-        if paired and (not any(ch.isalpha() for ch in other) or other==C.norm(original['reason'])):
-            continue
-        for ref,loc in ruling['evidence'].items():
-            if not ref.startswith('t') or quote not in C.norm(loc['text']):
-                continue
-            for key,part in original['evidence'].items():
-                if not key.startswith('t') or part['page']!=loc['page'] or quote not in C.norm(part['text']):
-                    continue
-                if paired and (other not in C.norm(part['text']) or other not in C.norm(loc['text'])):
-                    continue
-                proof=dict(value=ruling['value'],reading=stage,source=ref,printed=ruling['printed'])
-                if paired:
-                    proof.update(reader_source=key,reader_printed=original['printed'])
-                return proof
+        if paired and (text:=ruling.get('verified_role_text')):
+            pair=[reads[k]['rows'].get('role',{}) for k in C.READS]
+            page=record_review.shared_image(ruling,pair)
+            if (not page or text not in reads['adjudicate']['seen']
+                    or not text.startswith('t'+page[1:-6]+':')
+                    or any(page not in reads[k]['seen'] or page not in reads[k]['rows']['role']['evidence']
+                           for k in (*C.READS,'adjudicate'))):
+                return
+            if source_check is not None and record_review.image_role_text(
+                    source_check,ruling,pair,reads['adjudicate']['seen'])!=text:
+                return
+            return dict(value=ruling['value'],reading=stage,source=page,printed=ruling['printed'],
+                        reader_source=page,reader_printed=original['printed'],text_source=text)
+        if match:=role_citations(ruling,original,paired):
+            ref,key=match
+            proof=dict(value=ruling['value'],reading=stage,source=ref,printed=ruling['printed'])
+            if paired:
+                proof.update(reader_source=key,reader_printed=original['printed'])
+            return proof
 
 
 def partial_outside(s, both, pairs):
@@ -1054,7 +1215,7 @@ def missing_offer(s, reads, pairs, *, date_gap=None):
     both=[reads[k] for k in C.READS]
     if any(r.get(k) for r in both for k in ('invalid_output','rejected','restriction','attachment')):
         return
-    for field in ('use','title','role'):
+    for field in (('use',) if p.get('record_review') else ('use','title','role')):
         if all(r['rows'][field]['status']!='supported' for r in both):
             return f'Neither reader established {field}. A final reviewer cannot add a new value.'
     if partial_outside(s,both,pairs):
@@ -1076,11 +1237,32 @@ def missing_offer(s, reads, pairs, *, date_gap=None):
     return date_gap
 
 
+def bidder_proof(p, reads):
+    """A role declaration cannot overturn a restriction by itself."""
+    prior = reads['initial'].get('prior_use', {})
+    if (not p.get('nonbidder_run') or prior.get('value')!='restricted'
+            or prior.get('status')!='supported'):
+        return False
+    pages = []
+    for stage in C.READS:
+        row = reads[stage]['rows'].get('use', {})
+        if not (row.get('bidder_only') and row.get('value')=='description_only'
+                and row.get('status')=='supported' and row.get('printed','').strip()):
+            return False
+        quote = ' '.join(row['printed'].split())
+        pages.append({v['page'] for k,v in row['evidence'].items() if k.startswith('t')
+                      and quote in ' '.join(v['text'].split())
+                      and (stage!='initial' or prior['evidence'].get(k)==v)})
+    return bool(pages[0] & pages[1])
+
+
 def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
     p, b = s.p, s.p['bound']
     legacy = p['agent_policy'] == source.LEGACY
     claims, issues, audit, withheld, proposals = {}, [], {}, set(), set()
     use_rows = [reads[k]['rows'].get('use', {}) for k in C.READS]
+    if any(row.get('bidder_only') for row in use_rows) and not bidder_proof(p,reads):
+        issues.append('The readers did not verify a bidder-only clause on the same original page')
     restricted = p.get('focused_review') and any(row.get('value')=='restricted' for row in use_rows)
     if restricted:
         confirmed = all(row.get('status')=='supported' and row['value']=='restricted' for row in use_rows)
@@ -1091,11 +1273,17 @@ def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
     targeted = focused(p) and not incomplete(reads)
     agreed = agreed_pdf(p, reads) if not targeted else not pending
     decisions = reads.get('adjudicate', {}).get('rows', {})
-    if s.catalogue and p['review_format'] >= 6 and pending and not restricted:
+    if p.get('record_review') and pending:
+        pending = record_review.outstanding(pending, reads.get('adjudicate', {}))
+    corrections = reads.get('corroborate', {}).get('rows', {}) if p.get('record_review') else {}
+    if s.catalogue and p['review_format'] >= 6 and (pending or
+            p.get('record_review') and 'adjudicate' in reads) and not restricted:
         judge = reads.get('adjudicate', {})
         if judge.get('stopped') or judge.get('rejected') or not pending.keys() <= decisions.keys():
             issues.append(blocked or 'Incomplete final catalogue check')
     names = set(REQUIRED if legacy else INTERPRETED)
+    if p.get('record_review'):
+        names.update(decisions)
     if not legacy:
         claims.update(provenance(p,reads))
         if source.external_pdf(p) and 'municipality' not in claims:
@@ -1150,6 +1338,14 @@ def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
             agree = pair[0]['value']==pair[1]['value']
         chosen = pair[0] if agree else ruling
         ok = chosen and chosen['status'] == 'supported'
+        witnesses = [t for t, r in zip(C.READS, pair) if ok and r and r['status']=='supported'
+                     and r['value']==chosen['value']]
+        if ok and p.get('record_review') and ruling and not witnesses:
+            proof = corrections.get(name,{})
+            if proof.get('status')=='supported' and proof['value']==chosen['value']:
+                witnesses.append('corroborate')
+            else:
+                ok=False
         # Full individual evidence and reasons live once in readings[role].rows[name].
         if ok:
             same = pair[0] and pair[0]['status']=='supported' and pair[0]['value']==chosen['value']
@@ -1168,13 +1364,26 @@ def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
             continue
         claims[name] = dict(field=chosen['field'], value=chosen['value'], reason=chosen['reason'],
                             sources=chosen['refs'], evidence=chosen['evidence'],
-                            verified_by=[t for t, r in zip(C.READS, pair) if r and r['status']=='supported'
-                                         and r['value']==chosen['value']] + (['adjudicate'] if ruling else []))
+                            verified_by=witnesses + (['adjudicate'] if ruling else []))
     general = p['agent_policy'] in source.ARCHIVE_POLICIES
     if general and 'date' in claims:
         basis, stamp = C.date_parts(claims['date']['value'])
         dates = [r['rows']['date'] for r in reads.values() if 'date' in r['rows']]
         conflict = any(row['status']=='conflict' for row in dates)
+        if p.get('record_review',0)>=5:
+            # A reviewer cannot supply a missing weekday or link from a different document.
+            proofs={stage:link[1] for stage,reading in reads.items()
+                    if (row:=reading['rows'].get('date'))
+                    and (link:=record_review.weekday_link(row,row.get('evidence',{}),
+                         image_year=source.matched(p) and p['record_review']>=6))}
+            if proofs:
+                conflict |= (not set(C.READS)<=proofs.keys() or len(set(proofs.values()))!=1
+                             or not set(C.READS)<=set(claims['date']['verified_by']))
+        if p.get('reader_flow') and any(reader_flow.anchors(row) for row in dates):
+            # Two separate source readings must attest to both literals.
+            links=[reader_flow.anchors(reads[k]['rows'].get('date',{})) for k in C.READS]
+            conflict |= (len(links[0])!=1 or links[0]!=links[1] or
+                         not set(C.READS)<=set(claims['date']['verified_by']))
         if (source.matched(p) and any(o['function']=='administrative' and o['century']
                 and len(o['normalized'])==4 for row in dates for o in row['observations'] if not o.get('error'))):
             # A contextual year alone never dates the session. Both independent
@@ -1194,12 +1403,8 @@ def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
                 if not (row and row['status']=='supported' and row['value']==claims['date']['value']
                         and row['evidence'].get('register_date')==p['register_date']):
                     conflict=True
-        if stamp and len(stamp)==10:
-            day = ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday')[date.fromisoformat(stamp).weekday()]
-            conflict |= any(obs['function']==basis and obs['weekday'] not in ('none',day)
-                            for row in dates for obs in row['observations']
-                            if not (p['agent_policy'] in source.DIRECT_DATE_POLICIES and obs['century']
-                                    and obs.get('normalized')!=stamp and not obs.get('error')))
+        conflict |= weekday_conflict(p['agent_policy'],basis,stamp,
+                                     (obs for row in dates for obs in row['observations']))
         if conflict:
             claims.pop('date')
             audit['date'] = dict(result='unable_to_judge', final=None, reason='Conflicting date or printed weekday')
@@ -1228,8 +1433,9 @@ def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
     if date_ok and basis != 'reporting':
         d = claims['date']
         selected = decisions.get('date') or reads['initial']['rows']['date']
-        ref = validate_date(selected, d['evidence'], legacy, policy=p['agent_policy'], matched=source.matched(p),
-                            anchored=p.get('compact_review',0)>=3,
+        ref = validate_date(selected, d['evidence'], legacy, flow=p.get('reader_flow'), policy=p['agent_policy'], matched=source.matched(p),
+                            record_version=p.get('record_review',0),
+                            anchored=p.get('compact_review',0)>=3, context_date=bool(p.get('layout_review')),
                             nested=p.get('workspace_version')==2,
                             extended=p['agent_policy'] in source.PRESERVATION_POLICIES)
         loc = d['evidence'][ref] if ref else next(v for v in d['evidence'].values() if 'page' in v)
@@ -1240,7 +1446,10 @@ def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
     label.update(dates={basis: stamp} if date_ok else {}, year_field=basis if date_ok else None,
                  topics=topics, coverage={}, reason=claims.get('decision', {}).get('reason', 'Unresolved'),
                  evidence=L.encode({k: v['sources'] for k, v in claims.items()}), uncertainty='')
-    groups=information_dates.confirmed(s,reads) if p.get('information_dates') else []
+    groups=information_dates.confirmed(s,reads,label=label) if p.get('information_dates') else []
+    if (information_dates.application_pending(s, reads, groups)
+            and not (basis=='meeting' and int(stamp[:4]) in p['scope_years'])):
+        issues.append('Deadline alone cannot qualify the older work. Verify the specific application clause.')
     context_years=information_dates.historical_context(p,label,groups)
     if (s.focused_scope() and any(s.incomplete_original(reads[k]['seen']) for k in C.READS)):
         observed=information_dates.catalogue_years(dict(label=label,information_dates=groups,
@@ -1298,8 +1507,14 @@ def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
                                'Independent source-only API readings, then unordered disputes and original evidence'),
                 resolution_issues=[dict(id=v, outcome='blocked', reason=v) for v in issues],
                 merge_authorized=False)
+    if p.get('layout_review') and all(k in reads for k in C.READS):
+        context=paired_context(reads)
+        if context:
+            result['meeting_context']=context
 
 
+    if p.get('nonbidder_run') and bidder_proof(p,reads):
+        result['use_context'] = dict(nonbidder_run=p['nonbidder_run'], purpose='archive_preservation')
     if s.catalogue:
         # Independently supported catalogue fields are distinct from a whole
         # source reading. Keep the actual extent and withhold unverified text.
@@ -1322,6 +1537,8 @@ def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
             result['review_method'] = 'Independent PDF readings with targeted review of unresolved fields'
         if agreed:
             result['review_method'] = 'Two independent PDF readings with matching critical fields and topics'
+        if p.get('record_review') and 'adjudicate' in reads:
+            result['review_method'] = 'Two independent readings, source adjudication of the record and blind checks of new claims'
         if restricted:
             result['review_method'] = ('Independent check of the cited restriction against the original text'
                                        if any(t.get('use_check') and t.get('restriction') for t in trace)
@@ -1336,7 +1553,7 @@ def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
                 result['catalogue_review']['role_options'] = roles
                 if p.get('compact_review',0)>=4:
                     result['catalogue_review']['paired_role_quotes']=True
-                resolved=role_resolution(result) if p.get('compact_review',0)>=3 else None
+                resolved=role_resolution(result,source_check=s) if p.get('compact_review',0)>=3 else None
                 if resolved:
                     result['catalogue_review']['role_resolution']=resolved
                 else:
@@ -1360,6 +1577,8 @@ def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
         result['literal_cells']=True
     if p.get('information_dates'):
         result['information_dates'] = groups
+        if p.get('layout_review') and any(g['kind']=='document' for g in groups):
+            result['paired_dateline_check']=True
         if context_years:
             result['historical_context']=True
         if p['information_dates']>=2:
@@ -1397,14 +1616,41 @@ def hosting_claim(publisher):
                 reason='Verified municipal hosting only. Authorship and affiliation are unknown.')
 
 
-def agent_dateline(row, *, text_first=False):
+def paired_day(result):
+    """An explicit document day can separately corroborate a short date.
+    Never treat this as evidence of issue, execution or measurement."""
+    groups=result.get('information_dates',[])
+    if (not result.get('paired_dateline_check') or len(groups)!=1
+            or result.get('information_date_version')!=6 or result.get('partial_measurements')
+            or C.required_basis(result['label']['role']) in ('meeting','reporting')):
+        return None
+    g=groups[0]
+    if (g.get('kind')!='document' or g.get('scope')!='document' or len(g['dates'])!=1
+            or not g.get('refs') or not g.get('independent_refs')):
+        return None
+    day=g['dates'][0]['value']
+    if len(day)!=10 or not printed_day(day,g['dates'][0]['printed']):
+        return None
+    for stage,key in zip(C.READS,('refs','independent_refs')):
+        read=result['readings'][stage]
+        if read.get('unresolved_measurements'):
+            return None
+        obs=[o for o in read['rows'].get('date',{}).get('observations',[]) if o['function']=='document_dateline']
+        if len(obs)!=1 or obs[0]['normalized']!=day or not printed_day(day,obs[0]['printed']):
+            return None
+        if set(obs[0]['refs']).isdisjoint(g[key]):
+            return None
+    return day
+
+
+def agent_dateline(row, *, text_first=False, paired=None):
     """A dateline has no governing authority, even when both readers confirm it."""
     dates = [o for o in row.get('observations',[]) if o['function']=='document_dateline']
     if row.get('status') not in ('absent','ambiguous') or row.get('value') or len(dates)!=1:
         return None
     obs = dates[0]
     stamp = obs.get('normalized','')
-    if (obs.get('error') or obs['century'] or not obs['reason'].strip()
+    if (obs.get('error') or (obs['century'] and stamp!=paired) or not obs['reason'].strip()
             or not C.date_parts('issued:'+stamp)[1] or not explicit_year(obs,stamp[:4])):
         return None
     pages = {k for k in obs['refs'] if re.fullmatch(r'p[1-9]\d*\.image',k)}
@@ -1428,7 +1674,7 @@ def context_year(r, *, matched=False):
     for stage in C.READS:
         row = r['readings'][stage]['rows'].get('date', {})
         if r['agent_policy'] in source.DATE_POLICIES:
-            match = agent_dateline(row, text_first=r.get('catalogue_review', {}).get('text_first'))
+            match = agent_dateline(row, text_first=r.get('catalogue_review', {}).get('text_first'), paired=paired_day(r))
             if not match:
                 return None
             confirmed.append(match)
@@ -1563,8 +1809,12 @@ def authorize(p, r):
             if entry.get('suggested_pages'):
                 s.scope_pages=set(entry['suggested_pages'])
     label, claims = r['label'], r['claims']
+    if r.get('use_context') or r['readings']['initial'].get('prior_use'):
+        L.require(bidder_proof(p,r['readings']) and claims['use']['value']=='description_only'
+                  and r.get('use_context')==dict(nonbidder_run=p['nonbidder_run'],purpose='archive_preservation'),
+                  'Changed bidder-only evidence or collection')
     if resolution:=r.get('catalogue_review',{}).get('role_resolution'):
-        L.require(p.get('compact_review',0)>=3 and resolution==role_resolution(r)
+        L.require(p.get('compact_review',0)>=3 and resolution==role_resolution(r,source_check=s)
                   and (p.get('compact_review',0)<4 or resolution.get('reader_printed'))
                   and resolution['value']==label['role'], 'Changed type adjudication')
     general = r.get('archive_policy') == ARCHIVE_POLICY and p['agent_policy'] in source.SUBJECT_CHECKS
@@ -1582,7 +1832,7 @@ def authorize(p, r):
     if p.get('literal_cells'):
         L.require(context and r.get('literal_cells') and not r['proof']['passages'],'Workbook literals are context only')
     if p.get('information_dates'):
-        expected = information_dates.confirmed(s,r['readings'])
+        expected = information_dates.confirmed(s,r['readings'],label=label)
         L.require(r.get('information_dates')==expected and r.get('information_date_version',1)==p['information_dates'],
                   'Changed information dates')
     L.require(r.get('context_year')==context_year(r, matched=source.matched(p)), 'Changed context year')
@@ -1619,12 +1869,15 @@ def authorize(p, r):
     agreed = not targeted and agreed_pdf(p, r['readings'])
     if targeted:
         judge = r['readings'].get('adjudicate',{})
+        if p.get('record_review'):
+            pending = record_review.outstanding(pending,judge)
         L.require(set(judge.get('rows',{}))==set(pending) and not judge.get('rejected')
                   and not judge.get('stopped'), 'Changed targeted catalogue check')
     # Reconstruct the same page detail that each reader received. A preview
     # cannot stand in for the independent reader's original, or vice versa.
     independent = (source.Source(p,role='independent')
                    if s.document and p.get('critical_review')==4 else s)
+    witnesses = (*C.READS,'corroborate') if p.get('record_review') else C.READS
     for k, claim in claims.items():
         if k in bound:
             L.require(claim == bound[k] and label[k] == bound[k]['value'], 'Changed hosting evidence')
@@ -1635,12 +1888,12 @@ def authorize(p, r):
             L.require(set(claim['verified_by'])==set(C.READS), 'Missing independent PDF confirmation')
         elif s.catalogue:
             L.require('adjudicate' in claim['verified_by']
-                      and set(C.READS).intersection(claim['verified_by']),
+                      and set(witnesses).intersection(claim['verified_by']),
                       'Missing final catalogue check')
         if not confirmed and p['agent_policy'] in source.SUBJECT_CHECKS and k.startswith('topic/'):
             ruling = r['readings'].get('adjudicate', {}).get('rows', {}).get(k)
             L.require(ruling and 'adjudicate' in claim['verified_by']
-                      and set(C.READS).intersection(claim['verified_by'])
+                      and set(witnesses).intersection(claim['verified_by'])
                       and key(ruling) == k and claim['reason'] == ruling['reason'],
                       'Missing or changed subject verification')
         selected = 'adjudicate' if 'adjudicate' in claim['verified_by'] else 'initial'
@@ -1650,7 +1903,7 @@ def authorize(p, r):
         for stage in claim['verified_by']:
             reading_ = r['readings'][stage]
             row = reading_['rows'][k]
-            original = independent if stage=='independent' else s
+            original = independent if stage in ('independent','corroborate') else s
             L.require(row['status'] == 'supported' and row['value'] == claim['value']
                       and row['evidence'] == validate(original, row, reading_['seen'], judging=stage=='adjudicate'),
                       'Changed classification evidence')

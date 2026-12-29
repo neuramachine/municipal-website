@@ -9,7 +9,7 @@ def season(value):
 
 def years(groups):
     """Only continuous periods span unprinted years. Document dates are a fallback."""
-    content = [g for g in groups if g['kind']!='document']
+    content = [g for g in groups if g['kind']!='document' or g.get('indexed') is True]
     values = set()
     for group in content or groups:
         if group['kind']=='term':

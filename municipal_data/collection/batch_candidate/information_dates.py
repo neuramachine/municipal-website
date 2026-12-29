@@ -39,8 +39,13 @@ TERM_SCHEMA = array(obj(**dict(SCOPE_SCHEMA['items']['properties'],
 
 def schema(p):
     if p.get('relevance_review') and p.get('require_year') and p.get('scope_years'):
-        return TERM_SCHEMA
-    return SCOPE_SCHEMA if p.get('information_dates')==6 else SCHEMA
+        selected = TERM_SCHEMA
+    else:
+        selected = SCOPE_SCHEMA if p.get('information_dates')==6 else SCHEMA
+    if p.get('layout_review'):
+        fields=selected['items']['properties']
+        return array(obj(**dict(fields, kind=C.enum([*fields['kind']['enum'],'sitting']))))
+    return selected
 
 
 RULES = """
@@ -188,6 +193,24 @@ def calendar_literal(value, token):
         rf'0?{stamp.day}\s+{roman}\s+{stamp.year}',token))
 
 
+def numeric_day(value, token, *, short=False):
+    """An extra numeric spelling requires one possible month. Never infer a year."""
+    if not re.fullmatch(r'[12]\d{3}-\d\d-\d\d', value):
+        return False
+    try:
+        day = date.fromisoformat(value)
+    except ValueError:
+        return False
+    if day.day <= 12:
+        return False
+    year = value[2:4] if short else value[:4]
+    numbers = re.fullmatch(r'(\d{1,2})([./-])(\d{1,2})\2(\d{2}|\d{4})',token)
+    if not numbers or numbers[4]!=year:
+        return False
+    fields = (int(numbers[1]),int(numbers[3]))
+    return fields==(day.month,day.day) or (short and fields==(day.day,day.month))
+
+
 def named_month(value,token):
     """Check the exact nominated month and year, including extraction without a space."""
     if not re.fullmatch(r'[12]\d{3}-(0[1-9]|1[012])',value):
@@ -208,6 +231,49 @@ def named_span(entries,texts):
             and named_month(b['value'],m[2]+m[3]))
 
 
+# Confirm a nominated modern Hebrew calendar numeral against both proposed years.
+# The readers decide whether this is an actual named period, independently.
+QUOTES = str.maketrans("״“”׳‘’", '"' * 3 + "'" * 3)
+YEAR_FORM = re.compile(r"""(?<!\w)(?:ה['׳])?[א-ת]{2,5}["״“”][א-ת](?!\w)""")
+
+
+def source_quote(phrase, areas):
+    """Return the exact source spelling, only for a single reversible typographic match."""
+    key = phrase.translate(QUOTES)
+    matches = [s[m.start():m.end()] for s in areas
+               for m in re.finditer(re.escape(key), s.translate(QUOTES))]
+    return matches[0] if len(matches)==1 else None
+
+
+def named_calendar_period(group, areas):
+    if group['kind']!='period' or group['scope']!='fact' or len(group['dates'])!=2:
+        return
+    a,b = group['dates']
+    token = C.norm(a['printed'])
+    if not YEAR_FORM.fullmatch(token) or C.norm(b['printed'])!=token:
+        return
+    if not re.fullmatch(r'[12][0-9]{3}',a['value']) or b['value']!=str(int(a['value'])+1):
+        return
+    # The Hebrew year begins in autumn, 3761 years ahead of that civil year.
+    year = int(a['value'])+3761
+    if not 5700<=year<5900:
+        return
+    hundreds,tail = divmod(year-5000,100)
+    tens,units = divmod(tail,10)
+    letters = ('תש' if hundreds==7 else 'תת')
+    letters += {15:'טו',16:'טז'}.get(tail, (' יכלמנסעפצ'[tens]+' אבגדהוזחט'[units]).strip())
+    value = token.translate(QUOTES)
+    numeral = letters[:-1]+'"'+letters[-1]
+    subject = C.norm(group['subject'])
+    if value not in (numeral, "ה'"+numeral) or not subject.endswith(' '+token):
+        return
+    if not any(c.isalpha() for c in subject[:-len(token)]):
+        return
+    actual = source_quote(subject, areas)
+    if actual and any(re.search(re.escape(actual) + r'(?!\w)', area) for area in areas):
+        return dict(group,subject=actual,dates=[dict(d,printed=actual[-len(token):]) for d in (a,b)])
+
+
 def checked(source, groups, seen, *, rejected=None, recover_edition=False):
     """Keep rejected candidates private. Only a separate source ruling can recover them."""
     result = []
@@ -225,10 +291,29 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
         # Require both readers to cite that view, not just text from the page.
         texts = [C.norm(v['text']) for k,v in evidence.items() if k.startswith('t')]
         views = [k for k in refs if k.startswith('p')]
+        citations = views or refs
+        if views and source.p.get('layout_review'):
+            # A supplied view can replace text only for its own page. The work's
+            # date and the action being dated can be on different pages.
+            pages = {evidence[k]['page'] for k in views}
+            citations = views + [k for k in refs if k.startswith('t') and evidence[k]['page'] not in pages]
         subject = C.norm(group['subject'])
         match = subject_anchor if source.pdf and source.p.get('information_dates') in (5,6) else anchored
         if not subject:
             continue
+        if source.p.get('layout_review') and group['kind']=='period':
+            # The delivered image and native PDF text share page coordinates.
+            # Bind one contiguous quote to exactly one cited page. A view of
+            # page A cannot rescue an absent phrase on page B.
+            areas = {ref: C.norm(source.p['excerpts'][str(ev['page'])])
+                     if ref in views else C.norm(ev['text'])
+                     for ref,ev in evidence.items() if ref in views or ref.startswith('t')}
+            hits = [(ref, named_calendar_period(group, [text])) for ref,text in areas.items()]
+            matched_refs = {ref: entry for ref,entry in hits if entry}
+            if len({evidence[k]['page'] for k in matched_refs}) == 1:
+                ref = next((k for k in views if k in matched_refs), next(iter(matched_refs)))
+                result.append(dict(matched_refs[ref],refs=[ref]))
+                continue
         heading = bool(views or any(match(subject,text) for text in texts))
         recover = source.p.get('date_review') and group['kind']=='measurement' and rejected is not None
         if not heading and not recover:
@@ -238,7 +323,7 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
         if group['kind']=='document' and group['scope']!='document':
             continue
         if editions and group['kind']=='document' and named_span(group['dates'],texts):
-            result.append(dict(group,refs=views or refs))
+            result.append(dict(group,refs=citations))
             continue
         if (source.p.get('investigation_version') and group['kind']=='period' and not views
                 and printed_month_span(group['dates'],texts)):
@@ -248,7 +333,7 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
                 and (printed_year_span(group['dates'],texts,views) or
                      printed_day_span(group['dates'],texts,views) or
                      not views and named_span(group['dates'],texts))):
-            result.append(dict(group,refs=views or refs))
+            result.append(dict(group,refs=citations))
             continue
         if group['kind']=='term':
             # Both readers must supply the printed start and the duration.
@@ -314,8 +399,16 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
                     # OCR may put a line break on each side of each separator.
                     # Test the calendar only after anchoring the unmodified print.
                     normal=calendar_literal(value,re.sub(r'\s+','',token))
+                if (not normal and heading and source.p.get('layout_review')
+                        and group['kind']=='document' and numeric_day(value,token)):
+                    normal = True
                 if normal and heading:
                     dates[value] = entry
+                elif (source.p.get('layout_review') and rejected is not None and heading
+                      and group['scope']=='fact' and group['kind'] in ACTIONS
+                      and len(group['dates'])==1 and numeric_day(value,token,short=True)):
+                    # A question only. Neither the date nor its year is accepted here.
+                    pending.append(entry)
                 elif recover:
                     # A reader can cite a year without the month or a damaged heading.
                     # Only retain the precision present in the supplied literal.
@@ -331,7 +424,7 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
                         if re.fullmatch(rf'0?{stamp.day}[./-]0?{stamp.month}[./-]{value[2:4]}',token):
                             pending.append(entry)
         if pending:
-            rejected.append(dict(group,refs=views or refs,dates=pending))
+            rejected.append(dict(group,refs=citations,dates=pending))
         if group['kind']=='period' and (len(dates)!=2 or len(group['dates'])!=2):
             # A missing endpoint never establishes an interval. Keep a single
             # literal only as a question for a separately supported boundary.
@@ -341,7 +434,7 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
                 rejected.append(dict(group,kind='boundary',refs=refs))
             continue
         if dates:
-            result.append(dict(group, refs=views or refs, dates=[dates[k] for k in sorted(dates)]))
+            result.append(dict(group, refs=citations, dates=[dates[k] for k in sorted(dates)]))
     if editions:
         # Readers can list the same cover and revision months together or
         # separately. Regroup only an identical subject on identical evidence.
@@ -429,7 +522,12 @@ def shared_location(a, b, excerpts, pdf):
     return False
 
 
-def confirmed(source, readings):
+def confirmed(source, readings, *, label=None):
+    if source.p.get('record_review') and 'adjudicate' in readings:
+        from . import record_review
+        if 'review_dates' not in readings['adjudicate']:
+            return []
+        return record_review.adjudicated_dates(source, readings)
     version = source.p.get('information_dates',1)
     groups = matched(readings,source.p['excerpts'],pdf=source.pdf and version>=2,series=version in (3,4,5,6), repeated=version in (5,6))
     judge = readings.get('adjudicate',{})
@@ -438,7 +536,7 @@ def confirmed(source, readings):
         used_events=set()
         for ruling in judge['measurement_rulings']:
             pair = pairs.get(ruling['pair'])
-            if not pair or not ruling['reason'].strip() or ruling['heading'] not in ('left','right'):
+            if not pair or pair.get('application_check') or not ruling['reason'].strip() or ruling['heading'] not in ('left','right'):
                 continue
             if source.workspace:
                 if (sum(r['pair']==ruling['pair'] for r in judge['measurement_rulings'])!=1
@@ -459,7 +557,8 @@ def confirmed(source, readings):
                 cited=set(re.findall(r'(?<!\d)[12]\d{3}(?!\d)',ruling['reason']))
                 if not cited.intersection(pair['anchors']):
                     continue
-            row = dict(kind=kind,scope=pair['scope'],subject=subject,
+            scope = pair.get('scopes',{}).get(ruling['heading'],pair['scope'])
+            row = dict(kind=kind,scope=scope,subject=subject,
                        refs=pair.get('left_refs',pair['refs']),
                        independent_refs=pair.get('right_refs',pair['refs']),dates=pair['dates'])
             if source.p.get('critical_review',0)>=3 and pair.get('kind')=='event':
@@ -473,6 +572,11 @@ def confirmed(source, readings):
                 used_events.update(witnesses)
             if row not in groups:
                 groups.append(row)
+    if label and source.p.get('layout_review') and version==6:
+        groups.extend(sitting_actions(source,readings,groups,label))
+    # Supplemental facts must never be used to establish the governing date.
+    if label is not None and source.p.get('layout_review') and judge.get('action_review'):
+        groups.extend(checked_actions(source, readings, groups, label))
     return groups
 
 
@@ -836,6 +940,28 @@ def review_pairs(source, readings, left, right):
     for i,a in enumerate(left+candidates[0]):
         for j,b in enumerate(right+candidates[1]):
             roles={a['kind'],b['kind']}
+            if (source.p.get('reader_flow',0)>=4 and 'document' in roles
+                    and roles.intersection(('event','effective'))):
+                # Two independently validated readings of the same printed
+                # date can disagree on its function. Never promote it by year
+                # alone or infer a fact from an unmatched document dateline.
+                if (i<len(left) and j<len(right) and a['dates']==b['dates'] and len(a['dates'])==1
+                        and all(g['scope']==('document' if g['kind']=='document' else 'fact') for g in (a,b))
+                        and shared_location(a,b,source.p['excerpts'],source.pdf)
+                        and not any(g['kind'] in roles-{'document'} and g['dates']==a['dates']
+                                    and shared_location(a,g,source.p['excerpts'],source.pdf) for g in anchors)):
+                    pairs[f'role-{i}-{j}']=dict(left=a['subject'],right=b['subject'],
+                        left_refs=a['refs'],right_refs=b['refs'],refs=sorted(set(a['refs']+b['refs'])),
+                        roles=dict(left=a['kind'],right=b['kind']),scope='fact',
+                        scopes=dict(left=a['scope'],right=b['scope']),dates=a['dates'])
+                continue
+            if source.p.get('layout_review') and (
+                    i>=len(left) and a['kind'] in ACTIONS or j>=len(right) and b['kind'] in ACTIONS):
+                if i>=len(left) and j>=len(right) and a['kind']==b['kind']:
+                    offer = anchored_action(a,b,readings,anchors)
+                    if offer:
+                        pairs[f'action-{i}-{j}'] = offer
+                continue
             different=len(roles)==2 and roles<={'deadline','event','effective'}
             boundary=(source.p.get('compact_review',0)>=4 and 'boundary' in roles
                       and bool(roles & {'deadline','effective'}))
@@ -940,11 +1066,50 @@ def repeated_day(source, a, b, left, right):
                    for g in groups)==1 for groups in (left,right))
 
 
+def deadline_questions(source, groups):
+    """A prior work whose only overlap is a deadline needs evidence of applicability."""
+    selected = source.p.get('scope_years')
+    if source.p.get('reader_flow',0) < 5 or not selected:
+        return {}
+    edition = years([g for g in groups if g['kind']=='document'])
+    if not edition or max(edition) >= min(selected):
+        return {}
+    hits = [g for g in groups if not set(selected).isdisjoint(years([g]))]
+    if any(g['kind']!='deadline' for g in hits):
+        return {}
+    return {f'application-{n}':dict(kind='deadline',application_check=True,
+                left=g['subject'],right=g['subject'],scope=g['scope'],dates=g['dates'],
+                refs=sorted(set(g['refs']+g['independent_refs'])),edition_years=edition)
+            for n,g in enumerate(hits)}
+
+
+def application_pending(source, readings, groups):
+    if source.p.get('record_review') and 'adjudicate' in readings:
+        from . import record_review
+        return record_review.application_pending(source, readings, groups)
+    checks=deadline_questions(source, groups)
+    if not checks:
+        return False
+    judge=readings.get('adjudicate',{})
+    offered=disputed(source,readings)
+    for key,pair in checks.items():
+        decisions=[r for r in judge.get('measurement_rulings',[]) if r['pair']==key]
+        if (offered.get(key)!=pair or len(decisions)!=1 or decisions[0]['heading']!='left'
+                or not all(source.displayed(ref,judge.get('seen',())) for ref in pair['refs'])):
+            continue
+        # Require a verbatim application clause, not just the date or a paraphrase.
+        quote=C.norm(decisions[0]['reason'])
+        if quote!=C.norm(pair['left']) and any(c.isalpha() for c in quote) and any(
+                ref.startswith('t') and quote in C.norm(source.location(ref)['text']) for ref in pair['refs']):
+            return False
+    return True
+
+
 def unresolved_pairs(source, readings, left, right):
     """Shared locations and repeated days permit questions, never automatic matches."""
     excerpts=source.p['excerpts']
     agreed=matched(readings,excerpts,pdf=source.pdf,series=True,repeated=True)
-    pairs={}
+    pairs=deadline_questions(source,agreed)
     if source.p.get('date_review'):
         pairs.update(review_pairs(source,readings,left,right))
     if source.p.get('relevance_review'):
@@ -1004,3 +1169,239 @@ def split_periods(periods, facts, side):
         pairs[f'{side}-{i}-split']=dict(kind='period',scope='fact',dates=period['dates'],
             refs=refs,split_facts=parts,period_reader=side,**labels)
     return pairs
+
+
+# An existing adjudicator may independently read dated actions from supplied pages.
+# A page number conveys neither a proposed subject nor a proposed date.
+ACTIONS = ('event','deadline','effective')
+ACTION_SCHEMA = array(obj(kind=C.enum(ACTIONS), scope=C.enum(['fact']), subject=STR,
+                          refs=array(STR), dates=dict(array(obj(value=STR, printed=STR)),
+                                                     minItems=1, maxItems=1)))
+
+
+def anchored_action(a,b,readings,anchors):
+    """Refer two matching abbreviations and a separately attested dateline for review."""
+    if (a['scope']!='fact' or b['scope']!='fact' or len(a['dates'])!=1
+            or a['dates']!=b['dates'] or a['refs']!=b['refs']):
+        return
+    entry = a['dates'][0]
+    year = entry['value'][:4]
+    if not numeric_day(entry['value'],entry['printed'],short=True):
+        return
+    covers = [g for g in anchors if g['kind']=='document' and g['scope']=='document'
+              and len(g['dates'])==1 and len(g['dates'][0]['value'])==10]
+    if len(covers)!=1:
+        return
+    cover = covers[0]
+    day = cover['dates'][0]
+    if (day['value'][:4]!=year or year not in day['printed']
+            or not set(cover['refs']) & set(cover['independent_refs']) & set(a['refs'])):
+        return
+    for role,refs in zip(C.READS, (cover['refs'],cover['independent_refs'])):
+        row = readings[role]['rows'].get('date',{})
+        if not any(not obs.get('error') and obs['function']=='document_dateline'
+                   and obs['normalized']==day['value'] and obs['printed']==day['printed']
+                   and obs['century'] and set(obs['refs'])==set(refs)
+                   for obs in row.get('observations',())):
+            return
+    return dict(kind=a['kind'],scope='fact',left=a['subject'],right=b['subject'],
+                refs=a['refs'],left_refs=a['refs'],right_refs=b['refs'],dates=a['dates'],
+                short_year=True,anchors=[year],dateline=day,check_original=True)
+
+
+def unpaired_actions(source, readings):
+    """Never reopen a disagreement or use a lone proposal to qualify another year."""
+    if not source.p.get('layout_review'):
+        return
+    actions = [(role,g) for role in C.READS for g in readings[role].get('information_dates',())
+               if g['kind'] in ACTIONS and g['scope']=='fact']
+    for role,g in actions:
+        if (len(g['refs'])!=1 or len(g['dates'])!=1
+                or int(g['dates'][0]['value'][:4]) not in source.p['scope_years']):
+            continue
+        if any(h is not g and (C.norm(h['subject'])==C.norm(g['subject']) or
+               other!=role and any(d['value']==g['dates'][0]['value'] for d in h['dates']))
+               for other,h in actions):
+            continue
+        if g in checked(source,[g],readings[role]['seen']):
+            yield role,g
+
+
+def action_pages(source, readings):
+    return sorted({v['page'] for role,g in unpaired_actions(source,readings)
+                   for v in source.evidence(g['refs'],readings[role]['seen']).values()})
+
+
+def checked_actions(source, readings, groups, label):
+    """Add supplementary evidence only with two source readings and no new eligibility."""
+    judge = readings['adjudicate']
+    if judge.get('stopped') or judge.get('invalid_output'):
+        return []
+    reviewed = checked(source,judge['action_review'],judge['seen'])
+    days = [readings[role]['rows'].get('date',{}) for role in C.READS]
+    known = set(years([g for g in groups if g['kind']!='document']))
+    meeting = label['dates'].get('meeting') if label.get('year_field')=='meeting' else None
+    if (meeting and all(d.get('status')=='supported' and d.get('evidence')
+                        and d['value']=='meeting:'+meeting for d in days)):
+        known.add(int(meeting[:4]))
+    result = []
+    for role,g in unpaired_actions(source,readings):
+        stamp = g['dates'][0]['value']
+        if int(stamp[:4]) not in known or any(
+                C.norm(x['subject'])==C.norm(g['subject']) for x in groups+result):
+            continue
+        # Exact local act, date, role and citation. No fuzzy subject or date pairing.
+        same = [h for h in reviewed if C.norm(h['subject'])==C.norm(g['subject'])]
+        if len(same)!=1:
+            continue
+        h = same[0]
+        if (h['kind']!=g['kind'] or h['scope']!='fact'
+                or [v['value'] for v in h['dates']] != [stamp]
+                or not shared_location(g,h,source.p['excerpts'],True)):
+            continue
+        addition = dict(g,independent_refs=h['refs'],confirmed_by=[role,'adjudicate'])
+        if set(years(groups)) <= set(years(groups+result+[addition])):
+            result.append(addition)
+    return result
+
+
+def sitting_offers(source, readings):
+    """Index independent, original-cited acts without assuming that similar quotes agree."""
+    sides=[]
+    days=set()
+    for role, prefix in zip(C.READS, ('A','B')):
+        read=readings.get(role,{})
+        row=read.get('rows',{}).get('date',{})
+        if (row.get('status')!='supported' or not row.get('value','').startswith('meeting:')
+                or not row.get('evidence') or read.get('stopped') or read.get('invalid_output')):
+            return {},{}
+        stamp=row['value'][8:]
+        days.add(stamp)
+        seen=read['seen']
+        offers={}
+        for n,g in enumerate(read.get('sitting_actions',[]),1):
+            if g['kind']!='sitting' or g['scope']!='fact' or len(g['dates'])!=1:
+                continue
+            day=g['dates'][0]
+            if day['value']!=stamp or day['printed']!=row.get('printed') or not day['printed']:
+                continue
+            try:
+                refs=source.select(g['refs'],seen)
+                if not refs or not all(ref.startswith('t') or ref.endswith('.image') for ref in refs):
+                    continue
+                evidence=source.evidence(refs,seen)
+            except (KeyError,IndexError,ValueError):
+                continue
+            if (not set(evidence).intersection(row['evidence'])
+                    or not any(not obs.get('error') and obs['function']=='meeting'
+                               and obs['normalized']==stamp and obs['printed']==day['printed']
+                               for obs in row.get('observations',[]))):
+                continue
+            phrase=C.norm(g['subject'])
+            if not phrase:
+                continue
+            # A quote variant can only point to a unique, contiguous original.
+            if not any(phrase in C.norm(t) for t in source.p['excerpts'].values()):
+                actual = source_quote(phrase, [C.norm(t) for t in source.p['excerpts'].values()])
+                if not actual:
+                    continue
+                phrase = actual
+                g = dict(g,subject=actual)
+            # An original image may prove the date. Only the delivered text interval or
+            # original image actually containing the act can establish its page.
+            pages=set()
+            for key,ev in evidence.items():
+                text=source.p['excerpts'][str(ev['page'])]
+                area=ev['text'] if key.startswith('t') else text
+                if phrase in C.norm(area) and C.norm(text).count(phrase)==1:
+                    pages.add(ev['page'])
+            if not pages:
+                continue
+            if sum(C.norm(t).count(phrase) for t in source.p['excerpts'].values())!=1:
+                # A recurring subject needs a unique, specific textual citation,
+                # an independent reading and an express decision on the actual act.
+                pages={ev['page'] for key,ev in evidence.items() if key.startswith('t')
+                       and ev['page'] in pages and phrase in C.norm(ev['text'])}
+                if len(pages)!=1:
+                    continue
+            if phrase in offers:
+                offers[phrase]=None
+            else:
+                offers[phrase]=(prefix+str(n),dict(g,kind='event',refs=refs),pages)
+        sides.append({k:v for k,v in offers.items() if v})
+    return sides if len(days)==1 else ({},{})
+
+
+def sitting_matches(source, readings):
+    direct=[]
+    left,right=sitting_offers(source,readings)
+    for key in set(left).intersection(right):
+        _,one,a=left[key]
+        _,two,b=right[key]
+        if (one['dates']==two['dates'] and a==b and
+                sum(C.norm(t).count(key) for t in source.p['excerpts'].values())==1):
+            direct.append((left.pop(key),right.pop(key),'left'))
+    # Set ordering must never enter receipts.
+    direct.sort(key=lambda row:row[0][0])
+    return direct,{v[0]:v for v in left.values()},{v[0]:v for v in right.values()}
+
+
+def sitting_comparison(source,readings):
+    _,left,right=sitting_matches(source,readings)
+    pairs={}
+    for a,(_,one,pages) in left.items():
+        for b,(_,two,others) in right.items():
+            if pages.intersection(others) and one['dates']==two['dates']:
+                pairs[a+':'+b]=dict(kind='sitting',left=one['subject'],right=two['subject'],
+                       refs=sorted(set(one['refs']+two['refs'])),dates=one['dates'])
+            # Supplementary review only. Avoid quadratic context on dense schedules.
+            if len(pairs)>6:
+                return {}
+    return pairs
+
+
+def sitting_actions(source,readings,groups,label):
+    """A supplement needs the approved day. A difference in wording needs a source ruling."""
+    stamp=label['dates'].get('meeting') if label.get('year_field')=='meeting' else None
+    if not stamp:
+        return []
+    matched,left,right=sitting_matches(source,readings)
+    judge=readings.get('adjudicate',{})
+    if left and right and not judge.get('invalid_output') and not judge.get('stopped'):
+        votes=[]
+        offered=sitting_comparison(source,readings)
+        rulings=[v for v in judge.get('measurement_rulings',[]) if v['pair'] in offered]
+        if sorted(v['pair'] for v in rulings)!=sorted(offered) or not all(v['reason'].strip() for v in rulings):
+            rulings=[]
+        for ruling in rulings:
+            a,_,b=ruling['pair'].partition(':')
+            if (a not in left or b not in right or not ruling['reason'].strip()
+                    or ruling['heading'] not in ('left','right')):
+                continue
+            _,one,pages=left[a]
+            _,two,other=right[b]
+            if not pages.intersection(other) or one['dates']!=two['dates']:
+                continue
+            try:
+                for g in (one,two):
+                    source.evidence(g['refs'],judge.get('seen',[]))
+            except (KeyError,IndexError,ValueError):
+                continue
+            votes.append((a,b,ruling['heading']))
+        for a,b,choice in votes:
+            if sum(x==a or y==b for x,y,_ in votes)==1:
+                matched.append((left[a],right[b],choice))
+    def catalogue(facts):
+        return catalogue_years(dict(label=label,information_dates=facts,information_date_version=6))
+    approved=[]
+    for (_,a,_),(_,b,_),choice in matched:
+        if a['dates'][0]['value']!=stamp:
+            continue
+        aliases={C.norm(v['subject']) for v in (a,b)}
+        if any(C.norm(v['subject']) in aliases for v in groups+approved):
+            continue
+        selected=a if choice=='left' else b
+        event=dict(a,subject=selected['subject'],independent_refs=b['refs'])
+        if catalogue(groups)==catalogue(groups+approved+[event]):
+            approved.append(event)
+    return approved

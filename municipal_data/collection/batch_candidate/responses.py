@@ -1,6 +1,7 @@
 """Individual Responses attempts use the same jobs, requests and receipt ledger as Batch."""
 import json
 import time
+import agent_inputs
 import ledger as L
 from . import evidence as E, monitor, store as S
 from .transport import ident, RemoteError
@@ -123,6 +124,7 @@ def send(db,api,rid,body,verify):
         L.require(planned_spend(db)<=S.setting(db,'limit'),'Reservation exceeds budget')
         S.event(db,'response intent',[job,rid,mode])
     try:
+        agent_inputs.capture(db,job,body)
         reply=api.create_response(job,rid,body,mode)
     except (RemoteError,OSError,ValueError,TypeError,KeyError) as ex:
         failure(db,job,ex)

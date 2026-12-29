@@ -240,6 +240,8 @@ def page_keys(data, sizes):
     result = dict(data, delivered=refs(data['delivered']),results=dict(data['results'],text=short))
     if data.get('subject_checks'):
         result['subject_checks'] = {k:refs(v) for k,v in data['subject_checks'].items()}
+    if data.get('date_offers'):
+        result['date_offers'] = {k:dict(v,refs=refs(v['refs'])) for k,v in data['date_offers'].items()}
     if data.get('disputes'):
         result['disputes'] = {k:[dict(row,refs=refs(row['refs'])) for row in rows]
                               for k,rows in data['disputes'].items()}

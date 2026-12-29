@@ -189,6 +189,121 @@ class Controls(unittest.TestCase):
         self.assertEqual(r['creditUnits'],600*5000+400*250+200*25000)
         self.assertIsNone(r['stepStarted'])
 
+    def selected_queue(self,count):
+        with self.control:
+            self.control.execute('CREATE TABLE selected_review_jobs(job INTEGER PRIMARY KEY,authorized REAL,archive INTEGER)')
+            for ident in range(1,count+1):
+                self.control.execute("""INSERT INTO verification_jobs(id,batch,item,comparison,status,updated,model,effort)
+                    VALUES(?,1,?,'fixture','queued',100,'codex:gpt-6.3-astra','high')""",(ident,ident))
+                self.control.execute('INSERT INTO selected_review_jobs VALUES(?,100,1)',(ident,))
+
+    def test_selected_reviews_limit_to_five_and_isolate_document_timeout(self):
+        import selected_review
+        self.selected_queue(12)
+        verifier=self.manager.verifier
+        ready=threading.Event()
+        first_group=threading.Barrier(5,action=ready.set)
+        release=threading.Event()
+        lock=threading.Lock()
+        running=set()
+        seen=[]
+        peak=0
+
+        def review(db,control,job):
+            nonlocal peak
+            ident=job['id']
+            with lock:
+                running.add(ident)
+                seen.append(ident)
+                peak=max(peak,len(running))
+            try:
+                with control:
+                    control.execute("INSERT INTO verification_calls VALUES(?,'first',100,NULL,NULL)",(ident,))
+                if ident<=5:
+                    first_group.wait(10)
+                    release.wait(10)
+                if ident==2:
+                    raise TimeoutError('unconfirmed turn')
+                with control:
+                    control.execute("UPDATE verification_calls SET inputs=10,outputs=5 WHERE job=?",(ident,))
+                return 'agreement','Automatically archived'
+            finally:
+                with lock:
+                    running.remove(ident)
+
+        with patch.object(selected_review,'run',side_effect=review):
+            worker=threading.Thread(target=verifier.work,args=(1,None,None))
+            worker.start()
+            try:
+                self.assertTrue(ready.wait(10))
+                self.assertEqual(len(seen),5)
+                progress=runs.run_costs.opinion_progress(self.control)
+                self.assertEqual((progress['activeCount'],progress['queued']),(5,7))
+                self.assertEqual(progress['awaitingCount'],5)
+            finally:
+                release.set()
+                worker.join(20)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(peak,5)
+        self.assertEqual(sorted(seen),list(range(1,13)))
+        self.assertEqual(self.control.execute("SELECT count(*) FROM verification_jobs WHERE status='agreement'").fetchone()[0],11)
+        self.assertEqual(tuple(self.control.execute("SELECT status FROM verification_jobs WHERE id=2").fetchone()),('needs review',))
+        self.assertIsNone(self.control.execute("SELECT inputs FROM verification_calls WHERE job=2").fetchone()[0])
+
+    def test_selected_reviews_stop_new_turns_after_shared_access_failure(self):
+        import selected_review
+        self.selected_queue(10)
+        verifier=self.manager.verifier
+        first_group=threading.Barrier(5)
+        seen=[]
+        lock=threading.Lock()
+
+        def review(db,control,job):
+            with lock:
+                seen.append(job['id'])
+            first_group.wait(10)
+            if job['id']==1:
+                raise codex_plan.AccessUnavailable('Sign in again')
+            self.assertTrue(verifier.cancel.wait(10))
+            L.running()
+
+        with patch.object(selected_review,'run',side_effect=review):
+            verifier.work(1,None,None)
+        self.assertEqual(sorted(seen),list(range(1,6)))
+        self.assertEqual(self.control.execute("SELECT count(*) FROM verification_jobs WHERE status='interrupted'").fetchone()[0],9)
+        self.assertEqual(self.control.execute("SELECT count(*) FROM verification_jobs WHERE status='working' OR status='queued'").fetchone()[0],0)
+        self.assertEqual(self.control.execute("SELECT count(*) FROM verification_calls").fetchone()[0],0)
+
+    def test_selected_reviews_pause_saves_submitted_turns_without_starting_queued_documents(self):
+        import selected_review
+        self.selected_queue(8)
+        verifier=self.manager.verifier
+        ready=threading.Event()
+        submitted=threading.Barrier(5,action=ready.set)
+
+        def review(db,control,job):
+            with control:
+                control.execute("INSERT INTO verification_calls VALUES(?,'first',100,NULL,NULL)",(job['id'],))
+            submitted.wait(10)
+            self.assertTrue(verifier.cancel.wait(10))
+            # The model turn is already submitted and its reply may still arrive.
+            with control:
+                control.execute("UPDATE verification_calls SET inputs=10,outputs=5 WHERE job=?",(job['id'],))
+            L.running()
+
+        with patch.object(selected_review,'run',side_effect=review):
+            worker=threading.Thread(target=verifier.work,args=(1,None,None))
+            worker.start()
+            try:
+                self.assertTrue(ready.wait(10))
+            finally:
+                verifier.cancel.set()
+                worker.join(20)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(self.control.execute("SELECT count(*) FROM verification_calls WHERE outputs=5").fetchone()[0],5)
+        self.assertEqual(self.control.execute("SELECT count(*) FROM verification_jobs WHERE status='interrupted'").fetchone()[0],8)
+        self.assertEqual(self.control.execute("SELECT count(*) FROM verification_calls WHERE job>5").fetchone()[0],0)
+
     def test_opinion_progress_first_call_and_api_finish(self):
         db=self.control
         with db:

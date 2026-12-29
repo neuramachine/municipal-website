@@ -2038,7 +2038,9 @@ class Manager:
             items=body.get('items')
             L.require(isinstance(items,list) and items and all(isinstance(x,dict) and type(x.get('id')) is int for x in items)
                       and len({x['id'] for x in items})==len(items),'Select distinct proposals.')
-            return dict(calls=sum(verification.second_read.cost(ledger,items)))
+            calls=sum(verification.second_read.cost(ledger,items))
+            regular=sum(verification.selected_review.eligible(merge_queue.load(ledger,e['id'])[2]) for e in items)
+            return dict(calls=calls,regular=regular,astraLow=regular==len(items))
         if action=='projectModels':
             return {'models':api_plan.project_models(body.get('apiKey'))}
         if action=='terminal':

@@ -100,9 +100,14 @@ async function testOpinionProgress(context,url,errors,width){
  assert.match(await panel.innerText(),/0 of 20 returned.*Est. finish.*1 of 40 section replies saved.*Document #107.*Section 2\/4.*19 queued.*44\.42 Codex credits used/s)
  assert.deepEqual(await panel.locator('progress').evaluate(p=>[p.value,p.max]),[1,40])
  assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth&&document.body.scrollWidth<=window.innerWidth))
+ batch={...batch,regular:true,activeCount:5,awaitingCount:5,queued:15,unknown:5,creditUnits:null}
+ await page.waitForSelector('#reviewBatch:has-text("5 documents reviewing")')
+ assert.match(await panel.innerText(),/5 review requests sent.*5 documents reviewing.*15 queued/s)
+ assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth&&document.body.scrollWidth<=window.innerWidth))
+ batch={...batch,regular:false,activeCount:1,awaitingCount:1,queued:19,unknown:1,creditUnits:4441535000}
  // The outside poll can finish before the queue. Only show completion with the corresponding rows.
  holdQueue=batch
- batch={...batch,returned:19,queued:0,failed:1,item:null,finishedAt:Date.now()/1000,creditUnits:7210000000,awaiting:false}
+ batch={...batch,returned:19,queued:0,failed:1,item:null,finishedAt:Date.now()/1000,creditUnits:7210000000,awaiting:false,activeCount:0,awaitingCount:0}
  await page.locator('#liveOpinions').waitFor({state:'hidden'})
  assert.match(await panel.innerText(),/0 of 20 returned/)
  holdQueue=null

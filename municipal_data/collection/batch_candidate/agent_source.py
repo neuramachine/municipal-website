@@ -12,7 +12,7 @@ import process
 import scope
 import review_source
 import office_pages
-from . import date_evidence, evidence as E, formats, pricing
+from . import date_evidence, evidence as E, formats, pricing, use_search, layout_review
 
 LEGACY = 'source-agent-1'
 V2 = 'source-agent-2'
@@ -404,6 +404,17 @@ def build(item, bound, *, policy=POLICY, ocr_mode="after", cells=False, prefer_c
     return packet
 
 
+def seal_guidance(p):
+    # Keep previous receipts and experimental reader contracts reproducible.
+    if (p.get('compact_review')==4 and p.get('focused_review')==1 and p.get('format')=='.pdf'
+            and not p['bound']['archive'] and not any(k in p for k in
+                ('reader_flow','layout_review','record_review','cache_opening','developer_rules'))):
+        p['evidence_guidance']=1
+        hit=use_search.candidate(p)
+        if hit:
+            p['notice_hint']=hit
+
+
 def rebuild(item, packet):
     original = build(item, packet['bound'], policy=packet['agent_policy'], cells=packet.get('literal_cells',False),
                      prefer_cells='direct_cells' in packet,
@@ -470,6 +481,43 @@ def rebuild(item, packet):
         original['meeting_candidates']=packet['meeting_candidates']
     if packet.get('scope_investigation'):
         seal_scope(original, item['id'], previous=packet)
+    if 'record_review' in packet:
+        L.require(valid_review(packet), 'Invalid record review')
+        original['record_review']=packet['record_review']
+    if 'developer_rules' in packet:
+        L.require(valid_review(packet), 'Invalid signed-in rule placement')
+        original['developer_rules']=True
+    if 'reader_flow' in packet:
+        L.require(valid_review(packet), 'Invalid reader flow')
+        original['reader_flow']=packet['reader_flow']
+        if packet['reader_flow']>=4:
+            from . import reader_flow
+            reader_flow.seal_overlay(original,item)
+    if 'layout_review' in packet:
+        # Navigation only. Never consult current deployment settings or weights on replay.
+        L.require(layout_review.valid(packet), 'Invalid layout review binding')
+        original['layout_review'] = packet['layout_review']
+    if 'nonbidder_run' in packet:
+        L.require(valid_review(packet), 'Invalid non-bidder declaration')
+        original['nonbidder_run'] = packet['nonbidder_run']
+    if 'use_search' in packet:
+        L.require(use_search.valid(packet), 'Invalid use search binding')
+        original['use_search'] = use_search.candidate(original)
+        L.require(original['use_search'] == packet['use_search'], 'Changed use search candidate')
+    if 'evidence_guidance' in packet or 'notice_hint' in packet:
+        seal_guidance(original)
+        L.require('evidence_guidance' in original and valid_review(packet)
+                  and original.get('notice_hint')==packet.get('notice_hint'),'Changed evidence guidance')
+    if selected := packet.get('selected_review'):
+        fields={'job','signature','model'}
+        if 'effort' in selected:
+            L.require(selected['effort']=='low' and selected['model']=='gpt-6.3-astra','Invalid selected review effort')
+            fields.add('effort')
+        L.require(set(selected)==fields and type(selected['job']) is int
+                  and selected['job']>0 and isinstance(selected['model'],str) and selected['model']
+                  and len(selected['signature'])==64 and packet['bound']['step']=='merge',
+                  'Invalid selected review binding')
+        original['selected_review']=selected
     return original
 
 
@@ -505,7 +553,40 @@ def current(p):
 
 
 def valid_review(p):
+    if 'evidence_guidance' in p and (type(p['evidence_guidance']) is not int or p['evidence_guidance']!=1
+            or p.get('compact_review')!=4 or p.get('format')!='.pdf'):
+        return False
+    if 'notice_hint' in p and ('evidence_guidance' not in p or not use_search.valid(p,field='notice_hint')):
+        return False
+    if 'record_review' in p:
+        if (type(p['record_review']) is not int or p['record_review'] not in (2, 3, 5, 6)
+                or p.get('information_dates') != 6
+                or not (p.get('developer_rules') is True or p.get('reader_flow') == 9)):
+            return False
+    if 'developer_rules' in p:
+        from . import reader_flow
+        if p['developer_rules'] is not True or 'reader_flow' in p or not reader_flow.eligible(p):
+            return False
+    if 'number_view' in p and (p.get('reader_flow') != 9 or p['number_view'] is not True):
+        return False
+    if 'overlay_page' in p and (p.get('reader_flow') not in (4,5,6,7,8,9) or type(p['overlay_page']) is not int
+            or type(p.get('coverage',{}).get('pages')) is not int
+            or not 1 <= p['overlay_page'] <= p['coverage']['pages']):
+        return False
+    if 'reader_flow' in p:
+        from . import reader_flow
+        if not reader_flow.eligible(p, p['reader_flow']):
+            return False
     # Pre-existing workers keep the precise questions their receipts authenticate.
+    if 'layout_review' in p and not layout_review.valid(p):
+        return False
+    if 'nonbidder_run' in p and not (
+            type(p['nonbidder_run']) is int and p['nonbidder_run'] > 0
+            and p.get('compact_review') == 4 and p.get('focused_review') == 1
+            and p.get('bound', {}).get('archive') is None and p.get('format')=='.pdf'):
+        return False
+    if 'use_search' in p and (not p.get('nonbidder_run') or not use_search.valid(p)):
+        return False
     if 'cache_opening' in p and not (
             p.get('compact_review') in (2,3,4,5,6,7) and type(p['cache_opening']) is int and p['cache_opening'] == 1):
         return False

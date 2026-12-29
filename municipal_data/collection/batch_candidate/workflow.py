@@ -66,6 +66,8 @@ def catalogue_config(config):
 
 def review_models(p):
     """The sealed per-document configuration, independent of the funding route."""
+    if selected:=p.get('selected_review'):
+        return {stage:[selected['model'],selected.get('effort','high')] for stage in C.LIMIT}
     first = p.get('catalogue_model')
     if agent_source.catalogue(p) and first==pricing.SOL:
         # Only pre-change scan receipts retain the original Terra/Luna contract.
@@ -79,13 +81,16 @@ def review_models(p):
 
 def request_models(p, transport):
     # A format 8 or earlier receipt always used Sol after switching to Codex.
-    if transport == 'codex' and not agent_source.matched(p):
+    if transport == 'codex' and not p.get('selected_review') and not agent_source.matched(p):
         return models()
     return review_models(p)
 
 
 def request_choice(p, transport, stage, body):
     """Recompute the route from the sealed blind readings, including during receipt replay."""
+    if selected:=p.get('selected_review'):
+        L.require(transport=='codex','Selected review requires signed-in Codex')
+        return selected['model'],selected.get('effort','high')
     config=request_models(p,transport)
     if stage=='adjudicate' and 'conflict' in config:
         data=json.loads(body['input'][0]['content'][0]['text'])
@@ -119,7 +124,9 @@ def request_mode(db,sid):
 
 def plan(db,config,transport='batch'):
     signed=transport=='codex'
-    L.require((signed or transport in pricing.MODES) and (transport=='batch' or config==models() or
+    docs=db.execute('SELECT id FROM docs').fetchall() if signed else []
+    selected=len(docs)==1 and (packet:=S.packet(db,docs[0][0])).get('selected_review') and config==review_models(packet)
+    L.require((signed or transport in pricing.MODES) and (transport=='batch' or selected or config==models() or
               transport in ('standard','8h','codex') and catalogue_config(config) or
               transport=='standard' and config==models(effort='medium')),
               'Individual requests require Sol Low, catalogue review or uniform Standard Sol Medium')
@@ -157,7 +164,7 @@ def plan(db,config,transport='batch'):
                 L.require(config==review_models(p) and (not catalogue
                           or catalogue in (pricing.LUNA, pricing.TERRA, pricing.SOL)
                           and (transport in ('standard','8h') or signed and agent_source.matched(p))
-                          or catalogue==scope.AGENT_CODEX_MODEL and signed),
+                          or catalogue==scope.AGENT_CODEX_MODEL and signed or selected),
                           'Model differs from the sealed classification contract')
             elif p['proof_needed'] and p['defects']:
                 db.execute("UPDATE docs SET state='deferred',detail=? WHERE id=?",(' | '.join(p['defects']),i))

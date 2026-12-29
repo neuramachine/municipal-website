@@ -10,7 +10,7 @@ import codex_plan
 import ledger as L
 import office_pages
 import scope
-from . import agent_codex, agent_ocr, approval as A, precision as X, store as S, transport, workflow as W
+from . import reader_flow, agent_codex, agent_ocr, approval as A, precision as X, store as S, transport, workflow as W
 
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS field_work(
@@ -475,6 +475,7 @@ def unanswered_codex(worker,packet,stats):
                     detail=f'#{i} signed-in Codex reply unconfirmed. Original and previous replies saved. No automatic retry.')
 
 
+@reader_flow.session()
 @office_pages.session()
 def execute(worker,control,ledger,job,item,api,admit):
     i=item['id']

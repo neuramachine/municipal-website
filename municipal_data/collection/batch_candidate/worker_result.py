@@ -55,7 +55,7 @@ def receipt(db,p,row,*,verified_bound=None):
     if mode=='codex':
         from . import agent_codex
         actual=rendered(dict(p,bound=verified_bound),body) if verified_bound is not None else None
-        return agent_codex.receipt(p,row,job,body,actual)
+        return agent_codex.receipt(p,row,job,body,actual,db=db)
     line=json.loads(row['response'])
     result=line['response']['body']
     detail=json.loads(job['detail'])

@@ -43,17 +43,22 @@ def opinion_progress(db):
     if not jobs:
         return None
     batch=jobs[0]['batch']
-    active=next((j for j in jobs if j['status']=='working'),None)
+    regular=bool(db.execute("SELECT 1 FROM sqlite_master WHERE name='selected_review_jobs'").fetchone()
+                 and db.execute('SELECT 1 FROM selected_review_jobs s JOIN verification_jobs j ON s.job=j.id WHERE j.batch=? LIMIT 1',(batch,)).fetchone())
+    working=[j for j in jobs if j['status']=='working']
+    active=working[0] if working else None
     queued=sum(j['status']=='queued' for j in jobs)
     finished=[j for j in jobs if j['status'] not in ('queued','working')]
     returned=sum(j['status'] in ('agreement','differences','uncertain') for j in finished)
-    calls=db.execute("""SELECT c.at,c.inputs,c.outputs,j.model,j.status,
+    calls=db.execute("""SELECT c.job,c.at,c.inputs,c.outputs,j.model,j.status,
             CASE WHEN json_valid(s.receipt) THEN s.receipt END receipt
         FROM verification_jobs j JOIN verification_calls c ON c.job=j.id
         LEFT JOIN section_reviews s ON s.job=c.job AND s.step=c.step
-        WHERE j.batch=? AND j.comparison IS NOT NULL ORDER BY c.at""",(batch,)).fetchall()
+        WHERE j.batch=? AND j.comparison IS NOT NULL ORDER BY c.at,c.rowid""",(batch,)).fetchall()
     cost=Counter()
-    awaiting=bool(calls and calls[-1]['status']=='working' and calls[-1]['inputs'] is None)
+    latest={c['job']:c for c in calls}
+    awaiting_count=sum(c['status']=='working' and c['inputs'] is None for c in latest.values())
+    awaiting=bool(awaiting_count)
     for call in calls:
         i,o,name=call['inputs'],call['outputs'],call['model']
         if i is None or o is None:
@@ -71,8 +76,8 @@ def opinion_progress(db):
             cost['usd']+=i*round(rate['input']*1000)+o*round(rate['output']*1000)
         else:
             cost['unknown']+=1
-    # The comparison worker runs serially, one request per section. Only
-    # settled sections supply timing samples. An open request is not complete.
+    # Regular reviews use observed batch throughput, including concurrent jobs.
+    # Legacy comparisons still run serially, one request per section.
     estimate=None
     last=max((j['updated'] for j in finished),default=None)
     if calls and (active or queued):
@@ -81,11 +86,14 @@ def opinion_progress(db):
         completed=len(calls)-int(bool(current))
         boundary=calls[-1]['at'] if current else last
         remaining=sum(j['units'] or 1 for j in jobs if j['status'] in ('queued','working'))-max(0,current-1)
-        if completed and boundary and boundary>start:
+        if regular and returned and last and last>start:
+            estimate=last+(last-start)*(len(jobs)-len(finished))/len(finished)
+        elif not regular and completed and boundary and boundary>start:
             estimate=boundary+(boundary-start)*remaining/completed
-    return dict(batch=batch,total=len(jobs),returned=returned,queued=queued,failed=len(finished)-returned,
+    return dict(batch=batch,regular=regular,total=len(jobs),returned=returned,queued=queued,failed=len(finished)-returned,
                 archived=sum(j['status']=='agreement' and j['message']=='Automatically archived' for j in finished),
                 item=active['item'] if active else None,step=active['message'] if active else '',
+                activeCount=len(working),awaitingCount=awaiting_count,
                 stepStarted=active['updated'] if active else None,
                 sections=sum(j['units'] or 1 for j in jobs),
                 sectionsSaved=sum(c['receipt'] is not None for c in calls),
