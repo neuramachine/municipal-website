@@ -10,6 +10,15 @@
     let target = home + '?view=records'
     const hash = location.hash.slice(1)
     const returning = ['signed-in','google_failed'].includes(hash)
+    if (returning && location.protocol === 'https:') {
+      try {
+        const pending = JSON.parse(sessionStorage.getItem('reader.google'))
+        if (pending?.until > Date.now()) {
+          location.replace('/_account/reader/?view=records#' + hash)
+          return
+        }
+      } catch {}
+    }
     const intent = {mode: returning || hash === 'desk' || hash === 'logs' ? hash : 'account'}
     const setup = new URLSearchParams(hash).get('setup')
     if (setup && !returning) intent.setup = setup

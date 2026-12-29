@@ -166,7 +166,18 @@ def fetch_json(url, limit, *, timeout=6):
     with answer_timing.span(provider):
         if not archive:
             return _fetch_json(request,limit,timeout,archive)
+        # launchd can restart a failed worker before the provider accepts
+        # another request. Retain only the deadline in this release's state.
+        state = os.environ.get('MUNICIPAL_SEARCH_STATE')
+        deadline = Path(state) / 'archive-retry-after' if state else None
         with _archive_lock:
+            if deadline and not _archive_resume:
+                try:
+                    delay = float(deadline.read_text()) - time()
+                    if isfinite(delay) and delay > 0:
+                        _archive_resume = monotonic() + delay
+                except (OSError, ValueError):
+                    pass
             if monotonic() < _archive_resume:
                 raise HTTPError(url, 429, 'Spatial archive rate limit still active', {}, None)
         try:
@@ -176,6 +187,14 @@ def fetch_json(url, limit, *, timeout=6):
                 until = monotonic() + _archive_delay(error.headers)
                 with _archive_lock:
                     _archive_resume = max(_archive_resume, until)
+                    if deadline:
+                        try:
+                            with tempfile.TemporaryDirectory(dir=deadline.parent) as tmp:
+                                pending = Path(tmp) / deadline.name
+                                pending.write_text(str(time() + _archive_resume - monotonic()))
+                                pending.replace(deadline)
+                        except OSError as exc:
+                            logging.warning('Archive retry state unavailable (%s)', type(exc).__name__)
             raise
 
 

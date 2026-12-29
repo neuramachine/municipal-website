@@ -242,9 +242,25 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,compare,link
     card.label="חיפוש במקורות";
     card.title="מה עולה מהמקורות?";
     const pane=$(t.ask.onMap?"#near-answer":"#story");
-    const finding=pane.querySelector(".answer-finding");
-    add("",text(finding?.querySelector("p"))||text(pane.querySelector(".ask-state p")));
-    card.source=text(finding?.querySelector("small,summary"));
+    // Export only the answer and its qualifications. Exclude the question
+    // heading, form, related suggestions and account details.
+    const findings=[...pane.querySelectorAll(".answer-finding")];
+    const notes=[...pane.querySelectorAll(".answer-part .note,.answer-part ~ p.note")].map(text);
+    if(notes.length)add("חשוב לדעת",[...new Set(notes)].join(" "),"sand");
+    for(const part of findings.slice(0,3)){
+      const lines=[...part.querySelectorAll(":scope > strong,:scope > p:not(.note)")].map(text);
+      const sources=[...part.querySelectorAll("[data-do=source]")].map(b=>citation(b.dataset));
+      const label=join([...new Set(sources)])||text(part.querySelector(":scope > small,:scope > details > summary,:scope > .row a"));
+      // Equal values may have different sources. Keep the attribution for each.
+      if(lines.length)card.lines.push({heading:label,value:lines.join("\n")});
+      for(const detail of part.querySelectorAll(".finding-conditions,.decision-context")){
+        const value=[...detail.querySelectorAll("p")].map(text).join(" ");
+        if(value)card.lines.push({heading:text(detail.querySelector("summary,strong")),value,tone:"sand"});
+      }
+    }
+    if(findings.length>3)card.meta="מוצגים 3 מתוך "+findings.length+" חלקים בתשובה";
+    if(!findings.length)add("",text(pane.querySelector(".ask-state p")));
+    card.notice="השאלה שכתבתם אינה נכללת בשיתוף. בדקו את התוכן לפני השליחה.";
     card.link=null;
   }else if(t.browse==="saved"){
     card.label="מעקב";
@@ -348,6 +364,14 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,compare,link
       add(text($("#story .read-note.help h3")),text($("#story .read-note.help p")),"sand");
     }else{
       researchCard(desk,card,add,t,info,b,check);
+    }
+    if(info.row.kind==="service-question"&&!info.row.detail.awaiting_source_review&&!t.big&&level<=2){
+      const sources=info.row.detail.sources||[];
+      const labels=sources.map(s=>join([s.title,s.publisher,s.date])).filter(Boolean);
+      if(labels.length){
+        card.sourceLabel=labels.length>1?"מקורות":"מקור";
+        card.source=[...new Set(labels)].join("\n");
+      }
     }
     const warning=text($("#story .check p"))||info.step?.step.warning;
     if(warning)card.lines.unshift({heading:"יש לבדוק את המקורות",value:warning,tone:"sand"});
@@ -485,17 +509,22 @@ export async function openShare(options){
         <button type="button" class="copy">${ic("doc")}העתקת טקסט</button>
         ${card.link?`<button type="button" class="link">${ic("link")}${local?"קישור מקומי":"העתקת קישור"}</button>`:""}
       </div>
+      <button type="button" class="back-image" hidden>חזרה לתמונה</button>
       <p role="status"></p>
       <button type="button" class="capture-original" hidden>צילום GovMap מהכרטיסייה הזו</button></div>`;
   const find=sel=>dialog.querySelector(sel);
   const img=find("img"),area=find("textarea"),send=find(".send"),download=find(".download"),status=find("[role=status]");
   const notice=card.notice||(local&&card.link?"הקישור זמין במחשב הזה בלבד. אפשר לשלוח את התמונה או את הטקסט.":"");
-  status.textContent=frame?"מכינים תמונה עם המפה…":notice;
+  let detail="",manual=false;
+  const back=find(".back-image");
+  const report=message=>{status.textContent=[message,detail,notice].filter(Boolean).join(" ");};
+  report(frame?"מכינים תמונה עם המפה…":"");
   find(".close").onclick=()=>dialog.close();
   dialog.onclose=()=>{
     controller.abort();
     dialog.replaceChildren();
-    if(!options.t.doc)desk?.querySelector("#pt-dialog[open] #pt-dialog-title")?.focus({preventScroll:true});
+    const heading=!options.t.doc&&desk?.querySelector("#pt-dialog[open] #pt-dialog-title");
+    (heading||options.opener)?.focus({preventScroll:true});
   };
   dialog.showModal();
   if(options.reviewed){
@@ -505,28 +534,44 @@ export async function openShare(options){
     status.textContent="תצוגה מקדימה בלבד · התשובה זמינה במהדורה הפרטית ולא פורסמה לציבור.";
     return;
   }
+  back.onclick=()=>{
+    manual=false;back.hidden=area.hidden=true;img.hidden=false;
+    find(".copy").focus({preventScroll:true});report();
+  };
   async function copy(value,message){
     try{
       await navigator.clipboard.writeText(value);
-      status.textContent=message;
+      if(!controller.signal.aborted)report(message);
     }catch{
+      if(controller.signal.aborted)return;
+      const link=value===card.link;
+      manual=true;
+      area.dir=link?"ltr":"auto";
+      area.setAttribute("aria-label",link?"קישור להעתקה":"טקסט להעתקה");
       area.value=value;area.hidden=false;img.hidden=true;
+      back.hidden=download.hidden;
       area.focus();area.select();area.setSelectionRange(0,value.length);
-      status.textContent="אפשר להעתיק את הטקסט המסומן.";
+      report(link?"אפשר להעתיק את הקישור המסומן.":"אפשר להעתיק את הטקסט המסומן.");
     }
   }
   find(".copy").onclick=()=>copy(payload,"הטקסט הועתק");
-  if(card.link)find(".link").onclick=()=>copy(card.link,local?"הקישור הועתק. הוא זמין במחשב הזה בלבד.":"הקישור הועתק");
+  if(card.link)find(".link").onclick=()=>copy(card.link,"הקישור הועתק.");
   const original=find(".capture-original");
   const pin=frame?.id==="near-map"&&$("#reader-home").classList.contains("picked")?"התמונה כוללת את הסיכה שסימנתם.":"";
   function prepareSend(file){
-    let data={title:card.title,text:payload};
-    if(file&&navigator.canShare({files:[file]}))data={files:[file],title:card.title};
-    if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){
-      send.hidden=false;
+    if(controller.signal.aborted)return;
+    const supports=data=>{
+      try{return !navigator.canShare||navigator.canShare(data);}catch{return false;}
+    };
+    const data=file&&supports({files:[file],title:card.title})?{files:[file],title:card.title}:{title:card.title,text:payload};
+    send.hidden=!navigator.share||!supports(data);
+    if(!send.hidden){
+      send.lastChild.textContent=data.files?"שיתוף תמונה":"שיתוף טקסט";
       send.onclick=async()=>{
+        send.disabled=true;
         try{await navigator.share(data);}
-        catch(e){if(e.name!=="AbortError")status.textContent="השיתוף לא הושלם. אפשר לשמור את התמונה או להעתיק את הטקסט.";}
+        catch(e){if(e.name!=="AbortError")report("השיתוף לא הושלם. אפשר להעתיק את הטקסט.");}
+        finally{send.disabled=false;}
       };
     }else (download.hidden?find(".copy"):download).classList.add("primary");
   }
@@ -535,15 +580,18 @@ export async function openShare(options){
     if(!img.isConnected)return;
     let file;
     const canvas=paint(card);
-    const name="municipality-"+new Date().toISOString().slice(0,10)+".png";
+    const item=options.info.row&&!options.t.ask&&!options.popup?card.title.replace(/[^\p{L}\p{N}]+/gu,"-").slice(0,50):"";
+    const name=["municipality",new Date().toISOString().slice(0,10),item,item&&options.t.doc?.page].filter(Boolean).join("-")+".png";
     const png=canvas.toDataURL("image/png");
     if(!png.startsWith("data:image/png"))throw Error();
-    area.hidden=true;img.src=png;img.alt=payload;img.hidden=false;
-    img.parentElement.scrollTop=0;
+    area.hidden=back.hidden=!manual;img.src=png;img.alt=payload;img.hidden=manual;
+    if(!manual)img.parentElement.scrollTop=0;
     download.href=png;download.download=name;download.hidden=false;
     if(navigator.share&&navigator.canShare){
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-      if(blob)file=new File([blob],name,{type:"image/png"});
+      try{
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+        if(blob)file=new File([blob],name,{type:"image/png"});
+      }catch{} // Text sharing and the image download remain usable.
     }
     prepareSend(file);
   }
@@ -551,12 +599,14 @@ export async function openShare(options){
   async function localImage(){
     card.map=await captureMap(frame,options.municipality,controller.signal);
     const credit=card.map.localCopy?"בתמונה מוצגת מפה מקומית, ללא תצלומי אוויר ושכבות ייחודיות ל־GovMap.":"";
-    status.textContent=[pin,credit].filter(Boolean).join(" ")||notice;
+    detail=[pin,credit].filter(Boolean).join(" ");
+    report();
   }
   if(govmap){
     // An embedded GovMap cannot be read from the parent canvas. Keep the
     // offer to add a fallback separate from the opt-in browser capture.
-    status.textContent="התמונה כוללת את המידע בלבד. הוספת מפה לבחירתכם.";
+    detail="התמונה כוללת את המידע בלבד. הוספת מפה לבחירתכם.";
+    report();
     const fallback=original.cloneNode(false);
     fallback.classList.add("capture-local");
     fallback.textContent="הוספת מפה מקומית במקום GovMap";
@@ -568,17 +618,18 @@ export async function openShare(options){
         await localImage();
         await showImage();
         fallback.remove();
-      }catch{status.textContent="המפה המקומית אינה זמינה כרגע.";}
+      }catch{report("המפה המקומית אינה זמינה כרגע.");}
       finally{fallback.disabled=original.disabled=false;}
     };
   }else if(frame){
     try{await localImage();}
-    catch{status.textContent="המפה אינה זמינה כרגע. התמונה כוללת את המידע בלבד.";}
+    catch{detail="המפה אינה זמינה כרגע. התמונה כוללת את המידע בלבד.";report();}
   }
   try{await showImage();}
   catch{
-    area.value=payload;area.hidden=false;
-    status.textContent="התמונה אינה זמינה. אפשר להעתיק את הטקסט.";
+    if(!manual){area.value=payload;area.hidden=false;}
+    detail="";
+    report("התמונה אינה זמינה. אפשר להעתיק את הטקסט.");
     prepareSend();
   }
   if(frame?.dataset.provider==="govmap"&&frame.ownerDocument.defaultView?.RestrictionTarget?.fromElement&&
@@ -586,20 +637,20 @@ export async function openShare(options){
     original.hidden=false;
     original.onclick=async()=>{
       if(frame.contentWindow?.municipalMapState?.status!=="rendered"){
-        status.textContent="ממתינים ל־GovMap. נסו לצלם אחרי טעינת המפה.";
+        report("ממתינים ל־GovMap. נסו לצלם אחרי טעינת המפה.");
         return;
       }
       const fallback=find(".capture-local");
       if(fallback)fallback.disabled=true;
       original.disabled=true;
-      status.textContent="בחרו בכרטיסייה הנוכחית. רק המפה תיכלל בתמונה.";
+      report("בחרו בכרטיסייה הנוכחית. רק המפה תיכלל בתמונה.");
       try{
         card.map=await captureOriginal(frame,controller.signal);
         await showImage();
         original.hidden=true;fallback?.remove();
-        status.textContent=pin||"המפה המוצגת נוספה לתמונה.";
+        detail=pin||"המפה המוצגת נוספה לתמונה.";report();
       }catch{
-        status.textContent="הצילום לא הושלם. התצוגה הקודמת נשמרה.";
+        report("הצילום לא הושלם. התצוגה הקודמת נשמרה.");
       }finally{original.disabled=false;if(fallback)fallback.disabled=false;}
     };
   }

@@ -68,7 +68,25 @@ def observe_assets(page, origin):
     page.on('response', lambda result: log(result.request, result.status) if result.status >= 400 else None)
 
 
-def check_reader_browser(original, reader, *, test_recovery=False, reader_only=False, offline=False):
+def check_unified_home(page, origin, width):
+    response = page.goto(origin + '/', wait_until='domcontentloaded', timeout=60_000)
+    require(response and response.ok and page.url == origin + '/_account/reader/',
+            'Reader resident landing page did not load')
+    pin = response.headers.get('x-reader-release')
+    require(pin and page.evaluate('window.readerRelease') == pin and not page.evaluate('!!window.localKatzrin'),
+            'Unpinned or private Reader landing page')
+    choices = page.locator('#near-latest .choice:visible')
+    choices.first.wait_for(timeout=30_000)
+    require(choices.count() == (1 if width < 800 else 3)
+            and page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),
+            'Reader resident layout did not fit the viewport')
+    page.locator('#top .account').first.click()
+    page.locator('#identity[open]').wait_for()
+    page.keyboard.press('Escape')
+    page.locator('#identity[open]').wait_for(state='hidden')
+
+
+def check_reader_browser(original, reader, *, test_recovery=False, reader_only=False, offline=False, unified=False):
     from playwright.sync_api import sync_playwright
 
     if offline:
@@ -98,7 +116,10 @@ def check_reader_browser(original, reader, *, test_recovery=False, reader_only=F
                     page.set_default_timeout(12_000)
                     try:
                         if reader_only:
-                            response = page.goto(origin + '/', wait_until='domcontentloaded', timeout=60_000)
+                            if unified:
+                                check_unified_home(page, origin, width)
+                            home = '/progress-timeline/' if unified else '/'
+                            response = page.goto(origin + home, wait_until='domcontentloaded', timeout=60_000)
                             require(response and response.ok, 'Reader home did not load')
                             page.locator('#reader-home #rh-query').wait_for(timeout=30_000)
                             page.locator('#rh-content .rh-row').first.wait_for(timeout=60_000)
@@ -143,6 +164,8 @@ def check_reader_browser(original, reader, *, test_recovery=False, reader_only=F
                         readings[label][-1]['explicit_submitted_answer'] = 'passed'
                         if reader_only:
                             readings[label][-1]['reader_home'] = 'passed'
+                            if unified:
+                                readings[label][-1]['unified_home'] = 'passed'
                     finally:
                         # Stop the search page's map preload before the cold check.
                         page.close()
@@ -1269,7 +1292,8 @@ def verify(original, reader, manifest, *, browser=True, test_recovery=False, off
               'approved_citation': 'passed', 'restricted_routes': 'passed', 'reader_preview': 'passed'}
     if browser:
         report['browser'] = check_reader_browser(original, reader, test_recovery=test_recovery,
-                                                 reader_only=reader_only, offline=offline)
+                                                 reader_only=reader_only, offline=offline,
+                                                 unified=manifest.get('unified_reader') is True)
     return report
 
 

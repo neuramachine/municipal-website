@@ -1,5 +1,5 @@
 import {$,button,ic,watchSourceLinks} from "./catalog.js";
-import {cite,resultSource} from "./sources.js";
+import {cite,resultSource,zoomPage} from "./sources.js";
 import {permitNotice} from "./context.js";
 
 // Expand in place so the map keeps its camera, layers and selected point.
@@ -278,11 +278,11 @@ export function investigation(c,views,{action,visit,save,current,openDoc,pickPoi
     s.abort.signal.addEventListener("abort",()=>watch.disconnect());
     place();
   }
-  function changePage(page){
+  function changePage(page,control="[data-pages]"){
     const p=state?.t.preview;
     if(!p||!Number.isInteger(page)||page<1||page>p.meta?.pages)return;
     p.page=page;
-    views.drawPreview(state.t,state.info,preview());save();
+    views.drawPreview(state.t,state.info,preview(),control);save();
   }
   function syncQuestions(){
     const button=$("#depth .all-questions");
@@ -338,10 +338,11 @@ export function investigation(c,views,{action,visit,save,current,openDoc,pickPoi
         views.preview(s.t,info,b.dataset,preview());save();return;
       }
       if(b.closest("#preview-body")&&p){
-        if(a==="prev"||a==="next")return changePage(p.page+(a==="prev"?-1:1));
-        if(a==="zoom")p.zoom=!p.zoom;
+        if(a==="prev"||a==="next")return changePage(p.page+(a==="prev"?-1:1),`[data-do=${a}]:enabled`);
+        if(a==="first-page")return changePage(p.openedPage);
+        if(a==="zoom"){zoomPage(preview(),p);save();return;}
         if(a==="retry-doc"){p.error=false;p.meta=null;}
-        views.drawPreview(s.t,info,preview());return;
+        views.drawPreview(s.t,info,preview(),"[data-pages]");return;
       }
       action(b);
     };

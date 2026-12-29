@@ -12,6 +12,19 @@ const residentBriefs=[
   {
     id:"katzrin/yovel-daycare:opening",
     revision:"e2ac0044a567560dc87f3bf15c53fd32525b697e0a653ef19e976cd541433b68",
+    guide:{
+      heading:"פתיחת המעון ברובע היובל",
+      also:["service-question:katzrin/early-years"],
+      title:"מדריך להורים · מעונות יום בקצרין",steps:[
+        ["question:katzrin/yovel-daycare:local-centres","אילו מעונות מופיעים ברשימות?"],
+        ["service-question:katzrin/early-years","למי פונים לבירור מקום פנוי?"],
+        ["question:katzrin/yovel-daycare:monthly-fee","כמה משלמים אחרי סבסוד?"],
+        ["question:katzrin/yovel-daycare:application","איך בודקים בקשה שהוגשה?"]
+      ],decisions:[
+        ["question:katzrin/yovel-daycare:first-budget","כמה אושר בתחילת הפרויקט?"],
+        ["question:katzrin/yovel-daycare:handover","מה חסר לפני פתיחת המעון?"]
+    ]
+    },
     title:"מתי ייפתח המעון המתוכנן ברובע היובל?",
     label:"מעון יום",where:"רובע היובל · רובע 11",whenLabel:"מכרז הבנייה",when:"54/2026",
     discovery:"לקראת רישום ילדים",subjects:["מעון יום"],aliases:["מתי ייפתח המעון ביובל?","מתי אפשר יהיה לרשום ילדים למעון ביובל?"],
@@ -38,6 +51,18 @@ const residentBriefs=[
   {
     id:"katzrin/gamla-access:pupil-access",
     revision:"b82325416c1d4ae4294f2660a53b6e4bf01a33317db39b537f45d6934104969f",
+    guide:{
+      heading:"נגישות בבית הספר גמלא",
+      also:["service-question:katzrin/service-access-places"],
+      title:"מדריך לבירור נגישות",steps:[
+        ["service-question:katzrin/service-access-places","אילו אתרים רשומים כנגישים?"],
+        ["comparison-question:katzrin/access-outing","איך מתכננים יציאה נגישה?"],
+        ["service-question:katzrin/service-access-help","למי פונים ברווחה לסיוע?"]
+      ],decisions:[
+        ["question:katzrin/gamla-access:installed","מה התקדם בהנגשת גמלא?"],
+        ["comparison-question:katzrin/protection-schools","מה תוקצב להנגשה בבתי הספר?"]
+    ]
+    },
     title:"האם תלמיד שצריך מעלית יכול היום לעבור בין הקומות בבית הספר גמלא?",
     label:"נגישות",where:"בית הספר גמלא",whenLabel:"עדכון במליאה",when:"26.08.2025",
     discovery:"לפני הגעה לבית הספר",feature:"schools-213389",
@@ -73,6 +98,243 @@ export const questionBriefs=[
     primary:{part:1,source:0,page:82}
   }
 ];
+
+// Shortcuts from specific published questions. For revision-bound briefs
+// keep the guide on the brief itself so it expires with the reviewed copy.
+export const residentGuides={
+  "question:katzrin/district12-school:opening-together":{
+    heading:"בית הספר ברובע 12",
+    also:["service-question:katzrin/service-school-register","service-question:katzrin/service-school-contact"],
+    title:"מדריך לרישום ולשיבוץ",steps:[
+      ["service-question:katzrin/service-school-register","איפה נרשמים לגן או ליסודי?"],
+      ["service-question:katzrin/service-school-contact","מי מטפל בשיבוץ לגנים?"],
+      ["comparison-question:katzrin/safely-to-school","איך בודקים את הדרך לבית הספר?"]
+    ],decisions:[
+      ["question:katzrin/district12-school:registration","האם היתר בנייה מבטיח מקום?"],
+      ["question:katzrin/district12-school:parallel","האם האכלוס תלוי בבית הספר?"]
+    ]
+  },
+  "question:katzrin/district12:housing-readiness":{
+    heading:"מעבר לרבעים 12 ו־13 עם ילדים",
+    also:["service-question:katzrin/service-new-family"],
+    title:"מדריך למשפחה שעוברת לקצרין",steps:[
+      ["service-question:katzrin/service-new-family","מי מלווה משפחות חדשות?"],
+      ["service-question:katzrin/early-years","מי עוזר למצוא מסגרת עד גיל 3?"],
+      ["service-question:katzrin/service-school-register","איפה נרשמים לגן או ליסודי?"],
+      ["comparison-question:katzrin/arrival-language","איך מקבלים עזרה בתרגום?"]
+    ],decisions:[
+      ["question:katzrin/district12:occupancy-dates","למה פורסמו מועדי אכלוס שונים?"],
+      ["question:katzrin/district12:move-year","איזה מועד חשוב לשנת הלימודים?"]
+    ]
+  },
+  "question:katzrin/district12:building-growth-map":{
+    heading:"תכנון דירות ברובע הנחלים",
+    also:["service-question:katzrin/service-plan-view","service-question:katzrin/service-planning-visit"],
+    title:"מדריך לבדיקת בנייה ליד הבית",steps:[
+      ["comparison-question:katzrin/build-near-home","איך בודקים מה מתוכנן לידי?"],
+      ["service-question:katzrin/service-plan-view","איפה מעיינים בתוכניות?"],
+      ["service-question:katzrin/service-planning-visit","מתי יש קבלת קהל בהנדסה?"]
+    ],decisions:[
+      ["question:katzrin/district12:permits-by-phase","לאילו מגרשים כבר ניתן היתר?"],
+      ["question:katzrin/district12:affordable-share","כמה דירות מיועדות למחיר מטרה?"]
+    ]
+  },
+  "question:katzrin/gaps:lighting-result":{
+    heading:"דיווח על תקלה בתאורת הרחוב",
+    also:["service-question:katzrin/service-report","service-question:katzrin/formal-complaint"],
+    title:"מדריך לדיווח על מפגעים",steps:[
+      ["service-question:katzrin/service-report","איך מדווחים על מפגע ברחוב?"],
+      ["service-question:katzrin/formal-complaint","מה עושים אם הפנייה לא נפתרה?"],
+      ["question:katzrin/street-cleaning:hotline","מתי מטפלים בדיווח על לכלוך?"]
+    ],decisions:[
+      ["question:katzrin/street-lighting:responsibility","מי אחראי לתאורת הרחוב?"],
+      ["question:katzrin/gaps:bid-bond","מה בודקים אחרי פסילת המכרז?"]
+    ]
+  },
+  "comparison-question:katzrin/open-business":{
+    heading:"פתיחת עסק בקצרין",
+    also:["service-question:katzrin/service-business","service-question:katzrin/service-business-property","service-question:katzrin/service-business-yard"],
+    title:"מדריך לרישוי עסק",steps:[
+      ["service-question:katzrin/service-business","איך מגישים בקשה לרישיון?"],
+      ["service-question:katzrin/service-business-property","איפה מוצאים את מספר הנכס?"],
+      ["service-question:katzrin/service-business-yard","איך מבקשים להציב ציוד בחצר?"]
+    ],decisions:[
+      ["question:katzrin/trade:plots","כמה מגרשים פנויים לעסקים?"],
+      ["map-question:industry-plan","למה מספר המגרשים במפה שונה?"]
+    ]
+  },
+  "question:katzrin/tax:measured-bill":{
+    heading:"שטח הנכס ותעריף הארנונה",
+    also:["service-question:katzrin/service-bill-help","service-question:katzrin/service-mail-bill"],
+    title:"מדריך לבדיקת חשבון הארנונה",steps:[
+      ["service-question:katzrin/service-bill-help","מי יכול להסביר את החשבון?"],
+      ["question:katzrin/tax:measured-appeal","עד מתי מגישים השגה על השטח?"],
+      ["question:katzrin/tax:zone","איך מזהים את אזור החיוב?"],
+      ["service-question:katzrin/service-mail-bill","איך מקבלים חשבון במייל?"]
+    ],decisions:[
+      ["question:katzrin/tax:area-premium","איך אזור החיוב משפיע על המחיר?"],
+      ["question:katzrin/tax:rate","בכמה עלתה הארנונה ב־2026?"]
+    ]
+  },
+  "question:katzrin/senior-day-centre:service":{
+    heading:"בית הוותיקים ואפשרויות הסיוע",
+    also:["service-question:katzrin/service-seniors","service-question:katzrin/senior-building"],
+    title:"מדריך לסיוע לאזרחים ותיקים",steps:[
+      ["question:katzrin/senior-day-centre:home-help","איך מבררים על עזרה בבית?"],
+      ["service-question:katzrin/service-seniors","מי מציע ליווי סוציאלי לוותיקים?"],
+      ["service-question:katzrin/service-social-help","איך פונים לרווחה כמשפחה?"],
+      ["service-question:katzrin/senior-building","האם כבר אפשר להגיע למבנה?"]
+    ],decisions:[
+      ["question:katzrin/senior-day-centre:catchment","האם נקבעה מכסה לתושבי קצרין?"],
+      ["question:katzrin/senior-day-centre:operator-deadline","מה המועד במכרז להפעלת המרכז?"]
+    ]
+  },
+  "question:katzrin/streets:invoice-total":{
+    heading:"תקציב שיקום הרחובות",
+    title:"מדריך למעקב אחר שיקום רחובות",steps:[
+      ["service-question:katzrin/service-foi","איך מבקשים מסמך חסר?"],
+      ["service-question:katzrin/service-report","איך מדווחים על מפגע ברחוב?"],
+      ["question:katzrin/streets:streets-delivery","מה דווח על אפק ובתרה?"]
+    ],decisions:[
+      ["question:katzrin/streets:old-new","מה הקשר לבנייה ברובע 12?"],
+      ["question:katzrin/streets:balance-29","האם התקציב גדל ל־29 מיליון ש״ח?"]
+    ]
+  },
+  "question:katzrin/gamla:friday-price":{
+    heading:"פעילות יום שישי ותשלומי הורים",
+    also:["service-question:katzrin/service-school-meals","service-question:katzrin/service-preschool-meals"],
+    title:"מדריך לתשלומי הורים",steps:[
+      ["comparison-question:katzrin/family-costs","אילו תשלומים נפרדים יש?"],
+      ["service-question:katzrin/service-school-meals","איך מבקשים הנחה על ארוחות בגן?"],
+      ["service-question:katzrin/service-preschool-meals","איך מגישים ויתור על הזנה בגן?"]
+    ],decisions:[
+      ["question:katzrin/gamla:friday-funding","מי מממן את פעילות יום שישי?"],
+      ["question:katzrin/gamla:friday","מה הובטח לילדים בגמלא?"]
+    ]
+  },
+  "renter-question:renter-area-01":{
+    heading:"שכירת דירה בקצרין",
+    title:"מדריך לבדיקות לפני שכירות",steps:[
+      ["renter-question:renter-home-09","כמה ארנונה להוסיף לשכר הדירה?"],
+      ["renter-question:renter-home-02","איך בודקים איזה מיגון יש בדירה?"],
+      ["renter-question:renter-home-04","איך בודקים אם החניה צמודה?"],
+      ["renter-question:renter-area-02","איפה מבררים על רעש מעסקים?"]
+    ],decisions:[
+      ["question:katzrin/gaps:district-rental","האם תוכננה שכירות לטווח ארוך?"],
+      ["question:katzrin/dorms:rents","מה השפעת המעונות על השכירות?"]
+    ]
+  },
+  "comparison-question:katzrin/budget-support":{
+    heading:"סיוע למשפחות בהוצאות שוטפות",
+    also:["service-question:katzrin/service-social-help"],
+    title:"מדריך לבירור סיוע למשפחה",steps:[
+      ["service-question:katzrin/service-social-help","איך פונים לשירותי הרווחה?"],
+      ["service-question:katzrin/service-school-meals","איך מבקשים הנחה על ארוחות בגן?"],
+      ["question:katzrin/tax:income-bands","איך בודקים את מדרגת ההכנסה?"],
+      ["question:katzrin/yovel-daycare:monthly-fee","איך סבסוד משפיע על עלות המעון?"]
+    ],decisions:[
+      ["question:katzrin/tax:discount","האם ההנחה שאושרה אוטומטית?"],
+      ["question:katzrin/budget:relief-budget","מה תוקצב להרחבת הזכאות?"]
+    ]
+  },
+  "comparison-question:katzrin/move-without-car":{
+    heading:"מגורים בקצרין בלי רכב",
+    also:["service-question:katzrin/service-bus-contact"],
+    title:"מדריך להתניידות בלי רכב",steps:[
+      ["map-question:bus-hours","איפה יש יותר נסיעות בבוקר?"],
+      ["map-question:school-and-stop","איפה תחנה ובית ספר קרובים?"],
+      ["map-question:weekend","מה משתנה בשבת בבוקר?"],
+      ["service-question:katzrin/service-bus-contact","למי פונים כשיש בעיה בקו?"]
+    ],decisions:[
+      ["question:katzrin/public-core:terminal","איפה מתוכנן מוקד התחבורה?"],
+      ["question:katzrin/daliyot-cycle:cancel","מה הוחלט על שביל האופניים?"]
+    ]
+  },
+  "comparison-question:katzrin/student-options":{
+    heading:"מגורים לסטודנטים בקצרין",
+    title:"מדריך לחיפוש דיור לסטודנטים",steps:[
+      ["question:katzrin/dorms:campus-rates","מה המחיר שפורסם לחדר במעונות?"],
+      ["renter-question:renter-area-01","אילו מחירי שכירות פורסמו?"],
+      ["renter-question:renter-home-09","כמה ארנונה להביא בחשבון?"]
+    ],decisions:[
+      ["question:katzrin/dorms:housing","איפה מקדמים דיור לצעירים?"],
+      ["question:katzrin/dorms:why-halved","למה צומצם מספר המיטות?"]
+    ]
+  },
+  "question:katzrin/health-services:where":{
+    heading:"שירותי בריאות ותמיכה בקצרין",
+    title:"מדריך לבירור שירותים",steps:[
+      ["question:katzrin/health-services:payment","מה ידוע על תשלום במוקד?"],
+      ["question:katzrin/health-services:xray","איפה פורסם שירות רנטגן?"],
+      ["service-question:katzrin/community-resilience","איך פונים למרכז החוסן?"],
+      ["question:katzrin/health-services:pregnancy","איפה דווח על אולטרסאונד להריון?"]
+    ],decisions:[
+      ["question:katzrin/health-services:night-funding","מה השתנה בשעות הלילה?"],
+      ["question:katzrin/health-services:urgent-cost","למי מיועד תקציב ההרחבה?"]
+    ]
+  },
+  "question:katzrin/district12:handover-conditions":{
+    heading:"רכישת דירה ובנייה ברובע 12",
+    title:"מדריך לבדיקת נכס ובנייה",steps:[
+      ["service-question:katzrin/service-plan-view","איפה מעיינים בתוכניות הבנייה?"],
+      ["question:katzrin/district12:permits-by-phase","באילו מגרשים ניתן היתר?"],
+      ["service-question:katzrin/service-works-start","איך מבקשים אישור לתחילת עבודה?"],
+      ["service-question:katzrin/service-rights-transfer","איפה הטופס להעברת זכויות?"]
+    ],decisions:[
+      ["question:katzrin/district12:occupancy-dates","מדוע מועדי האכלוס שונים?"],
+      ["question:katzrin/district12:development-subsidy","במה תלוי סבסוד הפיתוח?"],
+      ["question:katzrin/district12:sales-and-delivery","מה ידוע על מכירת הדירות?"]
+    ]
+  },
+  "comparison-question:katzrin/free-weekend":{
+    heading:"בילוי עם ילדים בקצרין",
+    title:"מדריך לפעילויות עם ילדים",steps:[
+      ["question:katzrin/family-park:family-visit","מתי פארק המשפחה פתוח?"],
+      ["service-question:katzrin/library-family-hours","מתי אפשר לבקר בספרייה?"],
+      ["comparison-question:katzrin/swim-choice","אילו פעילויות מים אפשר לברר?"],
+      ["renter-question:renter-area-07","איפה מחפשים חוגים בקהילה?"]
+    ],decisions:[
+      ["question:katzrin/family-park:late","מה הוחלט על שעות פתיחת הפארק?"],
+      ["question:katzrin/family-park:money","למה נועד תקציב הפארק?"]
+    ]
+  },
+  "comparison-question:katzrin/work-near-home":{
+    heading:"חיפוש עבודה בקצרין",
+    also:["service-question:katzrin/service-job-help"],
+    title:"מדריך לתעסוקה מקומית",steps:[
+      ["service-question:katzrin/service-job-help","איפה מקבלים עזרה בחיפוש עבודה?"],
+      ["question:katzrin/trade:local-employers","אילו מעסיקים לבדוק בטכנולוגיה?"],
+      ["question:katzrin/trade:shift","מה לבדוק לפני קבלת משמרת?"],
+      ["question:katzrin/business:workspace-address","איפה מבררים על עמדת עבודה?"]
+    ],decisions:[
+      ["question:katzrin/industry:jobs","כמה משרות נוספו באזור התעשייה?"],
+      ["question:katzrin/shamir-building:jobs","מה ידוע על משרות במכון שמיר?"]
+    ]
+  },
+  "question:katzrin/municipal-audit:audit-vote":{
+    heading:"שקיפות וביקורת במועצה",
+    also:["service-question:katzrin/service-foi"],
+    title:"מדריך לפניות ולבקשות מידע",steps:[
+      ["service-question:katzrin/service-foi","איך מבקשים מסמך חסר?"],
+      ["service-question:katzrin/formal-complaint","איך פונים בתלונה למועצה?"],
+      ["comparison-question:katzrin/permits-tracking","איך בודקים אם הטיפול השתפר?"]
+    ],decisions:[
+      ["question:katzrin/public-complaints:complain-to-whom","מי מונה לטפל בתלונות?"],
+      ["question:katzrin/municipal-audit:cycle-paths","מה נבדק לגבי תשלומים לשבילים?"]
+    ]
+  },
+  "question:katzrin/shelter-funding:assistance":{
+    heading:"מיגון ומקלטים בבניין משותף",
+    title:"מדריך לבירור מיגון וסיוע",steps:[
+      ["renter-question:renter-home-02","איך שוכרים בודקים מה המיגון?"],
+      ["service-question:katzrin/service-housing-advice","איפה ועד הבית יכול לקבל ייעוץ?"],
+      ["service-question:katzrin/service-report","איך מדווחים על מפגע?"]
+    ],decisions:[
+      ["question:katzrin/shelter-funding:spending","כמה כבר שולם לשיפוץ מקלטים?"],
+      ["question:katzrin/shelter-funding:maintenance","מה השתנה בתקציב התחזוקה?"]
+    ]
+  }
+};
 
 const permit={
   label:"היתר",
@@ -258,4 +520,23 @@ export const studies={
   "question:katzrin/senior-day-centre:who-served":[places,opening],
   "question:katzrin/senior-day-centre:catchment":[places,opening],
   "record:intake-kz-senior-centre-construction-acceptance":[opening,dates]
+};
+
+// Explicit service connections take priority over loose keyword matches.
+// An empty list means there is no useful companion question in this edition.
+export const serviceConnections={
+  "katzrin/service-water":["service-question:katzrin/service-report"],
+  "katzrin/service-waste":["service-question:katzrin/service-report","question:katzrin/street-cleaning:hotline"],
+  "katzrin/service-school-safety-contact":["service-question:katzrin/school-attendance","service-question:katzrin/service-school-register"],
+  "katzrin/service-housing-advice":["question:katzrin/shelter-funding:assistance"],
+  "katzrin/school-attendance":["service-question:katzrin/service-school-contact","service-question:katzrin/service-social-help"],
+  "katzrin/service-park-ticket":[],
+  "katzrin/service-vet":["service-question:katzrin/service-parks-dog"],
+  "katzrin/service-parks-dog":["service-question:katzrin/service-vet"],
+  "katzrin/library-family-hours":["service-question:katzrin/library-from-home","comparison-question:katzrin/free-weekend"],
+  "katzrin/library-from-home":["service-question:katzrin/library-family-hours"],
+  "katzrin/parents-workshops":["renter-question:renter-area-07","service-question:katzrin/early-years"],
+  "katzrin/service-website-access":["service-question:katzrin/formal-complaint","service-question:katzrin/service-access-help"],
+  "katzrin/service-rights-transfer":["service-question:katzrin/service-bill-help","service-question:katzrin/service-planning-visit"],
+  "katzrin/service-community-project":["renter-question:renter-area-07","service-question:katzrin/service-new-family"]
 };

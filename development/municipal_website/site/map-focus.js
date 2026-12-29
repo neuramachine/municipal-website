@@ -446,6 +446,21 @@
     }catch{} // A blocked browser store must not prevent loading the map.
     return null;
   }
+  // Match the catalogue's names and identifiers, without interpreting a
+  // search as a property of the location. Keep numeric identifiers whole.
+  const mapText=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'')
+    .toLowerCase().replace(/['"״׳’]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  // Short fragments can match unrelated words. Allow prefix completion
+  // for the word still being typed. Numeric identifiers must always match.
+  function matchesTerm(word,term,last){
+    if(/^\d+$/.test(term))return word===term;
+    if(term.length<=2)return last?word.startsWith(term):word===term;
+    return word.includes(term);
+  }
+  function mapMatches(text,values){
+    const terms=mapText(text).split(' '),words=mapText(values.filter(Boolean).join(' ')).split(' ');
+    return terms.every((t,i)=>words.some(w=>matchesTerm(w,t,i===terms.length-1)));
+  }
   function nationalMenu(rows,change,guidance,providerButton){
     const box=document.createElement('details'),title=document.createElement('summary');
     box.className='nationalLayers';
@@ -472,6 +487,9 @@
     tools.className='nationalActions';choices.className='nationalChoices';
     let unavailable=new Set();
     const presets=[
+      ['סידורים · דואר, בנקים וכספומטים',['200710','2','148']],
+      ['תחנות אוטובוס וטעינת רב קו',['20','405']],
+      ['מרפאות, בתי מרקחת ויד שרה',['96','104','99']],
       ['קווים כחולים · גוש וחלקה',['203','21','15']],
       ['רשות, מרחב תכנון, ועד מקומי ונפה',jurisdictionLayers],
       ['מגרש וייעוד קרקע מול חלקה',lotLayers],
@@ -480,7 +498,7 @@
       ['תחנות ורשויות תמרור',transportLayers],
       ['תכניות, נחלים ואגני ניקוז',['203','53','142','227584']],
       ['תכניות, שטחים פתוחים ושמורות',['203',...natureLayers]]
-    ].map(([name,ids])=>{
+    ].filter(([,ids])=>ids.every(id=>rows.some(row=>row.number===id))).map(([name,ids])=>{
       const button=document.createElement('button');
       button.type='button';button.textContent=name;button.dataset.preset=ids.join(',');
       button.onclick=()=>{
@@ -490,6 +508,20 @@
       tools.append(button);
       return {button,ids};
     });
+    const category=document.createElement('select');
+    category.className='nationalCategory';
+    category.setAttribute('aria-label','סינון שכבות ארציות לפי נושא');
+    category.add(new Option('כל הנושאים · '+rows.length+' שכבות',''));
+    for(const group of new Set(rows.map(row=>row.group))){
+      category.add(new Option(group+' ('+rows.filter(row=>row.group===group).length+')',group));
+    }
+    category.onchange=()=>{
+      const name=category.value;
+      for(const group of choices.children)group.hidden=!!name&&group.getAttribute('aria-label')!==name;
+      for(const preset of presets)preset.button.hidden=!!name;
+      tools.hidden=!!name;
+      shortcuts.hidden=!!name;
+    };
     const clear=document.createElement('button');
     clear.type='button';
     clear.textContent='ניקוי שכבות ארציות';
@@ -505,21 +537,22 @@
         if(providerButton.dataset.provider==='local')providerButton.click();
       }else change();
     };
-    tools.append(clear);box.append(title,warning,retry,note,densityNote,tools,choices);
+    tools.append(clear);box.append(title,warning,retry,note,densityNote,category,tools,choices);
     const entries=[];
     const shortcuts=document.createElement('div');
     shortcuts.className='nationalSuggestions';
     const heading=document.createElement('b');
     heading.textContent='הצעות לפי המקומות המסומנים';
     shortcuts.append(heading);
-    for(const [name] of nationalGroups){
+    for(const name of new Set(rows.map(row=>row.group))){
       const group=document.createElement('div'),heading=document.createElement('b');
       heading.textContent=name;group.append(heading);choices.append(group);
+      group.setAttribute('role','group');group.setAttribute('aria-label',name);
       for(const layer of rows.filter(layer=>layer.group===name)){
         if(layer.portal){
           const link=document.createElement('a');
           link.dataset.national=layer.number;
-          link.textContent=layer.label_he+' · GovMap ↗';
+          link.textContent=layer.label_he+' · באתר GovMap ↗';
           link.href=layer.portal;link.target='_blank';link.rel='noopener noreferrer';
           group.append(link);
           entries.push({layer,group,button:link});
@@ -527,6 +560,7 @@
         }
         const button=document.createElement('button'),badge=document.createElement('span');
         button.type='button';button.dataset.national=layer.number;
+        button.title=layer.label_he+' · GovMap '+layer.number;
         button.append(layer.label_he,badge);group.append(button);
         button.onclick=()=>{layer.checked=!layer.checked;edited();};
         entries.push({layer,group,button,badge});
@@ -608,33 +642,41 @@
       tools.before(shortcuts,preferences);
     }
     clear.onclick=()=>{for(const row of rows)row.checked=false;edited();};
-    const normal=s=>s.replace(/['"״׳]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
     box.filterLayers=raw=>{
-      const text=normal(raw);
-      const bundle=new Set();
-      for(const {button,ids} of presets){
-        button.hidden=!!text&&!normal(button.textContent).includes(text);
-        if(!button.hidden)for(const id of ids)bundle.add(id);
+      const text=mapText(raw);
+      category.value='';
+      category.hidden=!!text;
+      let bundles=0;
+      for(const {button} of presets){
+        button.hidden=!!text&&!mapMatches(text,[button.textContent]);
+        if(!button.hidden)bundles++;
       }
       let count=0;
       for(const group of choices.children)group.hidden=true;
       for(const {layer,button,group} of entries){
-        const name=normal(layer.group+' '+layer.label_he);
-        const included=bundle.has(layer.number);
-        button.hidden=!!text&&!included&&layer.number!==text&&!text.split(' ').every(t=>name.includes(t));
+        button.hidden=!!text&&!mapMatches(text,[layer.group,layer.label_he,layer.number,...layer.aliases]);
         if(!button.hidden){count++;group.hidden=false;}
       }
-      box.hidden=!!text&&!count;
-      box.open=!!text&&!!count;
+      box.hidden=!!text&&!count&&!bundles;
+      box.open=!!text&&!box.hidden;
       shortcuts.hidden=!!text;
-      note.hidden=!!text;tools.hidden=!!text&&!bundle.size;
-      return count;
+      const prefs=box.querySelector('.nationalPreferences');
+      if(prefs)prefs.hidden=!!text;
+      note.hidden=!!text;tools.hidden=!!text&&!bundles;
+      clear.hidden=!!text;
+      return count+(text?bundles:0);
     };
     box.sync=report=>{
       const local=report.some(r=>r.local);
       const status=new Map(report.map(r=>[r.alias.toLowerCase(),r.status]));
       unavailable=new Set(rows.filter(r=>local&&status.get(r.aliases[0].toLowerCase())==='unavailable').map(r=>r.number));
-      for(const {button,ids} of presets)button.disabled=ids.every(id=>unavailable.has(id));
+      for(const {button,ids} of presets){
+        const available=ids.filter(id=>rows.some(r=>!r.portal&&r.number===id)&&!unavailable.has(id));
+        button.disabled=!available.length;
+        if(!button.dataset.name)button.dataset.name=button.textContent;
+        const suffix=available.length===ids.length?'':' · '+available.length+' מתוך '+ids.length+' זמינות';
+        if(button.textContent!==button.dataset.name+suffix)button.textContent=button.dataset.name+suffix;
+      }
       const limited=report.some(r=>['nearby','sparse'].includes(r.status));
       const zoom=report.some(r=>r.status==='zoom');
       const hidden=report.some(r=>r.status==='hidden');
@@ -688,6 +730,9 @@
         (failed.length?' · מפה חלקית ('+failed.length+')':pending?' · טוען…':'');
       if(title.textContent!==summary)title.textContent=summary;
       clear.disabled=!count;
+      guidance?.onStatus?.(entries.filter(e=>e.layer.checked).map(({layer,button,badge})=>({
+        number:layer.number,name:layer.label_he,status:button.dataset.status,label:badge.textContent,button
+      })));
     };
     box.sync([]);
     return box;
@@ -1309,7 +1354,8 @@
     const entries=[...buses,...directoryPoints(atlas),...areas];
     if(!entries.length)return;
     const labels={...atlas.labels,'reference-areas':'שטחים ומגרשים עם מקורות'};
-    const layerName=place=>labels[place.layer]||place.source;
+    const layerName=place=>labels[place.layer]||place.source||'מקום';
+    const address=entry=>atlas.facility_addresses?.[entry.id];
     entries.sort((a,b)=>a.place.name.localeCompare(b.place.name,'he',{numeric:true}));
     const directory=document.createElement('details'),title=document.createElement('summary');
     const input=document.createElement('input'),list=document.createElement('div');
@@ -1317,26 +1363,38 @@
     for(const {place} of entries)counts.set(place.layer,(counts.get(place.layer)||0)+1);
     group.setAttribute('aria-label','סינון לפי שכבה');
     group.append(new Option('כל השכבות ברשימה',''));
-    for(const [id,count] of counts)group.append(new Option(labels[id]+' ('+count+')',id));
+    for(const [id,count] of counts)group.append(new Option((labels[id]||'מקומות נוספים')+' ('+count+')',id));
     directory.className='placeDirectory';
     input.type='search';input.placeholder=areas.length?'מקום, מגרש, חלקה, מכרז או תחנה':'שם מקום, מספר תחנה, קו או יעד';
     input.setAttribute('aria-label',input.placeholder);
     list.className='placeList';
     directory.append(title,input,group,list);
-    const normalize=s=>s.toLowerCase().replace(/["׳״'’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
     let pending=entries;
+    const order=document.createElement('select');
+    order.setAttribute('aria-label','מיון המקומות');
+    order.append(new Option('לפי שם','name'),new Option('לפי מרחק מהסיכה בקו אווירי','distance'));
+    order.hidden=true;
+    group.after(order);
     function render(){
       list.replaceChildren();
       const from=origin?.();
+      order.hidden=!from;
+      const metres=entry=>{
+        if(entry.place.area)return Infinity;
+        const [x,y]=entry.place.geometry.bounds;
+        return Math.hypot(from.x-x,from.y-y);
+      };
+      const sorted=from&&order.value==='distance'?[...pending].sort((a,b)=>metres(a)-metres(b)):pending;
       if(!pending.length)list.textContent='לא נמצאו מקומות מתאימים';
-      for(const entry of pending){
+      for(const entry of sorted){
         const {place,match}=entry;
         const row=document.createElement('div'),show=document.createElement('button');
         show.type='button';show.textContent=place.name;
+        if(address(entry))show.append(' · '+address(entry));
         if(place.area)show.dataset.areaId=entry.id;
         else show.dataset.placeId=entry.id;
         if(place.stop_code)show.dataset.stopCode=place.stop_code;
-        show.setAttribute('aria-label','הצגה במפה · '+place.name+' · '+layerName(place));
+        show.setAttribute('aria-label','הצגה במפה · '+show.textContent+' · '+layerName(place));
         show.addEventListener('click',()=>{
           directory.open=false;select(entry);
         });
@@ -1345,9 +1403,10 @@
           const detail=document.createElement('div');
           detail.textContent=[place.area.role_he,place.area.limit_he].filter(Boolean).join(' · ');
           row.append(detail);
-        }else if(!place.stop_code){
+        }else if(place.url){
           const link=document.createElement('a');
           link.textContent=[layerName(place),place.date,'GovMap'].filter(Boolean).join(' · ');
+          link.setAttribute('aria-label',place.name+' · '+link.textContent+' · פתיחה בלשונית חדשה');
           link.href=place.url;link.target='_blank';link.rel='noopener noreferrer';
           row.append(link);
         }
@@ -1370,16 +1429,22 @@
     directory.filterPlaces=(text,external=false)=>{
       current=text;
       if(external)group.value='';
-      const query=normalize(text),terms=query.replace(/(?:^|\s)קו\s+(?=\d)/gu,' ').trim().split(' ');
+      const query=mapText(text),lines=[];
+      // An explicit line number must match the published service, even if
+      // an address, district or housing count has the same number.
+      const terms=query.replace(/(?:^|\s)קו\s+(\d\S*)/gu,(_,line)=>{
+        lines.push(line);return ' ';
+      }).split(' ').filter(Boolean);
       const byRoute=[];
       pending=entries.filter(entry=>{
         if(group.value&&group.value!==entry.place.layer)return false;
         const {place}=entry;
-        const name=normalize([place.name,layerName(place),place.area?.role_he,place.area?.limit_he]
+        const name=mapText([place.name,layerName(place),address(entry),place.area?.role_he,place.area?.limit_he]
           .filter(Boolean).join(' ')).split(' ');
-        const rest=terms.filter(t=>!name.some(w=>/^\d+$/.test(t)?w===t:w.includes(t)));
-        if(!rest.length)return true;
-        const match=entry.routes?.find(r=>rest.every(t=>r.numbers.includes(t)||(!/^\d+$/.test(t)&&normalize(r.to).includes(t))));
+        const rest=terms.filter((t,i)=>!name.some(w=>matchesTerm(w,t,i===terms.length-1)));
+        if(!lines.length&&!rest.length)return true;
+        const match=entry.routes?.find(r=>lines.every(line=>r.numbers.includes(line))&&
+          rest.every(t=>r.numbers.includes(t)||(!/^\d+$/.test(t)&&mapMatches(t,[r.to]))));
         if(match)byRoute.push({...entry,match});
         return false;
       });
@@ -1393,6 +1458,8 @@
       return pending.length;
     };
     directory.addEventListener('toggle',()=>{if(directory.open)render();});
+    order.addEventListener('change',render);
+    directory.refresh=()=>{if(directory.open)render();};
     input.addEventListener('input',()=>directory.filterPlaces(input.value));
     group.addEventListener('change',()=>directory.filterPlaces(current));
     directory.selectStop=code=>{
@@ -1892,6 +1959,7 @@
     function switchTo(next){
       if(signal?.aborted)return;
       stop();
+      frame.contentWindow?.dispatchEvent?.(new Event('municipal-map-leaving'));
       local=next;
       changing=true;rendered=false;pending=false;
       epoch=String(++generation);
@@ -1986,6 +2054,6 @@
     }
     return {send,accept,move,retry:()=>switchTo(local),get local(){return local;}};
   }
-  globalThis.MunicipalMapFocus = Object.freeze({mapProvider,activeLocalMap,sourceLayer,suggestNationalLayers,densityControl,densityPlan,
+  globalThis.MunicipalMapFocus = Object.freeze({mapProvider,activeLocalMap,mapText,mapMatches,sourceLayer,suggestNationalLayers,densityControl,densityPlan,
     nationalLayers,nationalMenu,healthSource,drainageLayers,tenderLayers,natureLayers,jurisdictionLayers,transportLayers,pointURL,pointCheck,lotLayers,lotComparison,busStops,stopDetails,placeDirectory,comparisonLinks,comparisonDetails,localRing, mapSymbol, placeSymbol, layerSwatch, localLayers, localFocus, insideRings, choose, reviewed, placeLabel, center, circleWKT, tiers, fittedLevel, requiredSpan, fitMargin, metersPerPixel});
 })();

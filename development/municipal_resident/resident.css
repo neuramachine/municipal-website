@@ -171,6 +171,7 @@ dialog {width:min(980px,96%);max-width:none;max-height:94dvh;margin:auto;border:
 dialog::backdrop {background:#12182f82;backdrop-filter:blur(4px)}
 dialog .bar {padding:16px 23px;gap:14px}
 dialog[open] {height:94dvh}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .preview .page-image img:not([src]),.preview>p[role="status"] {min-height:40dvh}
 .viewer {padding:24px 32px}
 .viewer {background:var(--pale)}

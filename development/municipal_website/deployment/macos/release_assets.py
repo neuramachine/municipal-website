@@ -68,7 +68,13 @@ def pin_gateway(gateway, resident):
     site = resident.parent
     manifest = (site.parent/'release.json').read_bytes()
     gateway.release_pin = sha256(manifest).hexdigest()
-    files = json.loads(manifest)['files']
+    info = json.loads(manifest)
+    files = info['files']
+    if info.get('unified_reader') is True:
+        from unified_site import prepare
+        if not all(info.get(k) is True for k in ('reader_only','google_accounts','email_accounts')):
+            raise ValueError('Incomplete unified Reader configuration')
+        gateway.unified = prepare(site, files, gateway.release_pin)
     types = {'.json':'application/json', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml'}
     for url in ASSETS | READER_ASSETS:
         suffix = Path(url).suffix

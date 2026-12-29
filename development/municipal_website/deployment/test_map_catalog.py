@@ -23,6 +23,28 @@ def layer(n):
 
 
 class ArchiveRateTests(unittest.TestCase):
+    def test_restart_preserves_provider_deadline_without_caching_results(self):
+        url = maps.ARCHIVE + '/api/tables'
+        limit = maps.HTTPError(url, 429, 'busy', {'Retry-After': '60'}, None)
+        self.addCleanup(limit.close)
+        with (TemporaryDirectory() as state, patch.dict(os.environ, MUNICIPAL_SEARCH_STATE=state),
+              patch.object(maps, '_archive_resume', 0), patch.object(maps, 'time', return_value=100) as clock,
+              patch.object(maps, 'monotonic', return_value=10) as now,
+              patch.object(maps, '_fetch_json', side_effect=[limit, {'live': True}]) as fetch):
+            with self.assertRaises(maps.HTTPError):
+                maps.fetch_json(url, 100)
+            maps._archive_resume = 0
+            clock.return_value = 150
+            now.return_value = 5
+            with self.assertRaises(maps.HTTPError) as blocked:
+                maps.fetch_json(url + '/features', 100)
+            blocked.exception.close()
+            fetch.assert_called_once()
+            now.return_value = 15
+            clock.return_value = 160
+            self.assertEqual(maps.fetch_json(url, 100), {'live': True})
+            self.assertEqual(fetch.call_count, 2)
+
     def test_rate_limit_applies_to_next_layer_only_until_retry_after(self):
         url = maps.ARCHIVE+'/api/tables'
         limit = maps.HTTPError(url,429,'busy',{'Retry-After':'60'},None)
