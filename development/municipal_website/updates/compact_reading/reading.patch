@@ -1,0 +1,46 @@
+--- reading.py
++++ reading.py
+@@ -3,0 +4 @@
++from . import packet
+@@ -130,0 +132,2 @@
++    scope=getattr(case,'scope',{})
++    compact=(scope.get('language')=='checked-English-to-Hebrew' and scope.get('evidence_view')=='lossless')
+@@ -140,0 +144,7 @@
++            native=case.inv.text[doc].get(n,'')
++            guide=dict(image=handle,doc=rec['doc'],physical=n,
++                       total=case.inv.state[doc]['total'],locator=native[:3100])
++            if compact:
++                pixels,offset=packet.margins(pixels)
++                if offset:
++                    guide['frame']=offset
+@@ -142,4 +152,10 @@
+-            native=case.inv.text[doc].get(n,'')
+-            guides.append(dict(image=handle,doc=rec['doc'],physical=n,
+-                               total=case.inv.state[doc]['total'],locator=native[:3100]))
+-        body=dict(subject=subject,pages=guides,images={k:v['image'] for k,v in refs.items()})
++            guides.append(guide)
++        # The signed request binds the attachments. Keep full hashes in the
++        # evidence record and the replay, outside the model's reading task.
++        hashes={k:v['image'] for k,v in refs.items()}
++        body=dict(subject=subject,pages=guides)
++        if not compact:
++            body['images']=hashes
++        task=READING
++        if any('frame' in g for g in guides):
++            task+=' frame=[full width,height,x,y] omits only empty white margins.'
+@@ -147 +163 @@
+-        first=case.ask('original',READING,body,schema(images),images)
++        first=case.ask('original',task,body,schema(images),images)
+@@ -149 +165 @@
+-        second=case.ask('original',READING,body,schema(images),images)
++        second=case.ask('original',task,body,schema(images),images)
+@@ -153 +169 @@
+-                   images=body['images'],readings=both,omissions=[first['unresolved'],second['unresolved']])
++                   images=hashes,readings=both,omissions=[first['unresolved'],second['unresolved']])
+@@ -158 +174 @@
+-            return len(encode(packet))+len(READING+RECONCILE)+900<case.limits['characters']
++            return len(encode(packet))+len(task+RECONCILE)+900<case.limits['characters']
+@@ -176 +192,2 @@
+-                verdict=case.ask('translation review',READING+' '+RECONCILE,part,schema(subset,readings),subset)
++                visible={k:v for k,v in part.items() if k!='images'} if compact else part
++                verdict=case.ask('translation review',task+' '+RECONCILE,visible,schema(subset,readings),subset)
