@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent
 BASE = ROOT.parent / "municipal_resident"
 ASSETS = {"/resident.css": (BASE / "resident.css", "text/css"),
           "/unified.css": (ROOT / "unified.css", "text/css")}
-for module in ("app", "catalog", "questions", "account", "layers", "directory", "desk", "context", "research", "studies", "share", "tracking"):
+for module in ("app", "catalog", "questions", "question-views", "account", "layers", "directory", "desk", "context", "research", "studies", "share", "tracking"):
     ASSETS["/" + module + ".js"] = (ROOT / (module + ".js"), "text/javascript")
 for module in ("map", "sources", "broad", "nearby"):
     ASSETS["/" + module + ".js"] = (BASE / (module + ".js"), "text/javascript")
@@ -179,6 +179,8 @@ class Handler(BaseHTTPRequestHandler):
             if dashboard and res.status == 200:
                 # The enclosing application already owns sign-in and search.
                 # Leave the dashboard's script and its CSP hash intact.
+                # The preview proxy has no diagnostic collector. Keep it private.
+                content = re.sub(rb'<script defer src="/_diagnostics/browser\.js(?:\?__release=[a-f0-9]{64})?"></script>', b'', content)
                 content = re.sub(rb'<script defer src="/_account/[^"]+"></script>|<link rel="stylesheet" href="/_account/[^"]+">', b'', content)
                 content = content.replace(b'</head>', b'<link rel="stylesheet" href="/desk.css"></head>', 1)
             self.reply(res.status, content, res.getheader("Content-Type", "application/octet-stream"), carry)

@@ -45,4 +45,25 @@ assert.ok(test.validSketch(outline,true));
 assert.ok(!test.validSketch([[0,0],[1,1],[0,1],[1,0]],true));
 assert.ok(!test.validSketch([[0,0],[1,1],[2,2]],true));
 assert.ok(!match({geometry:{crs:4326,type:"point",bounds:[0,0,0,0]}},"within"));
+for(const path of [[[1,2],[1,2]],[[0,0],[Infinity,1]],Array.from({length:101},(_,i)=>[i,i])])
+  assert.equal(test.validSketch(path,false),false);
+assert.equal(test.validSketch([[0,0],[10,0],[10,10],[0,.01]],true),false);
+assert.equal(test.measure({}, {geometry:footprint(next).geometry},0,test.MunicipalMapFocus,
+  {relation:"boundary",pin:{area:{geometry:box.geometry}}}).relation,"boundary");
+assert.equal(test.edgeRelation([0,0],[0,10],[.0000003,1],[.0000003,9]),2);
+assert.equal(test.edgeRelation([0,0],[0,10],[.01,1],[.01,9]),0);
+for(const wkt of [null,"POLYGON ((-10 -10,10 -10,10 10,-10 10))"])
+  assert.equal(match(footprint(wkt),"contains"),undefined);
+for(const bounds of [[0,0,2,2],[0,0,0,0,0],{}])
+  assert.equal(match({geometry:{...point.geometry,bounds}},"within"),undefined);
+assert.equal(test.measure({x:NaN,y:0},point,1,test.MunicipalMapFocus),undefined);
+assert.equal(match(point,"intersects",null,NaN),undefined);
+assert.equal(match(point,"polygon",[]),undefined);
+const covered=(points,polygon=false,area=donut)=>test.coveredSketch(points,polygon,test.objectPaths(area),test.MunicipalMapFocus);
+assert.equal(covered([[-5,5],[5,5]]),true);
+assert.equal(covered([[-5,0],[5,0]]),false); // endpoints inside, crosses the hole
+assert.equal(covered([[-5,2],[5,2]]),false); // touches the edge
+assert.equal(covered([[-5,-5],[5,-5],[5,5],[-5,5]],true),false); // surrounds the hole
+assert.equal(covered([[-5,-5],[5,-5],[5,5],[-5,5]],true,box),true);
+assert.equal(covered([[-5,0],[5,0]],false,footprint("POLYGON ((-10 -10,10 -10,10 10,2 10,2 -3,-2 -3,-2 10,-10 10,-10 -10))")),false);
 console.log("Spatial checks passed");

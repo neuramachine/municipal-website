@@ -32,6 +32,7 @@ export function cite(source,cls="outline",label="מקור") {
   if(!documentId(source.doc)) return external(source.url,text);
   return button("source",ic("doc")+esc(text),cls,
     `data-doc="${esc(source.doc)}" data-page="${Number(source.page)||1}" data-title="${esc(source.title)}"`+
+    (source.title?` aria-label="${esc(text)} · ${esc(source.title)}"`:"")+
     (source.record===undefined?"":` data-record="${esc(source.record)}"`));
 }
 
@@ -85,6 +86,19 @@ export function sources(c) {
   return {all,part,forEvent,fromSource};
 }
 
+// Enlarge the loaded page in place. A retry should be the only reason to
+// request the same page again while it is on screen.
+export function zoomPage(target,doc){
+  const page=target.querySelector(".page-image"),toggle=target.querySelector("[data-do=zoom]");
+  if(!page||!toggle)return;
+  doc.zoom=!doc.zoom;
+  page.classList.toggle("wide",doc.zoom);
+  toggle.setAttribute("aria-pressed",String(doc.zoom));
+  toggle.innerHTML=ic("open")+(doc.zoom?"התאמה":"הגדלה");
+  toggle.title=doc.zoom?"התאמה לרוחב":"הגדלת העמוד";
+  page.querySelector(".pan-hint").hidden=!doc.zoom;
+}
+
 export function viewer(target,doc,info,{imagesOnly=false}={}) {
   const root=file(doc.id);
   target.innerHTML=`<div class="viewer">
@@ -101,7 +115,10 @@ export function viewer(target,doc,info,{imagesOnly=false}={}) {
     const original=external(meta?.original,"לאתר המפרסם");
     links.innerHTML=(["capture","archive"].includes(meta?.kind)||snapshot?"":`<a href="${esc(href)}" target="_blank" rel="noopener">פתיחת הקובץ ↗</a>`)+original;
     const unavailable=()=>{
-      content.innerHTML='<p role="status">לא ניתן להציג את העמוד כעת. '+button("retry-doc","ניסיון נוסף","outline")+'</p>';
+      const alternative=links.querySelector('a[href^="/context-api/corpus-source/"]')?" אפשר להשתמש בקישור לפתיחת הקובץ למטה.":"";
+      content.innerHTML='<p role="status">לא ניתן להציג את העמוד כעת.'+alternative+' '+button("retry-doc","ניסיון נוסף","outline")+'</p>';
+      const zoom=toolbar.querySelector("[data-do=zoom]");
+      if(zoom)zoom.hidden=true;
     };
     if(doc.error) return unavailable();
     if(!meta) {
@@ -120,26 +137,44 @@ export function viewer(target,doc,info,{imagesOnly=false}={}) {
       content.innerHTML="<p>לצפייה במקור יש לפתוח את הקובץ.</p>";
       return;
     }
-    if(page<1||page>meta.pages) return unavailable();
+    const valid=Number.isSafeInteger(page)&&page>=1&&page<=meta.pages;
+    if(valid)doc.openedPage??=page;
     const picker=paged?`<div class="row">
-      ${button("prev",ic("back"),"outline",'aria-label="עמוד קודם" '+(page===1?"disabled":""))}
+      ${button("prev",ic("back"),"outline",'aria-label="עמוד קודם" '+(!valid||page===1?"disabled":""))}
       <label>עמוד <select aria-label="בחירת עמוד" data-pages>
+      ${valid?"":'<option disabled selected>בחירה</option>'}
       ${Array.from({length:meta.pages},(_,i)=>`<option ${page===i+1?"selected":""}>${i+1}</option>`).join("")}
       </select> מתוך ${meta.pages}</label>
-      ${button("next",ic("arrow"),"outline",'aria-label="עמוד הבא" '+(page===meta.pages?"disabled":""))}
+      ${button("next",ic("arrow"),"outline",'aria-label="עמוד הבא" '+(!valid||page===meta.pages?"disabled":""))}
     </div>`:"";
-    toolbar.innerHTML=picker+button("zoom",ic("open")+(doc.zoom?"התאמה":"הגדלה"),"outline",`aria-pressed="${!!doc.zoom}"`);
+    if(!valid){
+      toolbar.innerHTML=picker;
+      links.querySelector('a[href^="/context-api/corpus-source/"]')?.setAttribute("href",root);
+      content.innerHTML=`<p role="status">עמוד ${page} לא קיים במסמך. יש בו ${meta.pages} עמודים. ${paged?"בחרו עמוד מהרשימה.":""}</p>`;
+      return;
+    }
+    const back=imagesOnly&&paged&&page!==doc.openedPage?button("first-page","חזרה לעמ׳ "+doc.openedPage,"outline"):"";
+    toolbar.innerHTML=picker+button("zoom",ic("open")+(doc.zoom?"התאמה":"הגדלה"),"outline",
+      `title="${doc.zoom?"התאמה לרוחב":"הגדלת העמוד"}" aria-pressed="${!!doc.zoom}"`)+back;
     const excerpts=!imagesOnly&&info.decision?.links.filter(l=>l.href===doc.id&&l.p.page===page&&l.quote)||[];
     const quote=excerpts.length?`<details class="quotes"><summary>לקריאת הקטעים מהעמוד</summary>
       ${excerpts.map(l=>`<p><strong>${esc(l.label)}</strong> ${esc(l.quote)}</p>`).join("")}</details>`:"";
     const caption=snapshot?'<p class="source-caption">תצוגה מעומדת של העותק שנבדק · עיצוב המקור אינו זמין</p>':"";
-    content.innerHTML=caption+quote+`<div class="page-image ${doc.zoom?"wide":""}" tabindex="0"><img alt="${esc(doc.title)} · עמוד ${page}"></div>`;
+    const heading=`עמוד ${page} מתוך ${meta.pages}`;
+    const id=target.id+"-pan-help";
+    content.innerHTML=caption+quote+`<span class="page-progress" role="status">טוענים את עמוד ${page}…</span>
+      <div class="page-image ${doc.zoom?"wide":""}" tabindex="0" role="region" aria-label="${heading}" aria-describedby="${id}">
+      <small class="pan-hint" id="${id}" ${doc.zoom?"":"hidden"}>אפשר לגלול לצדדים במגע או במקשי החצים.</small>
+      <img alt="${esc(doc.title)} · עמוד ${page}"></div>`;
     const image=content.querySelector("img");
     image.onerror=()=>{ if(image.isConnected)unavailable(); };
     image.onload=()=>{
       if(!image.isConnected)return;
+      const progress=content.querySelector(".page-progress");
+      progress.textContent=heading;
+      progress.classList.add("sr-only");
       image.parentElement.scrollLeft=doc.left||0;
-      if(doc.y)target.closest("dialog").scrollTop=doc.y;
+      if(doc.y&&target.closest("dialog"))target.closest("dialog").scrollTop=doc.y;
     };
     image.src=preview(doc.id)+"?page="+page;
   }

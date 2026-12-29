@@ -669,6 +669,107 @@ async function check(engine,width,height){
     await unshare();
     assert.ok(!await p.evaluate(()=>JSON.stringify([sessionStorage,localStorage]).includes("שאלת בדיקה")));
     await click('[data-do="previous"]');await screen(1);
+    step="discovery from a service question";
+    await goto("?service-question=katzrin%2Fservice-works-start");await screen(1);
+    await click("#top .discover");
+    const serviceLinks=get("#connections .jump");
+    assert.equal(await serviceLinks.first().getAttribute("data-key"),"service-question:katzrin/service-works-end");
+    assert.equal(await get('#connections [data-key*="motorsport"]').count(),0);
+    assert.ok(await get("#connections").evaluate(el=>el.scrollHeight<=el.clientHeight&&el.scrollWidth<=el.clientWidth));
+    await serviceLinks.first().click();await screen(1);
+    assert.equal(new URL(p.url()).searchParams.get("service-question"),"katzrin/service-works-end");
+    await p.goBack();await screen(1);
+    assert.equal(new URL(p.url()).searchParams.get("service-question"),"katzrin/service-works-start");
+    step="daycare guide and original project questions";
+    await goto("?question=katzrin%2Fyovel-daycare%3Aopening&published=1");await screen(1);
+    await click("#top .discover");
+    const guideLinks=get("#connections .jump:visible");
+    const menuKeys=()=>guideLinks.evaluateAll(bs=>bs.map(b=>b.dataset.key));
+    const menuFits=async()=>assert.ok(await get("#connections").evaluate(el=>
+      el.scrollHeight<=el.clientHeight&&el.scrollWidth<=el.clientWidth),step);
+    const openList=view=>click(`#connections [data-view="${view}"]`);
+    const backToGuide=async view=>{
+      await click(`#connections [data-return="${view}"]`);
+      assert.equal(await p.evaluate(()=>document.activeElement.dataset.view),view);
+    };
+    const daycare=await menuKeys();
+    assert.deepEqual(daycare,[
+      "question:katzrin/yovel-daycare:local-centres","service-question:katzrin/early-years",
+      "question:katzrin/yovel-daycare:first-budget","question:katzrin/yovel-daycare:handover"
+    ]);
+    await openList("steps");
+    assert.deepEqual(await guideLinks.evaluateAll(bs=>bs.map(b=>b.dataset.key)),[
+      "question:katzrin/yovel-daycare:local-centres","service-question:katzrin/early-years",
+      "question:katzrin/yovel-daycare:monthly-fee","question:katzrin/yovel-daycare:application"
+    ]);
+    await menuFits();await backToGuide("steps");
+    await openList("questions");
+    const allDaycare=[];
+    for(let i=0;i<6;i++){
+      await menuFits();allDaycare.push(...await menuKeys());
+      const next=get("#connections .guide-pages button").last();
+      if(await next.isDisabled())break;
+      await click(next);
+    }
+    assert.equal(new Set(allDaycare).size,6);
+    assert.ok(allDaycare.includes("question:katzrin/yovel-daycare:deadline"));
+    await backToGuide("questions");
+    assert.deepEqual(await menuKeys(),daycare);
+    await guideLinks.nth(1).click();await screen(1);
+    assert.equal(new URL(p.url()).searchParams.get("service-question"),"katzrin/early-years");
+    await click("#top .discover");await menuFits();
+    assert.equal(await get("#connections .guide-group").first().locator(".jump").count(),3);
+    assert.ok(!(await menuKeys()).includes("service-question:katzrin/early-years"));
+    await p.keyboard.press("Escape");await get("#connections").waitFor({state:"hidden"});
+    await p.goBack();await screen(1);
+    assert.equal(new URL(p.url()).searchParams.get("question"),"katzrin/yovel-daycare:opening");
+    const guideCases=await p.evaluate(async()=>{
+      const {residentGuides,questionBriefs}=await import("./studies.js");
+      return [...Object.entries(residentGuides),...questionBriefs.filter(q=>q.guide).map(q=>["question:"+q.id,q.guide])];
+    });
+    for(const [key,guide] of guideCases){
+      step="discovery guide "+key;
+      const split=key.indexOf(":");
+      await goto("?"+key.slice(0,split)+"="+encodeURIComponent(key.slice(split+1))+"&published=1");
+      await get(".brief h1").waitFor();
+      await click("#top .discover");
+      await p.evaluate(()=>document.fonts.ready);
+      const links=await menuKeys();
+      assert.deepEqual(links,[...guide.steps.slice(0,2),...guide.decisions.slice(0,2)].map(([id])=>id));
+      assert.ok(!links.includes(key)&&links.length===new Set(links).size);
+      await menuFits();
+      await openList("steps");await menuFits();
+      assert.deepEqual(await menuKeys(),guide.steps.map(([id])=>id));
+      await backToGuide("steps");
+      await openList("questions");await menuFits();
+      assert.deepEqual((await menuKeys()).slice(0,2),guide.decisions.slice(0,2).map(([id])=>id));
+      await backToGuide("questions");
+      assert.deepEqual(await menuKeys(),links);
+    }
+    step="specific service suggestions";
+    await goto("?service-question=katzrin%2Fservice-vet");await screen(1);
+    await click("#top .discover");
+    assert.deepEqual(await menuKeys(),["service-question:katzrin/service-parks-dog"]);
+    await goto("?service-question=katzrin%2Fservice-park-ticket");await screen(1);
+    await click("#top .discover");
+    assert.equal(await get("#connections [data-do=related]").count(),0);
+    assert.ok(await get("#connections [data-do=source]").isVisible());
+    step="keep the selected decision when opening its full project";
+    await goto("?question=katzrin%2Fnoam-wing%3Areadiness&layer=2&at=katzrin%2Fnoam-wing%23nov");
+    await screen(2);
+    const decisionText=await selected.innerText();
+    const decisionSource=get(".overview-sources [data-do=source]").first();
+    const sourceDoc=await decisionSource.getAttribute("data-doc");
+    await click("#top .discover");
+    await click('#connections [data-key="project:katzrin/noam-wing"]');
+    await screen(2);
+    assert.equal(new URL(p.url()).searchParams.get("at"),"katzrin/noam-wing#nov");
+    assert.equal(await selected.innerText(),decisionText);
+    assert.equal(await decisionSource.getAttribute("data-doc"),sourceDoc);
+    assert.equal(await decisionSource.getAttribute("data-page"),"14");
+    await p.goBack();await screen(2);
+    assert.equal(new URL(p.url()).searchParams.get("question"),"katzrin/noam-wing:readiness");
+    assert.equal(await selected.innerText(),decisionText);
     step="discovery, question context and evidence comparisons";
     const question="?question=katzrin%2Fnoam-wing%3Areadiness";
     await goto(question);await screen(1);
@@ -860,6 +961,19 @@ async function check(engine,width,height){
     await later.click();await later.click();
     assert.deepEqual(await stops(),[7,8]);
     await screen(2);
+
+    step="a shared budget vote does not turn other projects into daycare recommendations";
+    await goto("?project=katzrin%2Fyovel-daycare&layer=2&at=katzrin%2Fyovel-daycare%23capital-329");
+    await screen(2);await click("#top .discover");await menuFits();
+    const recommendations=await get("#connections [data-key]").evaluateAll(bs=>bs.map(b=>b.dataset.key));
+    assert.ok(recommendations.includes("question:katzrin/yovel-daycare:first-budget"));
+    assert.ok(recommendations.every(key=>key.startsWith("question:katzrin/yovel-daycare:")));
+    await click("#connections [data-do=dismiss-connections]");
+    step="keep direct lot comparisons";
+    await goto("?project=katzrin%2Fdistrict12-lot-249&layer=2&at=katzrin%2Fdistrict12-lot-249%235524-2-2023");
+    await screen(2);await click("#top .discover");
+    assert.equal(await get('#connections [data-key="project:katzrin/district12-lot-250"]').count(),1);
+    await click("#connections [data-do=dismiss-connections]");
 
     step="discovery also excludes decisions on other timeline pages";
     await goto("?project=katzrin%2Fdistrict12-lot-513&layer=2");await screen(2);
@@ -1390,7 +1504,7 @@ async function check(engine,width,height){
   }finally{await browser.close();}
 }
 (async()=>{
-  for(const file of ["index.html","unified.css","app.js","catalog.js","tracking.js","tracking.css","layers.js","directory.js","account.js","questions.js","context.js","context.css","desk.js","desk.css","research.js","studies.js","share.js",
+  for(const file of ["index.html","unified.css","app.js","catalog.js","tracking.js","tracking.css","layers.js","directory.js","account.js","questions.js","question-views.js","context.js","context.css","desk.js","desk.css","research.js","studies.js","share.js",
     "resident.css","nearby.js","map.js","sources.js","broad.js"]){
     const res=await fetch(base+(file==="index.html"?"":file));
     assert.equal(res.status,200);

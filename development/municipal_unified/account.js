@@ -2,7 +2,7 @@ import {$,button,json} from "./catalog.js";
 
 // Browsing doesn't need a session. Use the same Reader account and search
 // allowance for every layer. Never store a password, address or account in tabs.
-let session, pending;
+let session, pending, opening=0;
 const dialog=$("#identity");
 const channel=window.BroadcastChannel && new BroadcastChannel("municipal-account");
 const messages={
@@ -28,13 +28,15 @@ function paint(){
   entry.title=label;
 }
 export function refresh(){
-  if(!pending)pending=json("/_account/session").then(data=>{
+  if(pending)return pending;
+  const request=pending=json("/_account/session").then(data=>{
+    if(pending!==request)return session;
     session=data;
     if(location.pathname==="/_account/reader/"&&!!session.admin!==!!window.localKatzrin)
       window.dispatchEvent(new Event("reader-account-change"));
     paint();return data;
-  }).finally(()=>{pending=null});
-  return pending;
+  }).finally(()=>{if(pending===request)pending=null;});
+  return request;
 }
 export function syncIdentity(){
   if(!$("#top .account"))return;
@@ -43,23 +45,64 @@ export function syncIdentity(){
 }
 function sync(){
   if(!$("#top .account")&&!dialog.open){session=null;return;}
+  const before=session?.email;
   refresh().then(()=>{
-    if(dialog.open&&session.email){
-      if(dialog.dataset.from==="following")dialog.close();
+    if(dialog.open&&(session?.email||before)&&!dialog.hasAttribute("aria-busy")){
+      if(session?.email&&dialog.dataset.from==="following")dialog.close();
       else contents(false);
     }
   }).catch(()=>{});
 }
 function sessionChanged(){
-  sync();
+  // An earlier lookup may still have the old account's status.
+  pending=null;
+  // The managed Reader reloads the authorised catalogue on this event.
+  if(location.pathname!=="/_account/reader/")sync();
   window.dispatchEvent(new Event("reader-account-change"));
 }
 if(channel)channel.onmessage=sessionChanged;
 window.addEventListener("focus",sync);
-const password=$("#password"),reveal=$("#reveal-password"),status=$("#account-error");
+const password=$("#password"),email=$("#email"),reveal=$("#reveal-password"),status=$("#account-error");
+const progress=$("#account-progress"),retry=$("#account-retry"),credentials=$("#credentials");
+function clearError(){
+  status.hidden=true;
+  status.textContent="";
+  for(const input of [email,password]){
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
+  if(!$("#hint").hidden)password.setAttribute("aria-describedby","hint");
+}
+function showError(message,fields=[]){
+  status.textContent=message;
+  status.hidden=false;
+  for(const input of fields){
+    input.setAttribute("aria-invalid","true");
+    input.setAttribute("aria-describedby","account-error");
+  }
+  fields[0]?.focus();
+  status.scrollIntoView({block:"nearest"});
+}
+credentials.oninput=clearError;
+credentials.addEventListener("invalid",event=>{
+  event.preventDefault();
+  const field=event.target;
+  if(field!==credentials.querySelector("input:invalid"))return;
+  showError(field===email?messages.invalid_email:field.validity.tooShort?messages.short_password:"יש להזין סיסמה.",[field]);
+},true);
+function busy(message=""){
+  if(message)dialog.setAttribute("aria-busy","true");
+  else dialog.removeAttribute("aria-busy");
+  progress.hidden=!message;
+  progress.textContent=message;
+  for(const el of dialog.querySelectorAll("form button,.logout,.switch,.oauth"))el.disabled=!!message;
+  email.readOnly=password.readOnly=!!message;
+}
 function visibility(visible){
   password.type=visible?"text":"password";
   reveal.setAttribute("aria-pressed",String(visible));
+  reveal.title=visible?"הסתרת סיסמה":"הצגת סיסמה";
+  reveal.setAttribute("aria-label",reveal.title);
 }
 function contents(register){
   const member=!!session?.email, left=session?.search?.remaining;
@@ -77,6 +120,8 @@ function contents(register){
     $("#account-meter").max=session.search.limit||left||1;
     $("#account-meter").value=left;
   }
+  password.value="";
+  visibility(false);
   password.autocomplete=register?"new-password":"current-password";
   password.minLength=register?15:1;
   $("#hint").hidden=!register;
@@ -84,27 +129,29 @@ function contents(register){
   $("#mode-label").textContent=register?"כבר יש לך חשבון?":"עדיין אין לך חשבון?";
   $("#mode").textContent=register?"כניסה לחשבון":"הרשמה";
   $("#credentials").action=register?"/_account/register":"/_account/login";
-  status.hidden=true;
-  status.textContent="";
+  clearError();
   dialog.scrollTop=0;
   const run=async (action,data)=>{
-    const controls=dialog.querySelectorAll("form button,.logout,.switch,.oauth");
-    controls.forEach(el=>el.disabled=true);
-    status.hidden=true;
-    status.textContent="";
+    if(dialog.hasAttribute("aria-busy"))return;
+    const view=opening;
+    clearError();
+    busy(action==="logout"?"יוצאים מהחשבון…":action==="register"?"יוצרים חשבון…":"מתחברים…");
     try{
       const res=await fetch("/_account/"+action,{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
       const result=await res.json();
       if(!res.ok)throw Error(result.error);
       if(action==="google"){
-        // The managed Reader owns Google's registered loopback callback.
+        // The preview has a separate account listener. HTTPS always returns to this origin.
+        const callback=location.protocol==="https:"?location.origin:
+          location.hostname==="127.0.0.1"?"http://127.0.0.1:31986":null;
         const url=new URL(result.url);
         if(url.origin!=="https://accounts.google.com"||
           !/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(url.searchParams.get("client_id")||"")||
-          url.searchParams.get("redirect_uri")!=="http://127.0.0.1:31986/_account/google/callback")
+          !callback||url.searchParams.getAll("redirect_uri").length!==1||
+          url.searchParams.get("redirect_uri")!==callback+"/_account/google/callback")
           throw Error("google_unavailable");
-        if(!dialog.open)return;
+        if(view!==opening||!dialog.open)return;
         try{
           sessionStorage.setItem("reader.google",JSON.stringify({
             until:Date.now()+600000,following:dialog.dataset.from==="following"
@@ -119,17 +166,20 @@ function contents(register){
       if(dialog.open)dialog.close();
       sessionChanged();
     }catch(e){
-      status.textContent=messages[e.message]||"לא ניתן להשלים את הפעולה כעת. יש לנסות שוב.";
-      status.hidden=false;
-      dialog.scrollTop=0;
+      if(view!==opening||!dialog.open)return;
+      const fields={invalid_email:[email],invalid_login:[password,email],short_password:[password]};
+      showError(messages[e.message]||"לא ניתן להשלים את הפעולה כעת. יש לנסות שוב.",fields[e.message]);
     }
-    finally{controls.forEach(el=>el.disabled=false);}
+    finally{if(view===opening)busy();}
   };
   if(member)dialog.querySelector(".logout").onclick=()=>run("logout",{});
   else {
     const google=dialog.querySelector(".oauth");
     if(google)google.onclick=()=>run("google",{});
-    dialog.querySelector(".switch").onclick=()=>contents(!register);
+    dialog.querySelector(".switch").onclick=()=>{
+      contents(!register);
+      (email.value&&email.validity.valid?password:email).focus();
+    };
     dialog.querySelector("form").onsubmit=e=>{
       e.preventDefault();
       run(register?"register":"login",Object.fromEntries(new FormData(e.target)));
@@ -144,23 +194,44 @@ dialog.onclick=e=>{
   if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
 };
 dialog.onclose=()=>{
+  ++opening;
+  if(!dialog.dataset.from)$("#top .account")?.focus({preventScroll:true});
   delete dialog.dataset.from;
-  $("#credentials").reset();
+  busy();
+  credentials.reset();
   visibility(false);
   $("#account-info").textContent="";
   status.hidden=true;
 };
+async function loadAccount(){
+  const view=++opening;
+  $("#account-title").textContent="החשבון שלי";
+  $("#guest").hidden=$("#member").hidden=retry.hidden=true;
+  clearError();
+  busy("בודקים את מצב החשבון…");
+  try{
+    await refresh();
+    if(!dialog.open||opening!==view)return;
+    if(dialog.dataset.from==="following"&&session?.email)dialog.close();
+    else contents(false);
+  }catch{
+    if(!dialog.open||opening!==view)return;
+    retry.hidden=false;
+    showError("לא הצלחנו לבדוק אם אתם מחוברים. אפשר לנסות שוב או לסגור ולהמשיך לקרוא.");
+  }finally{
+    if(opening===view)busy();
+  }
+}
+retry.onclick=loadAccount;
 export async function openAccount({following=false}={}){
   const panel=$("#panel");
   const valid=()=>following?panel.open&&panel.dataset.view==="following":!!$("#top .account")&&!panel.open;
   if(dialog.open||!valid())return;
-  try{await refresh();}catch{session=null;}
-  if(dialog.open||!valid()||following&&session?.email)return;
   if(following){
     dialog.dataset.from="following";
     panel.close();
   }
-  contents(false);
+  loadAccount();
   dialog.showModal();
   if(following){
     await new Promise(resolve=>dialog.addEventListener("close",resolve,{once:true}));

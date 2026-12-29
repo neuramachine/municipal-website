@@ -37,7 +37,8 @@
     'tochniotshivuk','michrazim','michrazim_haluka','mehoziot_app_yk','mt_il','regional_authorities','local_committees',
     'layer_224990','stat_area_2022','area_authority',
     'open_area_sens','res_parks_meforat','layer_216478','res_parks_colelani','res_parks_tmm',
-    'res_parks_tama','rtg_ecological_corridors']);
+    'res_parks_tama','rtg_ecological_corridors','retzefgvulot','agriparcels','clusterregion',
+    'layer_223980','layer_226187']);
   const boundaryColor = [91,39,130];
   const radiusHalo = {outlineColor:[255,255,255,1], outlineWidth:5, fillColor:[255,255,255,0.08]};
   const radiusOutline = {outlineColor:[70,78,92,1], outlineWidth:2, fillColor:[255,255,255,0]};
@@ -54,8 +55,10 @@
   }
   function inspectPoint(point, clickedLayerId, reference) {
     if (!latest || !nativeExtent || state.status !== 'rendered' || renderedRevision !== revision) return;
-    // Selected area contexts also apply at a facility pin.
-    const layerIds=layers.map(alias=>renderers.get(alias.toLowerCase())?.id)
+    // Enabled layers describe the whole view. Only a hit on a symbol,
+    // line or outline should take priority over placing a pin.
+    const pin=latest.pick_location&&!clickedLayerId&&!reference;
+    const layerIds=pin?[]:layers.map(alias=>renderers.get(alias.toLowerCase())?.id)
       .filter(id=>nativeLayers.has(id) && (!clickedLayerId || id===clickedLayerId || id==='13' ||
         MunicipalMapFocus.drainageLayers.includes(id)||MunicipalMapFocus.tenderLayers.includes(id)||
         MunicipalMapFocus.transportLayers.includes(id)||
@@ -70,19 +73,21 @@
     if (!nativeExtent || (state.focus?.kind!=='resident-question'&&!state.focus?.local_only)) return;
     // Give drawn centrelines the same evidence interaction as area outlines.
     // The tolerance follows the current map scale and is about seven pixels.
-    const tolerance = 7 * (nativeExtent.xmax - nativeExtent.xmin) / innerWidth;
+    const resolution = (nativeExtent.xmax - nativeExtent.xmin) / innerWidth;
     const lines = state.focus.shapes.filter(shape => shape.type==='line').sort((a,b)=>Number(a.background||false)-Number(b.background||false));
+    const nearPath=(coords,limit)=>coords.some(([x,y],i)=>{
+      if(!i)return false;
+      const [a, b] = coords[i-1];
+      const dx = x - a, dy = y - b;
+      const sqLength = dx * dx + dy * dy;
+      const position = sqLength ? ((point.x - a) * dx + (point.y - b) * dy) / sqLength : 0;
+      const t = Math.max(0, Math.min(1, position));
+      return Math.hypot(point.x - (a + t * dx), point.y - (b + t * dy)) <= limit;
+    });
     const line = lines.find(shape => shape.wkts.some(wkt => {
       const coords = wkt.slice(wkt.indexOf('(')+1, wkt.lastIndexOf(')')).split(',')
         .map(pair => pair.trim().split(/\s+/).map(Number));
-      return coords.slice(1).some(([x, y], i) => {
-        const [a, b] = coords[i];
-        const dx = x - a, dy = y - b;
-        const sqLength = dx * dx + dy * dy;
-        const position = sqLength ? ((point.x - a) * dx + (point.y - b) * dy) / sqLength : 0;
-        const t = Math.max(0, Math.min(1, position));
-        return Math.hypot(point.x - (a + t * dx), point.y - (b + t * dy)) <= tolerance;
-      });
+      return nearPath(coords,7*resolution);
     }));
     if (line) return line.reference;
     const contains=ring=>{
@@ -93,7 +98,11 @@
       }
       return inside;
     };
-    const overlaps=state.focus.shapes.filter(s=>s.rings?.some(([outer,...holes])=>contains(outer)&&!holes.some(contains)));
+    // On a reading map the district interior is usable map space. Its
+    // painted boundary remains available for inspecting supporting evidence.
+    const overlaps=state.focus.shapes.filter(s=>s.reference&&s.rings?.some(rings=>
+      latest.pick_location?rings.some(ring=>nearPath(ring,3*resolution)):
+        contains(rings[0])&&!rings.slice(1).some(contains)));
     const primary=overlaps.filter(s=>!s.background);
     // Keep the event first and include selected planning features inside it.
     // Otherwise a district outline would absorb every click on its land use.
@@ -261,18 +270,35 @@
     if(!latest.supervised||!grid)return;
     const [[x,y],origin,east,north]=grid;
     let timer,version=0,visible=false,background=0,lastTile,lastCheck=0;
+    const probes=new Set();
+    let leaving=false;
+    function cancelProbes(){
+      clearTimeout(timer);
+      version++;
+      for(const controller of probes)controller.abort();
+      probes.clear();
+    }
+    // WebKit can report a detached frame's outstanding no-cors fetch
+    // as a resource failure. Stop the probe before replacing the viewer.
+    function suspend(){leaving=true;cancelProbes();}
+    window.addEventListener('municipal-map-leaving',suspend);
+    window.addEventListener('pagehide',suspend);
+    window.addEventListener('pageshow',event=>{
+      if(event.persisted){leaving=false;lastTile=null;schedule();}
+    });
     // Use the same HTTP method as imagery. Some networks allow HEAD while
     // dropping GET. Never pass credentials or consume/cache the response.
     // An opaque response (including a 401) only indicates transport.
     async function sample(url){
       const request=new AbortController();
+      probes.add(request);
       const deadline=setTimeout(()=>request.abort(),1600);
       try{
         await fetch(url,{mode:'no-cors',credentials:'omit',cache:'no-store',
           referrerPolicy:'no-referrer',signal:request.signal});
         return true;
       }catch{return false;}
-      finally{clearTimeout(deadline);request.abort();}
+      finally{clearTimeout(deadline);probes.delete(request);request.abort();}
     }
     function tiles(){
       const {xmin,xmax,ymin,ymax}=nativeExtent;
@@ -294,7 +320,7 @@
       background=next;
       const id=++version;
       clearTimeout(timer);
-      if(!visible||document.hidden||!nativeExtent||!Number.isFinite(nativeLevel))return;
+      if(leaving||!visible||document.hidden||!nativeExtent||!Number.isFinite(nativeLevel)){cancelProbes();return;}
       // The SDK archive years have different tile paths. Never attribute
       // a current-year probe or its capture date to a historical layer.
       if(background>1){state.backgroundHealth='archive';return;}
@@ -414,7 +440,8 @@
     if(latest.local){
       const [module]=await Promise.all([import('/local-map.js'),loadScript('/vendor/ol.js')]);
       window.localRenderer=await module.createMap(latest.city,point,extentChanged,osmCredit,
-        (p,reference)=>inspectPoint(p,null,shapeReference(p)||reference));
+        (p,reference)=>inspectPoint(p,null,shapeReference(p)||
+          (latest.pick_location&&reference?.kind==='polygon'?undefined:reference)));
       ready=true;
       return;
     }
@@ -673,12 +700,16 @@
           const ring=focus.orientation_ring;
           if(!await drawCircles([{wkt:MunicipalMapFocus.circleWKT(ring,ring.radius_m),label:'רדיוס התמצאות · '+ring.radius_m+' מ׳'}]))return;
         }
-        const order=s=>s.type==='point'?(s.background?3:4):s.background?0:({polygon:1,line:2})[s.type];
+        // Keep the selected outline legible even when a nearby decision
+        // traces the same parcel. The town context stays behind the results.
+        const order=s=>s.type==='point'?(s.background?4:5):s.background?0:
+          s.style_key==='selection'&&!s.secondary?3:({polygon:1,line:2})[s.type];
         const groups=new Map();
         for(const s of [...displayPoints(focus)].sort((a,b)=>order(a)-order(b)||Number(!!b.secondary)-Number(!!a.secondary))){
           const kind=s.place_kind||s.reference?.kind;
           const symbol=s.type==='point'&&focus.local_only?MunicipalMapFocus.placeSymbol(kind,s.symbol):s.symbol;
-          const key=s.type+'-'+s.style_key+(symbol?'-'+symbol:'');
+          const key=[s.type,s.style_key,symbol,s.color?.slice(1),Number(!!s.background),
+            Number(!!s.secondary),s.count,Number(!!s.comparison_color)].join('-');
           if(!groups.has(key))groups.set(key,[]);
           groups.get(key).push({...s,symbol});
         }

@@ -15,7 +15,9 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body id="resident">
+  <a class="skip-link" href="#page">דילוג לתוכן העמוד</a>
   <header id="top"></header>
+  <div id="route-notice" class="route-notice row" role="status" hidden></div>
   <aside id="connections" aria-labelledby="connections-title" hidden></aside>
   <nav id="depth" aria-label="רמת הפירוט" hidden></nav>
   <main id="page" tabindex="-1">
@@ -137,7 +139,9 @@
     <div class="account-content">
       <h2 id="account-title">כניסה לחשבון</h2>
       <p id="account-info" dir="auto"></p>
+      <p id="account-progress" role="status" hidden></p>
       <p id="account-error" role="alert" hidden></p>
+      <button id="account-retry" type="button" class="account-text" hidden>ניסיון נוסף</button>
       <div id="guest" hidden>
         <div id="account-google" hidden>
           <button id="google" class="oauth" type="button">
@@ -153,7 +157,7 @@
         </div>
         <form id="credentials" method="post" action="/_account/login">
           <label for="email">כתובת דוא״ל</label>
-          <input id="email" name="email" dir="ltr" type="email" placeholder="municipalityguide@gmail.com" autocomplete="username" maxlength="254" required>
+          <input id="email" name="email" dir="ltr" type="email" placeholder="name@example.com" autocomplete="username" maxlength="254" required>
           <label for="password">סיסמה</label>
           <div class="account-password">
             <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="256" required>

@@ -45,6 +45,19 @@ async function test(browserType,width,height){
     assert.equal((await p.request.get(previous+'/_account/guide/current/')).status(),403);
     assert.equal((await p.request.get(origin+'/_account/guide/current/')).status(),404);
     assert.equal(await p.locator('#near-latest .choice:visible').count(),width<800?1:3);
+    if(width>800){
+      const sidebar=get('#near-latest');
+      await p.evaluate(()=>document.fonts.ready);
+      const original=await sidebar.innerText();
+      for(const viewport of [{width:1196,height:672},{width:1024,height:640},{width,height}]){
+        await p.setViewportSize(viewport);
+        await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        assert.equal(await sidebar.innerText(),original);
+        assert.equal(await p.locator('#near-latest .choice:visible').count(),3);
+        assert.ok(await sidebar.evaluate(el=>el.scrollHeight<=el.clientHeight&&el.scrollWidth<=el.clientWidth),
+          'Home questions must fit beside the map at '+viewport.width+'x'+viewport.height);
+      }
+    }
     assert.equal(await get('.radius').isVisible(),false);
     const map=await get('#near-map').boundingBox();
     assert.ok(map.height>height*.35);

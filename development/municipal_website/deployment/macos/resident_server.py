@@ -186,13 +186,14 @@ class Edition:
         versions = data('packing-parity.json').get('approved_citation_versions', {})
         archive = map_documents(self.publications, versions)
         timeline = data('timeline.json')
-        # Dev runs the same composer against the loaded immutable edition. A
-        # packaged site serves its own selection without reading working files.
+        # A reused index can predate map navigation. Derive only missing
+        # navigation from this release's sealed inputs, never a preview tree.
         if DATA != ROOT / 'resident':
             from municipal_website import reader_relationships
             titles = {q['id']: q['title'] for q in timeline['menu_questions']
                       if q['kind'] == 'map-question' and q.get('city') == self.geography.get('city')}
             reader_relationships.project_geography(self.geography, titles)
+        if DATA != ROOT / 'resident' or 'map_stories' not in self.geography:
             self.geography['map_stories'] = compose_map_stories(self.geography, timeline, self.collection, versions)
         decision_places = self.geography.get('decision_places', {})
         self.parcel_documents = map_objects.parcel_documents(decision_places, archive)

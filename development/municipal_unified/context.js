@@ -1,4 +1,5 @@
 import {esc,ic,button,keyOf,displayValue} from "./catalog.js";
+import {answerOverview} from "./question-views.js";
 import {cite,external,resultSource,dataFormat} from "./sources.js";
 import {dateLabel,readerQuestion} from "/progress-timeline/question-header.js";
 
@@ -87,7 +88,7 @@ export function activeStage(stages,chosen,entry){
 export function milestones(c,info){
   if(info.insight||info.row.fund||info.row.actions)return [];
   if(info.record||info.row.kind==="project")return c.stages.get(info.issue?.id)||[];
-  if(info.request||info.row.detail.awaiting_source_review)return [];
+  if(info.request||info.row.detail.awaiting_source_review||answerOverview(c.city,keyOf(info.row)))return [];
   const ids=info.answer?.parts?.filter(p=>p.kind!=="record_request").flatMap(p=>p.refs||[]);
   const entries=ids?.length?ids.map(id=>c.data.events[id]).filter(e=>e&&(
     !info.issue||e.issue===info.issue.id||info.ids.includes(e.record)||info.row.detail.cross_topic_story
@@ -263,8 +264,31 @@ export function alreadyShown(b,text){
   return !value||[b.what,b.impact,...b.notes.map(n=>n.text)].some(v=>plain(v)?.includes(value));
 }
 
+// Format only complete contacts printed in a published service answer.
+// No inferred number, dial prefix, short code or automatic call.
+export function serviceValue(value){
+  const contact=/(?<![\w@/.-])((?:0\d{1,2}-\d{7}|1-\d{3}-\d{3}-\d{3})(?![-\d])|[\w.+-]+@(?:[\w-]+\.)+[a-z]{2,}\b)/gi;
+  return String(value).split(contact).map((part,i)=>{
+    if(i%2===0)return displayValue(part);
+    const email=part.includes("@");
+    const href=email?"mailto:"+part:"tel:"+part.replaceAll("-","");
+    return `<a class="service-contact" href="${esc(href)}" aria-label="${email?"כתיבת דוא״ל":"חיוג"} ${esc(part)}"><bdi dir="ltr">${esc(part)}</bdi></a>`;
+  }).join("");
+}
+
+export function serviceLinks(row){
+  const links=(row.detail.sources||[]).filter(s=>s.title&&/^https:\/\//i.test(s.url)&&!dataFormat(s.url));
+  if(!links.length)return "";
+  return `<section class="service-links"><h2>קישורים לאתרי המפרסמים</h2>
+    ${links.map(s=>`<div>${external(s.url,s.title)}
+      <small>${[s.publisher,s.date].filter(Boolean).map(displayValue).join(" · ")}</small></div>`).join("")}</section>`;
+}
+
 export function overview(c,refs,info,b,project,chosen){
+  const service=info.row.kind==="service-question"&&!info.row.detail.awaiting_source_review;
+  const valueOf=service?serviceValue:displayValue;
   const {row,record,insight,answer,mapped}=info;
+  const standalone=answerOverview(c.city,keyOf(row));
   const fund=row.fund,official=row.actions;
   const label=record&&info.issue.title!==info.entry.heading&&info.issue.title||insight?.topic||fund&&"כסף ומימון"||official&&"פעילות במועצה"||info.topic&&info.subject||b.label;
   const heading=record?info.entry.heading:info.title;
@@ -314,6 +338,8 @@ export function overview(c,refs,info,b,project,chosen){
     content+=timeline();
     if(row.kind==="project")gap=project.gap;
   }else{
+    // Keep the question's own explanation. A project summary or a list of
+    // citation headings can recreate the same misleading connection.
     const fuller=mapped?.answer||row.detail.answer;
     if(stages.length>1)content+=timeline();
     else if(stages.length){
@@ -323,7 +349,7 @@ export function overview(c,refs,info,b,project,chosen){
       content+=section("path",item.heading,`<div class="moment-caption">${esc(when)}</div>
         ${item.body!==lead?`<p>${displayValue(item.body)}</p>`:""}${link(record,"להחלטה הקשורה")}`);
     }
-    if(project?.status&&project.status!==lead&&!side&&!row.detail.cross_topic_story){
+    if(!standalone&&project?.status&&project.status!==lead&&!side&&!row.detail.cross_topic_story){
       const context=section("layers",project.title,`<p>${displayValue(project.status)}</p>`);
       if(content)side=context;
       else content=context;
@@ -335,8 +361,8 @@ export function overview(c,refs,info,b,project,chosen){
         cite(source,"story-link","למקור");
       content+=section("doc",label,`<p>${displayValue(text)}</p>`+support);
     }
-    if(!content&&fuller&&fuller!==lead)content+=section("list","מה ידוע?",`<p>${displayValue(fuller)}</p>`);
-    if(!content&&answer?.parts.length){
+    if(!content&&fuller&&fuller!==lead)content+=section("list","מה ידוע?",`<p>${valueOf(fuller)}</p>`);
+    if(!standalone&&!content&&answer?.parts.length){
       const bases=[...new Set(answer.parts.map(p=>p.basis||p.title).filter(Boolean))];
       if(bases.length)content+=section("path","מה אפשר לבדוק במקורות?",
         `<ul>${bases.map(label=>`<li>${esc(label)}</li>`).join("")}</ul>`);
@@ -352,14 +378,15 @@ export function overview(c,refs,info,b,project,chosen){
       fund||row.kind==="project"?"מה עדיין פתוח?":"מה חשוב לדעת?",gap):"";
   side+=notes;
   if(!content&&info.request)content=note("book","על מה מבוסס המידע?","השאלה עדיין פתוחה. אפשר לעיין בהחלטות שנותנות לה רקע.");
-  const intro=lead?`<p class="overview-lead">${displayValue(lead)}</p>`:"";
+  const intro=lead?`<p class="overview-lead">${valueOf(lead)}</p>`:"";
   const hero=`<header class="feature">
     <div class="feature-copy"><div class="section-tag">${ic(fund?"wallet":official?"users":"layers")}${esc(label)}
       ${attribution?`<span>${esc(attribution)}</span>`:""}</div>
     <h1 id="heading">${displayValue(heading)}</h1>${content?intro:""}</div>
     ${fund?`<div class="figure-total"><bdi>${esc(fund.amount)}</bdi><span>${esc(fund.status)}</span></div>`:town}</header>`;
   // A standalone answer belongs in the reading area, between its title and sources.
-  if(!content)content=intro;
+  if(!content)content=standalone?`<div class="chapter">${intro}</div>`:intro;
+  if(service)content+=serviceLinks(row);
   return `<article class="overview">${hero}<div class="article-body">
     <div class="columns${side?"":" single"}"><div class="chapters">${content}</div>
     ${side?`<aside class="connections" aria-label="הקשר ומשמעות">${side}</aside>`:""}</div></div>

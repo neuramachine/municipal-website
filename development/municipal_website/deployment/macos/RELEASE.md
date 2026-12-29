@@ -4,6 +4,8 @@
 
 Keep `--reader-only --email-accounts --google-accounts` on the build command for both initial and subsequent Reader-only releases. Pin the original shared backend and Reader revisions as in [DUAL-SITE.md](DUAL-SITE.md). The original revision supports private compatibility tests. Both public hostnames must show the Reader home and use the same approved preview routes. The previous release remains available for rollback. Keep both existing Google callback addresses.
 
+For the unified resident site previewed on port 31990, also pass `--unified-reader`. Stage the committed decision briefs with the existing content validator. Verify the resulting content edition, including the source bindings, before packaging. The two public roots must load the same pinned `/_account/reader/` page and report `unified_home` on desktop and phone in addition to the existing Reader checks. Keep the dashboard for evidence links within this service. Never forward public requests to the development listeners. Preserve the previous manifest and flags for rollback.
+
 The builder includes five reviewed lookup tables from the committed website data directory. It checks the city and cited source hashes against the resident catalogue. A change to these files changes the snapshot even if database reuse is valid. Verify the new source bindings before approval. Run the full staged and public checks with the new manifest. Confirm `reader_only` in the Ready receipt and `reader_home` for both hosts.
 
 The main website and Municipal Reader can run on the same restricted origin, catalogue and model service. See the [dual-interface deployment instructions](DUAL-SITE.md) for Git pins, staging, hostname configuration and rollback.

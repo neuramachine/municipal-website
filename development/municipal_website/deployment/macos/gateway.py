@@ -93,6 +93,7 @@ class Gateway(ThreadingHTTPServer):
             self.server_port = address[1]
         self.release_pin = None
         self.pinned_assets = {}
+        self.unified = {}
         self.throttle = None
         self.origin_port = origin_port
         local_host = f'{LOCAL}:{self.server_port}'
@@ -560,7 +561,16 @@ class Proxy(BaseHTTPRequestHandler):
             if not server.ready:
                 return self.reply(503)
             return self.public_activity.handle(self, public_origin, reader)
-        # Only the loopback development Reader mounts the three-level application.
+        # A public build uses only verified static bytes. Never grant local account privileges.
+        if reader and server.unified and path.startswith('/_account/reader/'):
+            if not server.ready:
+                return self.reply(503)
+            if (path not in server.unified or self.command not in ('GET','HEAD')
+                    or self.headers.get('Content-Length','0') != '0'
+                    or path != '/_account/reader/' and urlsplit(self.path).query):
+                return self.reply(404)
+            return self.reply(200, *server.unified[path])
+        # The development Reader separately handles the private account mount.
         # Existing archive links, data requests and public deployments keep their routes.
         reading = (reader and getattr(server,'katzrin_admin',False)
                    and public_origin == f'http://{LOCAL}:{server.server_port}')
@@ -587,6 +597,8 @@ class Proxy(BaseHTTPRequestHandler):
             return self.reply(503, b'Starting. Please check back shortly.\n', [
                 ('Content-Type', 'text/plain; charset=utf-8'), ('Retry-After', '10')])
         if path == '/':
+            if reader and server.unified:
+                return self.reply(302, headers=[('Location', '/_account/reader/' + self.path[1:])])
             return self.reply(302, headers=[('Location', '/_account/reader/' if reading else PAGE)])
         try:
             query = parse_qs(urlsplit(self.path).query, keep_blank_values=True, max_num_fields=24)
@@ -870,7 +882,10 @@ class Proxy(BaseHTTPRequestHandler):
                 if mime != 'text/html' or not policy or b'</head>' not in body or b'</body>' not in body:
                     return self.reply(502)
                 body = self.instrument(body)
-                if self.server.accounts:
+                if (reader and self.server.unified and self.headers.get('Sec-Fetch-Dest') == 'iframe'
+                        and urlsplit(self.headers.get('Referer','')).path == '/_account/reader/'):
+                    body = body.replace(b'</head>', b'<link rel="stylesheet" href="/_account/reader/desk.css"></head>', 1)
+                elif self.server.accounts:
                     body = self.server.accounts.dashboard(body)
                 if self.public_activity:
                     body = body.replace(b'</head>', b'<script defer src="/_account/activity.js"></script></head>', 1)

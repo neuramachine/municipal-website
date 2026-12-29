@@ -16,17 +16,18 @@ const sections=[
   ["topics","תחומים","grid"],["areas","אזורים","pin"],["finance","כסף ומימון","wallet"],
   ["officials","מי במועצה","users"],["questions","שאלות","talk"],["records","החלטות","doc"]
 ];
-export const directoryLabel=kind=>kind==="discover"?"סקירה כללית":sections.find(([id])=>id===kind)?.[1];
+export const directoryLabel=kind=>kind==="discover"?"סקירה כללית":kind==="services"?"שירותים לתושבים":sections.find(([id])=>id===kind)?.[1];
 export const category=t=>t.topic?"topics":t.zone?"areas":t.browse;
 export function navigation(t) {
-  const current=category(t);
+  const current=t.browse==="services"?"questions":category(t);
   // On small screens the four visible shortcuts stay out of the “more” menu.
   const shortcuts=new Set(["insights","topics","questions","records"]);
+  const nested=t.topic||t.zone;
   const options=sections.filter(([id])=>current!=="discover"||!shortcuts.has(id))
-    .map(([id,label])=>`<option value="${id}" ${id===current?"selected":""}>${esc(label)}</option>`).join("");
+    .map(([id,label])=>`<option value="${id}" ${!nested&&id===current?"selected":""}>${esc(label)}</option>`).join("");
   return `<nav id="browse" aria-label="עיון במידע"${current==="discover"?' class="shortcuts"':""}>
     <label class="section-picker">${ic("list")}<span>${current==="discover"?"עוד":"בחירת מדור"}</span>
-      <select aria-label="בחירת מדור">${current==="discover"?'<option value="" disabled selected>בחירת מדור</option>':""}${options}</select></label>`+
+      <select aria-label="בחירת מדור">${current==="discover"||nested?'<option value="" disabled selected>בחירת מדור</option>':""}${options}</select></label>`+
     sections.map(([id,label,icon])=>button(id,ic(icon)+`<span>${esc(label)}</span>`,"",
       id===current?'aria-current="page"':shortcuts.has(id)?"data-shortcut":"")).join("")+"</nav>";
 }
@@ -279,7 +280,8 @@ export function directoryContent(c,t,tiles,topicIcons) {
   if(t.browse==="topics")return listing([...c.categories],([id,label])=>
     nav("topic",id,label,topicIcons[id]||"layers"),true);
   if(t.browse==="areas"){
-    if(!c.geo)return c.mapFailed?"רשימת האזורים אינה זמינה כרגע.":"טוענים את רשימת האזורים…";
+    if(!c.geo)return c.mapFailed?`<p role="status">רשימת האזורים אינה זמינה כרגע. ${button("retry-map","ניסיון נוסף","outline")}</p>`:
+      '<p role="status">טוענים את רשימת האזורים…</p>';
     const areas=[...c.zones].filter(([,z])=>z.records.size).sort((a,b)=>b[1].records.size-a[1].records.size);
     return listing(areas,([key,z])=>nav("zone",key,z.label,"pin"),true);
   }
@@ -293,8 +295,8 @@ export function listing(rows,render,picks=false){
   if(!rows.length)return '<p class="note">לא נמצאו פריטים להצגה.</p>';
   return `<div class="listing ${picks?"pick-grid":"tiles"}" role="region" aria-labelledby="heading" tabindex="0">
     ${rows.map(render).join("")}
-    <p class="no-matches" hidden>לא נמצאו תוצאות. נסו מילה אחרת או נקו את הסינון.</p>
-  </div>`;
+    <p class="no-matches" role="status" hidden>אין התאמה ברשימה הזו. נסו מילה אחרת או נקו את הסינון.<span></span></p>
+  </div>${button("ask-filter",ic("search")+"העברה לשורת החיפוש","outline tiny","hidden")}`;
 }
 
 // Size the rows to the available height. Native scrolling snaps to a complete row.
@@ -304,13 +306,14 @@ export function fitListing(grid){
   const words=query.split(" "),items=grid.querySelectorAll(":scope > button");
   let count=0;
   for(const item of items){
-    const content=query&&normalize(item.textContent);
+    const content=query&&normalize(item.textContent+" "+(item.dataset.terms||""));
     item.hidden=!!query&&!words.every(word=>content.includes(word));
     if(!item.hidden)count++;
   }
   filter.querySelector("output").textContent=query?count+" מתוך "+items.length:"";
   grid.querySelector(".no-matches").hidden=!!count;
-  if(!count)return;
+  grid.parentElement.querySelector("[data-do=ask-filter]").hidden=!!count;
+  if(!count){grid.scrollTop=0;return;}
   const style=getComputedStyle(grid),gap=parseFloat(style.rowGap);
   const min=parseFloat(style.getPropertyValue("--item-height"));
   grid.style.setProperty("--rows",Math.max(1,Math.floor((grid.clientHeight+gap)/(min+gap))));

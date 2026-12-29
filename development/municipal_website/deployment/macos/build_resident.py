@@ -495,13 +495,18 @@ def answers(raw, ids, docs):
                      'human_ground_truth':False})
 
 
-def stage_code(checkout, site, commit, *, reader=False):
+def stage_code(checkout, site, commit, *, reader=False, unified=False):
     if not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('Use the full Git commit ID to package the website')
     git = ['git', '-C', checkout]
     files = subprocess.check_output([*git, 'ls-tree', '--full-tree', '-rz', '--name-only', commit]).decode().split('\0')
+    from macos.unified_site import PUBLIC
     selected = []
     for name in files:
+        if name.startswith(('development/municipal_unified/', 'development/municipal_resident/')):
+            if reader and unified and name in PUBLIC.values():
+                selected.append(name)
+            continue
         path = Path(name)
         if not name or 'verification' in path.parts or path.is_relative_to(WEB/'weekly'):
             continue
@@ -870,9 +875,13 @@ def main():
     parser.add_argument('--email-accounts', action='store_true', help='Enable resident email accounts and AI quotas')
     parser.add_argument('--google-accounts', action='store_true',
                         help='Add Google sign-in to a dual-site email release')
+    parser.add_argument('--unified-reader', action='store_true',
+                        help='Serve the reviewed resident application at both public roots')
     parser.add_argument('--reader-only', action='store_true',
                         help='Use Reader for every public hostname, keeping the shared backend')
     args = parser.parse_args()
+    if args.unified_reader and not (args.reader_only and args.google_accounts and args.email_accounts):
+        parser.error('--unified-reader requires Reader-only delivery with email and Google accounts')
     if args.reader_only and not (args.original_commit and args.reader_commit):
         parser.error('--reader-only requires the shared backend and Reader revisions')
     if args.google_accounts and not (args.email_accounts and args.original_commit and args.reader_commit):
@@ -899,7 +908,7 @@ def main():
 
     resident = args.package / 'site/resident'
     resident.mkdir(parents=True, exist_ok=False)
-    stage_code(args.checkout, resident.parent, args.commit, reader=dual)
+    stage_code(args.checkout, resident.parent, args.commit, reader=dual, unified=args.unified_reader)
     if dual and not (resident.parent / READER / 'site/progress-timeline/index.html').is_file():
         raise RuntimeError('The pinned release is missing the Reader interface')
     stage_govmap(args.preview, resident.parent)
@@ -1017,6 +1026,11 @@ def main():
         manifest['email_accounts'] = True
     if args.reader_only:
         manifest['reader_only'] = True
+    if args.unified_reader:
+        from macos.unified_site import PUBLIC
+        if not all(f in files for f in PUBLIC.values()):
+            raise ValueError('Missing unified Reader files')
+        manifest['unified_reader'] = True
     if args.google_accounts:
         manifest['google_accounts'] = True
     if dual:
