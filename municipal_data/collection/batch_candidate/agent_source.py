@@ -559,7 +559,8 @@ def valid_review(p):
     if 'notice_hint' in p and ('evidence_guidance' not in p or not use_search.valid(p,field='notice_hint')):
         return False
     if 'record_review' in p:
-        if (type(p['record_review']) is not int or p['record_review'] not in (2, 3, 5, 6)
+        if (type(p['record_review']) is not int or p['record_review'] not in (2, 3, 5, 6, 7)
+                or (p['record_review']==7 and not p.get('developer_rules'))
                 or p.get('information_dates') != 6
                 or not (p.get('developer_rules') is True or p.get('reader_flow') == 9)):
             return False

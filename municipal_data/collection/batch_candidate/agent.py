@@ -3223,6 +3223,8 @@ def _replay(p, groups, *, render=False, progress=None, retry=False, extend=False
                 p = declared
                 s = source.Source(p)
         if step:
+            if stage=='adjudicate' and p.get('record_review'):
+                step = record_review.review_topics(step, reads, p['record_review'])
             if progress is not None:
                 progress.update(stage=stage, section=step[0], completed=list(reads),
                                 recovering=any(e.get('loop_recovery') for e in trace),

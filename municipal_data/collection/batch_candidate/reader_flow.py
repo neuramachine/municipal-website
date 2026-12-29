@@ -73,10 +73,13 @@ def guarded_review(packet, item, *, record_review=False):
 
 def autonomous_review(packet, item, *, version=2):
     """Select the record reviewer only on the opt-in native routes, before sealing."""
-    L.require(type(version) is int and version in (2, 3, 5, 6), 'Unknown record review version')
+    L.require(type(version) is int and version in (2, 3, 5, 6, 7), 'Unknown record review version')
     trial = guarded_review(packet, item, record_review=version)
     if trial is packet:
         return packet
+    if version == 7 and trial.get('reader_flow'):
+        # This route already has separate evidence and topic instructions.
+        version = 6
     return dict(trial, record_review=version)
 
 

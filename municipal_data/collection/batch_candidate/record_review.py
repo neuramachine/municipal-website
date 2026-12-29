@@ -7,7 +7,11 @@ from review_model import obj, array, STR
 from . import contract as C, information_dates as info, catalogue_prompt as prompts
 
 
-# Give the same definitions to both blind readers and the final reviewer.
+# Preserve the original instructions for blind readers and earlier sealed reviews.
+TOPIC_SCOPE = """For each topic look for concrete duties, funding, eligibility or a distinct
+rate for an activity, including in secondary clauses, schedules and tables.
+Require the defined activity itself. An association or likely benefit alone
+is insufficient."""
 SCOPE = """Date the fact. When did it happen (event), start to apply (effective),
 or close (deadline, including expiry and last valid day)? A measurement includes
 the reference year used for a threshold or calculation. Keep each observation,
@@ -16,10 +20,7 @@ requires TWO printed endpoints of one continuous right. A condition is no proof
 it was satisfied. Withhold unverified conditional rights and incidental history.
 Prefer the principal heading over a parent or filing label. If the cover gives
 only a number, look for the work's specific subject. Read across line breaks.
-For each topic look for concrete duties, funding, eligibility or a distinct
-rate for an activity, including in secondary clauses, schedules and tables.
-Require the defined activity itself. An association or likely benefit alone
-is insufficient. Use a short source phrase for a straightforward reason. Reserve
+""" + TOPIC_SCOPE + """ Use a short source phrase for a straightforward reason. Reserve
 explanations for real conflicts or limits. Avoid repeated citations. Keep notes
 empty unless needed for a material uncertainty, restriction or inspection."""
 
@@ -189,12 +190,89 @@ def shared_image(ruling, pair):
 def image_role_text(s, ruling, pair, seen):
     """Check the judge's own independent quote against the text of the delivered page."""
     page = shared_image(ruling,pair)
-    if not page or page not in seen or s.p.get('record_review')!=6:
+    if not page or page not in seen or s.p.get('record_review') not in (6, 7):
         return
     quote = C.norm(ruling['printed'])
     for key in sorted(seen):
         if key.startswith('t'+page[1:-6]+':') and C.norm(s.location(key)['text']).count(quote)==1:
             return key
+
+
+# The existing judge still reads the full text and settles every required key.
+# This is a single evidence test, including for nominations shared by both readers.
+TOPIC_PROOF = """Test every ID, even may_keep. What does the passage actually
+change, provide or measure? A category identifying a row, user or object of
+another rule proves only that rule, even with a separate amount. Check other
+clauses too. Count actual conditions for access to the service, contracts,
+specific relief, authorized uses and measures targeting the activity itself.
+Require the precise definition. Preserve uncertainty. Essential only if omission
+misleads. Use short reason phrases with refs. Leave printed empty for topics.
+Use date_observations only for a governing date finding. Never repeat review_dates."""
+
+FULL_TOPIC_PROOF = """Check each ID, even may_keep, against what each clause DOES.
+Count actual acts, purchases, findings and proposals. A prerequisite for
+permission or access itself governs that service, even in another policy.
+A contract obligation counts even when incidental. Check secondary clauses.
+A name defining the object, audience or category of a different measure
+(even with a separate rate) supports only that measure. Require the activity
+defined in subjects. Preserve uncertainty. Essential only if omission misleads."""
+
+BRIEF_JUDGE = """Verify every required key from originals, including unanimous ones.
+Keep only unchanged may_keep keys in keep. Otherwise give one finding. Choose an
+option (IDs allowed for title, issuer, subtype, purpose), correct with evidence or
+abstain with reason. Missing fields and topics may be added with blind checking.
+Preserve use limits. Follow correction.keys. Use refs and terse reasons (2–5 words
+when clear). Leave printed empty except for role, date or required quotes.
+date_observations only for a governing date finding. Never repeat review_dates."""
+
+
+def matching_record(reads):
+    """Keep the full adjudication when identification or dating needs attention."""
+    for key in ('title', 'role', 'date'):
+        left, right = [reads[role]['rows'].get(key, {}) for role in C.READS]
+        if key == 'date' and left.get('status') == right.get('status') == 'absent':
+            continue
+        if not (left.get('status') == right.get('status') == 'supported'
+                and left.get('value') == right.get('value')
+                and left.get('evidence') and right.get('evidence')):
+            return False
+    return True
+
+
+def crowded_dispute(reads):
+    """Route a scope dispute, never decide a subject or remove a nomination."""
+    rows = [reads[role]['rows'] for role in C.READS]
+    left, right = rows
+    if not any(left.get(key, {}).get('value') != right.get(key, {}).get('value')
+               for key in ('purpose', 'subtype')):
+        return False
+    subjects = [{key for key, row in review.items()
+                 if key.startswith('topic/') and row['status'] == 'supported'} for review in rows]
+    if len(subjects[0] ^ subjects[1]) < 2:
+        return False
+    # Several labels are competing for the same passages. More labels than
+    # cited locations is a reason to scrutinize scope, never a cap on labels.
+    return any(len(keys) > len({ref for key in keys for ref in review[key]['evidence']})
+               for keys, review in zip(subjects, rows))
+
+
+def review_topics(step, reads, version):
+    """Use the existing judge for a concentrated, multi-subject scope dispute."""
+    sid, stage, message = step
+    if version != 7 or stage != 'adjudicate':
+        return step
+    rules = message['instructions']
+    if prompts.TOPICS not in rules or not matching_record(reads) or not crowded_dispute(reads):
+        return step
+    # The keep schema lets the reviewer endorse a pair without repeating its
+    # proof. Retain the full instructions for checking those endorsements.
+    from .agent import wire_schema
+    can_keep = 'keep' in wire_schema(message)['properties']
+    proof = TOPIC_PROOF if can_keep else FULL_TOPIC_PROOF
+    rules = rules.replace(prompts.TOPICS, proof).replace(TOPIC_SCOPE + ' ', '')
+    if not can_keep:
+        rules = rules.replace(JUDGE, BRIEF_JUDGE)
+    return sid, stage, dict(message, instructions=rules)
 
 
 def candidates(reads):
