@@ -126,9 +126,9 @@ def resident_place(record, collection, features, archive=None):
 class Edition:
     def __init__(self, *, local_suggestions=False):
         self.archive_capture = None
-        if DATA == ROOT / 'resident' and (ROOT / 'archive-pages.json').is_file():
+        if (DATA.parent / 'archive-pages.json').is_file() or (DATA.parent.parent / 'release.json').is_file():
             from archive_capture import load
-            self.archive_capture = load(ROOT, os.environ.get('MUNICIPAL_ARCHIVE_PARTNER'))
+            self.archive_capture = load(DATA.parent, os.environ.get('MUNICIPAL_ARCHIVE_PARTNER'))
         self.collection = data('presentation.json')
         self.records = {row['id']:row for row in self.collection['episodes']}
         self.edition = data('local-map.json')

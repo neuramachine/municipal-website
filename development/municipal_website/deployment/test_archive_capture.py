@@ -76,6 +76,34 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), raw)
         self.assertEqual(archive.load(self.site).at, self.capture.at)
 
+    def test_published_map_keeps_original_date_and_refuses_drift(self):
+        record = self.site.parent/'release.json'
+        manifest = json.loads(record.read_bytes())
+        key = 'resident/' + parity.REFERENCE_FILE
+        manifest['files'][key] = sha256((self.site/key).read_bytes()).hexdigest()
+        manifest['published_map'] = archive.edition_id(manifest)
+        record.write_text(json.dumps(manifest))
+        with patch.object(archive, 'time', return_value=100000 + 90*86400):
+            self.get.side_effect = AssertionError('external request')
+            for _ in range(2):
+                frozen = archive.load(self.site)
+                self.assertEqual(frozen.at, 100000)
+                self.assertTrue(self.check(frozen))
+                self.assertTrue(frozen.covers(150010,600010,50,['71']))
+                self.assertFalse(frozen.covers(150000,600000,5000,['71']))
+                self.assertFalse(frozen.covers(150000,600000,10,['900']))
+            self.get.assert_not_called()
+            record.write_text(json.dumps(dict(manifest, snapshot='different')))
+            with self.assertRaises(ValueError):
+                archive.load(self.site)
+            record.write_text(json.dumps(manifest))
+            self.path.write_bytes(self.path.read_bytes()+b' ')
+            with self.assertRaises(ValueError):
+                archive.load(self.site)
+            self.path.unlink()
+            with self.assertRaises(ValueError):
+                archive.load(self.site)
+
     def test_cold_restart_then_live_recovery(self):
         for error in [HTTPError('archive', status, 'temporary', {}, None) for status in [502,503]] + [
                 TimeoutError(), URLError(TimeoutError())]:

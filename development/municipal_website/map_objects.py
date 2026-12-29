@@ -555,6 +555,9 @@ def _circle_features(layer_id, layer, bbox, *, request=None):
 def archived_circle_points(x, y, radius, ids, backup=None):
     center = Point(x, y)
     bbox = TO_WGS84.transform_bounds(x-radius, y-radius, x+radius, y+radius)
+    if getattr(backup, 'frozen', False):
+        points = [p for k in ids for p in circle_point_features(backup.circle[k], k, center, radius)]
+        return dict(points=points, complete_layers=sorted(ids), archive_capture=backup.notice(ids))
     cached = set()
     try:
         tables = selected_tables(ids)
@@ -1181,6 +1184,13 @@ def read_archive_layers(ids, x, y, resolution, *, backup=None, status=None):
         else:
             remote_ids.append(layer_id)
     if not remote_ids:
+        matches.sort(key=lambda row: row[0])
+        return [details for _, details in matches], False
+    if getattr(backup, 'frozen', False):
+        status['archive_capture'] = backup.notice(remote_ids)
+        for layer in remote_ids:
+            nearby, _ = read_layer(backup.tables[layer], point, radius, bbox, captured=backup.circle[layer])
+            matches.extend(nearby)
         matches.sort(key=lambda row: row[0])
         return [details for _, details in matches], False
     cached = set()
