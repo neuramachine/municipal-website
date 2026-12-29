@@ -105,6 +105,15 @@ class DecisionBriefTests(unittest.TestCase):
 
     def test_reviewed_comparison_warnings_match_registers(self):
         root = Path(__file__).resolve().parents[3]
-        book = json.loads((root/content.EDITORIAL).read_bytes())['comparisons']
+        release = root.parent/'release.json'
+        if release.is_file() and root.name == 'site':
+            manifest = json.loads(release.read_bytes())
+            raw = content.packaged(root, manifest)
+            if not manifest.get('unified_reader') and raw is None:
+                return
+            self.assertIsNotNone(raw, 'The unified release must include its reviewed content')
+        else:
+            raw = (root/content.EDITORIAL).read_bytes()
+        book = json.loads(raw)['comparisons']
         self.assertEqual(set(book['conflicts']), {k for k,v in book['steps'].items() if v.get('warning')})
         self.assertEqual(len(book['conflicts']), 5)

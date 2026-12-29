@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from tempfile import TemporaryDirectory
 import sys
 from PIL import Image
 import g1
@@ -618,11 +619,25 @@ def fresh_maps(out,item):
     require(len(controls)>=3 and max(map(int,controls))<=10000,'Map controls budget')
 
 
-def launch(log,command,env,allowed=(0,)):
+def launch(log,command,env,allowed=(0,),*,cwd=None,timeout=None):
     print('Running',log,flush=True)
     with log.open('xb') as stream:
-        result=subprocess.run(command,env=env,stdout=stream,stderr=subprocess.STDOUT)
+        result=subprocess.run(command,env=env,stdout=stream,stderr=subprocess.STDOUT,
+                              cwd=cwd,timeout=timeout)
     require(result.returncode in allowed,'Execution failed, see '+str(log))
+
+
+def packaged_tests(out, folders, python):
+    # Run production's discovery command in the sealed site, without the
+    # development checkout or a connected service in its environment.
+    # Keep the nested test sockets within macOS's Unix socket path limit.
+    with TemporaryDirectory(prefix='reader-package-tests-', dir='/tmp') as scratch:
+        env = dict(HOME=scratch,TMPDIR=scratch,PATH='/usr/bin:/bin:/usr/sbin:/sbin',PYTHONUTF8='1')
+        for role, folder in folders.items():
+            site = folder/'site'
+            deploy = site/'development/municipal_website/deployment'
+            launch(out/(role+'-packaged-tests.log'),[python,'-B','-m','unittest','discover',
+                   '-s',deploy,'-p','test_*.py'],env,cwd=site,timeout=60)
 
 
 def private_environment(root):
@@ -844,6 +859,7 @@ def qualify(args):
             print(role,items[role]['pin'],'inventory verified',flush=True)
         switch_pair(items,folders)
         python=root.parent/'katzrin-mac-8b/bf21-candidate-venv/bin/python'
+        packaged_tests(out,folders,python)
         models=Path(load(root/'specialist-preview/config.json')['models']).resolve(strict=True)
         evidence['models']=g1.model_inventory(models)
         evidence['references']=locked(root,'references')

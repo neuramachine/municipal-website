@@ -267,7 +267,14 @@ class Qualification(unittest.TestCase):
         qa.save(self.root/'reader-rollback-acceptance/identity.json',
                 dict(candidate=dict(self.items['candidate'],inventory='0'*64),previous=self.items['rollback']))
         args=SimpleNamespace(**self.folders,workspace=self.root,identity=receipt,output=self.root/'run')
-        def simulated(log,*unused):
+        started=[]
+        def simulated(log,command,env,*unused,**kwargs):
+            started.append(log.name)
+            if log.name.endswith('-packaged-tests.log'):
+                role=log.name.split('-')[0]
+                self.assertEqual(kwargs,dict(cwd=self.folders[role]/'site',timeout=60))
+                self.assertEqual(command[2:5],['-m','unittest','discover'])
+                self.assertNotIn('PYTHONPATH',env)
             log.write_text('PASS browser and HTTP simulated\n'*2)
         with patch.object(qa,'locked',return_value='test'),patch.object(qa,'private_environment'), \
              patch.object(qa.g1,'model_inventory',return_value={}),patch.object(qa,'launch',simulated), \
@@ -284,6 +291,7 @@ class Qualification(unittest.TestCase):
             if switch_fails:
                 expected=[]
             self.assertEqual([c.args[1] for c in fresh.call_args_list],expected)
+            self.assertEqual(started[:2],['candidate-packaged-tests.log','rollback-packaged-tests.log'])
             self.assertEqual(qa.load(args.output/'qualification.json')['decision'],'NO-GO')
             self.assertFalse((args.output/'handoff').exists())
 
