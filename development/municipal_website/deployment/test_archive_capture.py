@@ -96,6 +96,15 @@ class ArchiveTests(unittest.TestCase):
             record.write_text(json.dumps(dict(manifest, snapshot='different')))
             with self.assertRaises(ValueError):
                 archive.load(self.site)
+            transferred = dict(manifest, snapshot='new-resident-edition',
+                               map_capture_snapshot=manifest['snapshot'])
+            transferred['published_map'] = archive.edition_id(transferred)
+            record.write_text(json.dumps(transferred))
+            self.assertTrue(self.check(archive.load(self.site)))
+            transferred['map_capture_snapshot'] = 'different'
+            record.write_text(json.dumps(transferred))
+            with self.assertRaises(ValueError):
+                archive.load(self.site)
             record.write_text(json.dumps(manifest))
             self.path.write_bytes(self.path.read_bytes()+b' ')
             with self.assertRaises(ValueError):

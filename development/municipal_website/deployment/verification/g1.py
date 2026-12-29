@@ -440,8 +440,13 @@ def installed(name, pin):
 
 
 def observe(host, identity, data):
-    for route, filename in (('/progress-timeline/',None),('/api/presentation','presentation.json'),
-                            ('/progress-timeline/reviewed.json','timeline.json')):
+    unified = data.get('unified_reader') is True
+    home = '/_account/reader/' if unified else '/progress-timeline/'
+    routes = [(home, None), ('/api/presentation','presentation.json'),
+              ('/progress-timeline/reviewed.json','timeline.json')]
+    if unified:
+        routes.append(('/api/resident-content','content.json'))
+    for route, filename in routes:
         connection = HTTPSConnection(host, timeout=15)
         try:
             connection.request('GET', route, headers={'Cache-Control':'no-cache','Accept-Encoding':'identity'})
@@ -457,7 +462,12 @@ def observe(host, identity, data):
                     require(checksum.hexdigest() == data['files']['resident/'+filename],
                             'Wrong served data on '+host+route)
                 else:
-                    require(b'reader-welcome' in response.read(4_000_000), 'Missing Reader home')
+                    body = response.read(4_000_000)
+                    if unified:
+                        require(b'id="near-map"' in body and b'./app.js' in body,
+                                'Missing unified Reader home')
+                    else:
+                        require(b'reader-welcome' in body, 'Missing Reader home')
         finally:
             connection.close()
     return edition

@@ -290,6 +290,19 @@ class ProofTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             identity.verify_attestation(envelope,key,expected,now=time.time()+902)
 
+    def test_unified_home_and_content_are_checked(self):
+        data = g1.load(self.manifest.read_bytes())
+        data['unified_reader'] = True
+        content = b'{"decision_briefs":[]}'
+        data['files']['resident/content.json'] = g1.digest(content)
+        del self.resources['/progress-timeline/']
+        self.resources['/_account/reader/'] = b'<iframe id="near-map"></iframe><script src="./app.js"></script>'
+        self.resources['/api/resident-content'] = content
+        self.assertEqual(g1.observe(self.hosts[0],self.receipt,data),self.snapshot)
+        self.resources['/_account/reader/'] = b'reader-welcome'
+        with self.assertRaisesRegex(ValueError,'Missing unified Reader home'):
+            g1.observe(self.hosts[0],self.receipt,data)
+
     def test_missing_authority_blocks_install(self):
         self.authority.unlink()
         with (patch.object(manage,'independent_check',lambda action,pin:g1.permit(pin)),

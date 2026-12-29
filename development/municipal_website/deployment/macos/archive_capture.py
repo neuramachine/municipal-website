@@ -19,6 +19,8 @@ def edition_id(manifest):
     """Bind the archived pages, evidence and all resident inputs to one edition."""
     files = manifest['files']
     inputs = [manifest['snapshot'], files[FILE], files['resident/' + parity.REFERENCE_FILE]]
+    if 'map_capture_snapshot' in manifest:
+        inputs.append(manifest['map_capture_snapshot'])
     return sha256(json.dumps(inputs, separators=(',', ':')).encode()).hexdigest()
 
 
@@ -134,7 +136,8 @@ def load(site, peer=None):
         if (sha256(raw).hexdigest() != digest or
                 sha256((site / key).read_bytes()).hexdigest() != manifest['files'][key]):
             raise ValueError('Published map inventory changed')
-        result = PublishedMap(json.loads(raw), manifest['snapshot'], reference['map_behavior'],
+        result = PublishedMap(json.loads(raw), manifest.get('map_capture_snapshot', manifest['snapshot']),
+                              reference['map_behavior'],
                               directory=site/'development/municipal_intelligence_refresh/resident_geography')
         result.digest = digest
         return result

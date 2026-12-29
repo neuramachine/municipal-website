@@ -1260,17 +1260,25 @@ export function reply(t,c,tile,reviewed="") {
       ${edit||state==="loading"||state==="access"?"":button("retry-ask","ניסיון נוסף","outline",wait?"disabled":"")}</div></section>`;
   }
   body+=cardQuote(t.ask,c);
+  // Use the shared card grid for each run of decisions, preserving source order.
+  let decisions="";
+  function appendDecisions(){
+    if(decisions)body+='<div class="tiles">'+decisions+'</div>';
+    decisions="";
+  }
   for(const row of rows.filter(r=>!used.has(r))) {
     if(row.kind==="decision") {
       const id=new URL(row.href,location.href).searchParams.get("record");
       if(selection&&!selection.records.includes(id))continue;
-      body+=tile(c.items.get("record:"+id));
+      decisions+=tile(c.items.get("record:"+id));
     } else if(inScope(selection,row)&&cited(row)) {
+      appendDecisions();
       const excerpt=["catalog","graph_field"].includes(row.status)?"":row.body||row.matched;
       body+=`<section class="answer-part"><strong>${esc(row.title)}</strong>
         ${excerpt?`<details><summary>קטע מהמסמך</summary><blockquote dir="auto">${passage(excerpt)}</blockquote></details>`:""}<div class="row">${cited(row)}</div></section>`;
     }
   }
+  appendDecisions();
   if(selection?.description&&!data?.map_reading)body='<section class="answer-part map-summary"><h2>המפה המוצגת</h2><p>'+esc(selection.description)+'</p></section>'+body;
   if(selection?.entries!==undefined&&!data?.map_reading){
     const {records,entries}=selection;

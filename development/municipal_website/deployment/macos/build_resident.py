@@ -853,6 +853,8 @@ def preserve_edition(package, pin, site, manifest):
     with target.open('xb') as output:
         output.write(source.read_bytes())
     manifest['files'][archive.FILE] = sha(target)
+    if 'map_capture_snapshot' in prior:
+        manifest['map_capture_snapshot'] = prior['map_capture_snapshot']
     if archive.edition_id(manifest) != prior['published_map']:
         raise ValueError('Published map changed during copy')
 
