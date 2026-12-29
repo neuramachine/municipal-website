@@ -10,6 +10,64 @@ import automatic_review as qa
 from automatic_review import g1
 
 
+class HistoryMapRead(unittest.TestCase):
+    def setUp(self):
+        self.edition = 'approved'
+        self.host = 'http://127.0.0.1:39000'
+        self.map = self.host+'/govmap-focus.html'
+        self.events = [
+            [1, 0, 1, 0, 'commit', 2, 20, 21, 1, self.host+'/municipalities/ask', 10],
+            [2, 0, 1, 0, 'commit', 3, 30, 31, 21, self.map+'?mode=local', 11],
+            [7, 0, 2, 0, 'action', 'goForward'],
+            [8, 0, 2, 0, 'start', 13, 3, 31, 'GET', self.map, 'document'],
+            [9, 0, 2, 0, 'response', 13, 200, 10, 'text/html', self.edition],
+            [10, 0, 2, 0, 'commit', 3, 31, 32, 21, self.map, 13],
+            [11, 0, 2, 0, 'finished', 13],
+        ]
+        self.read = dict(own=31, document_end=10, parent_end=20, start=4, fail=9,
+                         url=self.host+'/local-osm.json', typ='fetch', http=200,
+                         edition=self.edition, error='net::ERR_ABORTED')
+
+    def replacements(self, events):
+        with tempfile.TemporaryDirectory() as work:
+            log = Path(work)/'network.jsonl'
+            log.write_text(''.join(json.dumps(event)+'\n' for event in events))
+            return qa.history_map_replacements(log, self.edition)
+
+    def test_outgoing_map_read(self):
+        replacements = self.replacements(self.events)
+        for path in ('/local-osm.json', '/context-api/resident-geography'):
+            self.assertTrue(qa.replaced_map_read(dict(self.read, url=self.host+path),
+                                                replacements, self.edition))
+
+    def test_preserve_all_other_failures(self):
+        replacements = self.replacements(self.events)
+        for change in (dict(fail=6), dict(start=8), dict(error='net::ERR_FAILED'), dict(http=503),
+                       dict(edition='different'), dict(parent_end=10), dict(document_end=12),
+                       dict(url=self.host+'/_account/session'), dict(url='https://outside/local-osm.json')):
+            with self.subTest(change=change):
+                self.assertFalse(qa.replaced_map_read(dict(self.read, **change), replacements, self.edition))
+
+    def test_requires_matching_completed_map_in_history(self):
+        for index, field, value in ((2, 5, 'click'), (3, 7, 99), (3, 8, 'POST'),
+                                    (4, 6, 500), (4, 9, 'different'), (5, 8, 99),
+                                    (5, 9, self.host+'/progress-timeline/'), (6, 4, 'failed')):
+            with self.subTest(index=index, field=field, value=value):
+                events = [row.copy() for row in self.events]
+                events[index][field] = value
+                self.assertFalse(self.replacements(events))
+
+
+    def test_replacement_must_finish_before_departure(self):
+        for ending in ([11, 0, 2, 0, 'detach', 3, 32],
+                       [11, 0, 2, 0, 'detach', 2, 21],
+                       [11, 0, 2, 0, 'commit', 3, 32, 33, 21, self.map+'?new', 14],
+                       [11, 0, 2, 0, 'teardown']):
+            with self.subTest(ending=ending):
+                slow = [12, *self.events[-1][1:]]
+                self.assertFalse(self.replacements([*self.events[:-1], ending, slow]))
+
+
 class Qualification(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()

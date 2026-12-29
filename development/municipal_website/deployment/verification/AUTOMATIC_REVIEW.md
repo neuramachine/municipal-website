@@ -53,6 +53,8 @@ Use the unified package flag to choose the reviewed map assertions. The numbered
 
 The unified Reader navigation witness keeps recording every document request. Its no-reload check excludes only same-origin map viewer documents whose parent is the decision dashboard iframe. It still rejects any Reader or dashboard reload and verifies the same destinations, Back and Forward, and a quiet search endpoint. The legacy witness retains its original assertions.
 
+The unified witness also checks browser history transitions while a map can still be downloading. An aborted local basemap or geographic-data read counts as outgoing only when the original response has HTTP 200 and the expected edition, and the recorded Back or Forward action is followed by a successful replacement of the same child map under the same dashboard. Require the replacement request to finish before either document leaves or the browser closes. Keep the recorded cancellation. Fail other unresolved requests under the existing rules. The independent healthy-map and recovery checks still apply.
+
 ## Handoff to macOS deployment
 
 Keep the package pair, qualification.json, logs and all six files in handoff together. A QA administrator independently verifies the hashes and provisions only the reviewed v2 inspector and matching pair under separate authorization. See [G1](G1.md). Check each pending package using the trusted qa command. Both must resolve the same pair and report digest. Keep previous protected records. QA alone never authorizes deployment. Check both actual host routes, Google configuration and staged readiness separately, obtain Igor’s explicit deployment authorization, then collect installed G1 proof. A shared backend failure needs the separate tested recovery path.

@@ -322,7 +322,72 @@ def issue(out, folders, items, report, records):
     stage.rename(out/'handoff')
 
 
-def network(root,out,item):
+def history_map_replacements(log, edition):
+    # The locked observer identifies outgoing top-level goto/reload actions.
+    # In-page history can replace the child map while the dashboard stays open.
+    actions, documents, transfers, responses = {}, {}, {}, {}
+    finished, failed, replaced, retired = {}, set(), {}, {}
+    teardown = float('inf')
+    for seq, _time, action, _generation, event, *record in lines(log):
+        if event == 'action' and record[0] in ('goBack', 'goForward'):
+            actions[action] = seq
+        elif event == 'start' and record[3] == 'GET' and record[5] == 'document':
+            request, frame, owner, _method, url, *_fields = record
+            transfers[request] = seq, action, frame, owner, url
+        elif event == 'response':
+            responses[record[0]] = seq, record[1], record[4]
+        elif event == 'finished':
+            finished[record[0]] = seq
+        elif event == 'failed':
+            failed.add(record[0])
+        elif event == 'detach':
+            retired.setdefault(record[1], seq)
+        elif event == 'teardown':
+            teardown = min(teardown, seq)
+        elif event == 'commit':
+            frame, old, new, parent, url, request = record
+            retired.setdefault(old, seq)
+            current = urlsplit(url)
+            documents[new] = frame, parent, current
+            if (retired[old] != seq or action not in actions or old not in documents or parent not in documents
+                    or request not in transfers):
+                continue
+            old_frame, old_parent, prior = documents[old]
+            dashboard = documents[parent][2]
+            origin = current.scheme, current.netloc
+            started, transfer_action, transfer_frame, owner, requested_url = transfers[request]
+            if (actions[action] < started < seq and transfer_action == action
+                    and transfer_frame == old_frame == frame and owner == old and requested_url == url
+                    and old_parent == parent
+                    and current.path == prior.path == '/govmap-focus.html'
+                    and dashboard.path == '/municipalities/ask'
+                    and origin == (prior.scheme, prior.netloc) == (dashboard.scheme, dashboard.netloc)):
+                replaced[old, seq] = actions[action], origin, request, started, new, parent
+    verified = {}
+    for key, (action, origin, request, started, viewer, dashboard) in replaced.items():
+        response, status, response_edition = responses.get(request, (0, None, None))
+        end = min(teardown, retired.get(viewer, teardown), retired.get(dashboard, teardown))
+        if (started < response <= key[1] < finished.get(request, 0) < end
+                and request not in failed and (status, response_edition) == (200, edition)):
+            verified[key] = action, origin
+    return verified
+
+
+def replaced_map_read(r, replacements, edition):
+    replaced = replacements.get((r['own'], r['document_end']))
+    if not replaced:
+        return False
+    action, origin = replaced
+    url = urlsplit(r['url'])
+    return (r['start'] < action <= r.get('fail', 0) <= r['document_end']
+            and (r['parent_end'] is None or r['document_end'] < r['parent_end'])
+            and (url.scheme, url.netloc) == origin
+            and url.path in ('/local-osm.json', '/context-api/resident-geography')
+            and r['typ'] == 'fetch' and r.get('error') in ('net::ERR_ABORTED', 'cancelled')
+            and (r.get('http'), r.get('edition')) == (200, edition))
+
+
+def network(root,out,item,*,unified_reader=False):
     # Use the passive observer's document ownership, not the current page URL.
     locked(root,'fixtures')
     spec=importlib.util.spec_from_file_location('observer',root/'reader-rollback-acceptance/qa/net.py')
@@ -331,14 +396,18 @@ def network(root,out,item):
     spec.loader.exec_module(observer)
     logs=list(out.glob('browser/*-watch/network/*.jsonl'))
     require(logs,'Missing request observer')
-    interrupted=outgoing=unfinished=0
+    interrupted=outgoing=unfinished=map_cancellations=0
     for f in logs:
+        replacements = (history_map_replacements(f, item['snapshot'])
+                        if unified_reader and f.parent.parent.name == 'witness-watch' else {})
         for r in observer.extract(f):
             path=urlsplit(r['url']).path
             require(r['method']=='GET' and r.get('http',0)<400,'Required request failed '+path)
             if r.get('fail') and r['navigation'] and r['parent_end'] and r['navigation'][0]<=r['fail'] and (
                     r['start']<r['parent_end'] and r['error'] in ('net::ERR_ABORTED','cancelled')):
                 outgoing+=1
+            elif replaced_map_read(r, replacements, item['snapshot']):
+                map_cancellations+=1
             elif f.parent.parent.name=='access-watch' and path=='/question-source-page' and (
                     r.get('error') in ('net::ERR_FAILED','Blocked by Web Inspector')):
                 interrupted+=1
@@ -352,7 +421,8 @@ def network(root,out,item):
                         'Unresolved required request '+path)
     require(interrupted==3,'Missing injected preview failures')
     print('Request observations',outgoing,'outgoing cancellations,',interrupted,
-          'injected interruptions,',unfinished,'background reads unfinished at teardown')
+          'injected interruptions,',map_cancellations,'outgoing map cancellations,',
+          unfinished,'background reads unfinished at teardown')
 
 
 def evaluate_browser(out,item,*,current=True,unified=False):
@@ -627,7 +697,7 @@ def fresh(root,folder,item,out,python,env):
     account_results(out/'accounts')
     launch(out/'run.log',cmd+[HERE/'browser_lab.py',*common,'--output',out/'browser','--sha256',
            item['pin'],'--workspace',root,'--reader',READER,'--full'],env)
-    network(root,out,item)
+    network(root,out,item,unified_reader=load(folder/'release.json').get('unified_reader') is True)
     from browser_lab import unified_topics
     evaluate_browser(out,item,current=True,unified=unified_topics(folder))
     fresh_maps(out,item)
@@ -642,7 +712,7 @@ def fresh(root,folder,item,out,python,env):
             result['verified_restored_models']==g1.MODELS and all(result.values()),'Recovery failure')
 
 
-def verified_rollback(root, item, evidence, *, unified=False):
+def verified_rollback(root, item, evidence, *, unified=False, unified_reader=False):
     """Only reuse a former candidate backed by its enrolled, complete QA pair."""
     # Later editions have their own independently managed reference files.
     # The original report records only the locked baseline reference digest.
@@ -685,7 +755,7 @@ def verified_rollback(root, item, evidence, *, unified=False):
     # executions are reused. Both packages still run in the live rehearsal.
     regression(load(saved/'regression/results.json'),load(saved/'facts.json'))
     account_results(saved/'accounts')
-    network(root,saved,item)
+    network(root,saved,item,unified_reader=unified_reader)
     evaluate_browser(saved,item,unified=unified)
     fresh_maps(saved,item)
     recovery=load(saved/'recovery.json')
@@ -795,7 +865,9 @@ def qualify(args):
             switch(root,folders,items,out,python,env)
             fresh(root,folders['candidate'],items['candidate'],out/'candidate',python,env)
             from browser_lab import unified_topics
-            proof=verified_rollback(root,items['rollback'],evidence,unified=unified_topics(folders['rollback']))
+            proof=verified_rollback(root,items['rollback'],evidence,
+                                    unified=unified_topics(folders['rollback']),
+                                    unified_reader=load(folders['rollback']/'release.json').get('unified_reader') is True)
             if proof:
                 evidence['rollback_qualification_sha256']=proof
             else:
