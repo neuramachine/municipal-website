@@ -96,3 +96,30 @@ test("native imagery, place search and paged findings survive map navigation",as
   assert.equal(await first.getAttribute("data-key"),key);
   assert.deepEqual(await view(page),zoomed);
 });
+
+test("moving a phone pin near the edge keeps the circle visible at the same scale",async t=>{
+  const page=await guest(t,webkit,390,844);
+  await page.goto(base,{waitUntil:"domcontentloaded"});
+  await ready(page);
+  const frame=page.locator("#near-map");
+  const tap=async(x,y)=>{
+    const box=await frame.boundingBox();
+    await frame.tap({position:{x:x*box.width,y:y*box.height}});
+    await page.locator("#near-results:not([aria-busy]) .result-types").first().waitFor({state:"attached"});
+    await ready(page);
+  };
+  await tap(.44,.52);
+  const first=await view(page);
+  await page.locator("#near-stories").click();
+  await page.locator("#near-results:not([aria-busy]) .study-controls").waitFor({state:"attached"});
+  await tap(.10,.52);
+  const moved=await view(page);
+  assert.equal(moved.level,first.level);
+  assert.equal(moved.ring.radius_m,first.ring.radius_m);
+  assert.ok(moved.ring.x<first.ring.x);
+  const margin=await frame.evaluate(f=>{
+    const {extent:e,focus:{orientation_ring:{x,y}}}=f.contentWindow.municipalMapState;
+    return Math.min(x-e.xmin,e.xmax-x,y-e.ymin,e.ymax-y);
+  });
+  assert.ok(margin>moved.ring.radius_m,"the camera must make room for the unchanged circle");
+});

@@ -944,8 +944,8 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
       [0.5,1,2,5,10,20,25,50,75,...presets].findLast(r=>r<=maxRadius)??maxRadius;
   }
   function setPointRadius(level,extent){
-    // Moving a pin at the same zoom may clip the circle, but must keep
-    // the search distance. A fresh pin from a decision map has no level yet.
+    // Keep the search distance at the same zoom. The viewer handles
+    // clipped circles. A fresh pin from a decision map has no level yet.
     const previous=tab.near;
     const sameZoom=Number.isFinite(level)&&previous?.pin?.radiusLevel===level;
     selection.radius=sameZoom?(selection.preset??previous.radius):pointRadius(level,extent);
@@ -1772,6 +1772,18 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
   }
   return {
     sites,discovery,selectFinding,
+    cancelOpening(){
+      // A quick search can hide home before the viewer draws anything.
+      // Discard only that unused document. Keep any camera or selection.
+      if(!draw||!frame.inert||frame.dataset.provider!=="govmap"||selection.pin||
+        selection.vertices||selection.aerial||activeLayers.length||tab.camera||
+        frame.contentWindow.municipalMapState?.extent)return;
+      controller.abort();
+      draw=null;
+      frame.remove();
+      frame.removeAttribute("src");
+      figure.prepend(frame);
+    },
     overview(outline){
       if(draw||!tab||!outline.local_map?.municipality_area?.geometry)return;
       start(undefined,outline);

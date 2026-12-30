@@ -1,4 +1,4 @@
-import {$,button,json} from "./catalog.js";
+import {$,json} from "./catalog.js";
 
 // Browsing doesn't need a session. Use the same Reader account and search
 // allowance for every layer. Never store a password, address or account in tabs.
@@ -12,12 +12,6 @@ const messages={
   try_later:"בוצעו ניסיונות רבים. אפשר לנסות שוב בעוד חמש דקות."
 };
 
-export function identityButton(){
-  return button("account",`<svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="9.4"/><circle cx="12" cy="9.5" r="3.1"/>
-    <path d="M5.5 18.7c1.8-5 11.2-5 13 0"/></svg><b aria-hidden="true"></b>`,
-    "account",'aria-haspopup="dialog" aria-controls="identity"');
-}
 function paint(){
   const entry=$("#top .account");
   if(!entry)return;

@@ -31,7 +31,7 @@ async function verifyPreview(){
   assert.ok(dev.loaded.content_edition);
   const root="/_account/reader/";
   for(const [url,file] of [
-    ...["app.js","unified.css"].map(f=>[root+f,f]),
+    ...["app.js","opening.js","toolbar.js","markers.js","unified.css"].map(f=>[root+f,f]),
     ...["nearby.js","map.js","resident.css"].map(f=>[root+f,"../municipal_resident/"+f]),
     ...["map-focus.js","govmap-focus.js","govmap-focus.html"].map(f=>["/"+f,"../municipal_website/site/"+f]),
     ...["reader.js","reader.css","ask-layout.js"].map(f=>["/"+f,"../municipal_reader/site/"+f])
@@ -61,7 +61,7 @@ async function main(){
   const dev=process.env.MUNICIPAL_READER_PREVIEW_CHECKOUT||join(__dirname,"../..");
   if(!run("Managed Reader",join(dev,"development/municipal_website/deployment/macos/local-rag.command"),["--check"]))return;
   const initial=await verifyPreview();
-  suite("Reader layouts and map workflows with controlled responses","test-layout","test-map-ui","test-nearby");
+  suite("Reader layouts and map workflows with controlled responses","test-layout","test-map-ui","test-nearby","test-opening");
   if(mode==="--full"){
     // check.cjs runs the exact comparator. Keep the first result, even if
     // another capture might render differently. Pending approval blocks QA.
@@ -71,6 +71,7 @@ async function main(){
       process.exitCode=1;
     }
     suite("Live GovMap timings","live-govmap");
+    check("check-mobile-chrome.cjs");
     check("check-brief.cjs");
     check("check-map-continuity.cjs");
     for(const name of ["spatial","geography","map-discovery","area-studies","resident-entry","resident-recovery"])

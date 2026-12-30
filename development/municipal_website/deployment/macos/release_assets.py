@@ -1,6 +1,7 @@
 """Pin Reader module graphs, generated styles and same-origin data to one manifest."""
 from base64 import b64encode
 from hashlib import sha256
+import gzip
 import re
 import json
 from pathlib import Path
@@ -9,6 +10,17 @@ from pathlib import Path
 # modules, including dynamic imports. Do not rewrite external URLs or data.
 RESOURCE = re.compile(rb"""(["'])((?:/|\./|\.\./)[a-zA-Z0-9_./-]+\.(?:css|js)(?:\?v=[0-9]+)?)\1""")
 TAG = re.compile(rb'([?&])__release=([a-f0-9]{64})$')
+
+
+def encode_asset(body, headers, accepted):
+    """Compress a versioned JS/CSS response before it crosses the origin link."""
+    if len(body) < 1024:
+        return body, headers
+    headers = [*headers, ('Vary', 'Accept-Encoding')]
+    if 'gzip' in {item.strip().lower() for item in accepted.split(',')}:
+        body = gzip.compress(body, compresslevel=4, mtime=0)
+        headers.append(('Content-Encoding', 'gzip'))
+    return body, headers
 
 
 def assets(body, pin, *, parameter=b"__release"):

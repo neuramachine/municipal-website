@@ -416,6 +416,12 @@
       observer.observe(host);
     });
   }
+  const sdk='https://www.govmap.gov.il/govmap/api/govmap.api.js';
+  // On the managed homepage, overlap the SDK with the Reader modules. Only
+  // the authenticated focus message can create a map or change the camera.
+  const earlyScript=inline&&!params.has('mode')&&window.frameElement?.hasAttribute('data-opening')
+    ?loadScript(sdk):null;
+  earlyScript?.catch(()=>{}); // configuration owns the existing bounded retry.
   async function configuration() {
     // Settle both parallel downloads before the single retry. A transient SDK
     // failure must not discard a valid configuration or start another fetch.
@@ -425,7 +431,7 @@
       // document, before pagehide. Never retry from the abandoned frame.
       if(attempt && latest.supervised && window.frameElement?.dataset.provider!=='govmap')break;
       const [script,result]=await Promise.allSettled([
-        window.govmap ? null : loadScript('https://www.govmap.gov.il/govmap/api/govmap.api.js'),
+        window.govmap ? null : (!attempt && earlyScript) || loadScript(sdk),
         config ?? fetch('/context-api/map-config',{signal:AbortSignal.timeout(8000)}).then(response=>{
           if(!response.ok)throw Error('Map unavailable');
           return response.json();

@@ -400,6 +400,9 @@ class Proxy(BaseHTTPRequestHandler):
         super().end_headers()
 
     def reply(self, code, body=b'', headers=()):
+        if code == 200 and getattr(self, 'pinned_asset', False) and self.path.split('?', 1)[0].endswith(('.js', '.css')):
+            from release_assets import encode_asset
+            body, headers = encode_asset(body, headers, self.headers.get('Accept-Encoding', ''))
         self.send_response_only(code)
         self.send_header('Content-Length', str(len(body)))
         for key, value in headers:
@@ -908,6 +911,16 @@ class Proxy(BaseHTTPRequestHandler):
                     body, policy = page(body, policy, self.server.release_pin)
                 return self.reply(200, body, [
                     ('Content-Type', 'text/html; charset=utf-8'), ('Content-Security-Policy', policy)])
+            # Use the same verified helper URL in the Reader and the inline viewer.
+            # Keep the viewer's existing, narrower script policy and document lifetime.
+            if (reader and self.server.release_pin and path == '/govmap-focus.html' and urlsplit(target).query
+                    and self.command == 'GET' and response.status == 200 and mime == 'text/html'):
+                from release_assets import assets
+                policy = response.getheader('Content-Security-Policy')
+                if not policy:
+                    return self.reply(502)
+                return self.reply(200, assets(response.read(), self.server.release_pin), [
+                    ('Content-Type','text/html; charset=utf-8'), ('Content-Security-Policy',policy)])
             if path == '/municipalities/ask' and (self.server.accounts or self.public_activity):
                 # Both interfaces share this approved dashboard. Leave its inline script hash intact.
                 body = response.read()

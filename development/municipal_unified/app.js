@@ -1,16 +1,18 @@
-import {areaPages,featureStory,atPlace,discovery,directoryContent,directoryLabel,navigation,town,listing,fitListing,highlights,topicEntries,topicPicks} from "./directory.js";
+import {areaPages,featureStory,atPlace,discovery,directoryContent,directoryLabel,navigation,listing,fitListing,highlights,topicEntries,topicPicks} from "./directory.js";
 import {tracking} from "./tracking.js";
-import {identityButton,syncIdentity,openAccount} from "./account.js";
+import {header,town,shareButton,controls} from "./toolbar.js";
+import {opening} from "./opening.js";
+import {syncIdentity,openAccount} from "./account.js";
 import {investigation,bindMapSize} from "./desk.js";
-import {openShare,trackMapMarkers} from "./share.js";
+import {trackMapMarkers} from "./markers.js";
 import {alreadyShown,serviceLinks,serviceValue,cardQuestion,chronology,comparison,decisionBrief,eventCitation,milestones,permitNotice} from "./context.js";
 import {layers,viewer,mapFormat} from "./layers.js";
 import {answerOverview} from "./question-views.js";
-import {$,load,json,esc,displayValue,ic,mark,button,keyOf,one,watchSourceLinks} from "./catalog.js";
+import {$,load,json,esc,displayValue,ic,button,keyOf,one,watchSourceLinks} from "./catalog.js";
 import {nearby} from "./nearby.js";
 import {geography,makeMap,storyPlaces} from "./map.js";
 import {sources,cite,external,documentId,zoomPage} from "./sources.js";
-import {controls,connectQuestions,reply,answerSelection,ragMode} from "./questions.js";
+import {connectQuestions,reply,answerSelection,ragMode} from "./questions.js";
 import {dateLabel} from "/progress-timeline/question-header.js";
 
 let c, refs, views, desk, map, local, tabs=[], active, returnFocus, requests;
@@ -242,8 +244,6 @@ function recordName(row) {
 const keyButton=(action,id,html,cls="")=>button(action,html,cls,`data-key="${esc(id)}"`);
 const bigQuestions=()=>c.insights.length?c.insights:c.questions.filter(q=>q.detail.cross_topic_story);
 const isHome=t=>!isArticle(t)&&!t.browse&&!t.topic&&!t.zone;
-const shareButton=button("share",ic("share")+"<span>שיתוף</span>","soft share",
-  'aria-label="שיתוף" title="שיתוף תמונת מצב" aria-haspopup="dialog" aria-controls="share"');
 function itemActions(info,level) {
   return `<div class="item-actions">
     ${level===3?button("all-questions",ic("talk")+"<span>כל השאלות</span>"+ic("down"),"tiny all-questions",
@@ -848,22 +848,8 @@ function toolbar(t,modal,city=c.name) {
     const label="סגירה";
     return `${button("close",ic("close"),"close",`autofocus aria-label="${label}" title="${label}"`)}<div class="bar">${search}</div>`;
   }
-  const brand=button("home",mark+"הרשות שלי","logo",'aria-label="לדף הבית"');
-  const updates=follows?.updates().length>0||!!guide?.unread();
-  const dot=`<span class="update-dot" role="img" aria-label="יש עדכונים" ${updates?"":"hidden"}></span>`;
-  const tools=`<div class="tools">
-    ${button("discover",ic("compass")+"<span>גילוי</span>","soft discover",
-      'aria-label="גילוי"'+(t.browse==="discover"?' aria-current="page"':''))}
-    ${shareButton}
-    ${button("saved",ic("bookmark")+"<span>מעקב</span>"+dot,"soft watches",'aria-label="מעקב" title="מעקב" aria-haspopup="dialog" aria-controls="panel"')}
-    ${canIdentify(t)?identityButton():""}</div>`;
-  const strip=layerOf(t)===3?"":`<nav class="strip" aria-label="נושאים ושאלות פתוחים">
-    ${tabs.map(item=>tabButton(item)).join("")}
-    ${button("new",ic("plus"),"add-tab",'aria-label="פתיחת לשונית חדשה" title="לשונית חדשה"')}
-    ${button("topics-list",ic("list")+tabs.length,"topics-list",`aria-label="כל הנושאים הפתוחים (${tabs.length})" aria-haspopup="dialog" aria-controls="open-topics"`)}
-  </nav>`;
-  return `<div class="bar"><div class="site-name">${brand}<span class="city">${esc(city)}</span></div>
-    ${search}${tools}</div>${strip}`;
+  return header({search,city,updates:follows?.updates().length>0||!!guide?.unread(),
+    discover:t.browse==="discover",identify:canIdentify(t),tabs:layerOf(t)===3?null:tabs.map(item=>tabButton(item))});
 }
 function tabButton(item,full=false){
   const title=esc(isHome(item)?tabTitle(item):rowOf(item)?.brief?.title||caption(item)),id=esc(item.uid),selected=item===active;
@@ -1347,12 +1333,13 @@ function showHomeMap(t){
   requests?.syncPlace();
 }
 function render() {
-  if(!$("#top").inert||!isHome(active))resetNearbySize();
-  $("#top").inert=false;
+  const early=$("#top").hasAttribute("data-opening");
+  if(!early||!isHome(active))resetNearbySize();
   $("#near-info").disabled=false;
   const t=active, info=infoOf(t), big=t.big;
   document.title=(t.ask?"שאלה":caption(t))+" · הרשות שלי";
-  $("#top").innerHTML=toolbar(t,false);
+  if(early)opening.connect(t,toolbar(t,false),isHome(t));
+  else $("#top").innerHTML=toolbar(t,false);
   if(topicList.open)topicList.close();
   const home=isHome(t);
   if(!home)syncDiscovery(t);
@@ -1373,6 +1360,7 @@ function render() {
   syncIdentity();
   depth.hidden=!(info.row||reading)||!!big||layer===1;
   depth.innerHTML=depth.hidden?"":depthBar(t,info);
+  if(opening&&!home&&!besideMap)local?.cancelOpening();
   $("#reader-home").hidden=!home&&!besideMap;
   story.hidden=!!big||home||deep;
   if(reading&&!big&&!spread){
@@ -1780,9 +1768,12 @@ function action(target,keyboard=false) {
     case "share":{
       requests.dismiss();
       const selection=desk.inspected(t,true),info=infoOf(selection),level=layerOf(t);
-      return openShare({opener:target,city:c.name,municipality:c.city,title:caption(selection),t:selection,info,level,brief,views,popup,
+      const options={opener:target,city:c.name,municipality:c.city,title:caption(selection),t:selection,info,level,brief,views,popup,
         source:primarySource(info),compare:c.data.events[selection.compare],link:shareLink(selection,info,level),
-        reviewed:!popup&&!selection.doc&&guide?.share(selection)});
+        reviewed:!popup&&!selection.doc&&guide?.share(selection)};
+      return import("./share.js").then(({openShare})=>{
+        if(active===t&&target.isConnected&&popup===options.popup)return openShare(options);
+      }).catch(()=>{if(target.isConnected)target.title="השיתוף לא נטען. נסו שוב.";});
     }
     case "expand-doc":if(t.preview)return openDoc({...t.preview,doc:t.preview.id},target);return;
     case "home":
@@ -1992,7 +1983,7 @@ function setupNearby(data){
 }
 async function start() {
   watchSourceLinks(document);
-  $("#near-tools").insertAdjacentHTML("afterbegin",town);
+  if(!opening)$("#near-tools").insertAdjacentHTML("afterbegin",town);
   const nearInfo=$("#near-info");
   nearInfo.innerHTML=ic("info");
   nearInfo.onclick=()=>{
@@ -2030,37 +2021,23 @@ async function start() {
     });
     window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   }
-  const catalog=load();
+  const catalog=load(opening?.takeDownload);
   // The managed gateway serves one municipality. Fetch its map alongside
   // the catalogue, retaining setGeography's city check and the retry path.
-  const initialMap=managedReader?json("/context-api/resident-geography?research=1&progress_preview=1",45000).catch(()=>null):null;
-  // A cold visit can spend seconds loading questions and sources. Start
-  // the map from the boundary alone as soon as the connection falls behind.
-  const outline=initialMap&&!location.search&&!location.hash&&window.readerMapProvider!=="local"
-    ?Promise.race([initialMap,new Promise(resolve=>setTimeout(resolve,200))]).then(data=>{
-      if(data===undefined)return json("/context-api/resident-geography?view=overview",6000).catch(()=>null);
-      return data&&{city:data.city,name:data.name,local_map:{municipality_area:data.local_map?.municipality_area}};
-    })
-    :null;
+  const initialMap=managedReader?json("/context-api/resident-geography?research=1&progress_preview=1",45000,opening?.takeDownload).catch(()=>null):null;
+  const outline=opening?.outline;
   const first=outline&&await Promise.race([outline,catalog.then(()=>null)]);
-  let opening;
+  let firstTab;
   if(first?.local_map?.municipality_area?.geometry){
-    opening=active={uid:uid(),layer:1};
-    tabs=[opening];
+    firstTab=active={uid:uid(),layer:1};
+    tabs=[firstTab];
     setupNearby(first);
-    $("#top").inert=true;
-    $("#top").innerHTML=toolbar(opening,false,first.name);
     $("#near-info").disabled=true;
-    page.className="home";
-    document.body.dataset.layer=1;
-    story.hidden=true;
-    $("#reader-home").hidden=false;
-    latest.replaceChildren(story.querySelector(".loading"));
-    showHomeMap(opening);
+    showHomeMap(firstTab);
     local.overview(first);
   }
   c=await catalog;
-  if(opening&&first.city!==c.city)throw Error("Wrong city");
+  if(firstTab&&first.city!==c.city)throw Error("Wrong city");
   const municipality=new URL(location.href).searchParams.get("municipality");
   if(municipality&&municipality!==c.city){
     // Only a verified public directory entry may point to another collection.
@@ -2172,9 +2149,9 @@ async function start() {
     active=routeTab;
     tabs=[active];
   }
-  if(opening&&isHome(active)){
+  if(firstTab&&isHome(active)){
     // Reuse the same map view and pin handlers when restoring the tab ID.
-    tabs[tabs.indexOf(active)]=active=Object.assign(opening,active);
+    tabs[tabs.indexOf(active)]=active=Object.assign(firstTab,active);
   }
   requests=connectQuestions({
     c,choice,visit,openDoc,managedReader,guide,findZone,reviewed:query=>!panel.open&&guide?.exact(query),context:()=>searchSelection(desk.inspected(active),panel.open),
@@ -2340,12 +2317,13 @@ async function start() {
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden&&(panel.open||c.subscriptions.entries().length))follows.refresh();
   });
-  if(!mapRoute)loadMap(initialMap,opening?null:outline);
+  if(!mapRoute)loadMap(initialMap,firstTab?null:outline);
+  opening?.resume();
 }
 $(".skip-link").onclick=e=>{e.preventDefault();page.focus({preventScroll:true});};
 start().catch(error=>{
   console.error(error);
-  if($("#top").inert){
+  if($("#top").hasAttribute("data-opening")){
     $("#reader-home").hidden=true;
     $("#top").replaceChildren();
     page.removeAttribute("class");

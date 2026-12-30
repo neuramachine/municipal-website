@@ -675,7 +675,7 @@ def guide_asset(request,name,*,private=True):
         file=HERE.parents[1]/'updates'/name
     elif name in ('resident.css','map.js','sources.js','broad.js','nearby.js'):
         file=development/'municipal_resident'/name
-    elif re.fullmatch(r'(app|catalog|questions|question-views|account|layers|directory|desk|context|research|studies|share|tracking)\.js|(desk|context|tracking|unified)\.css',name):
+    elif re.fullmatch(r'(app|opening|toolbar|catalog|questions|question-views|account|layers|directory|desk|context|research|studies|markers|share|tracking)\.js|(desk|context|tracking|unified)\.css',name):
         file=unified/name
     else:
         raise Rejected('unknown_route',404)

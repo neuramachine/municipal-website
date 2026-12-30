@@ -18,14 +18,14 @@ ROOT = Path(__file__).resolve().parent
 BASE = ROOT.parent / "municipal_resident"
 DEPLOYMENT = ROOT.parent / "municipal_website/deployment/macos"
 sys.path.insert(0, str(DEPLOYMENT))
-from release_assets import assets
+from release_assets import assets, encode_asset
 
 SHELL = "/_account/reader/"
 PREVIEW_TAG = re.compile(rb"([?&])__preview=([a-f0-9]{64})$")
 READER_STATUS = ROOT.parents[2] / "local-rag/reader-status.json"
 ASSETS = {"/resident.css": (BASE / "resident.css", "text/css"),
           "/unified.css": (ROOT / "unified.css", "text/css")}
-for module in ("app", "catalog", "questions", "question-views", "account", "layers", "directory", "desk", "context", "research", "studies", "share", "tracking"):
+for module in ("app", "opening", "toolbar", "catalog", "questions", "question-views", "account", "layers", "directory", "desk", "context", "research", "studies", "markers", "share", "tracking"):
     ASSETS["/" + module + ".js"] = (ROOT / (module + ".js"), "text/javascript")
 for module in ("map", "sources", "broad", "nearby"):
     ASSETS["/" + module + ".js"] = (BASE / (module + ".js"), "text/javascript")
@@ -84,10 +84,14 @@ class Handler(BaseHTTPRequestHandler):
                 and self.headers.get("Sec-Fetch-Site") != "cross-site")
 
     def reply(self, code, body, kind, extra=()):
+        if code == 200 and PREVIEW_TAG.search(self.path.encode()) and urlsplit(self.path).path.endswith((".js", ".css")):
+            body, extra = encode_asset(body, extra, self.headers.get("Accept-Encoding", ""))
         self.send_response(code)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "private, no-store")
+        # Only the fingerprinted shared viewer helper is used by both documents.
+        pinned = code == 200 and self.path.startswith("/map-focus.js?") and PREVIEW_TAG.search(self.path.encode())
+        self.send_header("Cache-Control", "private, max-age=300" if pinned else "private, no-store")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
@@ -106,7 +110,7 @@ class Handler(BaseHTTPRequestHandler):
         target = self.path
         version = None
         tag = PREVIEW_TAG.search(target.encode()) if path.endswith((".js", ".css")) else None
-        if path == SHELL or tag:
+        if path == SHELL or tag or (path == "/govmap-focus.html" and urlsplit(target).query):
             version = asset_version()
             if tag:
                 if tag[2].decode() != version:

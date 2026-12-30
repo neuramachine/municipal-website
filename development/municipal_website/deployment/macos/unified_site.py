@@ -3,8 +3,8 @@ from hashlib import sha256
 
 ROOT = '/_account/reader/'
 MODULES = {
-    'municipal_unified': ('index.html app.js account.js catalog.js questions.js question-views.js '
-                          'layers.js directory.js desk.js context.js research.js studies.js share.js '
+    'municipal_unified': ('index.html opening.js toolbar.js app.js account.js catalog.js questions.js question-views.js '
+                          'layers.js directory.js desk.js context.js research.js studies.js markers.js share.js '
                           'tracking.js unified.css context.css tracking.css desk.css'),
     'municipal_resident': 'resident.css map.js sources.js broad.js nearby.js',
 }

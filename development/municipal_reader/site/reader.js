@@ -977,14 +977,22 @@
       const {extent}=frame.contentWindow.municipalMapState;
       const width=frame.clientWidth,height=frame.clientHeight;
       onPick(level);
-      // The results collapse a wide map. Pan only when the smaller view
-      // would hide this pin, keeping the clicked zoom and ground position.
+      // Preserve the ground position and zoom. Moving a pin can carry a
+      // larger ring to the edge, even when the viewport hasn't changed.
       let center;
       if(extent&&!selection.vertices){
         const {xmin,xmax,ymin,ymax}=extent,cx=(xmin+xmax)/2,cy=(ymin+ymax)/2;
-        const moveX=frame.clientWidth<width&&Math.abs(x-cx)>(frame.clientWidth/2-20)*(xmax-xmin)/width;
-        const moveY=frame.clientHeight<height&&Math.abs(y-cy)>(frame.clientHeight/2-36)*(ymax-ymin)/height;
-        if(moveX||moveY)center={x:moveX?x:cx,y:moveY?y:cy};
+        const radius=selection.relation==='contains'?0:selection.radius;
+        const fit=(c,p,span,before,after,inset)=>{
+          const unit=span/before,half=unit*after/2,edge=half-Math.abs(p-c);
+          if(after<before&&edge<inset*unit)return p;
+          if(!radius||radius>half||edge>radius)return c;
+          // Allow for GovMap's 40 m camera acknowledgement tolerance.
+          return p+Math.sign(c-p)*Math.max(0,half-radius-Math.max(40,4*unit));
+        };
+        const nextX=fit(cx,x,xmax-xmin,width,frame.clientWidth,20);
+        const nextY=fit(cy,y,ymax-ymin,height,frame.clientHeight,36);
+        if(nextX!==cx||nextY!==cy)center={x:nextX,y:nextY};
       }
       draw(level,false,!!center,center);
     }
@@ -1003,11 +1011,15 @@
       }
       requestAnimationFrame(afterZoom);
     }
+    const alreadyReady=frame.hasAttribute('data-opening')&&frame.contentWindow.municipalMapState?.status==='ready';
     window.addEventListener('message',async event=>{
       if(event.origin!==location.origin||event.source!==frame.contentWindow||
         event.data?.type!=='municipal-map-status'||!provider.accept(event.data))return;
       const {status,requestId,layer_statuses}=event.data;
       if(status==='ready'){
+        // Suppress only the queued notification replayed below. A search
+        // made while the host script was downloading still needs its focus.
+        if(alreadyReady&&!event.data.epoch)return;
         if(lastFocus)sendLayers();else draw(pinView?.level,false,true,pinView?.center,pinView?.resolution);
         return;
       }
@@ -1065,7 +1077,12 @@
       frame.parentElement.classList.toggle('map-pending',value);
     }
     pending(true);
-    frame.src='/govmap-focus.html?layout=inline';
+    if(frame.hasAttribute('data-opening')){
+      frame.removeAttribute('data-opening');
+      // The same-origin host might already have sent ready before this
+      // listener was installed. Keep its document and its in-flight SDK.
+      if(alreadyReady)draw(pinView?.level,false,true,pinView?.center,pinView?.resolution);
+    }else frame.src='/govmap-focus.html?layout=inline';
     return draw;
   }
   function start(){

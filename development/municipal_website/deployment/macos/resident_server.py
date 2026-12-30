@@ -131,6 +131,25 @@ def resident_place(record, collection, features, archive=None):
     return place
 
 
+def street_preview(city):
+    """A small, static road sketch in the same ITM coordinates as the home camera."""
+    from shapely.wkt import loads
+    source = SITE / 'site/local-osm.json'
+    if not source.is_file():
+        return None
+    streets = json.loads(source.read_bytes())
+    if streets['city'] != city or streets['crs'] != 2039:
+        return None
+    minor, major = [], []
+    for _, kind, wkt in streets['roads']:
+        if kind in ('footway', 'steps', 'path', 'cycleway', 'track', 'service'):
+            continue
+        road = loads(wkt).simplify(12)
+        group = minor if kind in ('residential', 'living_street', 'pedestrian') else major
+        group.append([round(v) for xy in road.coords for v in xy])
+    return [minor, major]
+
+
 class Edition:
     def __init__(self, *, local_suggestions=False):
         self.archive_capture = None
@@ -150,6 +169,7 @@ class Edition:
         self.map_base = data('map-base.json')
         self.evidence = {row['id']:row for row in self.collection['evidence']}
         self.geography = data('geography.json')
+        self.street_preview = street_preview(self.geography['city'])
         # Only the national layers can use the full municipality. Local search
         # data, saved points and document access retain the edition's mask.
         self.municipality = map_objects.municipal_boundary(self.geography, CITY)
@@ -369,6 +389,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path in state.pages:
                 body, policy = state.pages[path]
+                if path == '/govmap-focus.html' and query.get('view') == 'overview':
+                    # Let the browser fetch the SDK alongside the host scripts.
+                    # Only the direct GovMap homepage requests this hint.
+                    body = body.replace(b'</head>', b'<link rel="preload" as="script" fetchpriority="high" '
+                                        b'href="https://www.govmap.gov.il/govmap/api/govmap.api.js"></head>', 1)
                 return self.send(body, 'text/html; charset=utf-8', policy=policy)
             if path in ASSETS:
                 return self.asset(path)
@@ -411,9 +436,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.value(dict(x=round(east,2),y=round(north,2)))
             if path == '/context-api/resident-geography':
                 if query.get('view') == 'overview':
-                    # The opening camera needs only the published boundary.
+                    # No buildings, layer directory or decision records on first paint.
                     data = state.geography
                     return self.value({'city': data['city'], 'name': data['name'],
+                                       'streets': state.street_preview,
                                        'local_map': {'municipality_area': data['local_map']['municipality_area']}})
                 return self.value(state.geography)
             if path == '/context-api/context':

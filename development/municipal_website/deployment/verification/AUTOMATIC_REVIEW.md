@@ -23,6 +23,8 @@ Exit 0 means GO for automated QA only. Any other exit, interruption or missing h
 
 ## Evidence and execution
 
+Install Google Chrome alongside Playwright's browsers on the QA Mac. The full suite runs [the cold phone test](../../../municipal_unified/check-mobile-chrome.cjs) on the matching preview. Confirm `PASS mobile Chrome GovMap 127.0.0.1:31990` and the timings in the candidate's hash-verified `reader-regression.log`. A missing test, missing evidence or failure blocks promotion. The [release guide](../macos/RELEASE.md#cold-mobile-chrome) describes the failure mode and the separate post-switch checks.
+
 The runner starts [the full Reader suite](../../../municipal_unified/check-regression.cjs) before deciding whether earlier rollback or archive evidence can be reused. It uses the QA checkout's tests and approved references. The preview checkout supplies only the managed server check. The suite verifies the served files and the loaded edition and retains independent failures through the end of the run. Keep global Playwright, Chromium, WebKit and live GovMap available.
 
 The runner compares the candidate manifest's shared Reader and GovMap assets with the tested checkout before and after the run. Unified releases also require every published unified and resident asset. On an older Reader release the unified UI run covers the private preview only. The separate package, edition, switch, staged and public checks remain mandatory. Record the preview fingerprint and edition separately from the package snapshot. Missing or changed evidence, an incomplete comparison or a failed check means NO-GO. Preserve the private `reader-regression.log` and check its digest and candidate pin in `qualification.json` before accepting a handoff.

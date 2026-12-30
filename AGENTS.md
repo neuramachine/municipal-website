@@ -21,4 +21,6 @@
 
 ## Production releases
 
+- For every Reader code or data release, follow [Cold mobile Chrome](development/municipal_website/deployment/macos/RELEASE.md#cold-mobile-chrome). Require the installed Chrome test in the full candidate run and repeat on both public hosts after switching. Missing evidence or automatic fallback during a healthy launch blocks acceptance. Keep the viewer paintable behind the loading cover, keep input blocked until the current draw, and let map startup overlap the catalogue downloads.
+
 - For an authorized production update, use a clean checkout of the verified `origin/main` commit and follow [the Mac release guide](development/municipal_website/deployment/macos/RELEASE.md). Keep Reader on both public addresses, verify the reviewed data and pass the release checks before switching traffic. If any required check fails, keep the current release serving.

@@ -1,5 +1,7 @@
 # Deployment instructions
 
+For each Reader release, verify that the clean checkout includes [the mobile Chrome check](../../municipal_unified/check-mobile-chrome.cjs) in the full suite. Require `PASS mobile Chrome GovMap` and cold and repeat timings in the verified Reader log before switching. Follow [Cold mobile Chrome](macos/RELEASE.md#cold-mobile-chrome) for the public checks and failure procedure.
+
 When the user requests only `GIT`, commit and push the requested changes. Skip data capture and deployment.
 
 For a Katzrin deployment to `municipalityguide.org`, follow the [Mac release guide](macos/RELEASE.md). Check the reviewed local data as well as the Git diff. Reuse the approved snapshot for a verified code-only release. Refresh changed data and verify its sources before publishing. Run the full readiness checks on either path and keep the current release serving if a required check fails.

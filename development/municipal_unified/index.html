@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#eaf0f6">
   <title>הרשות שלי</title>
   <link rel="preload" href="/fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="./toolbar.js" fetchpriority="high">
+  <script type="module" src="./opening.js" fetchpriority="high"></script>
   <link rel="stylesheet" href="/resident.css">
   <link rel="stylesheet" href="/unified.css">
   <link rel="stylesheet" href="/context.css">
@@ -15,7 +17,7 @@
   <link rel="modulepreload" href="./nearby.js">
   <link rel="modulepreload" href="./map.js">
   <link rel="modulepreload" href="/progress-timeline/city-questions.js?v=4">
-  <script defer src="/map-focus.js?v=27"></script>
+  <script defer fetchpriority="high" src="/map-focus.js?v=27"></script>
   <script defer src="/reader.js"></script>
   <script type="module" src="/app.js"></script>
 </head>

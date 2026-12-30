@@ -136,16 +136,35 @@ One separate, proven cancellation after public HTTP 200 can use the single priva
 
 Check the actual map and complete every requested interaction. The development Reader, national layer and Nearby browser tests record a GovMap server error as a warning only with a working map in that SDK document. Require successful catalogue data, native imagery, geometry and layer acknowledgement. A catalogue 502 also needs the provider's matching HTTP exception and the other catalogue request must have succeeded. Save the status and evidence without request parameters. For an archive overview without a precise location, require its visible notice, the public map frame, a successful catalogue and completed street imagery from that frame. Keep controlled outages visible. A local fallback can pass a local recovery check. Features requiring GovMap still require the real provider. Missing results, Reader failures and unrelated errors block release.
 
+### Cold mobile Chrome
+
+For every Reader code or data release, verify that the clean checkout runs [check-mobile-chrome.cjs](../../../municipal_unified/check-mobile-chrome.cjs) inside `check-regression.cjs --full`. The qualification runner runs it once against the matching preview on port 31990. Keep the existing desktop, WebKit, live layer, comparison history, outage, staging and rollback checks.
+
+1. Before switching, require `PASS mobile Chrome GovMap 127.0.0.1:31990` and the timing block in the candidate's hash-verified `reader-regression.log`. A missing Chrome installation, test, log or pass blocks promotion. Retain the first failure and keep the running release available.
+2. After switching, use the independently verified **installed manifest SHA-256** from the release handoff. Run the public command below from the clean website root and save its output beside the release evidence. Require the expected release on both the first visit and reload, plus a separate pass for each public hostname. Follow the live rollback procedure on failure.
+
+```sh
+NODE_PATH="$(npm root -g)" node development/municipal_unified/check-mobile-chrome.cjs --live "${installed_manifest_sha256:?}"
+```
+
+The check starts installed Google Chrome with a fresh Pixel 7 profile, matching device scale, touch input, 130 ms latency, 300,000 bytes/s download, 120,000 bytes/s upload and 3× CPU slowdown. It opens the homepage with real SDK traffic. It records viewer start, first usable map, catalogue and directory completion, pin results and reload times in milliseconds. The viewer must start while data is downloading, fill the phone frame and deliver native street tiles. A tap on the first usable map must survive the arrival of results. Moving the pin without zooming must keep its radius. Require native aerial imagery from the same viewer and streets again on reload. A blank frame, unintended local map, missing imagery or stale pin fails the check.
+
+**Recurring failure first reproduced in installed Chrome.** Before commit `8ed3eea`, one throttled public visit took 43.6 seconds to show the local fallback. After the fix, GovMap drew in 10.4 and 10.1 seconds on the two hosts. Use these observations for diagnosis only. A fast desktop visit, a mock SDK or a test delaying only geography can miss the failure.
+
+If the SDK reports `frame_loaded` and no street tiles arrive, check the iframe and its ancestors for `visibility:hidden`. Chrome can suspend the nested viewer while the page waits for its render. Allow painting under a loading cover and keep input inert until the current request renders. If the viewer starts late, check that the small municipality boundary can load alongside the full geography and question catalogue. When checking Back after a comparison, confirm the restored map shows both stages. Preserve the provider, tile outcome, timings and browser errors without tokens, request parameters or pin coordinates.
+
+For diagnosis before packaging, the standalone preview command is `NODE_PATH="$(npm root -g)" node development/municipal_unified/check-mobile-chrome.cjs`. A standalone run cannot replace the qualification log.
+
 ### When to check GovMap
 
 Run the existing qualification command once for the package pair. Keep the output in the private QA workspace. Reuse an eligible enrolled rollback through the runner. Leave failed attempts intact. No separate network probe or automatic rerun of qualification is needed.
 
 | Phase | Required evidence |
 | --- | --- |
-| Release qualification | Full Reader journeys with real imagery and the paired switch rehearsal with a deliberate SDK outage. |
+| Release qualification | Full Reader journeys including [cold mobile Chrome](#cold-mobile-chrome) with real imagery and the paired switch rehearsal with a deliberate SDK outage. |
 | Staged package before promotion | Run the normal installer preflight. Require the healthy GovMap checks below, including the interrupted requests. A local canvas cannot replace native imagery. |
 | Worker activation, restart or rollback | Repeat local integrity, data, security, search and model checks. Check District 12 and the Reader maps with GovMap disconnected. Require `district_local_map` and `offline_maps` at both widths on both routes. Keep the source, zoom, geometry, camera, missing aerial warning, interrupted downloads and stale callback checks. |
-| Public verification | Verify both actual hostnames, native backgrounds and installed identity. |
+| Public verification | Run [cold mobile Chrome](#cold-mobile-chrome) on both public hostnames and verify native backgrounds and installed identity. |
 
 A supervisor always starts its worker with the private channel. It cannot set this mode on the standalone installer preflight. Read the native check results in the preflight output and the separate worker checks in the Ready receipt. If GovMap is offline during activation or recovery, the approved local map can still start. A new release still needs real native imagery.
 

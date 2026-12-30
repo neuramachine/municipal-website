@@ -1,3 +1,4 @@
+import {nearbyMarkers} from "./markers.js";
 import {$,ic} from "./catalog.js";
 
 // Pick public content explicitly. A shared image can show a pin, but no
@@ -5,26 +6,6 @@ import {$,ic} from "./catalog.js";
 const text=node=>node?.textContent?.replace(/\s+/g," ").trim()||"";
 const join=parts=>parts.filter(Boolean).join(" · ");
 const citation=s=>s&&join([s.title||s.publisher,s.page&&s.meta?.kind!=="text"&&"עמ׳ "+s.page]);
-
-// Nearby draws its numbered groups after the base map reports ready. Keep
-// only confirmed marker anchors for the local copy, without regrouping sites.
-const nearbyMarkers=new WeakMap();
-export function trackMapMarkers(home){
-  const open=home.openAreaMap;
-  if(!open)return;
-  home.openAreaMap=(frame,pack,selection,signal,options)=>open(frame,pack,selection,signal,{
-    ...options,
-    loading(){nearbyMarkers.delete(frame);options.loading();},
-    ready(decisions,places,groups=[],...rest){
-      nearbyMarkers.set(frame,groups.filter(item=>item.number).map(item=>{
-        const {x,y}=item.sites[0];
-        return {type:"point",wkts:[`POINT(${x} ${y})`],symbol:"address",style_key:"near-"+item.number,
-          color:"#006c66",count:item.number,label_he:item.label};
-      }));
-      options.ready(decisions,places,groups,...rest);
-    }
-  });
-}
 
 function activeMap({t,popup},desk){
   if(t.doc||popup&&!popup.opener?.closest("#geo,#reader-home"))return;

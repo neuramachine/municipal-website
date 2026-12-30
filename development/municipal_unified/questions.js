@@ -134,32 +134,6 @@ function scopeFields(selection,c){
 }
 
 const queryLimit=250;
-const chatIcon=`<svg viewBox="0 0 38 38" aria-hidden="true">
-     <path fill="#dcd7ff" d="M26 12c5 0 9 4 9 10 0 3-1 5-3 7l1 6-7-3h-4c-4 0-8-3-9-7Z"/>
-     <path fill="#6551bb" d="M13 6h5c7 0 12 5 12 11 0 7-5 12-12 12h-5l-8 4 1.5-7.4C4 24 2 21 2 17.3 2 11 6.5 6 13 6Z"/>
-     <path fill="#9775e0" stroke="white" stroke-width="1.8" d="M29-.3C30.1 5 30.8 6 36.4 7.2 31 8.7 30.3 9 29 15c-1.5-5.4-2-6.2-7.5-7.8C27 6 27.5 5 29-.3Z"/>
-     <g fill="white"><circle cx="10" cy="17.7" r="1.55"/><circle cx="16" cy="17.7" r="1.55"/><circle cx="22" cy="17.7" r="1.55"/></g>
-    </svg>`;
-const sendIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M4.8 11.4 12 4l7.2 7.4"/></svg>';
-
-export function controls(t,selection,modal,start) {
-  const field=modal?(t.doc?"sourceDraft":"infoDraft"):"draft";
-  const wide=selection&&!start&&!modal&&t.wide;
-  return `<form class="search" role="search" autocomplete="off" data-field="${field}"
-    ${selection?`data-decision="${esc(selection.label)}"`:""}>
-    <div class="search-field"${wide?' data-search-scope="wide"':""}>${start?`<button type="button" data-starters aria-label="דוגמאות לשאלות" title="דוגמאות לשאלות" aria-expanded="false" aria-controls="${field}-suggestions">${chatIcon}</button>`:chatIcon}
-      ${start?'<button class="tiny soft" type="button" data-clear-area hidden><span></span> ×</button>':""}
-      <button type="button" class="tiny soft" data-scope-note ${wide?"":"hidden"} aria-label="חזרה לחיפוש בבחירה הנוכחית">כל היישוב ×</button>
-      ${start?'<span class="home-query">':""}
-      <textarea dir="auto" rows="1" aria-label="שאלה או חיפוש" aria-controls="${field}-suggestions" ${start?'aria-describedby="query-hint"':""}
-        enterkeyhint="send" placeholder="מה תרצו לדעת?">${esc(t[field]||"")}</textarea>
-      ${start?'<small id="query-hint">שאלו שאלה, הקלידו כתובת או בחרו מקום במפה</small></span>':""}
-      <button type="submit" class="solid" aria-label="חיפוש ושליחת שאלה" title="שליחת שאלה">${sendIcon}</button>
-    </div>
-    <span class="sr-only" role="status" aria-atomic="true"></span>
-    <section id="${field}-suggestions" class="suggestions" aria-label="הצעות לחיפוש" hidden></section></form>`;
-}
-
 export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,findZone,reviewed,context,scopeOwner,current,home,local,selectPlace,source,command,openDirectory,submit,update}) {
   // Both home pages use the same place and question suggestions. Keep the
   // standalone catalogue search unchanged inside an open document or answer.

@@ -778,11 +778,11 @@ dialog,#panel[open]{border-radius:var(--dialog-radius)}
   #top .tab{max-width:165px}
   #top .tab:first-child{max-width:40vw}
   #top .tab button[data-do=pick]{min-height:39px;font-size:14px;padding:2px 3px;gap:4px}
-  #top .strip:has(.tab:nth-child(3)) .tab-icon{display:none}
+  #top .strip[data-compact] .tab-icon{display:none}
   #top .tab .tab-close{min-height:36px}
-  #top .strip:has(.tab:nth-child(3)) .tab:not(:first-child,.selected){display:none}
-  #top .strip:has(.tab:nth-child(3)) .tab:first-child.selected+.tab{display:flex}
-  #top .strip>.tab:nth-child(3)~.topics-list{display:flex;flex:none;margin-inline-start:auto}
+  #top .strip[data-compact] .tab:not(:first-child,.selected){display:none}
+  #top .strip[data-compact] .tab:first-child.selected+.tab{display:flex}
+  #top .strip[data-compact]>.topics-list{display:flex;flex:none;margin-inline-start:auto}
   .search .suggestions{max-height:min(54dvh,440px);padding:10px}
   #top .suggestions .choice{font-size:16px}
   #reader-home{padding-top:9px}
@@ -1471,4 +1471,38 @@ body[data-layer="1"] #map-warning{margin-block:8px}
 @media(max-width:365px){
   #near-tools #near-catalog{display:none}
   .map-finder :is(.map-themes,.map-relations){grid-template-columns:minmax(0,1fr)}
+}
+
+#reader-home[data-opening] #near-latest h2 svg{color:var(--brand)}
+#near-latest>.loading{display:flex;gap:8px;align-items:center;color:var(--sub);font-size:16px;margin:16px 0}
+#near-latest>.loading::before{content:"";width:16px;height:16px;border:2px solid var(--edge);border-block-start-color:var(--brand);border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+  #near-latest>.loading::before{animation:load 1s linear infinite}
+}
+#reader-home[data-opening] #near-latest::after{
+  content:"";display:block;border-top:1px solid var(--edge);height:65px;
+  background:linear-gradient(var(--surface) 0 0) right 16px / 82% 12px no-repeat,
+    linear-gradient(var(--surface) 0 0) right 40px / 57% 12px no-repeat}
+/* The opening view uses the final toolbar and reserves space for the
+   questions while the catalogue loads. Never collapse the live viewer. */
+#top[data-opening]~#page .map-pending #near-actions{visibility:hidden}
+#top[data-opening] form[aria-busy] #query-hint{display:block;color:var(--brand)}
+#near-figure .street-preview{display:none}
+#near-figure.map-pending:not(.map-error) .street-preview{
+  display:grid;position:absolute;inset:1px;isolation:isolate;z-index:2;
+  place-items:center;overflow:hidden;background:#e6eaf2;border-radius:0 0 var(--round) var(--round)}
+.street-preview canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.street-preview span,.street-preview a{background:var(--paper);color:var(--heading);border:1px solid var(--edge)}
+.street-preview span{padding:9px 16px;border-radius:var(--round);font-size:17px}
+.street-preview a{position:absolute;bottom:0;left:0;padding:1px 5px;font-size:12px}
+@media(max-width:800px){
+  #reader-home[data-opening] #near-latest{min-height:11.45rem}
+  .resident-first #reader-home[data-opening]:not(.split,.map-wide) #near-layout #near-figure{flex-basis:48dvh}
+}
+@media(max-width:480px){
+  #reader-home[data-opening] #near-latest{min-height:12.8rem}
+}
+@media(max-width:580px){
+  #reader-home[data-opening]:not(.split,.map-wide,[data-stories]) #near-tools{
+    min-height:81px;align-items:center}
 }

@@ -1,15 +1,9 @@
+import {town} from "./toolbar.js";
+export {town};
 import {button,esc,ic,displayValue,keyOf} from "./catalog.js";
 import {storyPlaces} from "./map.js";
 import {questionBriefs} from "./studies.js";
 import {normalize} from "/progress-timeline/menu-search.js?v=5";
-
-// Reuse the Reader welcome illustration on local, non-map surfaces.
-export const town=`<svg class="town" viewBox="0 0 370 140" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" aria-hidden="true">
-          <circle cx="100" cy="56" r="39" fill="#f9d89e" stroke="none"/>
-          <path d="M0 80Q60 35 118 79T246 67T370 78V140H0Z" fill="#d9d5fb" stroke="none"/>
-          <path d="M12 121H357M37 121V78L71 51L105 78V121M48 83H61V98H48ZM78 83H90V121H78ZM104 121V65H138V121M139 121V48H227V121M130 48L183 19L236 48ZM158 57V110M174 57V110M192 57V110M208 57V110M147 111H220M229 121V81L257 60L287 81V121M240 90H252V106H240ZM264 90H276V106H264ZM318 121V73M304 86Q283 86 307 46Q320 13 333 48Q355 87 332 87Z"/>
-          <path d="M8 130H105M123 130H277M291 130H348" opacity=".42"/>
-        </svg>`;
 
 const sections=[
   ["insights","סקירות","chart"],["projects","מיזמים ונושאים","path"],
