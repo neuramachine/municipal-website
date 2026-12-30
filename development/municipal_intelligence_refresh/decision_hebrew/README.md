@@ -41,14 +41,17 @@ checks the live archive grant and all matching aliases. A separate Hebrew
 source reader verifies issuer, date and date role using the original images
 without seeing Collection's date. A requested enlargement can add one
 focused call. A disagreement stops that original before extraction and
-leaves the reason visible. All subsequent readers still inspect the pages.
+leaves the reason visible.
 
 Collection indexes both minutes and agendas by meeting day. A source reader
 can distinguish a scheduled meeting from a meeting that took place. A
 scheduled date must match Collection's meeting day exactly and can support
-only a background result. The other readers separately establish the issue
-date, if present. A claimed vote or an actual meeting that contradicts this
-source check stays on hold. Reporting years and archive-only data grant no
+only a background result. If the reader has checked every page and finds
+only planned business, a second reader sees the original without the first
+answer. Matching issuer, scheduled day and issue-date evidence finish the
+document as context with no candidates. Any doubt, missing page or disagreement
+keeps the full extraction and review path. A claimed vote or an actual
+meeting contradicting the source check stays on hold. Reporting years and archive-only data grant no
 permission to extract decisions.
 
 1. Reading document. The host checks the original, renders the pages in order
@@ -62,9 +65,12 @@ permission to extract decisions.
    obligation from a request or a referral.
    When a finding appears to contradict its agenda entry, the reader gets
    both entries and the original evidence during the same correction turn.
-   A speaker's nonbinding request can coexist with `no_decision` when
-   the reader and source adjudicator verify `recommended` and mark a vote
-   `inapplicable`. An absent tally or an agenda heading alone cannot do this.
+   The agents distinguish a resolution, a nonbinding act and an action
+   covering a separate scope. A recorded vote alongside `no_decision`
+   requires an independently explained scope difference. Readers record
+   printed dates, normalized days and their roles. The reviewer checks
+   each distinct day and role on the image. Dates of requests or earlier
+   proceedings stay separate from the date of an action.
    If the reviewer rejects an extra heading against the source, a retained
    action keeps the other verified topics from its own reading. Both original
    links and the correction remain in the review history. An unresolved topic,
@@ -73,10 +79,23 @@ permission to extract decisions.
    Each reader can request context or enlargements. A focused request carries
    only that reader's affected findings and questions. It includes the full
    original window again, even if a failed finding has no resolved addresses.
+   If a required identity is still missing, the host stops this document
+   before any further paid steps. The next original can proceed.
 3. Resolving findings. The adjudicator checks every proposal against the
    originals, including agreements. It groups equivalent claims, checks for
    omissions and selects a supported finding or explains a rejection or
-   uncertainty. A new claim missing from both readings remains an open question.
+   uncertainty. Undisputed attendance and agenda pairs can use a short
+   confirmation with original evidence. A material revision or omission
+   needs a separate source-only reading, followed by a focused ruling.
+   The new reader sees no previous draft or hints. The replacement needs
+   overlapping evidence, matching material checks and an explicit reason.
+   The adjudicator can submit a proposal with an explicit limitation for
+   review. A blind reading with unresolved uncertainty, invalid evidence
+   or gaps cannot confirm that proposal. Its concerns and questions reach
+   the adjudicator, and the full response stays in the audit history.
+   In the final response the revisions list must be empty. No further
+   proposals can be opened. Missing or disputed support leaves the action
+   and its dependents on hold.
    When a reader flags uncertainty, the adjudicator checks the precise claim.
    It can preserve a documented vote without extending it to every speaker's
    proposal, or verify conflicting entries while leaving attendance unknown.
@@ -154,10 +173,23 @@ When a figure repeats on the same line, the adjudicator receives the image
 address in `verify_images` and checks whether the mentions describe one fact
 or several. The host checks every matching multiplier and prevents double
 counting. Distinct amounts with the same value need separate source locations.
+For equal amounts in separate cells on the same page, each `at` can identify
+a physical cell such as `p2.image#t1r3c4`. Agents count tables and data rows
+from the top, excluding headings, and columns from the left, including empty
+ones. Counting starts at one. The evidence remains the original full page.
+The adjudicator must cite it, confirm the individual cells and explain their
+attribution. A repeated cell, an unresolved location or an extra copy using
+an unnumbered image cannot pass as another occurrence.
 Keep figures from a discussion in the cited background when the decision
 does not adopt them. Preserve the evidence for all material funding stages.
 All operands and results in `calculations` index the same list of amounts
 from one. Computed totals absent from the source cannot become printed facts.
+A reader can request a verbatim block of component rows with an exact text
+range, ordered column headings and `value=null`. The controller copies the
+original text and requires independent full-page image support. The reader
+must write out exceptions where text order, signs or blank cells are unclear.
+Material amounts still need their own numeric checks. Numbers supplied at
+an image address stay visual and never acquire a fabricated quotation.
 The number and its multiplier use separate decimal fields. External approvals
 and conditions belong in `limits`. Only links to other recorded decisions go
 in `depends_on`, where the adjudicator verifies the actual target IDs.
@@ -193,15 +225,21 @@ client request ID. Explicit permission denials, exhausted credit and ambiguous
 submissions stop the request. A lost generation reply still requires reconciliation.
 Each [input count](https://developers.openai.com/api/docs/guides/token-counting)
 uses the actual multimodal input, instructions, schema and reasoning settings.
-Counting itself sends evidence. Each create reserves the full input
-at the longest write rate and 32,768 output tokens before transmission.
+Counting itself sends evidence. Each create reserves the full input as cache
+writes and 32,768 output tokens before transmission. An explicit 30-minute
+request uses the short write rate only when every breakpoint is compatible.
+Unknown or longer settings use the 12-hour rate. No hit is assumed.
+An interrupted submission retains the original reservation.
 
 The API marks the shared Hebrew rules and original pages for explicit
 [30-minute prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching).
-Every call supplies the full evidence again. Only the shared prefix can be
+Each role gets the same public reading and adjudication instructions.
+The private task selects the active role. Every call supplies the full
+evidence again. Only the shared prefix can be
 reused. The assigned work, previous titles, enlargements, private drafts,
-questions and rulings follow the last cache marker. The adjudicator selects
-its strict [response format](https://developers.openai.com/api/docs/guides/structured-outputs#change-the-response-format-mid-conversation)
+questions and rulings follow the last cache marker. Source checks and
+adjudication select the applicable
+strict [response format](https://developers.openai.com/api/docs/guides/structured-outputs#change-the-response-format-mid-conversation)
 after the evidence. Signed-in Codex receives the same rules, task, pages
 and effective schema. Each reader generates a new answer. A cache miss
 changes billing without changing the evidence or skipping a review.

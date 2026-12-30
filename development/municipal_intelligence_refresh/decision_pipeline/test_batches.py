@@ -9,7 +9,7 @@ import pytest
 import batches
 import decision_models as dm
 from store import connect, dump, get, issue
-from test_pipeline import AGENDA, CITY, READ, Fixture
+from test_pipeline import AGENDA, CITY, PAGE, READ, Fixture
 
 
 @pytest.fixture
@@ -84,10 +84,10 @@ def summary(f):
     return batches.snapshot(f.db)["batches"][0]
 
 
-def another(f):
+def another(f, text="Second test"):
     pdf = f.pdf.parent / "second.pdf"
     with pymupdf.open() as doc:
-        doc.new_page().insert_text((40, 40), "Second test")
+        doc.new_page().insert_text((40, 40), text)
         doc.save(pdf)
     f.add("b", path=pdf)
     f.sync()
@@ -537,15 +537,15 @@ def test_sealed_files_stay_closed(desk):
 
 def test_decisions_visible_before_next_document_finishes(desk):
     f = desk
-    another(f)
+    another(f, PAGE.replace("2025-01-01", "2026-01-01"))
 
     def respond(role, key, data, usage):
         step = json.loads(data[1])["task"]
+        # Same meeting number in two different years, so no edition comparison.
+        day = "2026-01-01" if visible() else "2025-01-01"
         if step.endswith("read"):
-            return answer(READ)
-        a = deepcopy(AGENDA)
-        a["meeting"]["date"] = a["meeting"]["number"] = None
-        return answer(a, step != "extract")
+            return answer(READ).replace("2025-01-01", day)
+        return answer(AGENDA, step != "extract").replace("2025-01-01", day)
 
     f.manager.invoke = respond
     bid = start(f, spec("codex"))
@@ -562,6 +562,30 @@ def test_decisions_visible_before_next_document_finishes(desk):
         assert visible()[0]["body"] == AGENDA["items"][0]["summary"]
     assert [r["doc"] for r in visible()] == ["b", "a"]
     assert batches.details(f.db, dict(batch=bid, tab="decisions", search="0410"))["total"] == 2
+
+
+def test_date_hold_allows_next_source_in_batch(desk):
+    another(desk, PAGE.replace("007", "008"))
+    tasks = []
+
+    def respond(role, key, data, usage):
+        task = json.loads(data[1])["task"]
+        tasks.append(task)
+        if len(tasks) <= 2:
+            return answer(dict(READ, pages=[dict(READ["pages"][0], source_date=None)]))
+        value = READ if task.endswith("read") else AGENDA
+        return answer(value, task != "extract").replace("007", "008")
+
+    desk.manager.invoke = respond
+    bid = start(desk, spec("codex"))
+    for _ in range(8):
+        assert tick(desk)
+    assert not tick(desk)
+    assert tasks == ["read", "check_read", "read", "check_read", "extract", "check_extract"]
+    assert get(desk.db, "a")["stage"] == "hold" and get(desk.db, "b")["stage"] == "done"
+    run = summary(desk)["runs"][0]
+    assert run["state"] == "review" and run["attention"] == run["outcomes"] == 1
+    assert batches.details(desk.db, dict(batch=bid, tab="decisions"))["rows"][0]["doc"] == "b"
 
 
 def collection_meta(digest, targets, corrected=False):

@@ -542,6 +542,13 @@ def compatible_without_resolution(kind, vote):
         kind == "recommended" and vote == "inapplicable")
 
 
+def no_resolution_link(kind, vote, disposition):
+    """Both agents identify what was decided. A recorded vote needs explicit scope."""
+    if disposition is None:
+        return compatible_without_resolution(kind, vote)  # historical proposals
+    return disposition == "separate_scope" or (disposition == "nonbinding" and not isinstance(vote,dict))
+
+
 def materialize(source, log, origins, links, blocked, issues):
     meeting = log["meeting"]["final"]
     agenda = {k: e["final"] for k, e in log.items() if k.startswith("agenda:") and not e.get("redundant")}
@@ -562,7 +569,7 @@ def materialize(source, log, origins, links, blocked, issues):
         # The source reviewer independently verifies the type and vote against
         # the selected reading. A missing vote alone cannot establish intent.
         material = group.get("material") or {}
-        if not compatible_without_resolution(row["type"], material.get("vote")) and any(
+        if not no_resolution_link(row["type"], material.get("vote"), material.get("disposition")) and any(
                 (agenda.get(key("agenda", n)) or {}).get("outcome") == "no_decision"
                 for n in row["positions"]):
             blocked[slot] = "Conflicting agenda coverage"

@@ -352,6 +352,11 @@ def document(root, job, d, rows):
         arm["final"] = {k: final.get(k) for k in (
             "status", "records", "meeting", "review", "issues", "blocked", "failure", "stages",
             "investigations", "no_decision", "verification_only", "source_review")}
+        # Early invitation results used a boolean for the two completed source checks.
+        # Keep historical offline replay labels separate from live source review.
+        if (final.get("verification_only") is True and final.get("status") == "context"
+                and (final.get("stages") or {}).get("background_review", {}).get("complete")):
+            arm["final"]["verification_only"] = None
         arm["final"]["source_coverage"] = [
             {k: c[k] for k in ("status", "reason", "questions", "proof")} for c in final.get("source_coverage", [])]
         arm["final"]["review"] = display_review(arm["final"]["review"])

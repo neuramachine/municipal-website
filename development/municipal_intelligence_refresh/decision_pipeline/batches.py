@@ -14,7 +14,7 @@ import decision_models as models
 import pipeline
 from collection_targets import TARGETS
 from render import IMAGES, OFFICE
-from store import RULES, STAGES, WORK, connect, dump, get, now, read_db, require, sha
+from store import RULES, STAGES, WORK, connect, dump, get, now, read_db, require, sha, single_source
 
 
 class AssignmentChanged(ValueError):
@@ -90,6 +90,9 @@ def integer(n, low, high):
 
 def validate(db, raw, catalog, *, candidate=None):
     require(isinstance(raw, dict), "Select a configuration.")
+    if single_source(db):
+        require(not candidate and raw.get("service") in ("local", "codex"),
+                "Isolated selections support only local preparation and the Codex register")
     s = {
         k: raw[k]
         for k in (
@@ -212,6 +215,7 @@ def selection(db, s, *, candidates=False, only_key=None):
         else:
             direct += """ then 'Collection originals require source review before comparison'"""
     gate = f"""case
+        when json_extract(a.details,'$.edition.alternate')=1 then 'Equivalent original'
         when d.kind='archive_context' then 'Archive only'
         {direct}
         when exists(select 1 from jobs j where j.key=d.key and j.state='open') then 'Assigned'
@@ -514,13 +518,19 @@ def details(db, q):
 
 def parse_saved(db, d, packet, raw):
     stage = packet["task"]
-    return models.parse_answer(
+    response = models.parse_answer(
         raw,
         packet["token"],
         0 if stage == "extract" else d["physical"],
-        english=pipeline.english(db, d) if stage in ("extract", "check_extract") else None,
+        english=pipeline.english(db, d) if stage.endswith("extract") else None,
+        strict_evidence=bool(packet.get("evidence_review")),
+        compact="passages" in packet,
         disputes=packet.get("disagreements"),
     )
+    if "passages" in packet:
+        en = pipeline.english(db, d)
+        return pipeline.bind_submission(json.loads(response), packet, en, pipeline.reviewed_date(db, d, en)["value"], raw)
+    return response
 
 
 def readings(db, file, work=WORK):
@@ -677,6 +687,9 @@ class Manager:
 
     def start(self, db, body):
         require(body.get("confirmed") is True, "Confirm the reviewed scope first.")
+        if scope := single_source(db):
+            require(not scope["paths"].get("research"), "Use the supervised whole-document dispatcher")
+            pipeline.current(db, get(db, scope["key"]))
         s = validate(db, body["spec"], self.catalog)
         if s["service"] != "local":
             require(body.get("authorizeModels") is True, "Authorize the selected model calls.")
@@ -941,6 +954,9 @@ class Manager:
                     db.execute("select packet from jobs where token=?", (task["token"],)).fetchone()[0]
                 )
                 data = models.inputs(d, packet, packet_path.parent, self.work)
+                if single_source(db):
+                    require(provider == "codex", "Only signed-in register calls are allowed")
+                    pipeline.current(db, d)
                 # The worker is read-only. Save usage, raw response and the bound
                 # submission separately. Never expose a previous answer to a blind check.
                 called = True
@@ -1079,6 +1095,10 @@ class Manager:
             require((folder / "provider.txt").is_file(), "No saved provider reply for this step.")
             raw = (folder / "provider.txt").read_text()
             reply = parse_saved(db, d, json.loads(row["packet"]), raw)
+            if "passages" in json.loads(row["packet"]):
+                path = folder / "reply.json"
+                if not path.exists():
+                    path.write_text(reply)
 
             def reconcile(doc):
                 state, note = settle(doc, json.loads(row["spec"]))
@@ -1104,6 +1124,9 @@ class Manager:
         if action == "batch-recheck":
             return self.recheck(db, integer(body["file"], 1, 2**63 - 1))
         if action == "batch-models":
+            if scope := single_source(db):
+                require(body.get("service") != "responses", "Isolated register uses signed-in Codex only")
+                pipeline.current(db, get(db, scope["key"]))
             if body.get("service") == "responses":
                 return {"models": models.api_models(models.project_key(body))}
             catalog = models.codex_models()

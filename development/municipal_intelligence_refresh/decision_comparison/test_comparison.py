@@ -235,7 +235,7 @@ def test_full_comparison_blinding_restart_and_no_leak(src,tmp_path):
         if schema==A.REFERENCE:
             assert set(packet)=={"source"}
             answer=reference()
-        elif schema in (scripted.F.READING,scripted.F.JUDGMENT):
+        elif schema in (scripted.F.READING,scripted.F.JUDGMENT,scripted.F.FINAL_JUDGMENT):
             return codex(src,rules,packet,schema,log,remaining)
         else:
             assert schema==A.JUDGMENTS and set(packet)=={"source","pair","reference"}
@@ -287,7 +287,7 @@ def test_failed_request_remains_reserved(src,tmp_path):
             runner.candidate(src,db,api,tmp_path/"a")
         rows=runner.api_details(db)
         r=usage.summarize(rows,1,3,None)
-        assert r["reserved_nanousd"]==responses.reserve(1000,32768)
+        assert r["reserved_nanousd"]==responses.reserve(1000,32768,short_write=True)
         assert r["failed_or_unknown"]==1 and r["api_receipt_usd"] is None
         with pytest.raises(ValueError,match="Uncertain"):
             runner.candidate(src,db,api,tmp_path/"a")
@@ -481,7 +481,7 @@ def test_both_providers_missing_enrichment_and_partial_judgment(src,tmp_path):
     api = scripted.API(answers)
     codex = scripted.actor(answers)
     def actor(source,rules,packet,schema,log,remaining):
-        if schema in (scripted.F.READING,scripted.F.JUDGMENT):
+        if schema in (scripted.F.READING,scripted.F.JUDGMENT,scripted.F.FINAL_JUDGMENT):
             return codex(source,rules,packet,schema,log,remaining)
         elif schema == A.REFERENCE:
             reply = reference()

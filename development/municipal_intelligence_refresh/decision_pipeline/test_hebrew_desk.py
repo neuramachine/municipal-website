@@ -198,6 +198,71 @@ def test_api_only_pause_recovery_no_duplicate(setup, monkeypatch):
         recovered.start(db, body)
 
 
+@pytest.mark.parametrize("phase,code", [("count", 503), ("create", 429), ("create", 403)])
+def test_pause_during_retry_and_restart(setup, monkeypatch, phase, code):
+    from contextlib import closing
+    from datetime import date
+    from unittest.mock import Mock
+    import automation
+
+    db, manager, body = setup
+    waiting, release = threading.Event(), threading.Event()
+    provider = fake.script()
+    refused = []
+
+    def connect(*args, **kwargs):
+        conn = Mock()
+
+        def reply():
+            _, url = conn.request.call_args.args
+            params = conn.request.call_args.kwargs
+            path = url.removeprefix("/v1/responses")
+            key = params["headers"]["X-Client-Request-Id"]
+            if not refused and phase == ("count" if path else "create"):
+                refused.append(key)
+                status, trace, raw = code, "refused", b"{}"
+            else:
+                status, trace, raw = provider.call(path, key, json.loads(params["body"]))
+            response = Mock(status=status)
+            response.getheader.side_effect = {"x-request-id": trace}.get
+            response.read.return_value = raw
+            return response
+
+        conn.getresponse.side_effect = reply
+        return conn
+
+    def backoff(seconds):
+        waiting.set()
+        assert release.wait(5)
+
+    monkeypatch.setenv("OPENAI_API_KEY", "offline")
+    monkeypatch.setattr(runs.responses, "HTTPSConnection", connect)
+    monkeypatch.setattr(runs.responses.api_retry.time, "sleep", backoff)
+    mock_api(monkeypatch, runs.responses.API())
+    preview(db, body)
+    key = manager.start(db, body)["batch"]
+    assert waiting.wait(5)
+    manager.control(dict(id=key, action="pause"))
+    release.set()
+    paused = finished(manager, key)
+    assert paused["state"] == "paused" and paused["costs"]["api"]["reserved"] == 0
+    assert not provider.creates
+    with closing(runs.read_db(manager.home / key / "api/ledger.sqlite3")) as ledger:
+        event = ledger.execute("select * from events where kind=?", (phase + "_paused",)).fetchone()
+        assert event["http"] == code and event["request_id"] == "refused"
+        assert json.loads(event["raw"]) == {"next_attempt": 1}
+    recovered = runs.Manager(manager.home.parent)
+    recovered.recover()
+    recovered.control(dict(body, id=key, action="resume"))
+    result = finished(recovered, key)
+    assert result["state"] == "finished", result["note"]
+    assert len(provider.creates) == len(provider.counts) == 3
+    if phase == "create":
+        assert refused == [provider.creates[0]["metadata"]["decision_request"]]
+    recovered.jobs[key]["automatic"] = True
+    assert automation.spending(recovered, date.today()) == (result["costs"]["api"]["receipts"], 0)
+
+
 def test_unreconciled_failure_blocks_resume(setup, monkeypatch):
     db, m, body = setup
     mock_api(monkeypatch, fake.script(lose=2))

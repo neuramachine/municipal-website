@@ -6,7 +6,7 @@ import re
 
 from . import contract, findings as F, scan_search, validation
 from .evidence import ADDRESS, Evidence, address, batches, HERE, TAXONOMY, WORK, Source, digest, encode, require, unique_fields
-from .responses import event
+from .responses import event, receipt, short_writes
 
 MAX_TURNS = 32
 MAX_CALLS = 96
@@ -42,6 +42,8 @@ def api_call(source, ledger, role, turn, body, evidence):
     rid = reply["metadata"]["decision_request"]
     require(reply["usage"]["output_tokens"] <= body["max_output_tokens"] and not ledger.db.execute(
         "SELECT 1 FROM requests WHERE cost>held").fetchone(), "Provider usage exceeded the reservation")
+    require(not short_writes(body) or not receipt(reply["usage"])["write12"],
+            "Unexpected cache duration on short reservation")
     output = reply["output"]
     require(all(o["type"] in ("message", "reasoning") for o in output), "Unexpected provider operation")
     messages = [p for o in output if o["type"] == "message" for p in o["content"]]
@@ -89,12 +91,17 @@ def followup(source, refs, pages, issues):
             require(1 <= page <= source.pages, "Page outside original")
             if match[2] and match[2].startswith("zoom"):
                 scan_search.box(source, page, int(match[2][4:]))
+            if page not in pages and len(pages) >= 16:
+                issues.append(f"{ref} · page outside this delivery")
+                continue
             pages.add(page)
             if match[2]:
+                if len(regions) >= 9 and ref not in regions:
+                    issues.append(f"{ref} · use p{page}.image or retain uncertainty")
+                    continue
                 regions.add(ref)
         except ValueError:
-            issues.append("Invalid requested view")
-    require(len(pages) <= 16 and len(regions) <= 9, "Focused evidence exceeds the view limit")
+            issues.append("Invalid requested view · " + ref[:60])
     return regions
 
 
@@ -120,6 +127,8 @@ def collect(rows, answer, evidence, batch, targets, issues):
             entry["previous"] = previous["raw"]
         try:
             entry["value"], entry["sites"] = F.project(raw, evidence)
+            if section == "items" and entry["value"].get("gaps"):
+                failed[key] = " | ".join(entry["value"]["gaps"])
         except ValueError as exc:
             entry["error"] = str(exc)
             failed[key] = str(exc)
@@ -128,11 +137,16 @@ def collect(rows, answer, evidence, batch, targets, issues):
 
 def resolve(rows, answer, evidence, rulings, issues):
     pending = dict.fromkeys(rows, "Missing adjudication")
-    seen = set()
+    seen, confirmations = set(), set()
     for raw in answer:
         try:
+            if isinstance(raw,dict) and set(raw)=={"members","problem"}:
+                raise ValueError(raw["problem"])
             ruling = F.verify(raw, rows, evidence)
             require(not seen.intersection(ruling["members"]), "Repeated adjudication")
+            if link := ruling.get("blind_id"):
+                require(link not in confirmations, "Repeated independent confirmation")
+                confirmations.add(link)
         except ValueError as exc:
             members = raw.get("members") if isinstance(raw, dict) else None
             if not isinstance(members, list) or not members or not all(isinstance(k, str) and k in rows for k in members):
@@ -180,6 +194,62 @@ def read_once(source, send, receipts, role, turn, packet, evidence):
     return result
 
 
+def planned_only(answer, evidence):
+    """A blind scope ruling can exclude extraction only after every original page."""
+    required = {f"p{p}.image" for p in range(1, evidence.source.pages+1)}
+    when = answer.get("date") or {}
+    if not (answer.get("scope") == "planned_only" and not answer["inspect"] and answer["matches_target"]
+            and answer["issuer"] and when.get("role") == "scheduled" and when["at"] in evidence.views
+            and set(answer.get("checked", [])) == required and required <= evidence.views.keys()):
+        return None
+    scheduled = F.day(when, evidence.resolve)
+    issued = answer.get("issued")
+    if issued and (issued["role"] != "document" or issued["at"] not in evidence.views):
+        return None
+    dates = [F.day(issued, evidence.resolve)] if issued else []
+    return dict(kind="context", matches_target=True, issuer=answer["issuer"], authority=None,
+                meeting_type=None, number=None, date=None, dates=dates, reason=answer["reason"],
+                uncertainty=None, proof=[F.proof(evidence.resolve(ref)) for ref in sorted(required)],
+                scheduled=scheduled)
+
+
+def confirm_background(source, send, progress, persist, receipts, evidence, first):
+    role = "background_review"
+    progress["visibility"][role] = "source"
+    state = progress["stages"][role] = dict(requests=0, pages=0, findings=0, complete=False)
+    packet = dict(source=public_source(source), assigned=evidence.pages, final_view=True)
+    result = read_once(source, send, receipts, role, 0, packet, evidence)
+    state.update(requests=1, pages=len(evidence.pages))
+    answer = result["answer"]
+    try:
+        validation.structure(answer, F.SOURCE_REVIEW)
+        second = planned_only(answer, evidence)
+    except ValueError:
+        second = None
+    def identity(reading):
+        return (F.normal(reading["issuer"]), reading["scheduled"]["value"],
+                [(d["role"],d["value"],d["proof"]["page"]) for d in reading["dates"]])
+    confirmed = bool(second and identity(first)==identity(second))
+    state.update(complete=second is not None, findings=int(confirmed))
+    persist(role, dict(trace=[result], answer=second, confirmed=confirmed))
+    progress["source_review"]["planned_only"] = confirmed
+    if not confirmed:
+        # The full blind readings and original-based ruling still run.
+        return False
+    source.recheck_archive()
+    progress["visibility"] = {k:"source" for k in ("source_review",role)}
+    check = dict(initial=dict(position=1,value=first,error=None),
+                 independent=dict(position=1,value=second,error=None), result="confirmed",
+                 reason=second["reason"], final=first)
+    progress.update(status="context", meeting=first, review=dict(meeting=check),
+                    agenda={}, blocked={}, no_decision=[], records=[], source_coverage=[
+                        dict(status="complete", reason=r["reason"], questions=[], proof=r["proof"],
+                             assigned=evidence.pages, role=k)
+                        for r,k in ((first,"source_review"),(second,role))])
+    persist("result", progress)
+    return True
+
+
 def review_original(source, send, progress, persist, receipts):
     """Verify the Collection grant blind, before either reader can extract decisions."""
     grant = source.archive_review
@@ -197,7 +267,7 @@ def review_original(source, send, progress, persist, receipts):
         trace.append(result)
         state.update(requests=len(trace), pages=len(pages))
         answer = result["answer"]
-        validation.structure(answer, F.SOURCE_REVIEW)
+        validation.structure(answer, F.SOURCE_REVIEW if "scope" in answer else F.IDENTITY)
         if turn or not answer["inspect"]:
             break
         regions = followup(source, answer["inspect"], pages, progress["issues"])
@@ -219,7 +289,89 @@ def review_original(source, send, progress, persist, receipts):
     persist(role, dict(trace=trace, answer=check))
     progress["status"] = "validation_incomplete" if check["confirmed"] else "needs_review"
     persist("result", progress)
+    if check["confirmed"] and not progress["issues"]:
+        try:
+            first = planned_only(answer, evidence)
+        except ValueError:
+            first = None
+        if first:
+            confirm_background(source, send, progress, persist, receipts, evidence, first)
     return check["confirmed"]
+
+
+def revisions_for_review(requests, pending, proposals, batch, evidence, issues):
+    """New or replacement actions cannot displace settled siblings or invent links."""
+    revisions, used = {}, set()
+    for n, request in enumerate(requests,1):
+        try:
+            validation.structure(request, F.REVISION)
+            members, side = request["members"], request["links_from"]
+            require(len(set(members))==len(members) and not used.intersection(members)
+                    and all(k in pending and proposals[k]["section"]=="items" for k in members),
+                    "Unknown or settled revision target")
+            row = dict(request["decision"], kind="decision")
+            value, sites = F.project(row,evidence)
+            # A stated limitation is a question for independent review. The
+            # proposal cannot establish its own meaning. Retention still needs
+            # a clear independent reading, source agreement and a scope ruling.
+            require(not value["gaps"], "Incomplete revision")
+            for field,target in F.review.LINKS:
+                ids = row["agenda" if field=="positions" else field]
+                linked = [proposals.get(side+"."+i) for i in ids]
+                require(all(e and e["section"]==target for e in linked), "Unknown revision link")
+                value[field] = [e["position"] for e in linked]
+            key = f"R.{batch+1}.{n}"
+            revisions[key] = dict(raw=row, value=value, section="items", sites=sites, error=None, side=side,
+                                  batch=batch, replaces=members, blind={})
+            used.update(members)
+        except ValueError as exc:
+            issues.append("Unverified new proposal · " + str(exc))
+    return revisions
+
+
+def review_revisions(source, send, persist, progress, receipts, batch, assigned, pages, revisions, trace):
+    # No reader's words, outcomes, hints, selected crops or questions cross this boundary.
+    role = "revision_review"
+    progress["visibility"][role] = "source"
+    state = progress["stages"].setdefault(role, dict(requests=0, pages=0, findings=0, complete=False))
+    evidence = Evidence(source, pages)
+    packet = dict(source=public_source(source), assigned=assigned)
+    result = read_once(source, send, receipts, role, len(trace), packet, evidence)
+    trace.append(result)
+    persist(role, dict(trace=trace))
+    state.update(requests=len(trace), pages=state["pages"]+len(assigned))
+    answer = result["answer"]
+    independent, issues = {}, []
+    try:
+        validation.structure(answer, F.READING)
+        require(not answer["inspect"] and not answer["withdraw"], "Incomplete independent review")
+        collect(independent, F.findings(answer), evidence, batch, {}, issues)
+        F.positions(independent)
+        require(not issues, "Unidentified independent finding")
+    except ValueError:
+        independent = {}
+    # Do not present an ineligible draft as a blind confirmation. Keep the
+    # original response on disk and its concerns in the final evidence task.
+    actions, withheld = {}, {}
+    for key, entry in independent.items():
+        if entry["section"] != "items":
+            continue
+        row = entry["raw"]
+        gaps = (entry.get("value") or {}).get("gaps")
+        if entry["error"] or row.get("uncertainty") or gaps:
+            withheld[key] = dict(title=row.get("title"), refs=row.get("refs"), reason=row.get("reason"),
+                                 uncertainty=row.get("uncertainty"), error=entry["error"], gaps=gaps)
+        else:
+            actions[key] = entry
+    state.update(complete=bool(actions), findings=state["findings"]+len(actions))
+    for entry in revisions.values():
+        entry["blind"] = actions
+        if not actions:
+            entry["error"] = "Independent review did not establish a valid action"
+    questions = answer.get("questions") if isinstance(answer,dict) else None
+    questions = [q for q in questions if isinstance(q,str)] if isinstance(questions,list) else []
+    progress["reader_questions"].extend(dict(text=q,role=role,batch=batch) for q in questions)
+    return dict(actions={k:v["raw"] for k,v in actions.items()}, questions=questions, withheld=withheld)
 
 
 def run_role(source, role, send, persist, progress, receipts, proposals=None):
@@ -227,7 +379,7 @@ def run_role(source, role, send, persist, progress, receipts, proposals=None):
     judge = role == "adjudication"
     rows, rulings, trace, covered, issues = {}, [], [], set(), []
     schedule = batches(source)
-    assigned_rows = {}
+    assigned_rows, independent_trace = {}, []
     stage = dict(trace=trace, issues=issues)
     state = progress["stages"][role] = dict(requests=0, pages=0, findings=0, complete=False)
     for batch, assigned in enumerate(schedule):
@@ -242,7 +394,8 @@ def run_role(source, role, send, persist, progress, receipts, proposals=None):
         lookups = []
         if judge and searchable:
             lookups = scan_search.search(source, scan_search.corroborate(assigned_rows), pages, regions, limit=3)
-        targets, scope_error, missing = {}, None, []
+        targets, scope_error, missing, unavailable = {}, None, [], []
+        blind = None
         for attempt in range(2):
             evidence = Evidence(source, pages, regions)
             packet = dict(source=public_source(source), assigned=assigned)
@@ -257,20 +410,35 @@ def run_role(source, role, send, persist, progress, receipts, proposals=None):
                 packet["proposals"] = {}
                 packet["reader_questions"] = [q["text"] for q in progress["reader_questions"] if q["batch"] == batch]
                 for key, entry in assigned_rows.items():
-                    claim = dict(finding=entry["raw"], problem=entry["error"] or (entry["value"] or {}).get("gaps") or None)
+                    claim = dict(finding=entry["raw"])
+                    if problem := entry["error"] or (entry["value"] or {}).get("gaps"):
+                        claim["problem"] = problem
                     # A text citation can require an independent image check (RTL
                     # signs and repeated amounts). The reviewer needs that address.
                     visual = [ref for ref, site in entry["sites"].items() if site["source"] == "visual"
                               and ref not in entry["raw"]["refs"]]
                     if visual:
                         claim["verify_images"] = visual
+                    if "replaces" in entry:
+                        claim.update(replaces=entry["replaces"], links_from=entry["side"])
                     if "previous" in entry:
-                        claim["previous"] = entry["previous"]
+                        old = entry["previous"]
+                        if old.keys() == entry["raw"].keys():
+                            # Preserve every changed field. The two original
+                            # receipts remain intact, including unchanged tables.
+                            claim["previous_fields"] = {k:v for k,v in old.items()
+                                                        if encode(v) != encode(entry["raw"][k])}
+                        else:
+                            claim["previous"] = old
                     packet["proposals"][key] = claim
             if attempt:
                 packet["assigned"] = sorted(pages)
                 packet["focus"] = dict(questions=questions, problems=targets)
+                if unavailable:
+                    packet["focus"]["unavailable"] = unavailable
                 if judge:
+                    if blind is not None:
+                        packet["blind_reading"] = blind
                     packet["focus"]["coverage"] = reply.get("coverage")
                     packet["focus"]["rulings"] = [r for r in reply["rulings"]
                                                    if any(k in targets for k in r["members"])]
@@ -288,18 +456,52 @@ def run_role(source, role, send, persist, progress, receipts, proposals=None):
             trace.append(result)
             reply = result["answer"]
             require(isinstance(reply, dict), "Missing structured findings")
-            payload = {"rulings", "coverage"} if judge else F.GROUPS
+            payload = {"rulings", "coverage", "confirmations", "revisions"} if judge else F.GROUPS
             extras = F.FOLLOWUP if judge else dict(F.FOLLOWUP, questions=F.REFS)
             validation.structure({k:v for k,v in reply.items() if k not in payload}, contract.obj(**extras))
             covered.update(assigned)
             if judge:
                 require(isinstance(reply.get("rulings"),list), "Missing source rulings")
-                failed = resolve(assigned_rows, reply["rulings"], evidence, rulings, issues)
+                answers = list(reply["rulings"])
+                for pair in reply.get("confirmations", []):
+                    members = [pair.get("keep"), pair.get("other")] if isinstance(pair,dict) else []
+                    try:
+                        validation.structure(pair, F.CONFIRM)
+                        require(all(k in assigned_rows for k in members) and {k[:2] for k in members}=={"A.","B."},
+                                "Confirmation requires a pair of independent findings")
+                        a,b = [assigned_rows[k] for k in members]
+                        require(a["section"] == b["section"] and a["section"] in ("participants","agenda") and
+                                all(not r["error"] and not r["raw"].get("uncertainty") for r in (a,b)) and
+                                a["raw"].get("outcome")==b["raw"].get("outcome"),
+                                "Disputed or material finding needs a full ruling")
+                        F.verify_sites(b, evidence, [evidence.resolve(r) for r in pair["refs"]])
+                        answers.append(dict(members=members, keep=pair["keep"], refs=pair["refs"],
+                                            reason=pair["reason"], scope_note=None, material=None))
+                    except ValueError as exc:
+                        # Recover a bad confirmation locally with a full ruling.
+                        answers.append(dict(members=members, problem=str(exc)))
+                failed = resolve(assigned_rows, answers, evidence, rulings, issues)
                 if not attempt and reply["inspect"]:
                     for ruling in rulings[:]:
                         if ruling["keep"] == "unresolved" and set(ruling["members"]) <= assigned_rows.keys():
                             rulings.remove(ruling)
                             failed.update(dict.fromkeys(ruling["members"], ruling["reason"]))
+                if reply.get("revisions"):
+                    if attempt:
+                        issues.append("New proposal after final review · validation incomplete")
+                    else:
+                        revisions = revisions_for_review(reply["revisions"], failed, proposals, batch, evidence, issues)
+                        if revisions:
+                            blind = review_revisions(source, send, persist, progress, receipts, batch, assigned,
+                                                     pages, revisions, independent_trace)
+                            assignments = dict.fromkeys(revisions,
+                                "בדוק את ההצעה במקור מול הקריאה העצמאית. ציין ב־blind_id את מזהה הפעולה "
+                                "התומכת בה וב־scope_note מה אומת, מה מסופק ומדוע אין בכך שינוי של הטענה. "
+                                "בדוק כל פרט כספי, תנאי וקישור. אם הספק מהותי או שאין קריאה עצמאית "
+                                "ברורה התומכת בטענה המצומצמת, השאר unresolved. אל תאשר ניחוש.")
+                            proposals.update(revisions)
+                            assigned_rows.update(revisions)
+                            failed.update(assignments)
                 try:
                     scope = coverage(reply.get("coverage"), evidence, packet["reader_questions"])
                     scope_error = None
@@ -307,7 +509,8 @@ def run_role(source, role, send, persist, progress, receipts, proposals=None):
                     scope_error = "coverage · " + str(exc)
                 questions = [scope_error] if scope_error else []
             else:
-                questions = reply["questions"]
+                questions = [*reply["questions"], *(g["reason"] for g in reply.get("participants", [])
+                             if isinstance(g,dict) and g.get("people")==[] and isinstance(g.get("reason"),str))]
                 failed = collect(rows, F.findings(reply), evidence, batch, targets, issues)
                 if not attempt:
                     for key, problem in F.agenda_feedback(rows, batch).items():
@@ -369,7 +572,9 @@ def run_role(source, role, send, persist, progress, receipts, proposals=None):
                 refs.extend(supported_views(assigned_rows))
             else:
                 refs.extend(regions)
-            regions = followup(source, refs, pages, issues)
+            regions = followup(source, refs, pages, unavailable)
+            if unavailable:
+                stage.setdefault("unavailable", []).append(dict(batch=batch, requests=unavailable))
             if searchable:
                 terms = [r[5:] for r in reply["inspect"] if r.startswith("find:")]
                 lookups = scan_search.search(source, terms, pages, regions)
@@ -398,13 +603,23 @@ def extract(source, send, progress, persist):
     try:
         if getattr(source, "archive_review", None):
             role = "source_review"
-            if not review_original(source, send, progress, persist, receipts):
+            if not review_original(source, send, progress, persist, receipts) or progress.get("status") == "context":
                 return {}, progress
         for prefix, role in (("A", "initial"), ("B", "independent")):
             rows, answer = run_role(source, role, send, persist, progress, receipts)
             if role == "initial":
                 initial = answer
             proposals.update({prefix+"."+key:e for key,e in rows.items()})
+            if sum(entry["section"]=="meeting" for entry in rows.values()) != 1:
+                # A missing required reading cannot be manufactured by adjudication.
+                # The reader already had its focused request for a missing identity.
+                problem = "Missing or duplicate document identity after " + role
+                progress["issues"].append(problem)
+                progress.update(status="needs_review", meeting=None, blocked=dict(meeting=problem),
+                                review={}, agenda={}, no_decision=[], stopped_at=role,
+                                validation="validation_not_run" if role=="initial" else "validation_incomplete")
+                persist("result", progress)
+                return initial, progress
             progress["status"] = "validation_incomplete"
             persist("result", progress)
         role = "adjudication"
@@ -419,6 +634,8 @@ def extract(source, send, progress, persist):
             message = "Provider connection interrupted. Check the ledger before resuming."
         if "sk-" in message:
             message = "Provider request failed. Check access and the usage ledger."
+        if role=="source_review" and "background_review" in progress["stages"]:
+            role="background_review"
         progress.update(stopped_at=role, failure=message[:300])
         persist("result", progress)
         raise

@@ -10,12 +10,16 @@ import time
 from contextlib import closing
 from pathlib import Path
 
+import editions
 import contract as rules
+import passages
+import investigation as inv
 import publisher
 from render import BlankConversion, check_conversion, manifest, render
 from store import (
     HERE,
     live_access,
+    PRE_DATE_RULES,
     RULES,
     STAGES,
     TYPES,
@@ -31,6 +35,7 @@ from store import (
     read_db,
     require,
     sha,
+    single_source,
     sync,
 )
 
@@ -44,11 +49,17 @@ class Stale(ValueError):
 
 
 def current(db, d):
+    reviewed = None
+    if single_source(db):
+        from desk_scope import check_active
+        reviewed = check_active(db, d)["metadata"]
     require(d["kind"] != "archive_context", "Archive only. Decision processing is not authorized.")
-    require(_check_original(db, d), "Archive restriction or changed permissions. Sync before processing.")
+    cities = json.loads(db.execute("select value from meta where name='cities'").fetchone()[0])
+    editions.require_primary(cities[d["city"]], d["sha"])
+    require(_check_original(db, d, reviewed), "Archive restriction or changed permissions. Sync before processing.")
 
 
-def _check_original(db, d):
+def _check_original(db, d, reviewed_metadata=None):
     """Verify the physical binding even for archived material retained for audit."""
     source = Path(db.execute("select value from meta where name='corpus'").fetchone()[0])
     with closing(read_db(source)) as c:
@@ -61,7 +72,7 @@ def _check_original(db, d):
             f"select sha256,source_path,municipality,{status} from documents where id=?", (d["doc"],)
         ).fetchone()
         if r:
-            access = live_access(c, d["sha"], r[2])
+            access = live_access(c, d["sha"], r[2], reviewed_metadata=reviewed_metadata)
             grants = {tuple(a) for a in db.execute("""
                 select json_extract(details,'$.collection_evidence.date_basis'),
                        json_extract(details,'$.collection_evidence.date_value')
@@ -80,6 +91,8 @@ def _check_original(db, d):
 
 def prepare(db, key, work=WORK, *, run_id=0):
     d = get(db, key)
+    if single_source(db):
+        current(db, d)
     require(
         not db.execute(
             "select 1 from batch_files where key=? and run<>? and state in ('queued','running')",
@@ -176,6 +189,52 @@ def english(db, d):
     return {r["page"]: r["english"] for r in rows}
 
 
+def reviewed_date(db, d, segments):
+    """Use the reviewed pages from every packet, never catalogue or discovery dates."""
+    pages = []
+    for row in db.execute(
+        """select v.unit,v.final from verdicts v join readings r
+           on r.key=v.key and r.page=v.unit and r.token=v.token
+           where v.key=? and v.phase='page' and v.result in ('confirmed','corrected','partial')
+           order by v.unit""",
+        (d["key"],),
+    ):
+        page = json.loads(row["final"])
+        require(
+            page["page"] == row["unit"] and page["english"] == segments.get(row["unit"])
+            and (not page["blocked"] or inv.GAP in page["english"].splitlines())
+            and "source_date" in page,
+            f"Date review missing or inconsistent on page {row['unit']}. Check the original.",
+        )
+        pages.append(page)
+    require(len(pages) == len(segments), "Incomplete source review for document date")
+    # With a damaged opening the annex can contain a separately dated act.
+    # An absent governing date is never replaced by catalogue or issue metadata.
+    if (single_source(db) and any(p["blocked"] for p in pages)
+            and not any(p.get("source_date") for p in pages)):
+        return dict(role="unavailable", value=None, page=None, quote=None)
+    reviewed = rules.source_date(pages)
+    if scope := single_source(db):
+        meeting = scope["selected"]["source"]["review"]["dates"].get("meeting")
+        require(reviewed["role"] == "meeting" and (not meeting or reviewed["value"] == meeting),
+                "Actual meeting date missing or inconsistent with Collection review. Check before extraction.")
+    for basis, stamp in db.execute("""select json_extract(details,'$.collection_evidence.date_basis'),
+        json_extract(details,'$.collection_evidence.date_value')
+        from aliases where key=? and json_extract(details,'$.archive_access')='review'""", (d["key"],)):
+        require(reviewed["value"] == stamp and reviewed["role"] == ("meeting" if basis=="meeting" else "document"),
+                "Independent date or function differs from the reviewed original. Resolve before extraction.")
+    return reviewed
+
+
+def check_meeting_date(meeting, evidence):
+    expected = evidence["value"] if evidence["role"] == "meeting" else None
+    require(
+        meeting["date"] == expected,
+        f"Meeting date does not match the verified {evidence['role']} date on page "
+        f"{evidence['page']}. Check the original before admitting decisions.",
+    )
+
+
 def page_range(d, info):
     # No word-count assumption for scans. Always include neighbouring originals as context.
     nums = []
@@ -189,6 +248,8 @@ def page_range(d, info):
 
 
 def comparable(v):
+    if "operative" in v:
+        return passages.comparable(v)
     return {k: x for k, x in v.items() if k != "reason"}
 
 
@@ -236,7 +297,7 @@ def edition_candidates(db, d, m):
             yield dict(r)
 
 
-def request(db, d, token, folder, info, work):
+def request(db, d, token, folder, info, work, *, legacy_fixture=False):
     stage = d["stage"]
     extract = stage.endswith("extract")
     nums = page_range(d, info) if stage.endswith("read") else list(range(1, d["physical"] + 1))
@@ -264,6 +325,11 @@ def request(db, d, token, folder, info, work):
     if extract:
         current(db, d)
         segments = english(db, d)
+        reviewed_date(db, d, segments)
+        if single_source(db) and not legacy_fixture:
+            from decision_transfer import verify_packets
+            verify_packets(db, work, single_source(db), d, translations_only=True)
+            result.update(inv.plan(segments, d["cursor"]))
         # No source path, region hints, earlier decisions, reviews or Hebrew in the extractor input.
         for n, t in segments.items():
             (folder / f"{n}.txt").write_text(t)
@@ -299,7 +365,8 @@ def request(db, d, token, folder, info, work):
     elif stage.startswith("resolve"):
         phase = stage.split("_", 1)[1]
         a, b = [load_pass(db, d, t) for t in (phase, "check_" + phase)]
-        delta = differences(a, b, phase)
+        delta = (inv.differences(a, b, result["assignment"]) if "assignment" in result
+                 else differences(a, b, phase))
         result.update(
             disagreements=delta,
             instructions=rules.RESOLVE
@@ -322,14 +389,43 @@ def request(db, d, token, folder, info, work):
             result["instructions"] += (
                 " Give eligibility and basis including page references. For non-originals return pages: []. An alternate requires counterpart (existing document ID)."
             )
+    if extract and (selection := single_source(db)):
+        version = selection["selected"]["source"]["contract"]["evidence_review"]
+        if legacy_fixture:
+            require(selection["synthetic"], "Historical test packets require synthetic data")
+            version = 2 if legacy_fixture == 2 else 1
+        result["evidence_review"] = version
+        if version in (passages.VERSION, inv.VERSION):
+            if version == passages.VERSION:
+                table = passages.index(segments)
+                result.update(passages=table, order=list(table))
+            result["taxonomy"]["rules"] = TYPES["rules"].replace("Use unable_to_judge", "Use unresolved")
+            result["taxonomy"]["types"] = {k: v for k, v in result["taxonomy"]["types"].items()
+                                            if k in passages.OUTCOMES}
+            if stage == "resolve_extract":
+                result["instructions"] = passages.RESOLVE
+                example = {"resolutions": {k: dict(rules.PICK, choose="first | second | unable_to_judge")
+                                           for k in delta}}
+            else:
+                result["instructions"] = inv.INSTRUCTIONS if version == inv.VERSION else passages.INSTRUCTIONS
+                example = dict(meeting=dict(authority="...", passage="...", number=None, meeting_type="..."),
+                               items=[], coverage="...")
+                if version == inv.VERSION:
+                    example.update(excluded=[])
+            from decision_models import codex_schema
+            result["data_schema"] = codex_schema(result)
+        else:
+            result["instructions"] += " " + rules.EVIDENCE_REVIEW
     if stage.startswith("check"):
         result["instructions"] = rules.BLIND + " " + result["instructions"]
+    if stage.endswith("read") and single_source(db):
+        result["instructions"] += " " + inv.READ
     if stage != "extract" and info["method"] != "original":
         result["instructions"] += (
             " This is a conversion. Verify the original safely, including hidden sheets, omitted cells, clipped columns, images, external resources and continuation pages. If material may be missing flag it, and do not accept coverage."
         )
     result["reply"]["data"] = example
-    if extract:
+    if extract and "passages" not in result:
         result["instructions"] += (
             " Use English only. Copy every fact value verbatim from its own quote. For an unsupported disposition encode type unresolved and record the reason."
         )
@@ -355,9 +451,11 @@ def request(db, d, token, folder, info, work):
 
 
 def available(db, stage=None, key=None, city=None, band=None, max_pages=None, run_id=0):
+    if (single_source(db) or {}).get("paths", {}).get("research"):
+        return None
     params = [run_id]
     sql = """select d.* from docs d where active and d.kind is not 'archive_context' and not exists(select 1 from jobs j where j.key=d.key and j.state='open')
-             and not exists(select 1 from aliases a where a.doc=d.doc and json_extract(a.details,'$.sealed'))
+             and not exists(select 1 from aliases a where a.doc=d.doc and (json_extract(a.details,'$.sealed') or json_extract(a.details,'$.edition.alternate')=1))
              and not exists(select 1 from batch_files b where b.key=d.key and b.run<>? and b.state in ('queued','running'))
              and not exists(select 1 from issues i where i.key=d.key and i.blocking and i.closed is null)"""
     for col, arg in [("stage", stage), ("key", key), ("city", city), ("band", band)]:
@@ -387,7 +485,8 @@ def identity(db, d, actor):
 
 
 def claim(
-    db, actor, *, stage=None, doc=None, city=None, band=None, max_pages=None, work=WORK, run_id=0
+    db, actor, *, stage=None, doc=None, city=None, band=None, max_pages=None, work=WORK, run_id=0,
+    legacy_fixture=False
 ):
     require(stage is None or stage in TASKS, "Unknown task stage")
     require(
@@ -441,7 +540,8 @@ def claim(
         )
         identity(db, d, actor)
         folder.mkdir(parents=True, mode=0o700)
-        packet = request(db, d, token, folder, info, work)
+        require(not (legacy_fixture and run_id), "No legacy model submissions")
+        packet = request(db, d, token, folder, info, work, legacy_fixture=legacy_fixture)
         db.execute(
             "insert into jobs values(?,?,?,?,?,?,?,?,?,null)",
             (
@@ -522,6 +622,10 @@ def verdict(db, j, phase, unit, value, pick=None):
         else ("corrected" if pick and pick["choose"] in ("second", "corrected") else "confirmed")
     )
     why = pick["reason"] if pick else "Independent agreement. See the two source readings for evidence."
+    if value is None and not pick:
+        why = "Unverified. See the source readings and recorded issues."
+    if phase == "page" and value and value["blocked"]:
+        state = "partial"
     db.execute(
         "insert into verdicts values(?,?,?,?,?,?,?)",
         (j["key"], phase, unit, j["token"], state, None if value is None else dump(value), why),
@@ -542,32 +646,50 @@ def read_complete(db, d, j, reply, nums, picks):
                 issue(db, d["key"], "Edition", reply["basis"], target=other["key"])
             move(db, d, "context", kind=kind, summary=reply["basis"])
             return
+    scoped = single_source(db)
     blocked = []
-    for p in reply["pages"]:
+    for raw in reply["pages"]:
+        p = inv.checked_page(raw) if scoped else raw
         n = p["page"]
-        verdict(db, j, "page", n, None if p["blocked"] else p, picks.get(str(n)) or picks.get("source"))
+        verdict(db, j, "page", n, p if scoped or not p["blocked"] else None,
+                picks.get(str(n)) or picks.get("source"))
         if p["blocked"]:
             blocked.append(n)
-            issue(db, d["key"], "Translation", p["reason"], page=n, block=True)
-        else:
+            issue(db, d["key"], "Translation", p["reason"], page=n, block=not scoped)
+        if scoped or not p["blocked"]:
             db.execute(
                 "insert into readings values(?,?,?,?,?)",
                 (d["key"], n, p["english"], sha(p["english"].encode()), j["token"]),
             )
-    if blocked:
+    if blocked and not scoped:
         move(db, d, "hold")
         return
     end = nums[-1]
     if end == d["physical"]:
-        english(db, d)
+        segments = english(db, d)
+        if scoped and not inv.inventory(segments)[0]:
+            hold(db, d["key"], "Translation", "No independently readable evidence")
+            return
+        try:
+            reviewed_date(db, d, segments)
+        except ValueError as exc:
+            hold(db, d["key"], "Document date", str(exc))
+            return
         move(db, d, "extract", cursor=1, kind="original")
+        if scoped:
+            event(db, d["key"], "Semantic assignments", dump(inv.plan(segments, 1)["assignment"]))
     else:
         move(db, d, "read", cursor=end + 1, kind="original")
 
 
 def admit(db, d):
     require(d["kind"] == "original", "Only original proceedings may create decisions")
+    require(not db.execute("select 1 from verdicts where key=? and result='partial'", (d["key"],)).fetchone(),
+            "Partial translation cannot enter the register")
     m = json.loads(d["meeting"])
+    evidence = reviewed_date(db, d, english(db, d))
+    check_meeting_date(m, evidence)
+    require(m.get("date_context") == evidence, "Document date evidence changed")
     for r in db.execute(
         "select unit,final from verdicts where key=? and phase='item' and final is not null order by unit",
         (d["key"],),
@@ -584,7 +706,7 @@ def admit(db, d):
                 r["unit"],
                 row["type"],
                 row["title"],
-                m["date"],
+                rules.decision_day(row, m),
                 row["authority"],
                 dump(row),
                 dump(row).lower(),
@@ -605,6 +727,14 @@ def admit(db, d):
 
 def extract_complete(db, d, j, reply, picks):
     m = reply["meeting"]
+    try:
+        evidence = reviewed_date(db, d, english(db, d))
+        check_meeting_date(m, evidence)
+    except ValueError as exc:
+        hold(db, d["key"], "Document date", str(exc))
+        return
+    # Attach context after blind extraction and review. It is never a model hint.
+    m = dict(m, date_context=evidence)
     verdict(db, j, "meeting", 0, m, picks.get("meeting"))
     for n, it in enumerate(reply["items"], 1):
         pick = picks.get(str(n)) or picks.get("agenda")
@@ -629,8 +759,71 @@ def extract_complete(db, d, j, reply, picks):
         admit(db, get(db, d["key"]))
 
 
+def investigation_review(db, d, en, pending=None):
+    """One immutable first/check pair and at most one tie-break per anchor assignment."""
+    jobs = {}
+    for job in db.execute("select * from jobs where key=? and state='accepted' and stage like '%extract'",
+                          (d["key"],)):
+        packet = json.loads(job["packet"])
+        require(packet.get("evidence_review") == inv.VERSION, "Mixed evidence versions")
+        key = (job["first"], job["stage"])
+        require(key not in jobs, "Repeated review assignment")
+        jobs[key] = dict(token=job["token"], data=json.loads(job["response"])["data"],
+                         assignment=packet["assignment"])
+    if pending:
+        j, reply, packet = pending
+        key = (j["first"], j["stage"])
+        require(key not in jobs, "Repeated review assignment")
+        jobs[key] = dict(token=j["token"], data=reply, assignment=packet["assignment"])
+    return inv.reconcile(en, jobs)
+
+
+def advance_investigation(db, d, j, reply, packet):
+    stage = d["stage"]
+    assignment = packet["assignment"]
+    require(assignment["first"] == d["cursor"] == j["first"], "Stale semantic assignment")
+    if stage == "extract":
+        move(db, d, "check_extract")
+        return
+    if stage == "check_extract" and inv.differences(load_pass(db, d, "extract"), reply, assignment):
+        move(db, d, "resolve_extract")
+        return
+    cursor = d["cursor"] + len(assignment["anchors"])
+    if cursor <= len(packet["order"]):
+        move(db, d, "extract", cursor=cursor)
+        return
+    en = english(db, d)
+    result = investigation_review(db, d, en, (j, reply, packet))
+    meeting = dict(result["meeting"], date_context=reviewed_date(db, d, en))
+    check_meeting_date(meeting, meeting["date_context"])
+    key = d["key"]
+    verdict(db, dict(key=key, token=result["origin"]["token"]), "meeting", 0,
+            None if result["notes"] else meeting)
+    for pos, (pid, (row, job, pick)) in enumerate(result["rows"].items(), 1):
+        err = result["failures"].get(pid)
+        if err:
+            issue(db, key, "Decision evidence", pid + " · " + err, item=key+"-"+str(pos),
+                  page=packet["passages"][pid]["page"])
+        elif row["type"] == "context":
+            row = dict(row, anchor=pid)
+        verdict(db, dict(key=key, token=job["token"]), "item", pos, None if err else row, pick)
+    summary = dict(complete=result["complete"], unresolved_passages=result["missing"],
+                   unresolved_items=result["failures"], concerns=result["notes"],
+                   assignments=assignment["windows"])
+    db.execute("update docs set meeting=?,summary=? where key=?", (dump(meeting), dump(summary), key))
+    if not result["complete"]:
+        hold(db, key, "Incomplete coverage", "Partial review retained. Register and export blocked.")
+    elif list(edition_candidates(db, d, meeting)):
+        move(db, d, "compare")
+    else:
+        admit(db, get(db, key))
+
+
 def advance(db, d, j, reply, packet):
     stage = d["stage"]
+    if packet.get("evidence_review") == inv.VERSION:
+        advance_investigation(db, d, j, reply, packet)
+        return
     if stage == "compare":
         checks = reply["comparisons"]
         expected = {r["key"]: r for r in packet["candidates"]}
@@ -681,7 +874,8 @@ def advance(db, d, j, reply, packet):
         move(db, d, "resolve_" + phase)
         return
     picks = rules.choices(reply, diff) if diff else {}
-    final = initial
+    # Adjudication must not overwrite the initial account used for the admission check.
+    final = dict(initial, items=list(initial["items"])) if phase == "extract" else initial
     for k, pick in picks.items():
         value = (
             pick.get("value")
@@ -694,6 +888,7 @@ def advance(db, d, j, reply, packet):
                     value = {
                         "page": int(k),
                         "english": "[unresolved]",
+                        "source_date": None,
                         "blocked": True,
                         "reason": pick["reason"],
                     }
@@ -723,6 +918,14 @@ def advance(db, d, j, reply, packet):
     if phase == "read":
         read_complete(db, d, j, final, packet["pages"], picks)
     else:
+        if single_source(db):
+            try:
+                rules.review_evidence(final["items"], initial["items"], independent["items"], english(db, d))
+                if "passages" in packet:
+                    passages.review(final["meeting"], initial, independent, final["items"])
+            except ValueError as exc:
+                hold(db, d["key"], "Decision evidence", str(exc))
+                return
         extract_complete(db, d, j, final, picks)
 
 
@@ -752,10 +955,32 @@ def record_recovered_decisions(db, key, token):
         )
 
 
+def bind_submission(envelope, packet, en, date, raw):
+    handler = inv if packet["evidence_review"] == inv.VERSION else passages
+    return handler.bind(envelope, packet, en, date, raw)
+
+
+def assemble_submission(db, d, packet, raw, folder):
+    from batches import parse_saved
+    path = folder / "provider.txt"
+    if path.exists() or db.execute("select 1 from batch_steps where token=?", (packet["token"],)).fetchone():
+        submitted = path.read_bytes().decode()
+        require(raw == parse_saved(db, d, packet, submitted) == (folder / "reply.json").read_text(),
+                "Provider submission or assembly changed")
+        return raw
+    envelope = json.loads(raw)
+    require(set(envelope) <= {"token", "inspected", "data", "page_checks"}, "Unexpected submitted fields")
+    en = english(db, d)
+    result = json.loads(bind_submission(envelope, packet, en, reviewed_date(db, d, en)["value"], raw))
+    result["assembly"]["manual_submission"] = raw
+    return dump(result)
+
+
 def submit(db, token, raw, work=WORK, *, on_accept=None):
     j = db.execute("select * from jobs where token=?", (token,)).fetchone()
     require(j, "Unknown token")
-    if j["state"] == "accepted" and j["response"] == raw:
+    if j["state"] == "accepted" and (j["response"] == raw or
+            json.loads(j["response"]).get("assembly", {}).get("manual_submission") == raw):
         return {"state": "already accepted"}
     require(j["state"] == "open", "Assignment is no longer open")
     d = get(db, j["key"])
@@ -770,11 +995,16 @@ def submit(db, token, raw, work=WORK, *, on_accept=None):
             packet_dir = work / "packets" / token
             require(json.loads((packet_dir / "request.json").read_text()) == packet, "Request changed")
             if d["stage"].endswith("extract"):
-                for n, t in english(db, d).items():
+                segments = english(db, d)
+                reviewed_date(db, d, segments)
+                for n, t in segments.items():
                     require((packet_dir / f"{n}.txt").read_text() == t, "Validated English changed")
         except (OSError, ValueError) as e:
             raise Stale(str(e)) from e
-        reply = json.loads(raw)
+        response = raw
+        if "passages" in packet:
+            response = assemble_submission(db, d, packet, raw, packet_dir)
+        reply = json.loads(response)
         require(
             reply["token"] == token and reply["inspected"] is True and isinstance(reply["data"], dict),
             "Response must be paired and inspected",
@@ -798,8 +1028,15 @@ def submit(db, token, raw, work=WORK, *, on_accept=None):
                 on_accept(get(db, d["key"]))
             elif get(db, d["key"])["stage"] == "done":
                 record_recovered_decisions(db, d["key"], token)
-            db.execute("update jobs set state='accepted',response=? where token=?", (raw, token))
-            db.execute("insert into attempts(token,at,raw) values(?,?,?)", (token, now(), raw))
+            db.execute("update jobs set state='accepted',response=? where token=?", (response, token))
+            if single_source(db) and get(db, d["key"])["stage"] == "done":
+                from decision_transfer import seal
+                seal(db, d["key"])
+            elif (packet.get("evidence_review") == inv.VERSION and
+                  get(db, d["key"])["stage"] == "hold"):
+                from decision_transfer import admission
+                db.execute("insert into meta values('partial_review_digest',?)", (admission(db,d["key"]),))
+            db.execute("insert into attempts(token,at,raw) values(?,?,?)", (token, now(), response))
         return {"state": "accepted", "next": get(db, d["key"])["stage"], "key": d["key"]}
     except Exception as e:
         with db:
@@ -923,9 +1160,10 @@ def audit(db, work=WORK):
         and not db.execute("pragma foreign_key_check").fetchone(),
         "Broken queue database",
     )
-    total = checked = pages = 0
+    total = checked = pages = previous = 0
     failed = []
     for d in db.execute("select * from docs where active and manifest is not null"):
+        historical = d["rules"] == PRE_DATE_RULES and d["stage"] in ("done", "context", "hold")
         try:
             if d["kind"] == "archive_context":
                 require(d["stage"] == "context" and not db.execute(
@@ -934,15 +1172,22 @@ def audit(db, work=WORK):
                 _check_original(db, d)
             else:
                 current(db, d)
-            require(d["rules"] == RULES, "Different interpretation rules")
+            require(historical or d["rules"] == RULES, "Different interpretation rules")
             info = manifest(d, work, True)
             require(len(info["pages"]) == d["physical"], "Page count changed")
             pages += len(info["pages"])
             total += 1
+            if historical:
+                previous += 1
             if d["stage"] != "done":
                 continue
             require(d["kind"] == "original", "Unexpected eligibility")
             en = english(db, d)
+            meeting = json.loads(d["meeting"])
+            if not historical:
+                evidence = reviewed_date(db, d, en)
+                check_meeting_date(meeting, evidence)
+                require(meeting.get("date_context") == evidence, "Document date evidence changed")
             jobs = list(
                 db.execute(
                     "select * from jobs where key=? and state='accepted' order by rowid", (d["key"],)
@@ -955,7 +1200,7 @@ def audit(db, work=WORK):
                 require(
                     response["token"] == packet["token"] == j["token"]
                     and response["inspected"] is True
-                    and packet["contract"] == RULES,
+                    and packet["contract"] == d["rules"],
                     "Invalid assignment",
                 )
                 require(j["stage"] == "extract" or packet["sha256"] == d["sha"], "Wrong original")
@@ -987,21 +1232,42 @@ def audit(db, work=WORK):
                     (d["key"],),
                 )
             }
-            if items:
+            modern = any(json.loads(j["packet"]).get("evidence_review") == inv.VERSION for j in jobs)
+            research = (single_source(db) or {}).get("paths", {}).get("research")
+            if research:
+                import agent_desk
+                agent_desk.verify(db, work, d)
+            elif modern:
+                review = investigation_review(db, d, en)
+                expected_review = {n: dict(v, anchor=k) for n,(k,(v,_,_)) in enumerate(review["rows"].items(), 1)}
+                require(review["complete"] and expected_review == items and
+                        dict(review["meeting"], date_context=evidence) == meeting,
+                        "Incomplete or altered decision evidence")
+            elif items:
                 rules.verify_semantics(
                     {
-                        "meeting": json.loads(d["meeting"]),
+                        "meeting": meeting,
                         "items": list(items.values()),
                         "coverage": d["summary"],
                         "pages_seen": list(en),
                     },
                     en,
+                    historical=historical,
                 )
+            if single_source(db) and not (modern or research):
+                rules.review_evidence([items[n] for n in sorted(items)],
+                                      load_pass(db, d, "extract")["items"],
+                                      load_pass(db, d, "check_extract")["items"], en)
+                if any("operative" in item for item in items.values()):
+                    passages.review(meeting, load_pass(db, d, "extract"),
+                                    load_pass(db, d, "check_extract"), items.values())
             expected = {n: v for n, v in items.items() if v["type"] in TYPES["types"]}
-            got = {
-                r["position"]: json.loads(r["data"])
-                for r in db.execute("select position,data from records where key=?", (d["key"],))
-            }
+            got = {}
+            for r in db.execute("select position,day,data from records where key=?", (d["key"],)):
+                item = json.loads(r["data"])
+                day = meeting["date"] if historical else rules.decision_day(item, meeting)
+                require(r["day"] == day, "Decision date changed")
+                got[r["position"]] = item
             require(
                 expected == got and not any(list(rules.flags(it)) for it in got.values()),
                 "Record does not match reviewed evidence",
@@ -1013,6 +1279,7 @@ def audit(db, work=WORK):
         "checked_files": total,
         "rendered_pages": pages,
         "checked_outcomes": checked,
+        "earlier_contract_sources_excluded_from_export": previous,
         "errors": failed,
         "scope": "Integrity of active prepared sources and new outcomes only. No independent semantic judgment here.",
     }
@@ -1038,7 +1305,8 @@ def resolution_log(db):
             picks = json.loads(reply)["data"]["resolutions"]
             if "agenda" in picks and r["phase"] in ("item", "extract"):
                 scope = "agenda"
-            if "source" in picks and r["phase"] in ("page", "read"):
+            if ("source" in picks and r["phase"] in ("page", "read")
+                    and not (single_source(db) or {}).get("paths", {}).get("research")):
                 scope = "source"
             reason = picks.get(scope)
         yield dict(
@@ -1054,6 +1322,7 @@ def resolution_log(db):
 
 
 def export(db, folder, work=WORK):
+    require(not single_source(db), "Use decision_transfer.py export for an isolated selection")
     if not db.in_transaction:
         db.execute("begin")
     report = audit(db, work)
@@ -1075,7 +1344,7 @@ def export(db, folder, work=WORK):
         current(db, d)
         pages = manifest(d, work, True)
         records = [
-            dict(id=r["id"], sequence=r["position"], **json.loads(r["data"]))
+            dict(id=r["id"], sequence=r["position"], day=r["day"], **json.loads(r["data"]))
             for r in db.execute("select * from records where key=? order by position", (d["key"],))
         ]
         output.append(

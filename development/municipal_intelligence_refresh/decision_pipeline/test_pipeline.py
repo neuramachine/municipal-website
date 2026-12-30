@@ -1,5 +1,6 @@
 """Synthetic mechanics only. These fixtures are not municipal labels or model scores."""
 
+import json
 import sqlite3
 from contextlib import closing
 from copy import deepcopy
@@ -11,17 +12,24 @@ import pytest
 import contract
 import pipeline as p
 import server
+import store
 from store import connect, digest, dump, get, issue, resolve_note, sync
 
 CITY = "municipality-example"
-PAGE = "Committee 007. Request 0410 was approved."
+DATE_LINE = "Committee 007 met on 2025-01-01."
+PAGE = DATE_LINE + " Request 0410 was approved."
 READ = {
     "kind": "original",
     "basis": "Page 1 complete",
-    "pages": [{"page": 1, "english": PAGE, "blocked": False, "reason": "Full sheet"}],
+    "pages": [{
+        "page": 1, "english": PAGE, "blocked": False, "reason": "Full sheet",
+        "source_date": {"role": "meeting", "value": "2025-01-01", "quote": DATE_LINE},
+    }],
 }
 ITEM = {
     "ref": "0410",
+    "date_role": "meeting",
+    "action_date": None,
     "type": "approved",
     "title": "Requisition",
     "summary": "Approved",
@@ -263,6 +271,160 @@ def test_blind_capture_release_and_retry(f):
     assert f.send("check_extract", AGENDA) == "done"
     assert f.count("records") == 1 and p.audit(f.db, f.work)["errors"] == []
     assert p.export(f.db, f.work / "sample", f.work)["decisions"] == 1
+
+
+def dated_source(f, text, proof):
+    # Render the same evidence the simulated readers return.
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((42, 40), text)
+        pdf.save(f.pdf)
+    f.add("a")
+    f.sync()
+    f.key = get(f.db, "a")["key"]
+    return dict(READ, pages=[dict(READ["pages"][0], english=text, source_date=proof)])
+
+
+@pytest.mark.parametrize("proof", [
+    None,
+    dict(role="deadline", value="2025-04-30", quote="Deadline 2025-04-30"),
+    dict(role="meeting", value="2025-04-31", quote="Meeting 2025-04-31"),
+    dict(role="document", value="2025", quote="Year 2025"),
+    dict(role="meeting", value="2025-01-01", quote="Invented meeting 2025-01-01"),
+])
+def test_no_verified_date_stops_before_extraction(f, proof):
+    read = dated_source(f, "Year 2025. Deadline 2025-04-30. Meeting 2025-04-31.", proof)
+    with f.db:
+        f.db.execute("update aliases set details=?", (dump({"catalog_date": "2025-01-01"}),))
+    assert f.send(None, read) == "check_read"
+    assert f.send("check_read", read) == "hold"
+    assert not f.claim("extract")["task"] and not f.count("records")
+    problem = server.detail(f.db, f.key)["issues"][0]
+    assert problem["category"] == "Document date" and problem["blocking"]
+
+
+def test_only_document_issue_date_is_context(f):
+    line = "Issued on 2024-02-29."
+    text = line + " Request 0410 was approved."
+    read = dated_source(f, text, dict(role="document", value="2024-02-29", quote=line))
+    f.send(None, read)
+    assert f.send("check_read", read) == "extract"
+    agenda = deepcopy(AGENDA)
+    agenda["meeting"].update(date=None, number=None)
+    agenda["items"][0]["proof"][0]["quote"] = text
+    f.send("extract", agenda)
+    assert f.send("check_extract", agenda) == "done"
+    detail = server.detail(f.db, f.key)
+    assert detail["meeting"]["date"] is None
+    assert detail["meeting"]["date_context"] == dict(read["pages"][0]["source_date"], page=1)
+    assert server.listing(f.db, {"view": "decisions"})["rows"][0]["day"] is None
+    assert p.audit(f.db, f.work)["errors"] == []
+
+
+def test_separate_signature_never_inherits_meeting_date(f):
+    line = "Signed by chair. Signature date: blank."
+    read = dated_source(f, PAGE + "\n" + line, READ["pages"][0]["source_date"])
+    f.send(None, read)
+    assert f.send("check_read", read) == "extract"
+    signed = dict(ITEM, date_role="signature", title="Chair acceptance", summary="Signed",
+                  authority="Chair", proof=[dict(page=1, quote=line)], facts=[],
+                  gaps=["Signature date unknown"])
+    agenda = dict(AGENDA, items=[ITEM, signed])
+    f.send("extract", agenda)
+    assert f.send("check_extract", agenda) == "done"
+    folder = f.work / "export"
+    assert p.export(f.db, folder, f.work)["decisions"] == 2
+    doc, = json.loads((folder / "decisions.json").read_text())
+    assert doc["meeting"]["date_context"] == dict(READ["pages"][0]["source_date"], page=1)
+    first, second = doc["records"]
+    assert first["day"] == "2025-01-01"
+    assert second["date_role"] == "signature" and second["day"] is second["action_date"] is None
+    with f.db:
+        f.db.execute("update records set day='2025-01-01' where position=2")
+    with pytest.raises(ValueError, match="Decision date changed"):
+        p.export(f.db, f.work / "invalid", f.work)
+
+
+def test_separate_dated_act_requires_its_own_proof():
+    signed = dict(ITEM, date_role="signature", action_date="2025-03-04")
+    agenda = dict(AGENDA, items=[signed])
+    with pytest.raises(ValueError, match="own cited"):
+        contract.verify_semantics(agenda, {1: PAGE})
+    line = "Signed on 2025-03-04."
+    signed.update(proof=[dict(page=1, quote=line)],
+                  facts=[dict(kind="date", value="2025-03-04", role="signature", proof=0)])
+    contract.verify_semantics(agenda, {1: PAGE + line})
+    assert contract.decision_day(signed, agenda["meeting"]) == "2025-03-04"
+    signed["facts"][0]["role"] = "meeting"
+    with pytest.raises(ValueError, match="own cited"):
+        contract.verify_semantics(agenda, {1: PAGE + line})
+
+
+def test_blind_date_disagreement_on_scan_needs_resolution(f):
+    with pymupdf.open(f.pdf) as source, pymupdf.open() as scan:
+        page = scan.new_page()
+        page.insert_image(page.rect, pixmap=source[0].get_pixmap())
+        scan.save(f.pdf)
+    f.add("a")
+    f.sync()
+    f.send(None, dict(READ, pages=[dict(READ["pages"][0], source_date=None)]))
+    assert not (f.work / "pages" / digest(f.pdf) / "page-1.txt").read_text().strip()
+    assert f.send("check_read", READ) == "resolve_read"
+    choice = dict(choose="second", reason="Full date in heading on page 1", uncertainty="")
+    assert f.send("resolve_read", {"resolutions": {"1": choice}}) == "extract"
+    assert f.send("extract", AGENDA) == "check_extract"
+    assert f.send("check_extract", AGENDA) == "done"
+    with f.db:
+        f.db.execute("update docs set meeting=json_set(meeting,'$.date_context.page',9)")
+    with pytest.raises(ValueError, match="evidence changed"):
+        p.export(f.db, f.work / "invalid", f.work)
+
+
+@pytest.mark.parametrize("day", [None, "2025-01-03"])
+def test_agreeing_extractors_cannot_omit_or_replace_date(f, day):
+    f.translated()
+    agenda = dict(AGENDA, meeting=dict(AGENDA["meeting"], date=day))
+    f.send("extract", agenda)
+    assert f.send("check_extract", agenda) == "hold"
+    assert not f.count("records")
+
+
+def test_issue_date_cannot_be_promoted_to_meeting_day():
+    evidence = dict(role="document", value="2025-01-01", page=1)
+    with pytest.raises(ValueError, match="verified document date"):
+        p.check_meeting_date(AGENDA["meeting"], evidence)
+
+
+def test_conflicting_dates_across_read_packets(f):
+    with pymupdf.open() as pdf:
+        for day in ["2025-01-01"] * 4 + ["2025-01-02"]:
+            pdf.new_page().insert_text((42, 40), PAGE.replace("2025-01-01", day))
+        pdf.save(f.pdf)
+    f.add("a", count=5)
+    f.sync()
+    start = dict(READ, pages=[dict(READ["pages"][0], page=n) for n in range(1, 5)])
+    last = json.loads(dump(dict(READ["pages"][0], page=5)).replace("2025-01-01", "2025-01-02"))
+    f.send(None, start)
+    assert f.send("check_read", start) == "read"
+    f.send("read", dict(pages=[last]))
+    assert f.send("check_read", dict(pages=[last])) == "hold"
+    assert "pages 1 and 5" in f.db.execute("select note from issues where blocking").fetchone()[0]
+    assert not f.claim("extract")["task"]
+
+
+def test_previous_contract_keeps_history_out_of_new_exports(f):
+    p.prepare(f.db, "a", f.work)
+    with f.db:
+        f.db.execute("update docs set rules=?", (store.PRE_DATE_RULES,))
+    f.sync()
+    assert get(f.db, "a")["rules"] == store.RULES
+    assert f.finish() == "done"
+    with f.db:
+        f.db.execute("update docs set rules=?", (store.PRE_DATE_RULES,))
+        f.db.execute("update jobs set packet=json_set(packet,'$.contract',?)", (store.PRE_DATE_RULES,))
+    f.sync()
+    assert get(f.db, "a")["stage"] == "done" and f.count("records") == 1
+    assert p.audit(f.db, f.work)["earlier_contract_sources_excluded_from_export"] == 1
+    assert p.export(f.db, f.work / "historical", f.work)["decisions"] == 0
 
 
 def test_arbitration_unresolved_never_admitted(f):

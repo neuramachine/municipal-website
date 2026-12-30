@@ -7,13 +7,15 @@ import threading
 
 import batches
 import hebrew_runs as runs
-from store import CORPUS, dump, read_db, require
+from store import CORPUS, dump, read_db, require, single_source
 
 DEFAULT = dict(interval=300, expand=False, enabled=False, daily=0, start="", end="")
 INTERVALS = (0, 60, 300, 900, 1800, 3600)
 
 
 def settings(db):
+    if single_source(db):
+        return dict(DEFAULT, interval=0)
     row = db.execute("select value from meta where name='automation'").fetchone()
     return json.loads(row[0]) if row else DEFAULT.copy()
 
@@ -50,7 +52,9 @@ def spending(manager, today):
             paid, held = ledger.execute("""
                 select coalesce(sum(case when date(e.stamp,'localtime')=? then r.cost end),0),
                        coalesce(sum(case when r.cost is null then r.held end),0)
-                from requests r left join events e on r.rid=e.rid and e.kind='intent'
+                from requests r left join events e on e.seq=(
+                    select max(seq) from events where rid=r.rid and kind='intent'
+                )
             """, (today.isoformat(),)).fetchone()
             used += paid
             reserved += held
@@ -84,6 +88,7 @@ class Automation:
                     self.manager.update(job, state="pausing")
 
     def save(self, db, body, corpus=CORPUS):
+        require(not single_source(db), "Isolated selections cannot enable automation")
         s = validate(body)
         api = None
         if s["enabled"]:

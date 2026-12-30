@@ -513,12 +513,14 @@ window.hebrewDesk = (() => {
       fold('No recorded decision (' + num(final.no_decision?.length || 0) + ')', absent) + '</div>'
   }
   function stageProgress(final) {
-    const names = {source_review:'Hebrew source review', initial:'Reading document', independent:'Independent review', adjudication:'Resolving findings'}
+    const names = {source_review:'Hebrew source review', background_review:'Independent background check',
+      initial:'Reading document', independent:'Independent review', revision_review:'Independent check of new evidence',
+      adjudication:'Resolving findings'}
     if (!final.stages) return ''
     return '<div class="hDiagnosis">' +
       (final.verification_only ? '<strong>Offline check · Scripted responses and usage</strong>' : '') +
       Object.entries(final.stages).map(([role, r]) =>
-      '<small><strong>' + names[role] + '</strong> · ' + (r.complete ? 'Complete' : 'Incomplete') +
+      '<small><strong>' + esc(names[role] || prettify(role)) + '</strong> · ' + (r.complete ? 'Complete' : 'Incomplete') +
       ' · ' + num(r.pages) + (r.pages === 1 ? ' page · ' : ' pages · ') +
       num(r.findings) + (role === 'adjudication' ? ' ruling' : ' finding') + (r.findings === 1 ? '' : 's') +
       ' · ' + num(r.requests) + (r.requests === 1 ? ' completed request' : ' completed requests') + '</small>').join('') +
@@ -811,7 +813,11 @@ window.hebrewDesk = (() => {
     return services
       .map((k) => {
         const c = batch.costs[k]
-        return `<div><small>${names[k]}</small><strong>${service(k, c)}</strong>
+        const count = batch.counts?.api
+        const average = k === 'api' && count > 0 && c.calls && !c.unknown && !c.reserved && !active.includes(batch.state)
+          ? `<small>$${(c.receipts / 1e9 / count).toFixed(4)} per saved item · ${num(count)} saved · all API attempts included</small>`
+          : ''
+        return `<div><small>${names[k]}</small><strong>${service(k, c)}</strong>${average}
         <small>${num(c.input)} in · ${num(c.output)} out · ${duration(c.elapsed)}</small>
         <small>Standard estimate ${usd(c.standard)}</small></div>`
       })

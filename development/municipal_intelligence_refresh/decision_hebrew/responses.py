@@ -18,10 +18,24 @@ SHORT = 272_000
 RATES = ((2000, 100, 2500, 5000, 10000), (4000, 200, 5000, 10000, 15000))
 
 
-def reserve(inputs, limit):
+def short_writes(body):
+    # A breakpoint can override the request's TTL. Unknown modes retain the
+    # longest rate. Never assume any of the prefix will hit the cache.
+    def compatible(node):
+        if isinstance(node, list):
+            return all(compatible(item) for item in node)
+        if isinstance(node, dict):
+            point = node.get("prompt_cache_breakpoint", {})
+            return (isinstance(point, dict) and point.get("ttl", "30m") == "30m"
+                    and all(compatible(item) for item in node.values()))
+        return True
+    return body.get("prompt_cache_options") == dict(mode="explicit", ttl="30m") and compatible(body)
+
+
+def reserve(inputs, limit, *, short_write=False):
     require(type(inputs) is int and 0 < inputs <= 1_050_000 - limit, "Invalid input count or context")
-    *_, longest, output = RATES[inputs > SHORT]
-    return longest * inputs + output * limit
+    *_, brief, longest, output = RATES[inputs > SHORT]
+    return (brief if short_write else longest) * inputs + output * limit
 
 
 def receipt(u):
@@ -45,14 +59,14 @@ class API:
         self.key = os.environ.get("OPENAI_API_KEY")
         require(self.key and not re.search(r"\s", self.key), "Set OPENAI_API_KEY")
 
-    def call(self, path, client_id, body=None):
+    def call(self, path, client_id, body=None, *, start_attempt=0):
         # Keep the same intent and client ID. Only generation needs a longer wait for headers.
         return api_retry.request(
             HTTPSConnection, "POST" if body else "GET", "/v1/responses" + path,
             headers={"Authorization": "Bearer " + self.key, "Content-Type": "application/json",
                      "X-Client-Request-Id": client_id},
             body=encode(body).encode() if body else None, timeout=150,
-            read_timeout=900 if not path and body else 150,
+            read_timeout=900 if not path and body else 150, start_attempt=start_attempt,
         )
 
 
@@ -91,9 +105,32 @@ def spending(db):
     return dict(receipted_nanousd=row["paid"], reserved_nanousd=row["pending"], unknown=unknown)
 
 
+def count_outcome(db, rid):
+    return db.execute("""SELECT kind,http,raw FROM events WHERE rid=?
+        AND kind IN ('count_intent','count','count_error','count_paused') ORDER BY seq DESC""",
+        (rid,)).fetchone()
+
+
 def exchange(db, api, rid, kind, path, body=None):
+    paused = db.execute("SELECT raw FROM events WHERE rid=? AND kind=? ORDER BY seq DESC LIMIT 1",
+                        (rid, kind + "_paused")).fetchone()
+    retry = {"start_attempt": json.loads(paused[0])["next_attempt"]} if paused else {}
     try:
-        status, trace, raw = api.call(path, rid if kind == "create" else secrets.token_hex(16), body)
+        status, trace, raw = api.call(path, rid if kind == "create" else secrets.token_hex(16), body, **retry)
+    except api_retry.RetryBoundary as boundary:
+        if boundary.retry and kind in ("count", "create"):
+            status, trace, attempt = boundary.retry
+            with db:
+                # Only a confirmed refusal can release this generation hold. Leave
+                # ambiguous transport failures on the reconciliation path.
+                if kind == "create":
+                    require(status in (403, 429), "Uncertain submission")
+                    change = db.execute("""UPDATE requests SET held=NULL WHERE rid=? AND held IS NOT NULL
+                                           AND cost IS NULL AND remote IS NULL AND accepted IS NULL""", (rid,))
+                    require(change.rowcount == 1, "Changed reservation")
+                db.execute("INSERT INTO events(rid,kind,http,request_id,raw) VALUES(?,?,?,?,?)",
+                           (rid, kind + "_paused", status, trace, encode(dict(next_attempt=attempt))))
+        raise
     except Exception as error:
         phase, status, trace = getattr(error, "transport", (None, None, None))
         detail = type(error).__name__
@@ -192,10 +229,8 @@ class Ledger:
         if counted is None:
             count_body = {k: body[k] for k in ("model", "instructions", "input", "text", "tools",
                                                "reasoning", "previous_response_id", "tool_choice") if k in body}
-            prior = db.execute("""SELECT kind,http,raw FROM events WHERE rid=? AND
-                                  kind IN ('count_intent','count','count_error') ORDER BY seq DESC""",
-                               (rid,)).fetchone()
-            if prior:
+            prior = count_outcome(db, rid)
+            if prior and prior["kind"] != "count_paused":
                 require(prior["kind"]=="count" and prior["http"]==200,
                         "Uncertain token count. Do not resubmit " + rid)
                 result = json.loads(prior["raw"])
@@ -206,7 +241,8 @@ class Ledger:
             reserve(counted, body["max_output_tokens"])
             with db:
                 db.execute("UPDATE requests SET counted=? WHERE rid=?", (counted, rid))
-        hold = reserve(counted, body["max_output_tokens"])
+        short = short_writes(body)
+        hold = reserve(counted, body["max_output_tokens"], short_write=short)
         require(hold <= self.per_request, "Per-request reservation exceeds ceiling")
         with db:
             change = db.execute("UPDATE requests SET held=? WHERE rid=? AND held IS NULL", (hold, rid))
@@ -215,6 +251,6 @@ class Ledger:
             require(total <= self.budget, "Workspace budget insufficient")
             db.execute("INSERT INTO events(rid,kind,raw) VALUES(?,?,?)",
                        (rid, "intent", encode(dict(hold=hold, ceiling=self.per_request, budget=self.budget,
-                                                  rates=RATES, sha=sha))))
+                                                  rates=RATES, short_write=short, sha=sha))))
         seq, reply = exchange(db, self.api, rid, "create", "", dict(body, metadata={"decision_request": rid}))
         return settle(db, rid, seq, reply)

@@ -224,6 +224,17 @@ def detail(db, key):
     alias = db.execute("select details from aliases where key=? and doc=?", (key, d["doc"])).fetchone()
     metadata = json.loads(alias[0]) if alias else {}
     d["archiveRole"] = metadata.get("archive_role")
+    d["edition"] = metadata.get("edition")
+    d["editionCandidates"] = metadata.get("editionCandidates", [])
+    alternate = (d["edition"] or {}).get("alternate")
+    # Operator context only after independent source review. Never added to a reading packet.
+    if d["stage"] in ("extract", "check_extract", "resolve_extract", "done"):
+        d["collectionObservations"] = [
+            dict(reason=v["warning"]["reason"], sources=v["sources"])
+            for v in metadata.get("collection_observations") or []
+            if isinstance(v, dict) and isinstance(v.get("warning"), dict)
+            and isinstance(v["warning"].get("reason"), str) and isinstance(v.get("sources"), list)
+        ]
     d["coverage"] = [
         dict(kind=k, label=v, **metadata["coverage"][k])
         for k, v in batches.TARGETS.items()
@@ -246,6 +257,7 @@ def detail(db, key):
                          where f.key=? and f.state in ('queued','running')""")
     d["can_prepare"] = (
         d["active"]
+        and not alternate
         and not d["sealed"]
         and not d["batch"]
         and d["stage"] in ("inbox", "hold")
@@ -255,6 +267,7 @@ def detail(db, key):
     )
     if (
         d["active"]
+        and not alternate
         and d["stage"] in TASKS
         and not d["sealed"]
         and not d["batch"]

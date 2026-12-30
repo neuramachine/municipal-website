@@ -299,7 +299,7 @@ def test_historical_originals():
         assert len(json.loads(source.read("text", 4, 2, 0, "", [])[0])) == 2
 
 
-def usage(i=1000, o=500, cached=20, write30=100, write12=50):
+def usage(i=1000, o=500, cached=20, write30=100, write12=0):
     return dict(input_tokens=i, output_tokens=o, total_tokens=i+o,
                 input_tokens_details=dict(cached_tokens=cached, cache_write_tokens=write30+write12,
                     cache_write_tokens_details=dict(ttl_30m_tokens=write30, ttl_12h_tokens=write12)))
@@ -407,7 +407,7 @@ def test_timeout_preserves_reservation_and_siblings_and_reconciles(src, tmp_path
             pipeline.run_document(src, ledger, folder)
         with pytest.raises(ValueError, match="identity"):
             responses.reconcile(db, api, rid, "resp_2")
-        assert spending(db)["reserved_nanousd"] == reserve(1000, 32768)
+        assert spending(db)["reserved_nanousd"] == reserve(1000, 32768, short_write=True)
         responses.reconcile(db, api, rid, "resp_3")
         assert pipeline.run_document(src, ledger, folder)["status"] == "complete"
         assert len(api.creates) == 3 and not spending(db)["unknown"]
@@ -439,15 +439,15 @@ def test_unrelated_document_continues(catalogue, tmp_path):
 
 
 def test_budget_and_cache_accounting(src, tmp_path):
-    assert receipt(usage())["cost"] == 830*2000 + 20*100 + 100*2500 + 50*5000 + 500*10000
+    assert receipt(usage(write12=50))["cost"] == 830*2000 + 20*100 + 100*2500 + 50*5000 + 500*10000
     assert reserve(272000, 100) == 272000*5000 + 100*10000
     assert reserve(272001, 100) == 272001*10000 + 100*15000
-    assert receipt(usage(272001))["cost"] == 271831*4000 + 20*200 + 100*5000 + 50*10000 + 500*15000
+    assert receipt(usage(272001,write12=50))["cost"] == 271831*4000 + 20*200 + 100*5000 + 50*10000 + 500*15000
     with pytest.raises(ValueError):
-        receipt(usage(160))
+        receipt(usage(160,write12=50))
     with workspace(tmp_path) as db:
         api = script()
-        ceiling = reserve(1000, 32768)
+        ceiling = reserve(1000, 32768, short_write=True)
         with pytest.raises(ValueError, match="Per-request"):
             pipeline.run_document(src, Ledger(db, api, ceiling-1, USD), tmp_path / "a")
         assert not api.creates

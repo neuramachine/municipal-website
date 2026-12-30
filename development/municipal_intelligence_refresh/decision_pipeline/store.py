@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import collection_targets
+import editions
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -18,7 +19,8 @@ WORK = Path(os.environ.get("DECISION_WORK", ROOT / "runs/municipal_decisions")).
 TAXONOMY = HERE / "taxonomy.json"
 TYPES = json.loads(TAXONOMY.read_text())
 # Bump the contract when the interpretation or required coverage changes.
-RULES = hashlib.sha256(b"municipal-1.0\n" + TAXONOMY.read_bytes()).hexdigest()
+PRE_DATE_RULES = hashlib.sha256(b"municipal-1.0\n" + TAXONOMY.read_bytes()).hexdigest()
+RULES = hashlib.sha256(b"municipal-1.1\n" + TAXONOMY.read_bytes()).hexdigest()
 STAGES = {
     "inbox": "Prepare pages",
     "read": "Read source",
@@ -133,6 +135,9 @@ def read_db(path):
 @contextmanager
 def connect(work=WORK):
     work.mkdir(parents=True, exist_ok=True, mode=0o700)
+    marker = work / ".single-source"
+    if marker.exists():
+        require((work / "desk.sqlite3").is_file(), "Incomplete isolated workspace")
     db = sqlite3.connect((work / "desk.sqlite3").as_uri(), uri=True, timeout=30)
     db.row_factory = sqlite3.Row
     db.execute("pragma foreign_keys=on")
@@ -142,9 +147,18 @@ def connect(work=WORK):
             db.executescript(SCHEMA + "PRAGMA user_version=1;")
         if db.execute("pragma user_version").fetchone()[0] == 1:
             db.executescript("BEGIN IMMEDIATE;" + BATCH_SCHEMA + " PRAGMA user_version=2; COMMIT;")
+        isolated = single_source(db)
+        require(bool(isolated) == marker.exists(), "Incomplete isolated workspace")
+        if isolated:
+            require(marker.read_text() == isolated["binding"], "Isolated selection changed")
         yield db
     finally:
         db.close()
+
+
+def single_source(db):
+    row = db.execute("select value from meta where name='single_source'").fetchone()
+    return json.loads(row[0]) if row else None
 
 
 def event(db, key, action, detail):
@@ -220,10 +234,10 @@ def get(db, key, active=True):
 
 def fingerprint(corpus):
     # Refresh older queues once when catalogue fields or interpretation rules change.
-    return "collection-targets-v2:" + RULES + ":" + dump(
+    return "collection-targets-v3:" + RULES + ":" + dump(
         [
             (p.stat().st_size, p.stat().st_mtime_ns) if p.exists() else None
-            for p in (corpus, Path(str(corpus) + "-wal"))
+            for p in (corpus, Path(str(corpus) + "-wal"), editions.REVIEWS)
         ]
     )
 
@@ -377,12 +391,12 @@ def collection_inputs(path):
     return links, inventory, warning
 
 
-def additional_authorities(src, hist, collection):
+def additional_authorities(src, hist, collection, *, reader=read_db):
     """Preserve historical identifiers. Admit only exact, approved registry bindings."""
     from contextlib import closing
 
     require(collection and collection.is_file(), "Collection authority ledger unavailable")
-    with closing(read_db(collection)) as desk:
+    with closing(reader(collection)) as desk:
         registered = dict(desk.execute("select city,code from authorities"))
     history = {r["city"]: (r["authority_code"], r["id"]) for r in hist.execute(
         "select city,authority_code,id from cities"
@@ -403,7 +417,7 @@ def additional_authorities(src, hist, collection):
     return extra
 
 
-def archive_access(meta, marker, digest_, retrieval):
+def archive_access(meta, marker, digest_, retrieval, *, reviewed_metadata=None):
     """Legacy rows retain their workflow. A new-format grant must be complete and consistent."""
     evidence = meta.get("collection_evidence")
     proof = meta.get("collection_review")
@@ -415,10 +429,15 @@ def archive_access(meta, marker, digest_, retrieval):
         return None
     date_basis = evidence.get("date_basis")
     stamp = evidence.get("date_value")
+    # Only the source-scoped Desk authenticates a separate information-year
+    # index against the signed resolution. A raw archive scan cannot opt in.
+    basis = meta.get("catalogue_year_basis")
+    indexed = (basis == "information_dates" and reviewed_metadata is not None
+               and reviewed_metadata == sha(dump(meta).encode()))
     if (managed and marker == "municipal_archive_verified"
             and date_basis in ("meeting","issued") and isinstance(stamp, str) and len(stamp) == 10
             and meta.get("verified_source_dates") == {date_basis: stamp}
-            and meta.get("catalogue_year_basis") == date_basis and meta.get("issuer_relationship") == "municipal"
+            and (basis == date_basis or indexed) and meta.get("issuer_relationship") == "municipal"
             and evidence.get("policy") == proof.get("archive_policy") == "municipal-archive-1"
             and evidence.get("archive_class") == proof.get("archive_class") == "verified"
             and evidence.get("original_sha256") == proof.get("original_sha256") == digest_
@@ -432,7 +451,7 @@ def archive_access(meta, marker, digest_, retrieval):
     return "context"
 
 
-def live_access(src, digest_, municipality):
+def live_access(src, digest_, municipality, *, reviewed_metadata=None):
     """Check all matching originals, even when an alias has changed since sync."""
     columns = {r[1] for r in src.execute("pragma table_info(documents)")}
     marker = "metadata_status" if "metadata_status" in columns else "null"
@@ -445,7 +464,8 @@ def live_access(src, digest_, municipality):
             meta = json.loads(raw or "{}")
         except ValueError:
             meta = {}
-        found = archive_access(meta if isinstance(meta,dict) else {}, status, digest_, text_status)
+        found = archive_access(meta if isinstance(meta,dict) else {}, status, digest_, text_status,
+                               reviewed_metadata=reviewed_metadata)
         if found == "context":
             return None
         if found:
@@ -458,6 +478,10 @@ def sync(db, corpus=CORPUS, base=BASE, *, collection=None, collection_authoritie
     """Rescan the selected scope. Explicit expansion persists in this queue only."""
     from contextlib import closing
 
+    if single_source(db):
+        from desk_scope import refresh
+        require(not collection_authorities, "An isolated workspace cannot expand")
+        return refresh(db)
     start = fingerprint(corpus)
     if collection is None and corpus == CORPUS:
         collection = ROOT / "municipal_data/collection/state/collection.sqlite3"
@@ -515,6 +539,9 @@ def sync(db, corpus=CORPUS, base=BASE, *, collection=None, collection_authoritie
         db.execute("drop table if exists temp.incoming")
         db.execute("""create temp table incoming(doc text primary key,key text,city text,sha text,
                 path text,url text,title text,format text,indexed integer,text_pages integer,details text)""")
+
+        reviewed = editions.links()
+        possible = {}
 
         def incoming():
             for d in rows:
@@ -574,6 +601,12 @@ def sync(db, corpus=CORPUS, base=BASE, *, collection=None, collection_authoritie
                 elif coverage := collection_targets.coverage(meta, *link, inventory, ROOT):
                     details["coverage"] = coverage
                 access = archive_access(meta, d['marker'], digest_, d['retrieval'])
+                if d["retrieval"] != "sealed_not_opened":
+                    if link := reviewed.get((d["municipality"], digest_)):
+                        details["edition"] = link
+                    if d["marker"] == "municipal_archive_verified" and digest_:
+                        if group := editions.candidate(city, meta):
+                            possible.setdefault(group, {}).setdefault(digest_, []).append(d["id"])
                 if access:
                     details['archive_access'] = access
                 yield (
@@ -592,6 +625,7 @@ def sync(db, corpus=CORPUS, base=BASE, *, collection=None, collection_authoritie
 
         with db:
             db.executemany("insert into incoming values(?,?,?,?,?,?,?,?,?,?,?)", incoming())
+            editions.candidates(db, possible)
             db.execute("create index temp.upcoming on incoming(key)")
         with db:
             db.execute("begin immediate")
@@ -703,8 +737,17 @@ def sync(db, corpus=CORPUS, base=BASE, *, collection=None, collection_authoritie
                        (select key from docs where kind='archive_context')''')
             if first or added:
                 seed(db, hist)
+            # Rendering is unchanged. Reuse only preparations with no assignments.
+            # Completed older work remains historical and is outside new exports.
+            db.execute(
+                """update docs set rules=? where active and rules=? and stage='read' and cursor=1
+                   and not exists(select 1 from jobs where jobs.key=docs.key)""",
+                (RULES, PRE_DATE_RULES),
+            )
             for r in db.execute(
-                "select key from docs where active and rules not in (?, 'revision-29')", (RULES,)
+                """select key from docs where active and rules not in (?, 'revision-29')
+                   and not (rules=? and stage in ('done','context'))""",
+                (RULES, PRE_DATE_RULES),
             ).fetchall():
                 hold(
                     db,

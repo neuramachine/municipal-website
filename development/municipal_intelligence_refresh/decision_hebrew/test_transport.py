@@ -109,3 +109,44 @@ def test_generation_timeout_and_recovery(tmp_path, monkeypatch, failure):
             assert db.execute("SELECT count(*) FROM events WHERE kind='intent'").fetchone()[0] == 1
         else:
             assert not waits and len(connections) == (1 if failure == "count" else 2)
+
+
+@pytest.mark.parametrize("last", [429, TimeoutError("lost response")])
+def test_repeated_pause_keeps_the_retry_limit_and_never_replays_unknown_usage(tmp_path, monkeypatch, last):
+    from unittest.mock import Mock
+
+    def response(code, data):
+        reply = Mock(status=code)
+        reply.getheader.return_value = None
+        reply.read.return_value = json.dumps(data).encode()
+        return reply
+
+    monkeypatch.setenv("OPENAI_API_KEY", "offline")
+    monkeypatch.setattr(api.api_retry.time, "sleep", lambda seconds: None)
+    conn = Mock()
+    conn.getresponse.side_effect = [
+        response(200, {"input_tokens": 1000}), response(429, {}), response(429, {}),
+        response(429, {}) if last == 429 else last,
+    ]
+    monkeypatch.setattr(api, "HTTPSConnection", lambda *args, **kwargs: conn)
+    def send(db):
+        return api.Ledger(db, api.API(), api.USD, api.USD).send(
+            "doc", "initial", 0, {"model": "gpt-6.2-sol", "max_output_tokens": 1024})
+
+    def pause():
+        raise api.api_retry.RetryBoundary()
+
+    for attempt in (1, 2):
+        with api.workspace(tmp_path) as db, api.api_retry.guard(pause):
+            with pytest.raises(api.api_retry.RetryBoundary):
+                send(db)
+            event = db.execute("SELECT raw FROM events WHERE kind='create_paused' ORDER BY seq DESC").fetchone()
+            assert json.loads(event[0])["next_attempt"] == attempt
+            assert not api.spending(db)["unknown"]
+    with api.workspace(tmp_path) as db:
+        with pytest.raises(ValueError if last == 429 else TimeoutError):
+            send(db)
+        assert len(api.spending(db)["unknown"]) == 1
+        with pytest.raises(ValueError, match="Uncertain submission"):
+            send(db)
+    assert conn.request.call_count == 4

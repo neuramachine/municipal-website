@@ -746,6 +746,12 @@ async function openSource(key, focus = '', n = 1) {
         d.coverage.map(c => esc(c.label + ' · ' + c.years.join(', ') + ' · ' + c.source)).join('<br>') + '</div>'
         : d.sealed ? '<div class="notice">Sealed original</div>' : '') +
       (d.archiveRole ? '<div class="sub">Archive description · ' + esc(d.archiveRole) + '</div>' : '') +
+      (d.collectionObservations?.length
+        ? '<details id="collectionNotes"><summary>Collection Desk observations</summary><div class="body">' +
+          '<p>These observations are unverified. Check the original before using any detail.</p>' +
+          d.collectionObservations.map(v => '<p dir="auto">' + esc(v.reason) +
+            '</p><small>' + esc(v.sources.join(', ')) + '</small>').join('') + '</div></details>'
+        : '') +
       '<div class="actions">' +
       (canExtract ? '<button id="extractOne" class="primary">Extract decisions</button>' : '') +
       (canPreview ? '<button id="jump">' + icon('file') + 'View pages</button>' : '') +

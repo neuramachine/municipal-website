@@ -230,3 +230,55 @@ def test_schedule_still_requires_correct_grant(managed, tmp_path, basis, day):
         result = scripted.run(src, tmp_path / "api", api)
     assert not result["source_review"]["confirmed"] and len(api.creates) == 1
     assert result["status"] == "needs_review" and not result["records"]
+
+def planned(**values):
+    return dict(check("scheduled"),scope="planned_only",checked=["p1.image","p2.image","p3.image"],
+                issued=dict(role="document", value="2025-05-01",at="p1.image")) | values
+
+
+def test_background_needs_two_blind_full_source_checks_and_replays(managed,tmp_path):
+    seq = [planned(reason="נימוק פרטי של הבודק הראשון"),planned()]
+    api = scripted.API(deepcopy(seq))
+    with closing(managed.open()) as src:
+        result = scripted.run(src,tmp_path/"api",api)
+        repeat = scripted.API([])
+        saved = scripted.run(src,tmp_path/"api",repeat)
+        assert not repeat.creates and saved==result
+        with runs.responses.workspace(tmp_path/"direct") as db:
+            _,direct = runs.direct.baseline(src, runs.direct.Sessions(db,10,scripted.actor(deepcopy(seq))))
+    for out in (result,direct):
+        assert not out.get("verification_only") and out["status"]=="context" and out["records"]==[]
+        assert set(out["stages"])=={"source_review","background_review"}
+        assert out["meeting"]["date"] is None and out["meeting"]["scheduled"]["value"]=="2025-05-05"
+        assert out["meeting"]["dates"][0]["value"]=="2025-05-01"
+        assert out["review"]["meeting"]["independent"]["value"]["reason"]==seq[1]["reason"]
+        assert len(out["source_coverage"])==2 and all(len(c["proof"])==3 for c in out["source_coverage"])
+    assert len(api.creates)==2
+    assert seq[0]["reason"] not in json.dumps(api.creates[1],ensure_ascii=False)
+    assert api.creates[0]["input"][:2]==api.creates[1]["input"][:2]
+
+
+@pytest.mark.parametrize("different", [
+    dict(scope="uncertain"),dict(scope="other"),dict(checked=["p1.image","p2.image"]),
+    dict(issued=None),dict(issuer="מחלקה אחרת"),dict(inspect=["p1.region3"]),
+    dict(date=dict(role="meeting",value="2025-05-05",at="p1.image")),
+    dict(date=dict(role="scheduled",value="2025-05-06",at="p1.image")),
+    dict(issued=dict(role="document",value="2025-02-30",at="p1.image")),
+])
+def test_even_one_background_exception_requires_full_review(managed,tmp_path,different):
+    seq=[planned(),planned(**different),*scripted.scenario()]
+    api=scripted.API(seq)
+    with closing(managed.open()) as src:
+        result=scripted.run(src,tmp_path/"api",api)
+    assert len(api.creates)==5 and not result["source_review"]["planned_only"]
+    assert result["status"]=="needs_review" and not result["records"]
+    assert not result.get("verification_only")
+    assert all("planned_only" not in scripted.packet(req) for req in api.creates[2:4])
+
+
+def test_partial_original_cannot_enter_short_path(managed,tmp_path):
+    api=scripted.API([planned(checked=["p1.image"]),*scripted.scenario()])
+    with closing(managed.open()) as src:
+        result=scripted.run(src,tmp_path/"api",api)
+    assert len(api.creates)==4 and "background_review" not in result["stages"]
+    assert "meeting" in result["blocked"] and not result["records"]

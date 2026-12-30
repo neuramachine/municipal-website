@@ -9,12 +9,14 @@ import threading
 import time
 
 import batches
+import editions
 import decision_models as models
 from store import ROOT, WORK, archive_access, live_access, read_db, require
 
 # server.py also runs as a standalone script.
 if str(ROOT) not in sys.path:
     sys.path.append(str(ROOT))
+from municipal_data.collection import agent_inputs
 from development.municipal_intelligence_refresh.decision_comparison import (
     MODEL, EFFORT, Source, assessment, direct, fingerprint, pipeline, plan,
     responses, runner, evidence,
@@ -36,6 +38,7 @@ def collection_review(db, row):
     require(isinstance(meta, dict) and
             archive_access(meta, row["marker"], sha, row["retrieval_status"]) == "review",
             "Collection Desk has not authorized review of this original.")
+    editions.require_primary(city, sha)
     record = meta["collection_evidence"]
     basis, stamp = record["date_basis"], record["date_value"]
     require(live_access(db, sha, city) == {(basis, stamp)} and not db.execute(
@@ -169,7 +172,7 @@ def signed_in(*args):
         return direct.interact(client, cwd, *args)
 
 
-class Boundary(BaseException):
+class Boundary(responses.api_retry.RetryBoundary):
     """Pause before submission without saving a false pipeline failure."""
 
 
@@ -179,13 +182,20 @@ def process(src, dbs, api, job, folder, checkpoint):
     doc = src.info["document"]
 
     class Session(direct.Sessions):
-        def ask(self, source, role, *args):
+        def ask(self, source, role, instructions, packet, schema):
             checkpoint(role.split(":")[0])
-            return super().ask(source, role, *args)
+            # Other signed-in turns already retain their packet in the input event.
+            if not paired and self.db is dbs["direct"] and schema in direct.findings.READING_SCHEMAS:
+                key = (job.get("id"), fingerprint([doc, role]), None)
+                agent_inputs.capture(self.db, key, dict(packet, instructions=instructions))
+            return super().ask(source, role, instructions, packet, schema)
 
     class Ledger(runner.MeasuredLedger):
         def send(self, document, role, turn, body):
             checkpoint(role, turn)
+            if not paired:
+                request = [document, role, turn]
+                agent_inputs.capture(self.db, (job.get("id"), fingerprint(request), request), body)
             with responses.api_retry.guard(lambda: checkpoint(role, turn)):
                 return super().send(document, role, turn, body)
 
@@ -230,8 +240,10 @@ def load(path):
 def safe_resume(root):
     with closing(read_db(root / "api/ledger.sqlite3")) as db:
         require(not responses.spending(db)["unknown"], "Unconfirmed API reservation. Do not resubmit.")
-        require(not db.execute("SELECT 1 FROM requests WHERE counted IS NULL").fetchone(),
-                "Interrupted token count. Check the ledger before continuing.")
+        for rid, in db.execute("SELECT rid FROM requests WHERE counted IS NULL"):
+            last = responses.count_outcome(db, rid)
+            require(last and last["kind"] == "count_paused",
+                    "Interrupted token count. Check the ledger before continuing.")
     for arm in ("direct", "evaluation"):
         with closing(read_db(root / arm / "ledger.sqlite3")) as db:
             require(not db.execute("SELECT 1 FROM turns WHERE state!='completed'").fetchone(),
@@ -334,7 +346,8 @@ class Manager:
         doc = job.get("current")
 
         def checkpoint(role, turn=0):
-            stage = {"source_review": "Hebrew source review", "initial": "Reading document",
+            stage = {"source_review": "Hebrew source review", "background_review": "Checking for recorded proceedings",
+                     "revision_review": "Checking new findings independently", "initial": "Reading document",
                      "independent": "Independent review", "adjudication": "Resolving findings"}.get(
                          role.split(".")[-1], role)
             if "." in role:

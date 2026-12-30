@@ -214,7 +214,7 @@ def test_stateless_cache_boundaries_and_effective_schema(src, tmp_path):
 def test_private_history_and_crops_never_enter_cache(src):
     ev = evidence.Evidence(src,[2],["p2.region5"])
     data = dict(source={"sha256":"first"}, assigned=[2], continuity={"previous":"פרטי"},
-                focus={"questions":["להשלים"],"problems":{"1":"סודי"}})
+                focus={"questions":["להשלים-פרטי-091"],"problems":{"1":"סודי"}})
     original = deepcopy(ev.content)
     a = F.request("initial", data, ev)
     b = F.request("adjudication", dict(data,proposals={"A.1":"טענה"},reader_questions=["שאלה"]), ev)
@@ -224,7 +224,7 @@ def test_private_history_and_crops_never_enter_cache(src):
         assert page[-2]["text"] == "p2.region5"
         assert all("prompt_cache_breakpoint" not in c for c in page[-2:])
         assert sum("prompt_cache_breakpoint" in c for c in page) == 1
-        assert not any(k in evidence.encode(body["input"][:2]) for k in ("סודי","להשלים","A.1"))
+        assert not any(k in evidence.encode(body["input"][:2]) for k in ("סודי","להשלים-פרטי-091","A.1"))
         assert packet(body)["focus"] == data["focus"] and packet(body)["continuity"] == data["continuity"]
     assert ev.content == original and a["input"][:2] == b["input"][:2]
     other = F.request("initial",dict(data,source={"sha256":"other"}),ev)
@@ -794,8 +794,11 @@ def test_enlargement_revisits_only_uncertain_finding(src,tmp_path):
     result = run(src,tmp_path,api)
     assert len(result["records"]) == 2 and result["status"] == "complete"
     assert packet(api.creates[1])["focus"]["findings"] == [a["findings"][3]]
-    assert packet(api.creates[3])["proposals"]["A.d1"]["previous"] == a["findings"][3]
-    assert "previous" not in packet(api.creates[3])["proposals"]["B.d1"]
+    claims = packet(api.creates[3])["proposals"]
+    before=claims["A.d1"]["previous_fields"]
+    assert "money" not in before and "details" not in before
+    assert claims["A.d1"]["finding"] | before == a["findings"][3]
+    assert not {"previous","previous_fields"} & claims["B.d1"].keys()
 
 
 def test_interrupted_count_never_repeated(src,tmp_path):
@@ -862,7 +865,9 @@ def test_money_correction_explains_addresses_and_arithmetic_together(src, tmp_pa
     problem = focus["problems"]["d1"]
     assert "amounts[1].basis" in problem and "calculations[1]" in problem and "equals" in problem
     assert result["status"] == "complete" and len(result["records"]) == 2
-    assert packet(api.creates[3])["proposals"]["A.d1"]["previous"] == bad
+    claim=packet(api.creates[3])["proposals"]["A.d1"]
+    assert claim["previous_fields"]["money"] == bad["money"]
+    assert claim["finding"] | claim["previous_fields"] == bad
 
 
 def test_secondary_caveat_requires_independent_explanation_and_full_window(src,tmp_path):
@@ -1045,3 +1050,567 @@ def test_signed_visual_line_rechecks_token_and_requires_page(tmp_path):
         f["number"] = "15310"
         with pytest.raises(ValueError,match="signed amount"):
             F.project(a,ev)
+
+def current_case():
+    reading = inventory()
+    days = reading["findings"][0]["dates"]
+    for day,expression in zip(days,("12.05.2025","5/5/25")):
+        day["printed"] = expression
+    for row_ in reading["findings"][3:]:
+        row_["disposition"] = "resolution"
+    reading["findings"].append(row("participant","q","t1:2",name="קריאה",role=None,attendance="נוכח"))
+    answer = wire(reading)
+    judge = judgment(reading)
+    judge["revisions"] = []
+    for ruling in judge["rulings"]:
+        ruling["blind_id"] = None
+        ruling["days"] = []
+    judge["rulings"][0]["days"] = [dict(role=d["role"],value=d["value"],at="p1.image") for d in days]
+    pairs = judge["rulings"][1:3]+judge["rulings"][-1:]
+    judge["confirmations"] = [dict(keep=r["keep"],other=r["members"][1],refs=r["refs"],reason="אימות במקור") for r in pairs]
+    judge["rulings"] = judge["rulings"][:1]+judge["rulings"][3:5]
+    for item in reading["findings"]:
+        del item["kind"]
+    person=answer["participants"][0]
+    answer["participants"]=[dict(attendance=person.pop("attendance"),reason=person.pop("reason"),people=[person])]
+    F.V.structure(answer, F.READING)
+    F.V.structure(judge, F.JUDGMENT)
+    return answer, deepcopy(answer), judge
+
+
+def test_compact_transport_has_independent_confirmation_for_every_entry(src,tmp_path):
+    a,b,j = current_case()
+    result = run(src,tmp_path,API([a,b,j]))
+    assert result["status"]=="complete" and len(result["records"])==2
+    assert result["records"][0]["day"]=="2025-05-05"
+    assert set(result["review"])=={"meeting","agenda:1","agenda:2","items:1","items:2","participants:1"}
+    assert result["review"]["participants:1"]["adjudication"]["members"]==["A.q","B.q"]
+    with responses.workspace(tmp_path/"signed") as db:
+        _,out = direct.baseline(src,direct.Sessions(db,5,actor([a,b,j])),tmp_path)
+        assert out["records"]==result["records"]
+
+
+def test_date_language_interpreted_by_agents_with_literal_and_image(tmp_path):
+    texts=[old.TEXTS[0].replace("5/5/25","5 de mayo de 2025"), *old.TEXTS[1:]]
+    with closing(evidence.Source("b",*old.synthetic_catalogue(tmp_path,texts))) as doc:
+        ev=evidence.Evidence(doc,[1])
+        a,b,j = current_case()
+        for side in (a,b):
+            side["meetings"][0]["dates"][1]["printed"]="5 de mayo de 2025"
+        item=next(F.findings(a))
+        value,sites=F.project(item,ev)
+        assert value["date"]=="2025-05-05" and "p1.image" in sites
+        pick=j["rulings"][0]
+        sides=dict.fromkeys(pick["members"], dict(error=None,sites=sites,value=value,raw=item,section="meeting"))
+        assert F.verify(pick,sides,ev)
+        for key,wrong in (("role","document"),("value","2025-05-06"),("at","t1:1")):
+            bad=deepcopy(pick)
+            bad["days"][1][key]=wrong
+            with pytest.raises(ValueError,match="days"):
+                F.verify(bad,sides,ev)
+        item["dates"][1]["printed"]="invented"
+        with pytest.raises(ValueError,match="printed"):
+            F.project(item,ev)
+
+
+@pytest.mark.parametrize("bad",["unverified","uncertain","cross_reader","decision"])
+def test_compact_ruling_does_not_hide_disputes(src,tmp_path,bad):
+    a,b,j=current_case()
+    pair=j["confirmations"][-1]
+    if bad=="unverified":
+        pair["refs"]=["t2:1"]
+    if bad=="uncertain":
+        b["participants"][0]["people"][0]["uncertainty"]="זהות לא ברורה"
+    if bad=="cross_reader":
+        pair["other"]="A.q"
+    if bad=="decision":
+        j["rulings"].pop()
+        j["confirmations"].append(dict(pair,keep="A.d2",other="B.d2",refs=["t3:1"]))
+    out=run(src,tmp_path,API([a,b,j,reply()]))
+    assert out["status"]=="partial" and out["blocked"]
+    assert len(out["records"])==(1 if bad=="decision" else 2)
+
+
+@pytest.mark.parametrize("allow", [True,False])
+def test_failed_detail_requires_explicit_omission_not_loss_of_siblings(src,tmp_path,allow):
+    a,b,j=current_case()
+    for side in (a,b):
+        side["decisions"][1]["details"].append(dict(kind="location",role="ציון",value="מקום",at="t3:99"))
+    if allow:
+        j["rulings"][-1]["scope_note"]="מקום נלווה אינו חלק מההכרעה או מהתנאי"
+    out=run(src,tmp_path,API([a,reply([]),b,reply([]),j,reply()]))
+    assert out["status"]=="partial" and len(out["records"])==(2 if allow else 1)
+    assert all("מקום" not in evidence.encode(r["facts"]) for r in out["records"])
+    if allow:
+        assert any("details[1]" in issue for issue in out["issues"])
+    else:
+        assert "items:2" in out["blocked"]
+
+
+def test_agents_can_explain_different_scope_without_an_outcome_whitelist(src,tmp_path):
+    a,b,j=current_case()
+    for side in (a,b):
+        side["agenda"][1]["outcome"]="no_decision"
+        side["decisions"][1]["disposition"]="separate_scope"
+    rule=j["rulings"][-1]
+    rule["material"]["disposition"]="separate_scope"
+    rule["refs"].append("t1:4")
+    rule["scope_note"]="ההפניה עוסקת בבירור נלווה. הדיון בתכנית עצמה לא הוכרע."
+    ok=run(src,tmp_path/"explained",API([a,b,j]))
+    assert len(ok["records"])==2 and ok["agenda"]["agenda:2"]["outcome"]=="no_decision"
+    rule["scope_note"]=None
+    bad=run(src,tmp_path/"missing",API([a,b,j,reply()]))
+    assert len(bad["records"])==1 and "items:2" in bad["blocked"]
+
+
+def test_alternate_amount_address_requires_same_signed_occurrence_and_owner(src,tmp_path):
+    ev=evidence.Evidence(src,[1,2])
+    value=amount()
+    def agrees(at,basis=None,n="1200",scale="1",refs=(),note=None):
+        different=amount(n,at,basis=basis or value["basis"],scale=scale)
+        return F.check_amounts([value],[different],ev,dict(refs=refs,scope_note=note))
+    assert agrees("t1:4-5")
+    assert not agrees("t1:4-5",n="-1200")
+    assert not agrees("t1:4-5",scale="1000")
+    assert not agrees("t1:4-5","t1:4-5")
+    assert agrees("t1:4-5","t1:4-5",refs=["t1:4-5","t1:5"],note="אותה שורת בעלים")
+    assert not agrees("t1:4-5","t1:4",refs=["t1:4","t1:5"],note="בעלים")
+    assert not agrees("t2:1")
+    texts=[old.TEXTS[0]+"\n"+old.TABLE, *old.TEXTS[1:]]
+    (tmp_path/"repeat").mkdir()
+    with closing(evidence.Source("b",*old.synthetic_catalogue(tmp_path/"repeat",texts))) as doc:
+        ev=evidence.Evidence(doc,[1])
+        assert not agrees("t1:6") and not agrees("t1:5-6")
+
+
+def test_excess_views_are_reported_without_granting_an_unseen_crop(src,tmp_path):
+    a,b,j=scenario()
+    a["inspect"]=[f"p1.region{n}" for n in range(1,10)]+["p3.region5","p19.image"]
+    api=API([a,reply([]),b,j])
+    out=run(src,tmp_path,api)
+    unavailable=packet(api.creates[1])["focus"]["unavailable"]
+    assert len(unavailable)==2 and "p3.region5" in unavailable[0] and "p19.image" in unavailable[1]
+    sent={c.get("text") for c in F.user_content(api.creates[1])}
+    assert "p3.image" in sent and "p3.region5" not in sent
+    assert len(out["records"])==2
+
+
+def test_missing_identity_stops_after_one_repair_and_preserves_receipts(src,tmp_path):
+    a=inventory()
+    del a["findings"][0]
+    api=API([a,reply([])])
+    out=run(src,tmp_path,api)
+    assert out["status"]=="needs_review" and not out["records"] and "meeting" in out["blocked"]
+    assert out["validation"]=="validation_not_run" and len(api.creates)==2
+    assert set(out["stages"])=={"initial"} and (tmp_path/"a/initial.json").exists()
+    replay=API([])
+    assert run(src,tmp_path,replay)==out and not replay.creates
+
+
+def revised_case(omitted=False):
+    a,b,j=current_case()
+    blind=deepcopy(a)
+    original=j["rulings"].pop()
+    proposal=deepcopy(a["decisions"][1])
+    if omitted:
+        a["decisions"].pop()
+        b["decisions"].pop()
+    proposal.update(id="new",reason="הצעת תיקון פרטית")
+    members=[] if omitted else ["A.d2","B.d2"]
+    j["revisions"]=[dict(members=members,links_from="A",decision=proposal)]
+    j["coverage"]["status"]="incomplete"
+    decision=dict(original,members=[*members,"R.1.1"],keep="R.1.1",blind_id="d2",
+                  scope_note="ההפניה לוועדה מאומתת במקור בקריאה העצמאית")
+    final=reply(rulings=[decision],confirmations=[],revisions=[])
+    F.V.structure(j,F.JUDGMENT)
+    F.V.structure(final,F.JUDGMENT)
+    return [a,b,j,blind,final]
+
+
+@pytest.mark.parametrize("omitted",[False,True])
+def test_material_revision_uses_a_blind_original_and_one_ruling(src,tmp_path,omitted):
+    seq=revised_case(omitted)
+    api=API(seq)
+    out=run(src,tmp_path,api)
+    assert len(api.creates)==5 and len(out["records"])==2 and out["status"]=="complete",out["issues"]
+    assert packet(api.creates[3])==packet(api.creates[0])
+    assert "הצעת תיקון פרטית" not in evidence.encode(api.creates[3])
+    assert out["visibility"]["revision_review"]=="source"
+    slot=out["review"]["items:2"]
+    assert slot["revision"]["independent"]["raw"]["id"]=="d2"
+    assert slot["revision"]["result"]=="confirmed" and out["records"][-1]["positions"]==[2]
+    assert (slot["initial"] is None)==omitted
+    assert (tmp_path/"a/revision_review.json").exists()
+    replay=API([])
+    assert run(src,tmp_path,replay)==out and not replay.creates
+    with responses.workspace(tmp_path/"signed") as db:
+        _,other=direct.baseline(src,direct.Sessions(db,10,actor(seq)),tmp_path)
+        assert other["records"]==out["records"]
+
+
+@pytest.mark.parametrize("problem",["unverified","uncertain","amount","duplicate","withdrawn","missing","wrong_page","new_late"])
+def test_revision_cannot_be_its_own_evidence(src,tmp_path,problem):
+    a,b,j,blind,end=revised_case()
+    ruling=end["rulings"][0]
+    if problem=="unverified":
+        ruling["blind_id"]=None
+    elif problem=="uncertain":
+        blind["decisions"][1]["uncertainty"]="זהות בעל הסמכות אינה מבוססת"
+    elif problem=="amount":
+        blind["decisions"][1]["money"]=blind["decisions"][0]["money"]
+    elif problem=="duplicate":
+        ruling["members"].append("A.d1")
+    elif problem=="withdrawn":
+        blind["withdraw"]=["d2"]
+    elif problem=="missing":
+        blind["decisions"]=[]
+    elif problem=="wrong_page":
+        blind["decisions"][1]["refs"]=["t2:2"]
+    elif problem=="new_late":
+        end["revisions"]=j["revisions"]
+        ruling["keep"]="unresolved"
+        ruling["blind_id"]=None
+    api=API([a,b,j,blind,end])
+    out=run(src,tmp_path,api)
+    assert len(api.creates)==5 and out["status"]=="partial",out
+    assert [r["type"] for r in out["records"]]==["approved"]
+    assert out["blocked"]
+
+
+def test_settled_revision_target_does_not_launch_new_reader(src,tmp_path):
+    a,b,j,_,_=revised_case()
+    j["revisions"][0]["members"]=["A.d1"]
+    api=API([a,b,j,reply()])
+    out=run(src,tmp_path,api)
+    assert len(api.creates)==4 and "revision_review" not in out["stages"] and len(out["records"])==1
+    assert any("settled revision target" in x for x in out["issues"])
+
+
+def test_one_calendar_fact_can_have_two_printed_expressions(src,tmp_path):
+    a,b,j=current_case()
+    for side in (a,b):
+        side["meetings"][0]["dates"].append(dict(role="document",value="2025-05-12",
+                                                 printed="י״ד אייר תשפ״ה",at="p1.image"))
+    api=API([a,b,j])
+    out=run(src,tmp_path,api)
+    assert len(api.creates)==3 and len(out["records"])==2 and len(out["meeting"]["dates"])==3
+    for side in (a,b):
+        side["meetings"][0]["dates"][-1]["value"]="2025-05-13"
+    out=run(src,tmp_path/"conflict",API([a,b,j,reply()]))
+    assert not out["records"] and "meeting" in out["blocked"]
+
+
+def test_unnamed_audience_is_a_coverage_note_and_never_a_person(src,tmp_path):
+    a,b,j=current_case()
+    a["participants"].append(dict(attendance="מוזמנים",reason="אין שמות",people=[]))
+    api=API([a,b,j])
+    out=run(src,tmp_path,api)
+    assert out["status"]=="complete" and len(out["records"])==2
+    assert len([k for k in out["review"] if k.startswith("participants:")])==1
+    assert "אין שמות" not in evidence.encode(api.creates[1])
+    assert packet(api.creates[2])["reader_questions"]==["אין שמות"]
+
+
+def test_reviewer_is_asked_to_check_only_a_selected_actions_own_date(src, tmp_path):
+    a,b,j = current_case()
+    chosen = j["rulings"][-1]
+    assert a["decisions"][-1]["date"] is None
+    correction = deepcopy(chosen)
+    chosen["days"] = [dict(role="separate_action",value="2025-05-05",at="p1.image")]
+    api = API([a,b,j,reply(rulings=[correction],confirmations=[],revisions=[])])
+    final = run(src,tmp_path,api)
+    task = packet(api.creates[-1])
+    assert set(task["proposals"]) == {"A.d2","B.d2"}
+    assert "date=null" in task["focus"]["problems"]["B.d2"] and "days=[]" in task["focus"]["problems"]["A.d2"]
+    assert len(api.creates)==4 and final["status"]=="complete"
+    assert len(final["records"])==2 and final["records"][-1]["action_date"] is None
+    still = run(src,tmp_path/"unresolved",API([a,b,j,reply(rulings=[chosen],confirmations=[],revisions=[])]))
+    assert len(still["records"])==1 and still["status"]=="partial"
+
+
+def test_two_unrelated_actions_cannot_support_one_revision_by_citing_both_pages(src,tmp_path):
+    a,b,j,blind,end=revised_case()
+    blind["decisions"][1]["refs"]=["t2:2"]
+    end["rulings"][0]["refs"]=["t2:2","t3:1"]
+    result=run(src,tmp_path,API([a,b,j,blind,end]))
+    assert result["status"]=="partial"
+    assert len(result["records"])==1 and result["records"][0]["type"]=="approved"
+    assert any("Independent evidence" in issue for issue in result["issues"])
+
+
+def test_independent_revision_questions_reach_coverage_review(src,tmp_path):
+    a,b,j,blind,end=revised_case()
+    question="האם נדרש אישור של גורם אחר?"
+    blind["questions"]=[question]
+    api=API([a,b,j,blind,end])
+    result=run(src,tmp_path,api)
+    assert question in packet(api.creates[-1])["reader_questions"]
+    assert question in result["source_coverage"][0]["questions"]
+    assert any(r["text"]==question and r["role"]=="revision_review" for r in result["reader_questions"])
+
+
+def test_printed_digits_on_an_image_keep_the_exact_amount_and_visual_safeguards(src,tmp_path):
+    a,b,j = current_case()
+    for reading in (a,b):
+        m=reading['decisions'][0]['money']['amounts'][0]
+        m.update(at='p2.image',basis='p2.image',form='digits')
+    ruling=j['rulings'][1]
+    ruling["refs"].append('p2.image')
+    ruling["material"]["amounts"][0].update(at='p2.image',basis='p2.image')
+    api=API([a,b,j])
+    out=run(src,tmp_path,api)
+    assert len(api.creates)==3 and len(out['records'])==2, out['issues']
+    record=out["records"][0]
+    saved=next(x for x in record["facts"] if x["kind"]=="amount")
+    assert saved["form"]=="visual" and saved["reader_form"]=="digits"
+    assert saved["number"]==m["number"] and saved["printed"] is None
+    assert record["proof"][saved["basis"]["citation"]-1]["source"]=="visual"
+    assert a["decisions"][0]["money"]["amounts"][0]["form"]=="digits"
+    for problem in ("image","sign","basis"):
+        other=deepcopy(j)
+        bad=other["rulings"][1]
+        if problem=="image":
+            bad["refs"]=[r for r in bad["refs"] if r!="p2.image"]
+        elif problem=="sign":
+            bad["material"]["amounts"][0]["number"]="-"+m["number"]
+        else:
+            bad["material"]["amounts"][0]["basis"]="p1.image"
+        held=run(src,tmp_path/problem,API([a,b,other,reply()]))
+        assert len(held["records"])==1 and held["status"]=="partial"
+
+
+def test_short_cache_reservation_counts_all_writes_and_unknowns(src,tmp_path):
+    ev=evidence.Evidence(src,[1])
+    body=F.request("initial",dict(source=src.info,assigned=[1]),ev)
+    assert responses.short_writes(body)
+    for size,rate in [(272000,2500),(272001,5000)]:
+        bound=responses.reserve(size,100,short_write=True)
+        assert bound==responses.receipt(usage(size,100,0,size,0))["cost"]
+        assert responses.reserve(size,100)-bound==size*rate
+    for variant in ({},dict(mode="explicit"),dict(mode="explicit",ttl="12h")):
+        assert not responses.short_writes(dict(body,prompt_cache_options=variant))
+    override=deepcopy(body)
+    override["input"][1]["content"][-1]["prompt_cache_breakpoint"]={"mode":"explicit","ttl":"12h"}
+    assert not responses.short_writes(override)
+    api=API(lose=1)
+    hold=responses.reserve(1000,F.OUTPUT,short_write=True)
+    with responses.workspace(tmp_path) as db:
+        ledger=responses.Ledger(db,api,hold,hold)
+        with pytest.raises(TimeoutError):
+            ledger.send("doc","initial",0,body)
+        assert responses.spending(db)["reserved_nanousd"]==hold
+        with pytest.raises(ValueError,match="Uncertain"):
+            ledger.send("doc","initial",0,body)
+        with pytest.raises(ValueError,match="Per-request"):
+            ledger.send("other","initial",0,override)
+        assert len(api.creates)==1
+
+
+def test_short_cache_inconsistent_receipt_stops_after_accounting(src,tmp_path):
+    class Unexpected(API):
+        def call(self,path,key,body=None):
+            status,trace,raw=super().call(path,key,body)
+            if path:
+                return status,trace,raw
+            payload=json.loads(raw)
+            payload["usage"]=usage(write12=50)
+            return status,trace,evidence.encode(payload).encode()
+    api=Unexpected()
+    for _ in range(2):
+        with pytest.raises(ValueError,match="cache duration"):
+            run(src,tmp_path,api)
+    with responses.workspace(tmp_path) as db:
+        assert responses.spending(db)["receipted_nanousd"]==responses.receipt(usage(write12=50))["cost"]
+    assert len(api.creates)==1
+
+
+def test_explicit_verbatim_components_preserve_the_original_and_need_image_confirmation(src,tmp_path):
+    a,b,j=current_case()
+    for side in (a,b):
+        side["decisions"][0]["details"]=[dict(kind="component",at="t1:4-5",role="שורות מקור",value=None)]
+        F.V.structure(side,F.READING)
+    ev=evidence.Evidence(src,[1,2])
+    api=API([a,b,j,reply()])
+    held=run(src,tmp_path/"missing",api)
+    assert len(held["records"])==1 and "p1.image" in packet(api.creates[2])["proposals"]["A.d1"]["verify_images"]
+    j["rulings"][1]["refs"].append("p1.image")
+    result=run(src,tmp_path/"ok",API([a,b,j]))
+    assert len(result["records"])==2
+    row=result["records"][0]
+    component,=[f for f in row["facts"] if f["kind"]=="component"]
+    assert component["value"]==ev.resolve("t1:4-5")["quote"]==row["proof"][component["proof"]]["quote"]
+    assert a["decisions"][0]["details"][0]["value"] is None
+    for key,value in [("at","p1.image"),("at","t1:888"),("kind","identifier")]:
+        claim=dict(deepcopy(a["decisions"][0]),kind="decision")
+        claim["details"][0][key]=value
+        with pytest.raises(ValueError):
+            F.project(claim,ev)
+
+def test_cached_procedure_guidance_has_no_reader_data_and_distinct_role_selectors(src):
+    ev=evidence.Evidence(src,[1,2])
+    task=dict(source={"document":"DOCUMENT"},assigned=[1])
+    bodies={role:F.request(role,dict(task,**extra),ev) for role,extra in (
+        ("source_review",{}), ("initial",{}), ("independent",{}),
+        ("adjudication",dict(proposals={"A.d":"PRIVATE"},reader_questions=["QUESTION"])))}
+    for sent in bodies.values():
+        rules=sent["input"][0]["content"][0]["text"]
+        assert rules==F.RULES and F.READING_GUIDE in rules and F.REVIEW_GUIDE in rules
+        assert "DOCUMENT" not in rules and "PRIVATE" not in rules and "QUESTION" not in rules
+        assert "approved" in rules and "accepted" in rules and "אישור שגרתי" in rules
+    assert bodies["initial"]==bodies["independent"]
+    assert len(set(x["instructions"] for x in bodies.values()))==3
+    assert all(len(bodies[k]["instructions"])<420 for k in ("initial","adjudication"))
+    assert F.READING_GUIDE not in bodies["initial"]["instructions"]
+    assert F.REVIEW_GUIDE not in bodies["adjudication"]["instructions"]
+
+
+def test_image_amount_cells_have_distinct_originals_and_an_explicit_source_ruling(src,tmp_path):
+    a,b,j = current_case()
+    first = 'p2.image#t1r1c3'
+    second = 'p2.image#t1r2c3'
+    for reading in (a,b):
+        m=reading['decisions'][0]['money']['amounts']
+        m[0].update(at=first,basis='p2.image',form='visual')
+        m.append(dict(m[0],at=second,owner="בית ספר דרום"))
+    ruling=j['rulings'][1]
+    ruling["refs"].append('p2.image')
+    ruling["scope_note"]="שתי שורות נפרדות בטבלה, כל אחת משויכת לבית ספר אחר"
+    ruling["material"]=F.material(a['decisions'][0])
+    ruling["material"]["amounts"].reverse()
+    F.V.structure(a, F.READING)
+    F.V.structure(j, F.JUDGMENT)
+    api=API([a,b,j])
+    out=run(src,tmp_path,api)
+    assert len(api.creates)==3 and len(out['records'])==2, out['issues']
+    rec=out['records'][0]
+    saved=[v for v in rec['facts'] if v['kind']=='amount']
+    assert [v['at'] for v in saved]==[first,second]
+    assert [v['owner'] for v in saved]==["בית ספר צפון","בית ספר דרום"]
+    assert all(rec['proof'][v['basis']['citation']-1]['page']==2 for v in saved)
+    for problem in ('explanation','other_cell','no_image','wrong_sign','same_cell','unspecified'):
+        judge=deepcopy(j)
+        rule=judge["rulings"][1]
+        money=rule['material']['amounts'][0]
+        if problem=='explanation':
+            rule['scope_note']=None
+        elif problem=='other_cell':
+            money['at']='p2.image#t2r1c3'
+        elif problem=='no_image':
+            rule['refs'].remove('p2.image')
+        elif problem=='wrong_sign':
+            money['number']='-'+money['number']
+        elif problem=='same_cell':
+            money['at']=first
+        else:
+            money['at']='p2.image'
+        failed=run(src,tmp_path/problem,API([a,b,judge,reply()]))
+        assert failed['status']=='partial' and len(failed['records'])==1,problem
+
+
+def test_visual_cell_requires_one_explicit_location_per_occurrence(src):
+    ev=evidence.Evidence(src,[1,2],{'p2.region4'})
+    def cash(at,val="1200"):
+        return amount(val,at,form="visual",basis="p2.image")
+    def check(*entries):
+        return F.project(action(money=dict(amounts=list(entries),calculations=[])),ev)
+    cell='p2.image#t1r1c2'
+    for at in ('p2.image#t0r1c2','p2.image#t1r2c0','t2:1#t1r1c2','p2.region4#t1r1c2','p2.image#t1r01c2','p9.image#t1r1c2'):
+        with pytest.raises(ValueError):
+            check(cash(at))
+    for x,y in ((cash(cell),cash(cell,"100")), (cash(cell),cash(cell,"1200.0")),
+                (cash('p2.image'),cash(cell)), (cash(cell),cash('p2.region4')), (cash('p2.image'),cash('p2.image'))):
+        with pytest.raises(ValueError,match="Duplicated"):
+            check(x,y)
+    with pytest.raises(ValueError):
+        check(dict(cash(cell),basis=cell))
+    assert len(check(cash(cell),cash('p2.image#t1r1c3'))[0]['facts'])==2
+
+
+@pytest.mark.parametrize('missing',['','independent','rationale','unresolved','money'])
+def test_revision_with_a_stated_limit_needs_independent_support_and_scope(src,tmp_path,missing):
+    a,b,j,blind,focus=revised_case()
+    caveat='כתיב פרט נלווה אינו ודאי, הכותרת משתמשת רק בזיהוי שבמסמך'
+    proposed=j['revisions'][0]['decision']
+    proposed['uncertainty']=caveat
+    rule=focus['rulings'][0]
+    rule['scope_note']='הזיהוי נתמך בהפניה מפורשת. הספק באיות נשמר מחוץ לזיהוי ואינו משנה את הפעולה.'
+    if missing=='independent':
+        blind['decisions'][1]['uncertainty']='המועד אינו ודאי'
+    elif missing=='rationale':
+        rule['scope_note']=None
+    elif missing=='unresolved':
+        rule.update(keep='unresolved',blind_id=None,material=None)
+    elif missing=='money':
+        blind['decisions'][1]['money']=blind['decisions'][0]['money']
+    api=API([a,b,j,blind,focus])
+    outcome=run(src,tmp_path,api)
+    assert len(api.creates)==5 and caveat not in evidence.encode(api.creates[3])
+    assert packet(api.creates[3])==packet(api.creates[0])
+    assert caveat in evidence.encode(packet(api.creates[-1])['proposals'])
+    if missing:
+        assert outcome['status']=='partial' and len(outcome['records'])==1
+    else:
+        assert len(outcome['records'])==2
+        rv=outcome['review']['items:2']
+        assert rv['revision']['result']=='confirmed' and rv['revision']['proposal']['uncertainty']==caveat
+        assert rv['final']['scope_note']==rule['scope_note']
+        assert rv['revision']['independent']['raw']['uncertainty'] is None
+        assert run(src,tmp_path,API([]))==outcome
+
+
+def test_written_amount_is_verified_even_in_a_second_source_language(tmp_path):
+    texts=[old.HEADER,'ألفا شيكل\nTwo thousand shekels\n2000\nהתקציב אושר']
+    with closing(evidence.Source("b",*old.synthetic_catalogue(tmp_path,texts))) as doc:
+        ev=evidence.Evidence(doc,[1,2])
+        for n in (1,2):
+            a=action(at='t2:4',money=dict(amounts=[amount('2000',f't2:{n}',form='words')],calculations=[]))
+            projected,sites=F.project(a,ev)
+            ruling=judgment(reply([a]))['rulings'][0]
+            entries=dict.fromkeys(ruling['members'],dict(error=None,sites=sites,raw=a,section='items'))
+            assert F.verify(ruling,entries,ev)['keep']=='A.d1'
+            ruling['material']['amounts'][0]['number']='200'
+            with pytest.raises(ValueError,match="material"):
+                F.verify(ruling,entries,ev)
+        a['money']['amounts'][0].update(at='t2:3',basis='t2:3')
+        with pytest.raises(ValueError,match="written amount"):
+            F.project(a,ev)
+
+
+def test_final_ruling_avoids_retransmitting_unusable_blind_drafts(src,tmp_path):
+    a,b,j,blind,focus=revised_case()
+    blind['decisions'][0].update(uncertainty='לא ניתן לקרוא את פרטי ההצבעה',summary='טיוטה שלא ניתן לאמת')
+    blind['questions']=['מהם התנאים שהופיעו בהצעה?']
+    api=API([a,b,j,blind,focus])
+    result=run(src,tmp_path,api)
+    assert len(result['records'])==2 and len(api.creates)==5
+    before,after=api.creates[2],api.creates[-1]
+    start=before['input'][2]['text']['format']['schema']
+    end=after['input'][2]['text']['format']['schema']
+    assert start==F.JUDGMENT
+    assert end['properties']['revisions']['maxItems']==0
+    assert all(end['properties'][k]==v for k,v in start['properties'].items() if k!='revisions')
+    assert len(evidence.encode(end)) < len(evidence.encode(start))*0.6
+    part=packet(after)
+    assert set(part['blind_reading']['actions'])=={'d2'}
+    assert 'טיוטה שלא ניתן לאמת' not in evidence.encode(part)
+    assert blind['questions'][0] in part['reader_questions']
+    assert 'לא ניתן לקרוא את פרטי ההצבעה' in evidence.encode(part)
+    assert 'טיוטה שלא ניתן לאמת' in (tmp_path/'a/revision_review.json').read_text()
+    assert api.creates[3]['input'][:2]==api.creates[0]['input'][:2]
+    assert before['input'][1]==after['input'][1]
+
+
+def test_no_eligible_revision_preserves_a_reader_problem_without_inventing_a_vote(src,tmp_path):
+    a,b,j,blind,focus=revised_case()
+    for entry in blind['decisions']:
+        entry['uncertainty']='לא ברור למי נמסרה ההמלצה'
+    api=API([a,b,j,blind,focus])
+    result=run(src,tmp_path,api)
+    assert len(result['records'])==1 and result['status']=='partial'
+    payload=packet(api.creates[-1])
+    assert payload['blind_reading']['actions']=={}
+    assert len(payload['blind_reading']['withheld'])==2
+    assert 'לא ברור למי נמסרה ההמלצה' in evidence.encode(payload)
+    assert 'Independent review' in payload['proposals']['R.1.1']['problem']
+    assert not result['stages']['revision_review']['complete']
+    assert result['review']['items:2']['final'] is None
