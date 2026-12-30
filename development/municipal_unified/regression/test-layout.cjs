@@ -94,7 +94,7 @@ for(const [engine,sizes] of [
 ]){
   test(engine.name()+" brief variants across breakpoints and back",async t=>{
     const page=await guest(t,engine,...sizes[0],{local:true});
-    await page.route(base+"app.js",async route=>{
+    await page.route(url=>url.origin+url.pathname===base+"app.js",async route=>{
       const response=await route.fetch();
       const hook="\nwindow.layoutFixture={get current(){return infoOf(active)},get refs(){return refs},get data(){return c},story,frontCard,fitStory};";
       await route.fulfill({response,body:await response.text()+hook});

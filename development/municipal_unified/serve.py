@@ -1,10 +1,12 @@
 """Unified, loopback-only municipal app over the managed Reader's public gateway."""
+from hashlib import sha256
 from html import unescape
 import json
 import re
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import sys
 from urllib.parse import urlsplit
 import notices
 
@@ -14,6 +16,12 @@ READER = 31982
 ACCOUNTS = 31986
 ROOT = Path(__file__).resolve().parent
 BASE = ROOT.parent / "municipal_resident"
+DEPLOYMENT = ROOT.parent / "municipal_website/deployment/macos"
+sys.path.insert(0, str(DEPLOYMENT))
+from release_assets import TAG, assets
+
+SHELL = "/_account/reader/"
+READER_STATUS = ROOT.parents[2] / "local-rag/reader-status.json"
 ASSETS = {"/resident.css": (BASE / "resident.css", "text/css"),
           "/unified.css": (ROOT / "unified.css", "text/css")}
 for module in ("app", "catalog", "questions", "question-views", "account", "layers", "directory", "desk", "context", "research", "studies", "share", "tracking"):
@@ -22,6 +30,24 @@ for module in ("map", "sources", "broad", "nearby"):
     ASSETS["/" + module + ".js"] = (BASE / (module + ".js"), "text/javascript")
 for sheet in ("desk", "context", "tracking"):
     ASSETS["/" + sheet + ".css"] = (ROOT / (sheet + ".css"), "text/css")
+
+# The frontend files are read directly from the working tree. The managed
+# backend serves shared modules from its loaded worker.
+VERSION_INPUTS = sorted({file for file, _ in ASSETS.values()} | {
+    ROOT / "index.html", DEPLOYMENT / "katzrin.js",
+    *(DEPLOYMENT.parents[1] / "updates" / f"resident-guide.{ext}" for ext in ("js", "css")),
+})
+
+
+def asset_version():
+    digest = sha256()
+    for file in VERSION_INPUTS:
+        digest.update(sha256(file.read_bytes()).digest())
+    if READER_STATUS.is_file():
+        loaded = json.loads(READER_STATUS.read_bytes())["loaded"]
+        digest.update(loaded["version"].encode())
+    return digest.hexdigest()
+
 
 # Use the managed Reader's resident dashboard and published resources. Its
 # gateway stays responsible for admitting documents, queries and citations.
@@ -76,6 +102,15 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local():
             return self.send_error(403)
         path = urlsplit(self.path).path
+        target = self.path
+        version = None
+        tag = TAG.search(target.encode()) if path.endswith((".js", ".css")) else None
+        if path == SHELL or tag:
+            version = asset_version()
+            if tag:
+                if tag[2].decode() != version:
+                    return self.reply(409, b"", "text/plain")
+                target = target[:tag.start()]
         if path in (notices.PREFIX + "state", notices.PREFIX + "preview"):
             return notices.request(self, self.server.notices, f"http://{HOST}:{PORT}")
         if path == "/cities.json":
@@ -85,14 +120,19 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/":
             return self.reply(302, b"", "text/plain", [("Location", "/_account/reader/" + self.path[1:])])
         if re.fullmatch(r"/_account/reader/[a-z.-]*", path):
-            return self.relay(port=ACCOUNTS, target=path)
+            return self.relay(port=ACCOUNTS, target=path, version=version)
         if path == "/_account/katzrin.js":
-            return self.relay(port=ACCOUNTS)
+            return self.relay(port=ACCOUNTS, target=target, version=version)
         if path in ("/terms", "/privacy"):
             return self.relay()
         if path in ASSETS:
             file, mime = ASSETS[path]
-            return self.reply(200, file.read_bytes(), mime + "; charset=utf-8", [
+            content = file.read_bytes()
+            if version:
+                if asset_version() != version:
+                    return self.reply(409, b"", "text/plain")
+                content = assets(content, version)
+            return self.reply(200, content, mime + "; charset=utf-8", [
                 ("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
                  "connect-src 'self' https://www.govmap.gov.il/api/search-service/autocomplete; "
                  "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'")
@@ -101,7 +141,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(302, b"", "text/plain", [("Location", "/" + self.path[len(path):])])
         if not READ.fullmatch(path) and not DASHBOARD.fullmatch(path):
             return self.send_error(404)
-        self.relay()
+        self.relay(target=target, version=version)
 
     def do_POST(self):
         if (not self.local() or self.path not in WRITE
@@ -155,10 +195,10 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             upstream.close()
 
-    def relay(self, body=None, *, port=READER, target=None):
+    def relay(self, body=None, *, port=READER, target=None, version=None):
         headers = {k: self.headers[k] for k in ("Accept", "Accept-Encoding", "Cookie", "X-Reader-Search", "X-Municipal-Edition") if k in self.headers}
         dashboard = urlsplit(self.path).path == "/municipalities/ask"
-        if dashboard:
+        if dashboard or version:
             headers.pop("Accept-Encoding", None)
         if target == "/_account/reader/":
             headers["X-Reader-Shell"] = "1"
@@ -176,6 +216,10 @@ class Handler(BaseHTTPRequestHandler):
                 "retry-after", "content-encoding", "x-account-refresh-after", "x-municipal-content", "x-municipal-conflicts"
             }]
             content = res.read()
+            if version and res.status == 200:
+                if asset_version() != version:
+                    return self.reply(409, b"", "text/plain")
+                content = assets(content, version)
             if dashboard and res.status == 200:
                 # The enclosing application already owns sign-in and search.
                 # Leave the dashboard's script and its CSP hash intact.

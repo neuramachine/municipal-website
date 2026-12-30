@@ -64,7 +64,7 @@ async function check(engine,width,height){
     return {level,x:(e.xmin+e.xmax)/2,y:(e.ymin+e.ymax)/2,scale:(e.xmax-e.xmin)/f.clientWidth,ring:focus.orientation_ring};
   });
   try{
-    await page.route("**/app.js",async r=>{
+    await page.route(url=>url.origin+url.pathname===base+"app.js",async r=>{
       const response=await r.fetch();
       const hook="\nwindow.briefTest={get c(){return c},get active(){return active},story,frontCard,fitStory};";
       await r.fulfill({response,body:await response.text()+hook});

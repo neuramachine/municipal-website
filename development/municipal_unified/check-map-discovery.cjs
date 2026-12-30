@@ -386,11 +386,11 @@ async function check(engine,width,height){
       const response=await r.fetch();
       await r.fulfill({response,body:(await response.text()).replace("</head>",'<script src="/_account/katzrin.js"></script></head>')});
     });
-    for(const ext of ["js","css"])await p.route(base+"resident-guide."+ext,r=>r.fulfill({
+    for(const ext of ["js","css"])await p.route(url=>url.origin+url.pathname===base+"resident-guide."+ext,r=>r.fulfill({
       path:require("node:path").join(__dirname,"../municipal_website/updates/resident-guide."+ext)}));
     const answer="תשובת בדיקה",reviewedTitle="מה ידוע על המקום שנבחר?";
     await p.route("**/_account/session",r=>r.fulfill({json:{authenticated:true,admin:true}}));
-    await p.route(base+"catalog.js",async r=>{
+    await p.route(url=>url.origin+url.pathname===base+"catalog.js",async r=>{
       const response=await r.fetch();
       const body=(await response.text()).replace('resource("/progress-timeline/reviewed.json")',
         "window.localKatzrin.catalogue($&)");
