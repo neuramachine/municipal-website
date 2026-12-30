@@ -1,0 +1,131 @@
+--- reading.py
++++ reading.py
+@@ -23,6 +23,10 @@
+ status, expenditure, a date from an identifier, or votes across subjects. Avoid including any private
+ identifiers. Put only verifiable readings under passages, explaining limits. Put genuinely unreadable
+ or unresolved material under unresolved, with page and missing context. No municipal conclusions.
++Trace each material rule through headings, attached clauses, alternatives, table axes and
++footnotes. Include the exact words for each operative detail, even between two quoted parts.
++Preserve distinct objects, channels, cumulative versus per-item quantities, exceptions and
++which version, stage and period apply. Keep requests separate from agreed terms and execution.
+ Before returning, compare each passage to its source lines in both directions. Check for
+ material clauses skipped between excerpts and meaning lost in translation, including a small
+ modifier that changes who, how, when or under which alternative a term applies. Where wording
+@@ -40,7 +44,9 @@
+ from related pages in that document when the reading depends on it. Check the English against the original excerpts for lost distinctions even where both
+ versions agree. Explicitly account for omitted reading IDs and unresolved limits. Preserve
+ a readable qualifier as qualified text, without deciding its disputed interpretation.
+-No invented translation."""
++For each source excerpt cross-check that every material object, means, date role, unit
++and condition is present in English, even when the readers agree. Report missing source
++coverage separately from lost translation. No invented translation."""
+ 
+ def packs(rows, limit):
+     by_doc = defaultdict(list)
+@@ -80,7 +86,9 @@
+         ok=ok and set(ids)<=both.keys() and set(pages)<=refs.keys()
+         if ok:
+             seen={p for k in ids for p in both[k]['pages'] if p in refs}
+-            ok=bool(set(pages)&seen) and len({refs[p]['sha'] for p in pages})==1
++            ok=(all(both[k]['pages'] and set(both[k]['pages'])<=refs.keys()
++                    and set(both[k]['pages']).intersection(pages) for k in ids)
++                and len({refs[p]['sha'] for p in seen.union(pages)})==1)
+         if not ok:
+             issues.append(dict(hold='Incomplete or foreign evidence binding',data=item))
+             continue
+--- reusable.py
++++ reusable.py
+@@ -25,6 +25,11 @@
+ missing terms or repair conflicting formulas. In relation state a supported link, change,
+ correction, supersession or dispute, citing each side. Shared names alone prove nothing.
+ Use requires for essential companion finding keys, including prerequisites outside copy.
++Use related only for useful, supported, optional navigation to other finding keys in
++this delivery. State why in relation. Never rely on those optional findings to understand
++the claim. Use requires for clauses defining a condition or otherwise changing meaning.
++Cite contrary evidence directly, keep uncertainty explicit and withhold incompatible
++unresolved conclusions. Leave unrelated or merely co-located facts unlinked.
+ For real gaps give scope (document, period, authority), examined checked IDs from the
+ citations, detail and resolving evidence. Distinguish explicit_negative (an explicit
+ denial), document_absence (bounded silence only), conflicting, unresolved, unexamined
+@@ -50,7 +55,7 @@
+ 
+ 
+ def finding(handles):
+-    return obj(key=STR,scope=choice("independent","requires_answer"),subject=STR,statement=STR,limit=STR,reason=STR,relation=STR,requires=array(STR),
++    return obj(key=STR,scope=choice("independent","requires_answer"),subject=STR,statement=STR,limit=STR,reason=STR,relation=STR,requires=array(STR),related=array(STR),
+                facets=array(obj(role=STR,value=STR)),
+                gaps=array(obj(state=choice(*STATES),scope=STR,examined=array(choice(*handles)),
+                               detail=STR,resolve=STR)),**{k:array(choice(*handles)) for k in ROLES})
+@@ -65,7 +70,7 @@
+     rows={}
+     for k,record in records.items():
+         f=record['finding']
+-        row={x:f[x] for x in ('scope','subject','statement','limit','relation','requires','facets')}
++        row={x:f[x] for x in ('scope','subject','statement','limit','relation','requires','related','facets')}
+         row.update({role:[names[z] for z in f[role]] for role in ROLES})
+         row['gaps']=[dict(g,examined=[names[z] for z in g['examined']]) for g in f['gaps']]
+         rows[k]=row
+--- continuing.py
++++ continuing.py
+@@ -118,6 +118,8 @@
+ IDs checked including every cited page. Do not rewrite the answer or treat a draft as evidence."""
+ 
+ 
++AUTOMATIC_EVIDENCE=True
++
+ def capacity(desk,limits):
+     assignment=desk['resident_updates']
+     require(desk.get('knowledge')==1 and not set(desk).intersection(
+@@ -183,7 +185,7 @@
+         packet['reader_history']=panel
+ 
+ 
+-def select(case,tag,browser,group,brief,limits,extra):
++def select(case,tag,browser,group,brief,limits,extra,cache):
+     handles={'d'+h[:7]:h for h in group}
+     current={k:brief['changes'][h] for k,h in handles.items()}
+     rows={k:browser.summary(k) for k in browser.docs}
+@@ -211,7 +213,23 @@
+     if available:
+         schema=obj(**discovery.CHOICE['properties'],history=array(choice(*available)))
+         task+=' In history request the most relevant project handles in priority order, or []. Earlier headings can help distinguish a related project or a later outcome. They are never proof.'
++    # A checked excerpt does not certify a whole page. Offer the investigator
++    # a fresh reading of selected originals without adding a planning turn.
++    cached={}
++    if brief.get('evidence_version') and cache:
++        for k,doc in browser.docs.items():
++            src=browser.inv.docs[doc]
++            pages={p['physical'] for v in cache.values() for p in v['pages']
++                   if p['sha']==src['sha'] and p.get('grant')==src.get('grant')
++                   and p['physical'] in browser.inv.state[doc]['allowed']}
++            if pages:
++                cached[k]=len(pages)
++    if cached:
++        body['prior_excerpt_page_counts']=cached
++        schema=obj(**schema['properties'],reread=array(choice(*cached)))
++        task+=' Cached excerpts may omit relevant context. In reread name originals where a fresh independent reading of your selected pages is needed, or []. This cannot open additional pages.'
+     plan=case.ask('choose original pages',task,body,schema)
++    fresh={browser.inv.docs[browser.docs[k]]['sha'] for k in plan.get('reread',[])}
+     history=plan.get('history',[])
+     case.keep(tag+'.survey',plan)
+     pairs,errors=browser.validate(plan['open'],set(rows),limits)
+@@ -238,6 +256,10 @@
+                              restricted=state['total']-len(state['allowed']))
+         case.keep(tag+'.coverage',examined)
+     selection=[dict(doc=k,physical=n,sha=browser.inv.docs[browser.docs[k]]['sha']) for k,n in pairs]
++    refresh=fresh & {p['sha'] for p in selection}
++    for k in list(cache):
++        if any(p['sha'] in refresh for p in cache[k]['pages']):
++            del cache[k]
+     return selection,errors,history
+ 
+ 
+@@ -503,7 +525,7 @@
+         spare=case.limits['turns']-case.seq-8*(len(desk['deliveries'])-index+1)
+         extra=searches>0 and spare>0
+         before=case.seq
+-        selected,errors,history=select(case,tag,browser,group,brief,limits,extra)
++        selected,errors,history=select(case,tag,browser,group,brief,limits,extra,cache)
+         searches-=int(case.seq-before>1)
+         items,holds,jury,reuse=investigate(case,tag,brief,group,selected,cache,previous,history) if selected else ([],[],{},0)
+         holds=errors+holds

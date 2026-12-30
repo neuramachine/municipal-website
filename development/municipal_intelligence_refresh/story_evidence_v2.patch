@@ -1,0 +1,326 @@
+--- reading.py
++++ reading.py
+@@ -23,7 +23,7 @@
+ status, expenditure, a date from an identifier, or votes across subjects. Avoid including any private
+ identifiers. Put only verifiable readings under passages, explaining limits. Put genuinely unreadable
+ or unresolved material under unresolved, with page and missing context. No municipal conclusions.
+-Keep it concise, normally 1-3 relevant passages per image. Use [] for none."""
++Compress repetition. Preserve every material use and its inseparable qualifiers regardless of how many will fit the website. Use [] for none."""
+ RECONCILE = """Two blind source readers have now independently inspected these pages. Retain agreed
+ readings without altering their meaning. Resolve only actual wording, coverage and interpretation
+ differences against the images, including omissions. Inspect the exact supporting lines. A pagination
+--- reusable.py
++++ reusable.py
+@@ -6,30 +6,79 @@
+ STATES=('explicit_negative','document_absence','unresolved','conflicting','unexamined','restricted')
+ FIELDS=('answer','limit','effect','role','event_date','deadline','when','change')
+ GUIDE="""
+-After the copy, use any remaining space for concise private findings. Include useful material
+-outside the answers, even from background sources. Never expand the copy for this. Return []
+-if none. Give each a short unique key, scope in subject, a Hebrew statement, its inseparable
+-limit and a brief source reason. Cite checked IDs by function: direct, context, qualification,
+-contrary. Attach necessary headers, units, exclusions, dates with roles, actors, conditions,
+-scope, status and later changes as applicable. Use facets for useful role/value pairs only.
+-Describe a proven relationship in relation and cite all sides. Use requires for other necessary
+-finding keys. No links by association. In anchors copy exact distinctive spans from your copy
+-and name the field. Use [] for independent material. For gaps give the specific scope and
+-possible resolving evidence. Distinguish recorded refusal from silence, conflicting accounts,
+-unresolved, unexamined or inaccessible material. Never generalize an absence. No personal data."""
++Preserve independent knowledge first. The topic limit and resident word budget apply only
++to website copy. Return private_findings even if the website needs no change. Capture each
++distinct material use once, including earlier or background evidence and useful material
++outside the chosen questions. Keep closely related examples together. No quota. Give each
++finding a unique short key, subject and Hebrew statement with its inseparable limit. Explain
++the support briefly. Cite checked handles by function: direct, context, qualification,
++contrary. Bind header, row, footnote, time, actor, population, exclusions and both sides
++of comparisons as needed. Record informative role/value facets such as currency, unit,
++base, period, subtotal, conditional ceiling versus actual and alternatives. Do not fill
++missing terms or repair conflicting formulas. In relation state a supported link, change,
++correction, supersession or dispute, citing each side. Shared names alone prove nothing.
++Use requires for essential companion finding keys, including prerequisites outside copy.
++For real gaps give scope (document, period, authority), examined checked IDs from the
++citations, detail and resolving evidence. Distinguish explicit_negative (an explicit
++denial), document_absence (bounded silence only), conflicting, unresolved, unexamined
++and restricted. No inference from silence. If another checked source resolves an issue
++cite it, describe the resolution and preserve the earlier state. No speculative gaps.
++Use [] if none. No personal data. The final proofreader alone maps to approved copy."""
+ RESOLVE="""
+-Also resolve only the supplied private finding differences against checked passages and images.
+-Group competing IDs in compared once each, including omissions. Supply the faithful findings
+-or [] to withhold, with reason and every inspected image handle. Match anchors to final copy.
+-These findings cannot determine the resident copy. Follow the private finding rules below.
+-""" + GUIDE
++Resolve only listed private differences including omissions against images and checked
++passages. Group each competing ID once with a reason, inspected image handles and final
++findings or [] to withhold. Keep agreed facts despite unrelated doubts. Resolve key
++references consistently. Private evidence cannot decide the website wording."""+GUIDE
++LINK="""
++After judging each final answer on its own evidence, map supported clauses to each applicable
++candidate clause. These untrusted claims can be wrong. Use only the passages and original pages. Bind every relevant part of
++combined or split claims including qualifiers, using the literal final field text and its
++1-based occurrence within that field. Include only precise matches whose full support you
++inspected. No paraphrase as an anchor. Omit a link if uncertain. Findings can stand alone."""
+ 
+ 
+ def finding(handles):
+     return obj(key=STR,subject=STR,statement=STR,limit=STR,reason=STR,relation=STR,requires=array(STR),
+-               facets=array(obj(role=STR,value=STR)),anchors=array(obj(field=choice(*FIELDS),span=STR)),
+-               gaps=array(obj(state=choice(*STATES),detail=STR,resolve=STR)),
+-               **{k:array(choice(*handles)) for k in ROLES})
++               facets=array(obj(role=STR,value=STR)),
++               gaps=array(obj(state=choice(*STATES),scope=STR,examined=array(choice(*handles)),
++                              detail=STR,resolve=STR)),**{k:array(choice(*handles)) for k in ROLES})
++
++
++def proof(packet,schema,records,limit):
++    from ..contracts import INT
++    if not records:
++        return packet,schema,''
++    rows={k:{x:f['finding'][x] for x in ('subject','statement','limit','requires')} for k,f in records.items()}
++    extra=dict(packet,clauses_to_check=rows)
++    if len(encode(extra))+len(LINK)+1400>limit:
++        return packet,schema,''
++    link=obj(key=choice(*rows),field=choice(*FIELDS),span=STR,occurrence=INT)
++    fields=schema['properties']
++    old=fields['checks']['items']['properties']
++    return extra,obj(**dict(fields,checks=array(obj(**old,links=array(link))))),LINK
++
++
++def link(records,items,keys):
++    issues=[]
++    for item in items:
++        proof=item['proof']
++        for a in proof['verdict'].get('links',[]):
++            k=a['key']
++            rec=records.get(k)
++            text=item['row'][a['field']]
++            span=a['span']
++            places=[i for i in range(len(text)) if text.startswith(span,i)]
++            n=a['occurrence']
++            refs={p for r in ROLES for p in rec['finding'][r]} if rec else set()
++            if (not rec or not span.strip() or not 1<=n<=len(places) or
++                    not refs<={keys[x] for x in item['row']['support']}):
++                issues.append(dict(key=k,hold='Unsupported or stale final span'))
++                continue
++            anchor=dict(field=a['field'],span=span,start=places[n-1],review=item['review'])
++            if anchor not in rec['finding']['anchors']:
++                rec['finding']['anchors'].append(anchor)
++                rec['review']=digest([rec['review'],proof['receipt'],anchor])
++    return issues
+ 
+ 
+ def differences(first,second):
+@@ -68,26 +117,21 @@
+     return accepted
+ 
+ 
+-def normalize(entries,keys,items,receipts):
+-    """A disputed or truncated mapping has no authority over other copy or findings."""
++def normalize(entries,keys,receipts):
+     counts=Counter(f['key'] for f,_ in entries)
+-    out={}
++    out,issues={},[]
+     for f,verdict in entries:
+         name=f['key']
+-        if (not name.strip() or counts[name]!=1 or not f['direct'] or
+-            not all(f[x].strip() for x in ('subject','statement','reason')) or
+-            any(p not in keys for role in ROLES for p in f[role]) or
+-            any(not g['detail'].strip() for g in f['gaps'])):
++        refs={p for r in ROLES for p in f[r]}
++        if (not name.strip() or counts[name]!=1 or not f['direct'] or not refs<=keys.keys()
++                or not all(f[x].strip() for x in ('subject','statement','reason'))
++                or any(not x['role'].strip() or not x['value'].strip() for x in f['facets'])
++                or any(not g['detail'].strip() or not g['scope'].strip() or not g['resolve'].strip()
++                       or not g['examined'] or not set(g['examined'])<=refs for g in f['gaps'])):
++            issues.append(dict(key=name,hold='Incomplete evidence or ambiguous key'))
+             continue
+-        anchors=[]
+-        for a in f['anchors']:
+-            matches=[t for t in items if a['span'].strip() and a['span'] in t['row'][a['field']]]
+-            if len(matches)!=1:
+-                break
+-            anchors.append(dict(a,review=matches[0]['review']))
+-        else:
+-            record=dict(f,anchors=anchors)
+-            del record['key']
+-            record.update({role:[keys[k] for k in f[role]] for role in ROLES})
+-            out[name]=dict(finding=record,verdict=verdict,review=digest([receipts,verdict,record]))
+-    return out
++        record=dict(f,anchors=[],gaps=[dict(g,examined=[keys[p] for p in g['examined']]) for g in f['gaps']])
++        del record['key']
++        record.update({role:[keys[k] for k in f[role]] for role in ROLES})
++        out[name]=dict(finding=record,verdict=verdict,standalone=True,review=digest([receipts,verdict,record]))
++    return out,issues
+--- continuing.py
++++ continuing.py
+@@ -19,6 +19,9 @@
+ existing record. Look for neglected subjects, context, dependencies and contradictions. Include
+ relevant dates, conditions, continuations and the final outcome. A new classification need not
+ change any answer. The current catalogue and resident questions are navigation, never proof.
++Judge useful coverage independently of available website slots. Seek appendices,
++tables with headings and notes, versions and evidence of follow-through, including beyond known
++projects. Use available capacity where it adds material coverage. Explain significant omissions.
+ Review every incoming document. Opening a short original in full can establish that it adds
+ nothing. Leaving it unread leaves it pending. Do not let a reference displace the incoming
+ original. Use open for the complete desired set, in order. Within the stated room you may ask
+@@ -29,7 +32,9 @@
+ Translate concise substantive passages on decisions, practical changes, dated actions, eligibility,
+ finances, public participation, places, projects and qualifications as applicable. For a routine or
+ duplicate record retain enough of the original to establish its limited scope. Include key context,
+-not lists of private names. Prioritize one or two short passages per page.
++not lists of private names. Retain material uses beyond today's questions. Preserve units as
++printed even if unexpected. Keep row, totals, date role, exclusions and exceptions together.
++Mark missing continuations explicitly. Compress repetition rather than distinct obligations.
+ Each checked passage must stand on one original. Keep its pages, compared readings, quotations,
+ translation and limits on that doc handle. Even if a related file resolves or contradicts it,
+ retain each side separately. Leave the cross-document comparison to the investigators."""
+@@ -190,9 +195,17 @@
+     body=dict(incoming=current,catalogue=rows,questions={k:v['title'] for k,v in brief['questions'].items()},
+               projects={k:v['name'] for k,v in brief['projects'].items()},page_limit=limits['pages'],
+               search_rounds=int(extra))
++    # Keep the catalogue. Shorten navigation excerpts evenly before dropping them.
+     if len(encode(body))>41000:
+-        for row in rows.values():
+-            row.pop('preview',None)
++        for width in (160,80,40,0):
++            for row in rows.values():
++                if 'preview' in row:
++                    if width:
++                        row['preview']={p:text[:width] for p,text in row['preview'].items()}
++                    else:
++                        del row['preview']
++            if len(encode(body))<=41000:
++                break
+     available=[k for k,p in brief['projects'].items() if p.get('history')]
+     schema,task=discovery.CHOICE,DISCOVER
+     if available:
+@@ -211,6 +224,19 @@
+         pairs,errors=browser.validate(plan['open'],set(rows),limits)
+     if plan['searches']:
+         errors.append('No further searches in this delivery')
++    if brief.get('evidence_version'):
++        # Track the difference between access and inspection. A search hit is neither.
++        inspected={}
++        for k,n in pairs:
++            inspected.setdefault(k,[]).append(n)
++        examined={}
++        for k,doc in browser.docs.items():
++            state=browser.inv.state[doc]
++            seen=sorted(inspected.get(k,[]))
++            examined[k]=dict(total=state['total'],authorized=len(state['allowed']),selected=seen,
++                             unexamined=len(set(state['allowed'])-set(seen)),
++                             restricted=state['total']-len(state['allowed']))
++        case.keep(tag+'.coverage',examined)
+     selection=[dict(doc=k,physical=n,sha=browser.inv.docs[browser.docs[k]]['sha']) for k,n in pairs]
+     return selection,errors,history
+ 
+@@ -308,7 +334,7 @@
+     return obj(judgments=array(decision),reason=STR)
+ 
+ 
+-def proofread(case,tag,items,body,brief,media):
++def proofread(case,tag,items,body,brief,media,records=None):
+     """Blind review of the final copy, never an appeal or a second editorial pass."""
+     if not items:
+         return [],[]
+@@ -320,7 +346,11 @@
+         return [],[dict(hold='validation_incomplete',reason='Final check packet too large')]
+     schema=obj(reason=STR,checks=array(obj(key=choice(*copy),result=choice('supported','unsupported','unable_to_judge'),
+                                 reason=STR,pages=array(choice(*media)))))
+-    review=case.ask('independent final copy check',PROOF,packet,schema,media)
++    from . import reusable
++    packet,schema,extra=reusable.proof(packet,schema,records,case.limits['characters']-len(PROOF))
++    if records and not extra:
++        case.keep(tag+'.unmapped',dict(reason='Final binding packet at capacity'))
++    review=case.ask('independent final copy check',PROOF+extra,packet,schema,media)
+     stamp=case.keep(tag+'.proof',review)
+     verified,held=[],[]
+     for (key,row),item in zip(copy.items(),items):
+@@ -360,15 +390,19 @@
+               pages=pages,passages=passages,topic_limit=len(group))
+     if len(encode(body))>50000:
+         body['earlier_in_batch']=[]
+-    include_history(body,brief,history,case.limits['characters']-len(AUTHOR))
++    from . import reusable
++    private=brief.get('evidence_version')=='private-v1'
++    reserve=len(reusable.GUIDE)+1400 if private else 0
++    include_history(body,brief,history,case.limits['characters']-len(AUTHOR)-reserve)
+     schema=proposals(nav,passages,incoming)
+-    from . import reusable
+-    rich=(brief.get('evidence_version')=='private-v1' and
++    rich=(private and
+           len(encode(body))+len(AUTHOR+reusable.GUIDE)+1400<=case.limits['characters'])
++    if private and not rich:
++        holds.append(dict(hold='validation_incomplete',reason='Private evidence packet at capacity'))
+     author=AUTHOR
+     if rich:
+         author+=reusable.GUIDE
+-        schema=obj(**schema['properties'],private_findings=array(reusable.finding(passages)))
++        schema=obj(private_findings=array(reusable.finding(passages)),**schema['properties'])
+     first=case.ask('compose resident changes',author,body,schema)
+     case.keep(tag+'.initial',first)
+     blind=case.ask('independent resident investigation',author+
+@@ -379,7 +413,7 @@
+     if rich:
+         same,other=reusable.differences(first['private_findings'],blind['private_findings'])
+     answer={}
+-    if disputes:
++    if disputes or (rich and other):
+         judge=dict(body,alternatives=disputes,settled=[x['row'] for x in accepted])
+         if len(encode(judge))+len(REFEREE)+1000>case.limits['characters']:
+             judge['earlier_in_batch']=[]
+@@ -388,14 +422,17 @@
+         if len(encode(judge))+len(REFEREE)+1000>case.limits['characters']:
+             holds.append(dict(hold='validation_incomplete',reason='Comparison packet too large'))
+         else:
+-            rules,form=REFEREE,editorial_schema(schema,disputes,pages)
++            rules,form=(REFEREE,editorial_schema(schema,disputes,pages)) if disputes else (
++                'No website dispute. Review only the private evidence.',obj(reason=STR))
+             if rich:
+                 judge,rules,form=reusable.referee(judge,rules,form,other,case.limits['characters'])
+-            answer=case.ask('resolve resident disagreements',rules,judge,form,media)
+-            case.keep(tag+'.adjudication',answer)
+-            resolved,failures=decide(answer,disputes,passages)
+-            accepted.extend(resolved)
+-            holds.extend(failures)
++            if disputes or 'private_checks' in form['properties']:
++                answer=case.ask('resolve resident disagreements',rules,judge,form,media)
++                case.keep(tag+'.adjudication',answer)
++            if disputes:
++                resolved,failures=decide(answer,disputes,passages)
++                accepted.extend(resolved)
++                holds.extend(failures)
+     verified=[]
+     for item in accepted:
+         row=item['row']
+@@ -406,13 +443,27 @@
+         item['evidence']={keys[k]:checked[keys[k]] for k in row['support']}
+         verified.append(item)
+     dispositions={}
+-    items,failures=proofread(case,tag,[x for x in verified if 'doc' not in x['row']],body,brief,media)
++    records={}
++    if rich:
++        checks=answer.get('private_checks',[])
++        entries=reusable.settle(same,other,checks,passages)
++        records,issues=reusable.normalize(entries,keys,list(map(digest,(first,blind,answer))))
++        counts=Counter(k for c in checks for k in c['compared'])
++        unresolved=[k for k in other if counts[k]!=1]
++        if unresolved:
++            issues.append(dict(hold='Unresolved private differences',keys=unresolved))
++        if len(entries)<len(same)+sum(len(c['findings']) for c in checks):
++            issues.append(dict(hold='Invalid private adjudication binding'))
++        if issues:
++            case.keep(tag+'.evidence_holds',issues)
++    items,failures=proofread(case,tag,[x for x in verified if 'doc' not in x['row']],body,brief,media,records)
+     holds.extend(failures)
+     for item in items+[x for x in verified if 'doc' in x['row']]:
+         item['review']=digest([tag,digest(first),digest(blind),item])
+     if rich:
+-        entries=reusable.settle(same,other,answer.get('private_checks',[]),passages)
+-        records=reusable.normalize(entries,keys,items[:len(group)],list(map(digest,(first,blind,answer))))
++        issues=reusable.link(records,items[:len(group)],keys)
++        if issues:
++            case.keep(tag+'.link_holds',issues)
+         case.keep(tag+'.assertions',records)
+     for doc in incoming:
+         matches=[x for x in verified if x['row'].get('doc')==doc]
