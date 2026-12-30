@@ -1523,10 +1523,10 @@ async function check(engine,width,height){
 }
 (async()=>{
   const shell=await fetch(base).then(res=>res.text());
-  const version=shell.match(/src="\.\/app\.js\?__release=([a-f0-9]{64})"/)?.[1];
+  const version=shell.match(/src="\.\/app\.js\?__preview=([a-f0-9]{64})"/)?.[1];
   assert.ok(version,"The preview shell must version its JavaScript");
   const pin=body=>body.replace(/(["'])((?:\/|\.\/|\.\.\/)[a-zA-Z0-9_./-]+\.(?:css|js)(?:\?v=[0-9]+)?)\1/g,
-    (_,quote,path)=>quote+path+(path.includes("?")?"&":"?")+"__release="+version+quote);
+    (_,quote,path)=>quote+path+(path.includes("?")?"&":"?")+"__preview="+version+quote);
   for(const file of ["index.html","unified.css","app.js","catalog.js","tracking.js","tracking.css","layers.js","directory.js","account.js","questions.js","question-views.js","context.js","context.css","desk.js","desk.css","research.js","studies.js","share.js",
     "resident.css","nearby.js","map.js","sources.js","broad.js"]){
     const res=await fetch(base+(file==="index.html"?"":file));
@@ -1538,13 +1538,13 @@ async function check(engine,width,height){
       .replaceAll("http://127.0.0.1:31982/","/");
     assert.equal(await res.text(),file==="index.html"?pin(expected):expected,file);
     if(file!=="index.html"){
-      const versioned=await fetch(base+file+"?__release="+version);
+      const versioned=await fetch(base+file+"?__preview="+version);
       assert.equal(versioned.status,200,file);
       assert.equal(await versioned.text(),pin(expected),file);
     }
   }
   const stale=(version[0]==="0"?"1":"0")+version.slice(1);
-  assert.equal((await fetch(base+"questions.js?__release="+stale)).status,409);
+  assert.equal((await fetch(base+"questions.js?__preview="+stale)).status,409);
   await check(chromium,1376,832);
   await check(webkit,390,844);
   await check(webkit,320,640);

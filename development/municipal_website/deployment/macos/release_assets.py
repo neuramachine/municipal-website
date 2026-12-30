@@ -11,10 +11,10 @@ RESOURCE = re.compile(rb"""(["'])((?:/|\./|\.\./)[a-zA-Z0-9_./-]+\.(?:css|js)(?:
 TAG = re.compile(rb'([?&])__release=([a-f0-9]{64})$')
 
 
-def assets(body, pin):
+def assets(body, pin, *, parameter=b"__release"):
     def version(match):
         quote, path = match.groups()
-        return quote + path + (b'&' if b'?' in path else b'?') + b'__release=' + pin.encode() + quote
+        return quote + path + (b'&' if b'?' in path else b'?') + parameter + b'=' + pin.encode() + quote
     return RESOURCE.sub(version, body)
 
 

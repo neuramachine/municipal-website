@@ -18,9 +18,10 @@ ROOT = Path(__file__).resolve().parent
 BASE = ROOT.parent / "municipal_resident"
 DEPLOYMENT = ROOT.parent / "municipal_website/deployment/macos"
 sys.path.insert(0, str(DEPLOYMENT))
-from release_assets import TAG, assets
+from release_assets import assets
 
 SHELL = "/_account/reader/"
+PREVIEW_TAG = re.compile(rb"([?&])__preview=([a-f0-9]{64})$")
 READER_STATUS = ROOT.parents[2] / "local-rag/reader-status.json"
 ASSETS = {"/resident.css": (BASE / "resident.css", "text/css"),
           "/unified.css": (ROOT / "unified.css", "text/css")}
@@ -104,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         target = self.path
         version = None
-        tag = TAG.search(target.encode()) if path.endswith((".js", ".css")) else None
+        tag = PREVIEW_TAG.search(target.encode()) if path.endswith((".js", ".css")) else None
         if path == SHELL or tag:
             version = asset_version()
             if tag:
@@ -131,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
             if version:
                 if asset_version() != version:
                     return self.reply(409, b"", "text/plain")
-                content = assets(content, version)
+                content = assets(content, version, parameter=b"__preview")
             return self.reply(200, content, mime + "; charset=utf-8", [
                 ("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
                  "connect-src 'self' https://www.govmap.gov.il/api/search-service/autocomplete; "
@@ -219,7 +220,7 @@ class Handler(BaseHTTPRequestHandler):
             if version and res.status == 200:
                 if asset_version() != version:
                     return self.reply(409, b"", "text/plain")
-                content = assets(content, version)
+                content = assets(content, version, parameter=b"__preview")
             if dashboard and res.status == 200:
                 # The enclosing application already owns sign-in and search.
                 # Leave the dashboard's script and its CSP hash intact.
