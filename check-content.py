@@ -53,7 +53,9 @@ def main():
                     blocked.add(name)
 
     if not args.staged:
-        if root == source or git(root, "branch", "--show-current").strip() in (b"main", b"codex/local-data"):
+        # The data checkout owns the shared .git directory even when detached.
+        primary = Path(repository(root).decode().strip()).parent
+        if root in (source, primary) or git(root, "branch", "--show-current").strip() in (b"main", b"codex/local-data"):
             sys.exit("Use a separate Reader content worktree. Shared preview and archive edits are blocked.")
         base = git(root, "merge-base", "origin/main", "HEAD").decode().strip()
         changed(base, "HEAD")

@@ -56,6 +56,7 @@ __pycache__/
 /development/municipal_website/data/place-research.sqlite3
 /development/municipal_website/validation/question_answers/SOURCE_REGISTRY.json
 /municipal_data/database/corpus.sqlite3
+/municipal_data/expansion_2020/.runtime
 /municipal_data/sources
 /development/municipal_website/data/place-research.lock
 *-wal
