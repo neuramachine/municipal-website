@@ -303,10 +303,12 @@ async function test(browserType,width,height){
         return state.status==='rendered'&&state.focus.camera_key?.startsWith('town-')
           &&!document.querySelector('#near-results').hasAttribute('aria-busy');
       });
-      const position=await map.evaluate(f=>{
+      // Use a point inside Ohalo with room for touch rounding on both sides
+      // of the adjoining parcel boundaries.
+      const position=await map.evaluate((f,{x,y})=>{
         const {extent:e}=f.contentWindow.municipalMapState;
-        return {x:f.clientWidth*(265525-e.xmin)/(e.xmax-e.xmin),y:f.clientHeight*(e.ymax-766245)/(e.ymax-e.ymin)};
-      });
+        return {x:f.clientWidth*(x-e.xmin)/(e.xmax-e.xmin),y:f.clientHeight*(e.ymax-y)/(e.ymax-e.ymin)};
+      },{x:265464,y:766299});
       if(width>800)await map.click({position});else await map.tap({position});
       await get('#near-results:not([aria-busy]) [data-near=site]').waitFor();
       assert.match(await get('#near-results [data-near=site]').innerText(),/פסג/);
