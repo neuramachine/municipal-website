@@ -2021,6 +2021,9 @@
         deadline();
       }
       if(data.status==='frame_loaded'&&pending&&booting){
+        // Chrome can suspend a nested, cross-origin viewer under
+        // visibility:hidden. Let it paint behind the loading label.
+        if(frame.inert)frame.style.visibility='';
         deadline();
         return false;
       }

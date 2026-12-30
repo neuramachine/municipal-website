@@ -922,7 +922,10 @@ export function makeMap(c,openInfo,go,pickPoint) {
 
   function pending() {
     status.textContent="טוענים את המפה…";
-    frame.style.visibility="hidden";frame.parentElement.classList.add("loading");
+    // A history change supersedes the old camera synchronously. The viewer
+    // still reports its previous render until it receives the new request.
+    frame.style.visibility="hidden";
+    frame.inert=true;frame.parentElement.classList.add("loading");
     clearTimeout(timer);
     if(!ready)timer=setTimeout(waitForMap,19000);
   }
@@ -932,6 +935,7 @@ export function makeMap(c,openInfo,go,pickPoint) {
   }
   function failed() {
     clearTimeout(timer);
+    frame.style.visibility="hidden";
     frame.parentElement.classList.remove("loading");
     status.innerHTML='המפה אינה זמינה כרגע. '+button("retry-map","ניסיון נוסף","tiny");
   }
@@ -985,10 +989,16 @@ export function makeMap(c,openInfo,go,pickPoint) {
         sync();
       }
       if(msg.status==="ready") { ready=true;send(true); }
-      if(msg.status==="starting") {clearTimeout(timer);timer=setTimeout(waitForMap,19000);}
+      if(msg.status==="starting"){
+        // The viewer has retired the old render. Let Chrome paint the next
+        // one behind the loading cover while input stays blocked.
+        frame.style.visibility="";
+        clearTimeout(timer);timer=setTimeout(waitForMap,19000);
+      }
       if(msg.status==="rendered"&&msg.requestId===requestId) {
         clearTimeout(timer);
-        frame.style.visibility="visible";frame.parentElement.classList.remove("loading");
+        frame.style.visibility="";
+        frame.inert=false;frame.parentElement.classList.remove("loading");
         status.textContent="";
         report=msg.layer_statuses||[];sync();
         if(restore){provider.move(restore);restore=null;}

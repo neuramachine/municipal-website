@@ -572,7 +572,7 @@
       clearInterval(zoomTimer);
       clearTimeout(timer);timer=timeout();
       restarting();
-      frame.style.visibility='hidden';
+      pending(true);
     },signal);
     // Layer changes preserve the chosen radius, current camera, numbered
     // decisions and scroll position. Each SDK message needs its own ID.
@@ -1036,7 +1036,7 @@
           // GovMap combines two quick taps into one event at the last point.
           govmap.onEvent(govmap.events.DOUBLE_CLICK,'map').progress(event=>pick(event,true));
           cancelTap=bindAreaInput(frame,signal,select,navigate,hitTest,hover,draw.zoomGroup,draw,selection);
-          frame.style.visibility='';
+          pending(false);
         }
         catch{failed();return;}
       }
@@ -1057,9 +1057,14 @@
       if(pendingView){navigate(pendingView);pendingView=null;}
       else syncZoom();
     },{signal});
-    // Do not present an interactive-looking map before its first extent
-    // and the pointer handlers are ready.
-    frame.style.visibility='hidden';
+    // Hide the empty frame until the provider attaches its viewer. Keep
+    // input blocked and the loading label in place through the first draw.
+    function pending(value){
+      frame.inert=value;
+      frame.style.visibility=value?'hidden':'';
+      frame.parentElement.classList.toggle('map-pending',value);
+    }
+    pending(true);
     frame.src='/govmap-focus.html?layout=inline';
     return draw;
   }

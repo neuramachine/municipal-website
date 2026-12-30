@@ -33,7 +33,7 @@ const originalURL=location.href;
 const canIdentify=t=>managedReader||layerOf(t)>1||(!t.big&&!t.ask&&!!rowOf(t));
 const defaultLevel=row=>["project","finance","official"].includes(row?.kind)?2:1;
 const uid=()=>crypto.randomUUID();
-const rowOf=t=>c.items.get(t.key);
+const rowOf=t=>c?.items.get(t.key);
 // Use the owning project's published chronology without replacing the
 // question in history. Earlier answers must not inherit later decisions.
 function linkedProject(t){
@@ -43,6 +43,7 @@ function linkedProject(t){
   if(entry&&c.stages.get(entry.p.id)?.length)return c.items.get("project:"+entry.p.id);
 }
 function infoOf(t){
+  if(!c)return {};
   const project=layerOf(t)===2&&linkedProject(t);
   return c.describe(project&&guide.reading(t).latest?project:rowOf(t));
 }
@@ -189,7 +190,7 @@ function searchSelection(t,modal=false){
 const context=t=>{const selection=searchSelection(t);return selection?.focus||one(selection?.records)||"";};
 const contextName=id=>[c.issues.get(c.records.get(id)?.issue)?.title,c.event(id)?.display_date]
   .filter(Boolean).join(" · ");
-const caption=t=>t.explore?"גילוי":guide?.caption(t)||t.ask?.query||infoOf(t).title||zoneOf(t)?.label||c.topics.labels.get(t.topic)||
+const caption=t=>t.explore?"גילוי":guide?.caption(t)||t.ask?.query||infoOf(t).title||t.zone&&zoneOf(t)?.label||t.topic&&c.topics.labels.get(t.topic)||
   directoryLabel(t.browse)||(t.browse==="saved"?"המעקב שלי":"")||"בסביבה שלי";
 function tabTitle(t) {
   if(isHome(t)){
@@ -841,14 +842,14 @@ function showTracking(token,removal){
   openInfo({opener,title:"המעקב שלי",tracking:true,body:follows.open(token,removal),onClose:follows.close});
 }
 
-function toolbar(t,modal) {
-  const search=controls(t,searchSelection(t,modal),modal,isHome(t)&&!modal);
+function toolbar(t,modal,city=c.name) {
+  const search=controls(t,c&&searchSelection(t,modal),modal,isHome(t)&&!modal);
   if(modal) {
     const label="סגירה";
     return `${button("close",ic("close"),"close",`autofocus aria-label="${label}" title="${label}"`)}<div class="bar">${search}</div>`;
   }
   const brand=button("home",mark+"הרשות שלי","logo",'aria-label="לדף הבית"');
-  const updates=follows.updates().length>0||!!guide?.unread();
+  const updates=follows?.updates().length>0||!!guide?.unread();
   const dot=`<span class="update-dot" role="img" aria-label="יש עדכונים" ${updates?"":"hidden"}></span>`;
   const tools=`<div class="tools">
     ${button("discover",ic("compass")+"<span>גילוי</span>","soft discover",
@@ -861,7 +862,7 @@ function toolbar(t,modal) {
     ${button("new",ic("plus"),"add-tab",'aria-label="פתיחת לשונית חדשה" title="לשונית חדשה"')}
     ${button("topics-list",ic("list")+tabs.length,"topics-list",`aria-label="כל הנושאים הפתוחים (${tabs.length})" aria-haspopup="dialog" aria-controls="open-topics"`)}
   </nav>`;
-  return `<div class="bar"><div class="site-name">${brand}<span class="city">${esc(c.name)}</span></div>
+  return `<div class="bar"><div class="site-name">${brand}<span class="city">${esc(city)}</span></div>
     ${search}${tools}</div>${strip}`;
 }
 function tabButton(item,full=false){
@@ -1313,6 +1314,9 @@ function showNearby(t){
   const links=!guide?.unread()&&c.questions.length?`<div class="row starter-links">
     ${serviceButton()}${button("questions",ic("talk")+"כל השאלות","tiny outline")}</div>`:"";
   latest.innerHTML=notice+(items.length||links?`<h2>${ic("bulb")}${esc(heading)}</h2>${links}${items.join("")}`:"");
+  showHomeMap(t);
+}
+function showHomeMap(t){
   t.mapView??={
     askSources:managedReader?query=>requests.askMap(query):undefined,
     focusQuestion(){
@@ -1343,7 +1347,9 @@ function showNearby(t){
   requests?.syncPlace();
 }
 function render() {
-  resetNearbySize();
+  if(!$("#top").inert||!isHome(active))resetNearbySize();
+  $("#top").inert=false;
+  $("#near-info").disabled=false;
   const t=active, info=infoOf(t), big=t.big;
   document.title=(t.ask?"שאלה":caption(t))+" · הרשות שלי";
   $("#top").innerHTML=toolbar(t,false);
@@ -1919,7 +1925,7 @@ function action(target,keyboard=false) {
       return ($("#near-results .all-nearby summary,#near-results .study-filters summary")||page).focus({preventScroll:true});
   }
 }
-async function loadMap(initial) {
+async function loadMap(initial,outline) {
   c.mapFailed=false;
   // This same request supplies the dated source directory used by
   // saved extracts. An answer may arrive before the map is ready.
@@ -1927,14 +1933,12 @@ async function loadMap(initial) {
     if(data)c.setGeography(data);
     else c.mapFailed=true;
   }):geography(c)).catch(()=>{c.mapFailed=true;});
-  // A slow directory transfer shouldn't block GovMap. Skip the extra
-  // request on a fast connection, a local-only view or a deep link.
-  const early=initial&&active&&isHome(active)&&window.readerMapProvider!=="local"&&setTimeout(async()=>{
-    const outline=await json("/context-api/resident-geography?view=overview",6000).catch(()=>null);
-    if(outline?.city===c.city&&isHome(active)&&!c.geo&&!c.mapFailed)local.overview(outline);
-  },200);
+  // The catalogue can finish before either geography response.
+  outline?.then(data=>{
+    if(data?.city===c.city&&active&&isHome(active)&&!c.geo&&!c.mapFailed)local.overview(data);
+  });
   await c.sourcesReady;
-  clearTimeout(early);
+  local.directoryReady(c);
   if(!active)return;
   requests?.mapReady();
   if(isHome(active))return showNearby(active);
@@ -1955,6 +1959,36 @@ async function loadMap(initial) {
     if(grid)fitListing(grid);
   }
   if(!$("#geo").hidden)displayMap();
+}
+function setupNearby(data){
+  trackMapMarkers($("#reader-home"));
+  local=nearby(data,choice,()=>{requests?.dismiss();closePlace();closeMapAnswer();resetNearbySize();},openInfo,navigate,
+    input=>{
+      const area={...input};
+      const zone=area.zone&&watched("area:"+area.zone);
+      if(zone||c.geo.local_map.objects[area.zone]?.layer==="neighborhoods"){
+        area.comparisons=areaPages(c,area.zone,area.features,refs);
+        input.comparisons=area.comparisons;
+        area.records=zone?.records.map(r=>r.id)||[];
+        area.features=[];
+        area.questions=[];
+      }
+      const story=featureStory(c,area.feature,area.site,refs);
+      if(story){
+        area.site=story.site;
+        area.records=story.records;
+        area.questions=[];
+      }
+      const focused=reviewedFeature(area.feature);
+      if(focused?.length){
+        area.records=[];
+        area.questions=[];
+      }
+      const cards=highlights(c,brief,guide,area);
+      const limit=focused?.[0]?.locations.get(area.feature)||reviewedFeature(area.zone)?.[0]?.locations.get(area.zone);
+      return {title:story?.title,limit:limit||(area.comparisons?.size?"הגבול במפה משמש להתמצאות. יש לבדוק מגרש לפי התשריט המחייב וטבלת הזכויות.":""),
+        watch:zone?followButton(zone):"",cards:cards.join("")};
+    },managedReader);
 }
 async function start() {
   watchSourceLinks(document);
@@ -2000,7 +2034,33 @@ async function start() {
   // The managed gateway serves one municipality. Fetch its map alongside
   // the catalogue, retaining setGeography's city check and the retry path.
   const initialMap=managedReader?json("/context-api/resident-geography?research=1&progress_preview=1",45000).catch(()=>null):null;
+  // A cold visit can spend seconds loading questions and sources. Start
+  // the map from the boundary alone as soon as the connection falls behind.
+  const outline=initialMap&&!location.search&&!location.hash&&window.readerMapProvider!=="local"
+    ?Promise.race([initialMap,new Promise(resolve=>setTimeout(resolve,200))]).then(data=>{
+      if(data===undefined)return json("/context-api/resident-geography?view=overview",6000).catch(()=>null);
+      return data&&{city:data.city,name:data.name,local_map:{municipality_area:data.local_map?.municipality_area}};
+    })
+    :null;
+  const first=outline&&await Promise.race([outline,catalog.then(()=>null)]);
+  let opening;
+  if(first?.local_map?.municipality_area?.geometry){
+    opening=active={uid:uid(),layer:1};
+    tabs=[opening];
+    setupNearby(first);
+    $("#top").inert=true;
+    $("#top").innerHTML=toolbar(opening,false,first.name);
+    $("#near-info").disabled=true;
+    page.className="home";
+    document.body.dataset.layer=1;
+    story.hidden=true;
+    $("#reader-home").hidden=false;
+    latest.replaceChildren(story.querySelector(".loading"));
+    showHomeMap(opening);
+    local.overview(first);
+  }
   c=await catalog;
+  if(opening&&first.city!==c.city)throw Error("Wrong city");
   const municipality=new URL(location.href).searchParams.get("municipality");
   if(municipality&&municipality!==c.city){
     // Only a verified public directory entry may point to another collection.
@@ -2061,34 +2121,7 @@ async function start() {
   }
   desk=investigation(c,views,{action,visit,save,openDoc,pickPoint,current:()=>active});
   map=makeMap(c,openInfo,navigate,pickPoint);
-  trackMapMarkers($("#reader-home"));
-  local=nearby(c,choice,()=>{requests?.dismiss();closePlace();closeMapAnswer();resetNearbySize();},openInfo,navigate,
-    input=>{
-      const area={...input};
-      const zone=area.zone&&watched("area:"+area.zone);
-      if(zone||c.geo.local_map.objects[area.zone]?.layer==="neighborhoods"){
-        area.comparisons=areaPages(c,area.zone,area.features,refs);
-        input.comparisons=area.comparisons;
-        area.records=zone?.records.map(r=>r.id)||[];
-        area.features=[];
-        area.questions=[];
-      }
-      const story=featureStory(c,area.feature,area.site,refs);
-      if(story){
-        area.site=story.site;
-        area.records=story.records;
-        area.questions=[];
-      }
-      const focused=reviewedFeature(area.feature);
-      if(focused?.length){
-        area.records=[];
-        area.questions=[];
-      }
-      const cards=highlights(c,brief,guide,area);
-      const limit=focused?.[0]?.locations.get(area.feature)||reviewedFeature(area.zone)?.[0]?.locations.get(area.zone);
-      return {title:story?.title,limit:limit||(area.comparisons?.size?"הגבול במפה משמש להתמצאות. יש לבדוק מגרש לפי התשריט המחייב וטבלת הזכויות.":""),
-        watch:zone?followButton(zone):"",cards:cards.join("")};
-    },managedReader);
+  if(!local)setupNearby(c);
   history.scrollRestoration="manual";
   let saved;
   try {saved=JSON.parse(sessionStorage.getItem(storageKey));}catch{}
@@ -2122,6 +2155,7 @@ async function start() {
   }
   const stopToken=location.hash.match(/^#unsubscribe=([\w-]{32})$/)?.[1];
   if(openSaved)delete routeTab.browse;
+  tabs=[];
   try {
     tabs=(saved?.tabs||[]).map(restored).filter(Boolean).slice(0,tabLimit);
   } catch {}
@@ -2137,6 +2171,10 @@ async function start() {
   }else{
     active=routeTab;
     tabs=[active];
+  }
+  if(opening&&isHome(active)){
+    // Reuse the same map view and pin handlers when restoring the tab ID.
+    tabs[tabs.indexOf(active)]=active=Object.assign(opening,active);
   }
   requests=connectQuestions({
     c,choice,visit,openDoc,managedReader,guide,findZone,reviewed:query=>!panel.open&&guide?.exact(query),context:()=>searchSelection(desk.inspected(active),panel.open),
@@ -2302,11 +2340,16 @@ async function start() {
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden&&(panel.open||c.subscriptions.entries().length))follows.refresh();
   });
-  if(!mapRoute)loadMap(initialMap);
+  if(!mapRoute)loadMap(initialMap,opening?null:outline);
 }
 $(".skip-link").onclick=e=>{e.preventDefault();page.focus({preventScroll:true});};
 start().catch(error=>{
   console.error(error);
+  if($("#top").inert){
+    $("#reader-home").hidden=true;
+    $("#top").replaceChildren();
+    page.removeAttribute("class");
+  }
   story.hidden=false;
   story.innerHTML='<h1>לא ניתן לטעון את המידע כרגע</h1><p>בדקו את החיבור ונסו לטעון שוב את העמוד שביקשתם.</p><a>טעינה מחדש</a>';
   story.querySelector("a").href=originalURL;

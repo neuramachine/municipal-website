@@ -197,13 +197,13 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
 /* Credits are available in map information. Keep archive notices and recovery visible. */
 :is(#map-canvas,#near-figure) .map-attribution a,
 :is(#map-canvas,#near-figure) .map-attribution:not(:has(span:not(:empty))),
-#near-figure .mapfoot:has(#near-retry[hidden]){display:none}
+#near-figure:not(.map-error) .mapfoot{display:none}
 #near-figure{container-type:inline-size}
 #near-actions{--map-accent:var(--brand)}
 #near-map[data-provider=local]~#near-actions{top:44px}
 #near-map[data-provider=govmap]~#near-actions.opposite{right:auto;left:10px}
 #near-map:not([data-provider=govmap])~#near-actions #near-imagery,
-#reader-home:not(.map-wide) #near-figure:has(#near-retry:not([hidden])) #near-actions{display:none}
+#reader-home:not(.map-wide) #near-figure.map-error #near-actions{display:none}
 #reader-home.map-wide :is(#near-tools,#near-results){display:none}
 #reader-home.map-wide #near-layout{display:flex;flex-direction:column;overflow:hidden}
 #reader-home.map-wide #near-figure{flex:1;height:auto}
@@ -215,8 +215,8 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
   #page.investigate:has(#investigation.map-wide){margin-bottom:0;width:100%}
 }
 #info-body .map-attribution{margin-top:12px;font-size:15px;justify-content:flex-end;flex-wrap:wrap}
-#near-figure:has(#near-retry[hidden])::before{content:"טוענים את המפה…";position:absolute;inset:0;display:grid;place-items:center;z-index:-1;color:var(--sub)}
-#near-figure:has(#near-map:not([src]))::before{z-index:1;pointer-events:none}
+#near-figure.map-pending:not(.map-error)::before{content:"טוענים את המפה…";position:absolute;inset:0;display:grid;place-items:center;z-index:1;pointer-events:none;background:var(--canvas);color:var(--sub)}
+#near-figure.map-pending #near-actions{z-index:2}
 #near-map{border-radius:0 0 var(--round) var(--round);border-color:#cfd8e6}
 #near-figure .mapfoot{font-size:14px;min-height:36px;margin:0 3px 3px;color:var(--sub)}
 #near-figure .mapfoot button{font-size:14px}
@@ -940,7 +940,7 @@ dialog,#panel[open]{border-radius:var(--dialog-radius)}
 /* Keep the first view about the place. Accuracy notes and recovery stay
    available, and advanced map controls stay mounted for the deeper views. */
 body[data-layer="1"] :is(#near-options,#near-settings,#map-modes,#layers,#quick-layers),
-body[data-layer="1"] #near-figure:has(#near-retry[hidden]) #near-provider,
+body[data-layer="1"] #near-figure:not(.map-error) #near-provider,
 body[data-layer="1"] #geo:not(:has(#mapstatus button)) #location,
 body[data-layer="1"] #geo:not(:has(#mapstatus button)) #map-tools:has(#map-warning[hidden]){display:none}
 body[data-layer="1"] #map-warning{margin-block:8px}

@@ -175,6 +175,14 @@ function areaStudy(c,events,state,measure,town){
 export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!highlights) {
   const home=$("#reader-home"),frame=$("#near-map"), results=$("#near-results"),settings=$("#near-settings");
   const status=$("#near-status"),retry=$("#near-retry"),provider=$("#near-provider");
+  const figure=frame.parentElement;
+  figure.classList.add("map-pending");
+  // Keep the loading and error styles independent of descendant changes
+  // while WebKit replaces the map or restores a page from history.
+  function showRetry(visible){
+    retry.hidden=!visible;
+    figure.classList.toggle("map-error",visible);
+  }
   const radius=$("#radius"),clear=$("#near-clear"),options=$("#near-options"),hint=$("#near-hint");
   const selection={pin:null,radius:500,label:""};
   let layers,closeTools,activeLayers=[];
@@ -1009,11 +1017,11 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     // Zoom only regroups markers. The same area and sources remain valid.
     if(!zoomOnly)results.setAttribute("aria-busy","true");
     status.textContent="המפה מתעדכנת…";
-    retry.hidden=true;
+    showRetry(false);
   }
   function failed(){
     status.textContent="לא ניתן להציג את המפה כרגע.";
-    retry.hidden=false;
+    showRetry(true);
     results.removeAttribute("aria-busy");
   }
   // An explicit tap can discover a place even on the initial, quiet map.
@@ -1257,7 +1265,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     results.removeAttribute("aria-busy");
     const mapName=frame.dataset.provider==="local"?"מפה מקומית":"GovMap · המרכז למיפוי ישראל";
     status.textContent=mapName+(markers.some(m=>m.number>1)?" · המספרים מציינים כמה מקומות יש בכל קבוצה":"");
-    retry.hidden=true;
+    showRetry(false);
     renderRadius();
     if(!zoomOnly)updateChecks();
     if(selection.vertices&&!selection.complete){
@@ -1764,11 +1772,13 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
   }
   return {
     sites,discovery,selectFinding,
-    async overview(outline){
+    overview(outline){
       if(draw||!tab||!outline.local_map?.municipality_area?.geometry)return;
       start(undefined,outline);
-      if(!draw)return;
-      await c.sourcesReady;
+    },
+    directoryReady(catalog){
+      c=catalog;
+      if(!draw||layers)return;
       if(!c.geo||c.mapFailed){
         results.replaceChildren();
         return failed();

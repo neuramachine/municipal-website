@@ -382,6 +382,8 @@ class Proxy(BaseHTTPRequestHandler):
     def end_headers(self):
         # Keep the support address readable without proxy-injected JavaScript.
         cache = 'public, max-age=300, must-revalidate' if getattr(self, 'static_asset', False) else 'private, no-store'
+        if getattr(self, 'pinned_asset', False):
+            cache = 'private, max-age=31536000, immutable'
         if getattr(self, 'path', '') in POLICY_FILES:
             cache += ', no-transform'
         self.send_header('Cache-Control', cache)
@@ -487,6 +489,7 @@ class Proxy(BaseHTTPRequestHandler):
 
     def forward(self):
         self.static_asset = False
+        self.pinned_asset = False
         self.versioned = False
         server = self.server
         public_origin = self.request_origin()
@@ -569,6 +572,9 @@ class Proxy(BaseHTTPRequestHandler):
                     or self.headers.get('Content-Length','0') != '0'
                     or path != '/_account/reader/' and urlsplit(self.path).query):
                 return self.reply(404)
+            # Only verified, release-specific JS and CSS are reusable. Keep
+            # the page, sessions, errors and unversioned requests uncached.
+            self.pinned_asset = self.versioned
             return self.reply(200, *server.unified[path])
         # The development Reader separately handles the private account mount.
         # Existing archive links, data requests and public deployments keep their routes.
@@ -650,6 +656,7 @@ class Proxy(BaseHTTPRequestHandler):
             if self.headers.get('Content-Length', '0') != '0':
                 return self.reply(400)
             mime, raw, versioned = server.pinned_assets[path]
+            self.pinned_asset = self.versioned
             return self.reply(200, versioned if self.versioned else raw, [('Content-Type', mime)])
         if approved_preview and (query.get('live', ['0']) != ['0'] or
                                  not re.fullmatch(r'[0-9]{1,5}', query.get('page', ['0'])[0])):
@@ -813,6 +820,15 @@ class Proxy(BaseHTTPRequestHandler):
             if not 200 <= response.status < 300:
                 return failure(response.status if response.status in (400, 403, 404, 429, 503) else 502)
             mime = response.headers.get_content_type()
+            # Compress the published directory before it competes with map
+            # startup on the origin connection. Never compress account data.
+            if path == '/context-api/resident-geography' and mime == 'application/json' and response.status == 200:
+                payload = response.read()
+                extra = [('Content-Type', response.getheader('Content-Type')), ('Vary', 'Accept-Encoding')]
+                if 'gzip' in {part.strip().lower() for part in self.headers.get('Accept-Encoding','').split(',')}:
+                    payload = gzip.compress(payload, compresslevel=3, mtime=0)
+                    extra.append(('Content-Encoding','gzip'))
+                return self.reply(200, payload, extra)
             if source and (mime not in SOURCE_RESPONSE_TYPES or
                            response.getheader('ETag') != '"' + source + '"'):
                 return self.reply(404)
