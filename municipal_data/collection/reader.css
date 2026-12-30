@@ -1,0 +1,17 @@
+header .wrap{min-height:66px;gap:12px}a{text-decoration:none}.wrap{max-width:1100px}
+#notice{margin:30px 0;color:var(--amber)}.heading,.actions,.switch,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.heading{justify-content:space-between;margin-top:32px;gap:16px}.heading>div:first-child{flex:1 1 360px;min-width:0}
+h1{font-size:24px;line-height:1.25;margin:6px 0;overflow-wrap:anywhere;letter-spacing:0}
+#description,#unit,#matches{font-size:13px;color:var(--muted)}#description{margin:10px 0 22px}
+.tools{padding:13px;margin-bottom:16px}.tools input{flex:1 1 210px;min-width:0}.tools select{max-width:240px;min-width:0}
+article{padding:20px 26px;margin-bottom:50px}.bar{gap:9px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.switch button{padding:10px 12px;border-bottom:3px solid transparent}.switch button[aria-pressed=true]{border-color:var(--main);color:var(--main)}
+#unit{margin:16px 0}#body{max-height:65vh;overflow:auto;min-height:240px}
+#body pre{white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;background:white;color:var(--ink);margin:0;padding:10px 4px;max-height:none;font:16px/1.8 system-ui;unicode-bidi:plaintext}
+#body pre.code{font:13px/1.65 ui-monospace,monospace;unicode-bidi:normal}
+#body table{display:table;table-layout:auto;min-width:100%;border-collapse:separate;border-spacing:0;margin-bottom:18px}
+#body tbody{display:table-row-group}#body tr{display:table-row;cursor:auto}#body tr:nth-child(even){background:var(--wash)}
+#body td,#body th{display:table-cell;min-width:80px;max-width:400px;border:1px solid var(--line);padding:9px 12px;font-size:14px;white-space:pre-wrap;vertical-align:top;text-align:start}
+#body td:before{content:none}#body th{position:sticky;top:0;background:#e3f0eb;z-index:1}#body td:first-child{position:sticky;left:0;background:#eff5f3;min-width:44px}
+#body mark{background:#ffdf87;color:#262f30}#body p{padding:12px 0;color:var(--muted)}
+@media(max-width:650px){article{padding:12px}.tools input{flex-basis:100%}#matches{width:100%}.tools select{flex:1}.tools button{padding:7px}.switch{gap:1px}.switch button{padding:8px}.brand{font-size:16px}#kind{max-width:55%;white-space:normal}.heading{margin-top:18px}}

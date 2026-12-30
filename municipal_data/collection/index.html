@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collection desk · Municipal archive</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/runs.css"><script defer src="/runs.js"></script><script defer src="/verification.js"></script><script defer src="/registry.js"></script><script defer src="/app.js"></script></head>
+<body>
+<div id="deskConnection" role="alert" hidden>
+<strong>Live updates disconnected.</strong> <span id="lastContact"></span>
+Reconnecting automatically. If the desk is closed, run <b>Open Collection Desk.command</b> on this Mac.
+</div>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#116452"/><path d="M7 26h22M10 22V12l8-4 8 4v10M14 22v-7m4 7v-7m4 7v-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Collection desk</div>
+<nav aria-label="Collection"><button data-view="overview">Overview</button><button data-view="runs">Collect</button><button data-view="documents">Documents</button><button data-view="archive">Archive</button><button data-view="sources">Sources</button><button data-view="gaps">Coverage</button><button data-view="issues">Issues</button></nav>
+<div class="deskModes"><a href="/?simple" id="deskSwitch">Simple<span> view</span></a><span id="status" class="badge">Connecting</span></div></div></header>
+<main class="wrap">
+<div class="mast"><div><div id="eyebrow" class="kicker">Municipal archive</div><h1 id="heading">Collection overview</h1><p id="subtitle"></p></div>
+<div class="controls"><label class="picker"><span id="pin"></span><select id="city" aria-label="Municipality"><option>All municipalities</option></select></label><button class="square" id="refresh" aria-label="Refresh data" title="Refresh data"></button></div></div>
+<div id="error" role="alert" hidden></div>
+<section id="screen" aria-live="polite"><div class="panel empty">Opening the local ledger…</div></section>
+<footer><span id="updated"></span><button id="help">How this works</button></footer>
+</main>
+<dialog id="drawer"><div class="dialogHead"><span id="category" class="kicker"></span><button class="square" id="close" aria-label="Close">✕</button></div><div id="detail"></div></dialog>
+<template id="simpleTemplate">
+<section id="liveOpinions" class="opinionBatch" role="status" hidden></section>
+<div id="simpleHome">
+ <div class="simpleHeading">
+  <div><h1>New collection</h1><p>Find new documents on official municipal websites.</p></div>
+  <a href="#collections" class="simpleJump">Collections <span id="simpleActive"></span> ↓</a>
+ </div>
+ <div id="simpleBlock" class="simpleNotice" role="status" hidden></div>
+ <form class="panel" id="simpleForm">
+  <fieldset id="simpleScope">
+   <section class="simpleChoose">
+    <div class="row"><h2>Municipalities</h2><button type="button" class="link" id="simplePicked" disabled>0 selected</button></div>
+    <div class="simpleSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><input type="search" id="simpleFind" dir="auto" aria-label="Find a municipality" placeholder="English or Hebrew name, or code" autocomplete="off"></div>
+    <div class="row simpleSelect"><button type="button" id="simpleAll" class="link">Select all</button><button type="button" id="simpleClear" class="link" disabled>Clear selection</button></div>
+    <div id="simpleCities" role="group" aria-label="Municipalities"><p>Loading municipalities…</p></div>
+   </section>
+   <section class="simpleOptions">
+    <h2>Collection scope</h2>
+    <div class="simpleYears"><label>From year<select name="start"></select></label><label>Through year<select name="end"></select></label></div>
+    <label>Documents per municipality<select name="documents">
+     <option value="1">Up to 1</option><option value="5">Up to 5</option><option value="10">Up to 10</option>
+     <option value="25">Up to 25</option><option value="50">Up to 50</option><option value="100">Up to 100</option>
+     <option value="all" selected>All available · extended search</option>
+    </select></label>
+    <p id="simpleHint"></p>
+    <button class="primary" id="simplePreview" disabled>Preview collection</button>
+    <small id="simpleTerms">Preview is free. Starting uses signed-in Codex.</small>
+   </section>
+  </fieldset>
+ </form>
+ <section id="collections" aria-labelledby="collectionsHeading">
+  <div class="simpleHeading"><h2 id="collectionsHeading">Recent collections</h2>
+   <div class="flex"><button id="simpleStorage" class="link" hidden></button><button id="simpleReview" class="link" hidden></button></div>
+  </div>
+  <div id="simpleList" class="panel"><p class="empty">Reading collection history…</p></div>
+  <button type="button" class="link" id="simpleMore" hidden>Show more collections</button>
+ </section>
+</div>
+<section id="simpleBatch" hidden>
+ <a href="/?simple#collections" id="simpleBack">← All collections</a>
+ <div class="simpleHeading"><div><h1 id="simpleTitle" tabindex="-1"></h1><p id="simpleDescription"></p></div>
+  <div class="flex" id="simpleActions"></div></div>
+ <div id="simpleSummary" class="panel"></div>
+ <div id="simpleFilter" class="simpleHeading">
+  <input id="simpleLookup" type="search" dir="auto" placeholder="Find a municipality" aria-label="Filter municipalities">
+  <select id="simpleState" aria-label="Filter by status"><option value="">All statuses</option><option value="active">In progress</option><option value="paused">Paused</option><option value="pending">Pending review</option><option value="running">Running</option><option value="queued">Queued</option><option value="held">Held</option><option value="reviewFailed">Failed reviews</option><option value="uncertain">Unconfirmed</option><option value="storage">Awaiting storage</option><option value="coverage">Coverage gaps</option><option value="failed">Failed runs</option><option value="attention">Run issues</option><option value="finished">Finished</option><option value="stopped">Stopped</option></select>
+ </div>
+ <div id="simpleJobs" class="panel"></div>
+ <button type="button" class="link" id="simpleNext" hidden>Show more municipalities</button>
+</section>
+<div class="simpleFoot"><span id="simpleTime"></span><button class="link" id="simpleRefresh">Refresh</button></div>
+</template>
+</body></html>
