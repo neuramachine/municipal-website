@@ -624,6 +624,9 @@ class Proxy(BaseHTTPRequestHandler):
                 return self.reply(404)
         if path == '/question-source-page' and query.get('sha', [''])[0] not in server.citations.values():
             return self.reply(404)
+        if (reader and path in getattr(server, 'section_assets', {})
+                and self.command in ('GET', 'HEAD') and (not query or self.versioned_asset())):
+            return self.send_asset(*server.section_assets[path])
         if (reader and self.cache_reader_asset() and path in server.reader_assets
                 and self.command in ('GET', 'HEAD') and (not query or self.versioned_asset())):
             return self.send_asset(*server.reader_assets[path])

@@ -1899,7 +1899,7 @@
   }
   function mapProvider(frame,button,city,reset,signal){
     let local=top.readerMapProvider==='local', epoch='', generation=0, timer, navigation, message, camera;
-    let pending=false, changing=false, rendered=false,startedAt,booting=false;
+    let pending=false, changing=false, rendered=false,startedAt,booting=false,activation;
     // Only the supervising host knows whether the selected viewer really recovered.
     let incident, attempt;
     const reported=new Set();
@@ -1926,12 +1926,21 @@
     }
     function clearDeadline(){
       clearTimeout(timer);
+      activation?.disconnect();
+      activation=null;
     }
     function deadline(){
       clearDeadline();
-      // Wait for slow SDK handshakes. Only replace a stalled document
-      // after its own startup timeout. Never select another map for the user.
-      timer=setTimeout(()=>fallback(),35000);
+      timer=setTimeout(()=>{
+        // Do not replace an inactive preloaded document during navigation.
+        // A real milestone or a completed draw cancels this pending switch.
+        const panel=frame.closest?.('#narrative-map[inert],#reader-home[inert],#reader-home[hidden]');
+        if(!panel)return fallback();
+        activation=new MutationObserver(()=>{
+          if(!panel.inert&&!panel.hidden)fallback();
+        });
+        activation.observe(panel,{attributes:true,attributeFilter:['inert','hidden']});
+      },35000);
     }
     function update(){
       frame.dataset.provider=local?'local':'govmap';

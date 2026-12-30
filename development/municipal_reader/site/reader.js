@@ -743,7 +743,7 @@
       const point=type==='point'?{x:bounds[0],y:bounds[1]}:{};
       return !!visibleSite(point,place,extent,frame.contentWindow.MunicipalMapFocus);
     };
-    function draw(level,zoomOnly=false,recenter=!zoomOnly,viewCenter){
+    function draw(level,zoomOnly=false,recenter=!zoomOnly,viewCenter,pinResolution){
       if(signal.aborted)return;
       preview=null;
       canopyResult=null;
@@ -786,6 +786,7 @@
         if(recenter&&(!selection.vertices||selection.complete))cameraKey='pin-'+(revision+1);
         focus.camera_key=cameraKey;
         focus.level=level;
+        if(pinResolution>0)focus.pin_resolution=pinResolution;
         focus.fit_radius_m=0;
         if(selection.vertices){
           const vertices=selection.vertices, closed=selection.complete&&selection.relation==='polygon';
@@ -983,7 +984,7 @@
         event.data?.type!=='municipal-map-status'||!provider.accept(event.data))return;
       const {status,requestId,layer_statuses}=event.data;
       if(status==='ready'){
-        if(lastFocus)sendLayers();else draw(pinView?.level,false,true,pinView?.center);
+        if(lastFocus)sendLayers();else draw(pinView?.level,false,true,pinView?.center,pinView?.resolution);
         return;
       }
       if(status==='unavailable'){clearTimeout(timer);failed();return;}

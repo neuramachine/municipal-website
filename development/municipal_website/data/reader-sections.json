@@ -1,0 +1,3887 @@
+{
+  "national-statistics": {
+    "statistics": {
+      "authorityCode": 4100,
+      "sources": {
+        "22.xlsx": {
+          "title": "הרשויות המקומיות בישראל · 2022",
+          "url": "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_22.xlsx",
+          "sha256": "ae43aaa9b9e5a2f85aa183ec1df2092c5947b85b5d7fcf3341810db44df3af20"
+        },
+        "23.xlsx": {
+          "title": "הרשויות המקומיות בישראל · 2023",
+          "url": "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_23.xlsx",
+          "sha256": "98bdcc9fda5cd925e64b080b1e753596fec452e6ced446c8ef3c54dc2554c85c"
+        },
+        "24.xlsx": {
+          "title": "הרשויות המקומיות בישראל · 2024",
+          "url": "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_24.xlsx",
+          "sha256": "8ed35f0c623d32cd6f72ad0bb9fa0b1e6c79b7fdd0b4f971c4ae5738a9f5f17a"
+        },
+        "btl.html": {
+          "title": "נתונים סטטיסטיים עבור קצרין",
+          "url": "https://www.btl.gov.il/Mediniyut/Situation/statistics/BtlStatistics.aspx?id=4100&type=1",
+          "sha256": "ff8126825014f7b1e80bfcc31968207f86d83bca1410d1658a3fa5bd670a8109"
+        },
+        "construction.pdf": {
+          "title": "התחלות וגמר בנייה · סיכום שנת 2025",
+          "url": "https://www.cbs.gov.il/he/mediarelease/DocLib/2026/089/04_26_089b.pdf",
+          "sha256": "c5b7d297c9bd3bbe00d1e9e459fac8fc5e9ad116ccaa8f3b85d046000ba9fe6b"
+        },
+        "waste.xlsx": {
+          "title": "פסולת ביתית ומסחרית שנאספה, לפי אופן טיפול ורשות מקומית · לוח 4",
+          "url": "https://www.cbs.gov.il/he/publications/DocLib/2019/psolet/%D7%9C%D7%95%D7%97%204%20-%20%D7%A4%D7%A1%D7%95%D7%9C%D7%AA%20%D7%91%D7%99%D7%AA%D7%99%D7%AA%20%D7%95%D7%9E%D7%A1%D7%97%D7%A8%D7%99%D7%AA%20%D7%A9%D7%A0%D7%90%D7%A1%D7%A4%D7%94%2C%20%D7%9C%D7%A4%D7%99%20%D7%90%D7%95%D7%A4%D7%9F%20%D7%98%D7%99%D7%A4%D7%95%D7%9C%20%D7%95%D7%A8%D7%A9%D7%95%D7%AA%20%D7%9E%D7%A7%D7%95%D7%9E%D7%99%D7%AA.xlsx",
+          "sha256": "efc8d6c04fea63dfadcef125a9aecd918646ee3597da6af346a2766a9a4fbacb"
+        }
+      },
+      "series": {
+        "above_four_times": {
+          "2025": {
+            "local": 0.6,
+            "unit": "percent",
+            "source": "btl.html",
+            "cell": "table.tbl 4, row 5, col 2",
+            "national": 2.6,
+            "nationalCell": "table.tbl 4, row 5, col 3"
+          }
+        },
+        "age_65_plus": {
+          "2026-11-01": {
+            "local": 1516,
+            "unit": "persons",
+            "source": "btl.html",
+            "cell": "table.tbl 1, row 6, col 2",
+            "national": 1330666,
+            "nationalCell": "table.tbl 1, row 6, col 3"
+          }
+        },
+        "age_65_share": {
+          "2026-11-01": {
+            "local": 17.4,
+            "unit": "percent",
+            "source": "btl.html",
+            "cell": "table.tbl 1, row 6, col 4",
+            "national": 13.3,
+            "nationalCell": "table.tbl 1, row 6, col 5"
+          }
+        },
+        "arrivals": {
+          "2022": {
+            "local": 493,
+            "unit": "persons",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !AY193"
+          },
+          "2023": {
+            "local": 356,
+            "unit": "persons",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !AZ194"
+          },
+          "2024": {
+            "local": 362,
+            "unit": "persons",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !AZ194"
+          }
+        },
+        "arrivals_0_14": {
+          "2022": {
+            "local": 136,
+            "unit": "persons",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BB193"
+          },
+          "2023": {
+            "local": 103,
+            "unit": "persons",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BC194"
+          },
+          "2024": {
+            "local": 135,
+            "unit": "persons",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BC194"
+          }
+        },
+        "arrivals_15_29": {
+          "2022": {
+            "local": 114,
+            "unit": "persons",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BC193"
+          },
+          "2023": {
+            "local": 84,
+            "unit": "persons",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BD194"
+          },
+          "2024": {
+            "local": 92,
+            "unit": "persons",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BD194"
+          }
+        },
+        "care_snapshot": {
+          "2026-11-01": {
+            "local": 406,
+            "unit": "persons",
+            "source": "btl.html",
+            "cell": "table.tbl 5, row 18, col 2",
+            "national": 409559,
+            "nationalCell": "table.tbl 5, row 18, col 3"
+          }
+        },
+        "care_year_end": {
+          "2022": {
+            "local": 324,
+            "unit": "persons",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !CZ193"
+          },
+          "2023": {
+            "local": 362,
+            "unit": "persons",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !DL194"
+          },
+          "2024": {
+            "local": 374,
+            "unit": "persons",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !DL194"
+          }
+        },
+        "departures": {
+          "2022": {
+            "local": 386,
+            "unit": "persons",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BF193"
+          },
+          "2023": {
+            "local": 327,
+            "unit": "persons",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BG194"
+          },
+          "2024": {
+            "local": 328,
+            "unit": "persons",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BG194"
+          }
+        },
+        "departures_0_14": {
+          "2022": {
+            "local": 88,
+            "unit": "persons",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BI193"
+          },
+          "2023": {
+            "local": 87,
+            "unit": "persons",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BJ194"
+          },
+          "2024": {
+            "local": 82,
+            "unit": "persons",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BJ194"
+          }
+        },
+        "departures_15_29": {
+          "2022": {
+            "local": 97,
+            "unit": "persons",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BJ193"
+          },
+          "2023": {
+            "local": 93,
+            "unit": "persons",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BK194"
+          },
+          "2024": {
+            "local": 115,
+            "unit": "persons",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BK194"
+          }
+        },
+        "dwelling_starts": {
+          "2022": {
+            "local": 32,
+            "unit": "dwellings",
+            "source": "construction.pdf",
+            "cell": "p.7, table A, קצרין, 2022",
+            "national": 69460,
+            "nationalCell": "p.7, table A, סך הכל ארצי, 2022"
+          },
+          "2023": {
+            "local": 155,
+            "unit": "dwellings",
+            "source": "construction.pdf",
+            "cell": "p.7, table A, קצרין, 2023",
+            "national": 65200,
+            "nationalCell": "p.7, table A, סך הכל ארצי, 2023"
+          },
+          "2024": {
+            "local": 51,
+            "unit": "dwellings",
+            "source": "construction.pdf",
+            "cell": "p.7, table A, קצרין, 2024",
+            "national": 69810,
+            "nationalCell": "p.7, table A, סך הכל ארצי, 2024"
+          },
+          "2025": {
+            "local": 1280,
+            "unit": "dwellings",
+            "source": "construction.pdf",
+            "cell": "p.7, table A, קצרין, 2025",
+            "national": 80010,
+            "nationalCell": "p.7, table A, סך הכל ארצי, 2025"
+          }
+        },
+        "employee_pay": {
+          "2025": {
+            "local": 11844,
+            "unit": "ils_per_work_month",
+            "source": "btl.html",
+            "cell": "table.tbl 4, row 2, col 2",
+            "national": 15140,
+            "nationalCell": "table.tbl 4, row 2, col 3"
+          }
+        },
+        "municipal_institutions": {
+          "2022": {
+            "local": 80.03,
+            "unit": "thousand_m3",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !GI193"
+          },
+          "2023": {
+            "local": 88.648,
+            "unit": "thousand_m3",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !GV194"
+          },
+          "2024": {
+            "local": 126.08,
+            "unit": "thousand_m3",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !GV194"
+          }
+        },
+        "net_internal": {
+          "2022": {
+            "local": 107,
+            "unit": "persons",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !AX193"
+          },
+          "2023": {
+            "local": 29,
+            "unit": "persons",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !AY194"
+          },
+          "2024": {
+            "local": 34,
+            "unit": "persons",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !AY194"
+          }
+        },
+        "primary_classes": {
+          "2021/22": {
+            "local": 31,
+            "unit": "classes",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !EN193"
+          },
+          "2022/23": {
+            "local": 33,
+            "unit": "classes",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !FA194"
+          },
+          "2023/24": {
+            "local": 35,
+            "unit": "classes",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !FA194"
+          }
+        },
+        "primary_students": {
+          "2021/22": {
+            "local": 725,
+            "unit": "pupils",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !ES193"
+          },
+          "2022/23": {
+            "local": 760,
+            "unit": "pupils",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !FF194"
+          },
+          "2023/24": {
+            "local": 756,
+            "unit": "pupils",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !FF194"
+          }
+        },
+        "public_gardens": {
+          "2022": {
+            "local": 105.214,
+            "unit": "thousand_m3",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !GJ193"
+          },
+          "2023": {
+            "local": 120.92,
+            "unit": "thousand_m3",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !GW194"
+          },
+          "2024": {
+            "local": 153.654,
+            "unit": "thousand_m3",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !GW194"
+          }
+        },
+        "residential": {
+          "2022": {
+            "local": 444.748,
+            "unit": "thousand_m3",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !GH193"
+          },
+          "2023": {
+            "local": 462.713,
+            "unit": "thousand_m3",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !GU194"
+          },
+          "2024": {
+            "local": 471.222,
+            "unit": "thousand_m3",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !GU194"
+          }
+        },
+        "secondary_classes": {
+          "2021/22": {
+            "local": 36,
+            "unit": "classes",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !EO193"
+          },
+          "2022/23": {
+            "local": 40,
+            "unit": "classes",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !FB194"
+          },
+          "2023/24": {
+            "local": 42,
+            "unit": "classes",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !FB194"
+          }
+        },
+        "secondary_students": {
+          "2021/22": {
+            "local": 710,
+            "unit": "pupils",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !ET193"
+          },
+          "2022/23": {
+            "local": 849,
+            "unit": "pupils",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !FG194"
+          },
+          "2023/24": {
+            "local": 922,
+            "unit": "pupils",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !FG194"
+          }
+        },
+        "self_employed_income": {
+          "2025": {
+            "local": 9867,
+            "unit": "ils_per_month",
+            "source": "btl.html",
+            "cell": "table.tbl 4, row 3, col 2",
+            "national": 11928,
+            "nationalCell": "table.tbl 4, row 3, col 3"
+          }
+        },
+        "transfer_share": {
+          "2023": {
+            "local": 16.67703700884564,
+            "unit": "percent",
+            "source": "waste.xlsx",
+            "cell": "2023!B227",
+            "national": 15.322141236530607,
+            "nationalCell": "2023!B14"
+          },
+          "2024": {
+            "local": 10.32568507404946,
+            "unit": "percent",
+            "source": "waste.xlsx",
+            "cell": "2024!B228",
+            "national": 14.69806998001133,
+            "nationalCell": "2024!B14"
+          },
+          "2025": {
+            "local": 14.585330633084142,
+            "unit": "percent",
+            "source": "waste.xlsx",
+            "cell": "2025!B228",
+            "national": 15.672703765056164,
+            "nationalCell": "2025!B14"
+          }
+        },
+        "transferred": {
+          "2023": {
+            "local": 907.9274958021745,
+            "unit": "tonnes",
+            "source": "waste.xlsx",
+            "cell": "2023!C227",
+            "national": 961759.7038134413,
+            "nationalCell": "2023!C14"
+          },
+          "2024": {
+            "local": 547.7473779466364,
+            "unit": "tonnes",
+            "source": "waste.xlsx",
+            "cell": "2024!C228",
+            "national": 940022.4915626182,
+            "nationalCell": "2024!C14"
+          },
+          "2025": {
+            "local": 907.6647839869654,
+            "unit": "tonnes",
+            "source": "waste.xlsx",
+            "cell": "2025!C228",
+            "national": 1029368.0724092809,
+            "nationalCell": "2025!C14"
+          }
+        },
+        "up_to_minimum": {
+          "2025": {
+            "local": 26.8,
+            "unit": "percent",
+            "source": "btl.html",
+            "cell": "table.tbl 4, row 4, col 2",
+            "national": 26.6,
+            "nationalCell": "table.tbl 4, row 4, col 3"
+          }
+        },
+        "waste_daily": {
+          "2023": {
+            "local": 1.8739311241936876,
+            "unit": "kg_per_person_day",
+            "source": "waste.xlsx",
+            "cell": "2023!E227",
+            "national": 1.7720621061471526,
+            "nationalCell": "2023!E14"
+          },
+          "2024": {
+            "local": 1.8103444034736769,
+            "unit": "kg_per_person_day",
+            "source": "waste.xlsx",
+            "cell": "2024!E228",
+            "national": 1.7684757768933446,
+            "nationalCell": "2024!E14"
+          },
+          "2025": {
+            "local": 2.0967452917285025,
+            "unit": "kg_per_person_day",
+            "source": "waste.xlsx",
+            "cell": "2025!E228",
+            "national": 1.789894896800393,
+            "nationalCell": "2025!E14"
+          }
+        },
+        "waste_total": {
+          "2023": {
+            "local": 5444.177495802174,
+            "unit": "tonnes",
+            "source": "waste.xlsx",
+            "cell": "2023!F227",
+            "national": 6276927.54535144,
+            "nationalCell": "2023!F14"
+          },
+          "2024": {
+            "local": 5304.707377946637,
+            "unit": "tonnes",
+            "source": "waste.xlsx",
+            "cell": "2024!F228",
+            "national": 6395550.523578971,
+            "nationalCell": "2024!F14"
+          },
+          "2025": {
+            "local": 6223.134783986965,
+            "unit": "tonnes",
+            "source": "waste.xlsx",
+            "cell": "2025!F228",
+            "national": 6567903.584730277,
+            "nationalCell": "2025!F14"
+          }
+        },
+        "within_authority": {
+          "2022": {
+            "local": 490,
+            "unit": "address_changes",
+            "source": "22.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BM193"
+          },
+          "2023": {
+            "local": 456,
+            "unit": "address_changes",
+            "source": "23.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BN194"
+          },
+          "2024": {
+            "local": 402,
+            "unit": "address_changes",
+            "source": "24.xlsx",
+            "cell": "נתונים פיזיים ונתוני אוכלוסייה !BN194"
+          }
+        }
+      }
+    }
+  },
+  "duty-records": {
+    "activity": [
+      {
+        "id": "a1",
+        "series": "tenders",
+        "topic": "ועדת המכרזים",
+        "body": "tenders",
+        "record": "intake-kz-tenders-acting-chair",
+        "date": "2024-03-28",
+        "title": "מי מונה לממלא מקום יו״ר ועדת המכרזים?",
+        "source": "מליאה 337 · סעיף 5",
+        "sha": "13f8dd32e47698dd1a241f75048debeff78264dc238a5ee650139ec5c69b62e1",
+        "pages": [
+          1,
+          13
+        ],
+        "actions": [
+          [
+            "yaakov",
+            "מינוי",
+            "המליאה אישרה את מינויו לממלא מקום יו״ר ועדת המכרזים. שישה תמכו ושניים נמנעו."
+          ]
+        ]
+      },
+      {
+        "id": "a2",
+        "series": "tenders",
+        "topic": "ועדת המכרזים",
+        "body": "tenders",
+        "record": "intake-kz-tenders-acting-chair",
+        "date": "2024-05-20",
+        "title": "למה מוזכרים שני שמות בהנהגת ועדת המכרזים?",
+        "source": "מליאה 339 · סעיף 8",
+        "sha": "734346917b7b44f7672e9bf15af1cc8d99a779584082fdea88ab79ff746d0e83",
+        "pages": [
+          1,
+          29
+        ],
+        "actions": [
+          [
+            "yaakov",
+            "מינוי",
+            "המליאה אישרה שוב פה אחד את מינויו כממלא מקום. בדברי ראש המועצה יוגב סוויסה מוזכר כיו״ר."
+          ]
+        ]
+      },
+      {
+        "id": "a3",
+        "series": "tenders",
+        "topic": "ועדת המכרזים",
+        "body": "tenders",
+        "record": "intake-kz-tenders-chair-deputy",
+        "date": "2024-07-07",
+        "title": "מי החליף את יו״ר ועדת המכרזים ביולי 2024?",
+        "source": "מליאה 341 · סעיף 5",
+        "sha": "3a29054e661f6ea6f406ff2de19c35837bbd26a240e80185a11cd2959eee1aae",
+        "pages": [
+          1,
+          20,
+          21
+        ],
+        "actions": [
+          [
+            "azran",
+            "מינוי",
+            "המליאה אישרה פה אחד עדכון בהרכב הוועדות. ניסים עזרן החליף את יוגב סוויסה כיו״ר ועדת המכרזים."
+          ]
+        ]
+      },
+      {
+        "id": "a4",
+        "series": "tenders",
+        "topic": "מכרז בית הכנסת ברובע יהודה",
+        "body": "tenders",
+        "record": "intake-kz-tenders-acting-chair",
+        "date": "2025-07-17",
+        "title": "מי השתתף בדיון במכרז 37/2025 להקמת בית כנסת ברובע יהודה?",
+        "source": "פרוטוקול המכרז",
+        "sha": "093dfe9b37fbe8f839093e5674e0b1cc6e918ca71cd08fe7dc7e1fecf2cbfc74",
+        "pages": [
+          1,
+          2
+        ],
+        "actions": [
+          [
+            "yaakov",
+            "השתתפות",
+            "שמו מופיע בין הנוכחים והחותמים בדיון במכרז 37/2025. שמו לא מופיע בטופס הפתיחה מ־10 ביולי. אין כאן פירוט של הצבעתו."
+          ]
+        ]
+      },
+      {
+        "id": "a5",
+        "series": "tenders",
+        "topic": "ועדת המכרזים",
+        "body": "tenders",
+        "record": "intake-kz-tenders-acting-chair",
+        "date": "2025-12-25",
+        "primary": true,
+        "title": "מה אושר בדוא״ל אחרי הודעת הפרישה של עזרן?",
+        "source": "מליאה 356 · סעיף 7",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "pages": [
+          24,
+          31
+        ],
+        "actions": [
+          [
+            "nun",
+            "הבהרה",
+            "היועץ המשפטי ביקש להצביע בנפרד על אישור המינוי הזמני בדוא״ל ועל המינוי הקבוע."
+          ],
+          [
+            "yaakov",
+            "אשרור מינוי",
+            "לאחר פרישת ניסים עזרן אשררה המליאה פה אחד את המינוי בדוא״ל לממלא מקום יו״ר הוועדה."
+          ]
+        ]
+      },
+      {
+        "id": "a6",
+        "series": "tenders",
+        "topic": "ועדת המכרזים",
+        "body": "tenders",
+        "questions": {
+          "hominer": "מי מונה למלא את מקום יו״ר ועדת המכרזים?",
+          "yaakov": "מתי עבר מתפקיד ממלא מקום ליו״ר ועדת המכרזים?"
+        },
+        "record": "intake-kz-tenders-chair-deputy",
+        "date": "2025-12-25",
+        "primary": true,
+        "title": "מי נבחר לעמוד בראש ועדת המכרזים ומי יחליף אותו בהיעדרו?",
+        "source": "מליאה 356 · סעיף 8",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "pages": [
+          24,
+          31,
+          32
+        ],
+        "actions": [
+          [
+            "doeh",
+            "הצעה",
+            "ראש המועצה העלה להצבעה את מינוי יו״ר הוועדה וממלא מקומו."
+          ],
+          [
+            "yaakov",
+            "מינוי",
+            "המליאה אישרה פה אחד את מינויו ליו״ר ועדת המכרזים."
+          ],
+          [
+            "hominer",
+            "מינוי",
+            "מונה לממלא מקום יו״ר הוועדה. ברשימת הנוכחות סומן כנעדר, אך בעמ׳ 31 מיוחסת לו אמירה. נוכחותו אינה ברורה."
+          ]
+        ]
+      },
+      {
+        "id": "b1",
+        "series": "lighting",
+        "topic": "תאורת רחובות וחשמל",
+        "body": "shefa",
+        "record": "intake-kz-tender-lighting-disqualification",
+        "date": "2026-01-20",
+        "title": "מה דרש מכרז התאורה כשמגיעה קריאה דחופה?",
+        "source": "כנס מציעים",
+        "sha": "02d69550268ef1466ed42225dbe99a724cfbc0a09c81913db833ed3924921fb2",
+        "pages": [
+          1
+        ],
+        "actions": [
+          [
+            "sarusi",
+            "הצגת דרישות",
+            "בכנס המציעים הסבירה מנהלת מחלקת שפ״ע כי מכרז 02/2026 כולל תאורת חוץ וחשמל במוסדות. נדרשה זמינות בתוך שלוש שעות לפנייה דחופה מהמוקד. זו דרישה מהמציעים, ללא הבטחה שהתיקון יסתיים בתוך שלוש שעות."
+          ]
+        ]
+      },
+      {
+        "id": "b2",
+        "series": "lighting",
+        "topic": "תאורת רחובות וחשמל",
+        "body": "tenders",
+        "record": "intake-kz-tender-lighting-disqualification",
+        "date": "2026-02-10",
+        "title": "מי נכח כשנפתחו ההצעות לתחזוקת תאורת הרחוב?",
+        "source": "מכרז 02/2026 · טופס הפתיחה",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          1
+        ],
+        "actions": [
+          [
+            "yaakov",
+            "השתתפות",
+            "נרשם בין הנוכחים והחותמים בפתיחת המעטפות במכרז התאורה והחשמל 02/2026. לא נבחר ספק במעמד זה."
+          ]
+        ]
+      },
+      {
+        "id": "b3",
+        "series": "lighting",
+        "topic": "תאורת רחובות וחשמל",
+        "body": "tenders",
+        "record": "intake-kz-tender-lighting-disqualification",
+        "date": "2026-03-16",
+        "title": "למה המליצה הוועדה לפסול את מכרז התאורה?",
+        "source": "מכרז 02/2026 · דיון והמלצה",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "actions": [
+          [
+            "yaakov",
+            "השתתפות",
+            "נכח וחתם בדיון על הערבויות במכרז התאורה 02/2026. אין פירוט של הצבעה אישית."
+          ],
+          [
+            "tenders",
+            "המלצה",
+            "הוועדה המליצה לפסול את מכרז 02/2026 לאחר ששתי הערבויות נמצאו לא תקינות."
+          ]
+        ]
+      },
+      {
+        "id": "b4",
+        "series": "lighting",
+        "topic": "תאורת רחובות וחשמל",
+        "body": "head",
+        "record": "intake-kz-tender-lighting-disqualification",
+        "date": "2026-03-17",
+        "primary": true,
+        "title": "האם נבחר קבלן לתחזוקת התאורה במכרז 02/2026?",
+        "source": "מכרז 02/2026 · החלטת ראש המועצה",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "actions": [
+          [
+            "head",
+            "אישור",
+            "ראש המועצה חתם על קבלת ההמלצה לפסול את מכרז 02/2026. בהחלטה זו לא נבחר ספק."
+          ]
+        ]
+      },
+      {
+        "id": "b5",
+        "series": "lighting",
+        "topic": "תאורת רחובות וחשמל",
+        "body": "plenary",
+        "record": "intake-kz-lighting-contract-removed",
+        "date": "2026-05-31",
+        "primary": true,
+        "title": "מדוע ירד החוזה לתחזוקת תאורת הרחוב מסדר היום?",
+        "source": "מליאה 360 · סעיף 8",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "pages": [
+          1,
+          32,
+          33
+        ],
+        "actions": [
+          [
+            "libstein",
+            "הסבר על ההתקשרות",
+            "המנכ״ל הסביר כי אחרי כמה ניסיונות מכרזיים שלא צלחו פנתה המועצה למסלול של הצעת מחיר ישירה."
+          ],
+          [
+            "ozen",
+            "שאלה",
+            "חברת המועצה שאלה מדוע מוצעת התקשרות בהצעת מחיר עם ספק שנפסל במכרז."
+          ],
+          [
+            "plenary",
+            "הסרה מסדר היום",
+            "המליאה הסירה את סעיף 8. חוזה התאורה שהוצג לא אושר בישיבה זו."
+          ],
+          [
+            "doeh",
+            "הטלת משימה",
+            "ראש המועצה הציג חוזה לשנה. בעקבות הדיון אמר שאין כרגע מענה לתאורת הרחוב והטיל על המנכ״ל להביא קבלן לתחזוקה."
+          ],
+          [
+            "libstein",
+            "אחריות להמשך",
+            "מנכ״ל המועצה התבקש להביא קבלן. בפרוטוקול אין אישור שהמשימה הושלמה או זיהוי מפורש של מכרז 02/2026."
+          ]
+        ]
+      },
+      {
+        "id": "b6",
+        "series": "lighting",
+        "topic": "תאורת רחובות וחשמל",
+        "body": "hotline",
+        "record": "intake-kz-lighting-contract-removed",
+        "date": "2026-12-09",
+        "checked": true,
+        "title": "לאן פונים כשפנס ברחוב אינו עובד?",
+        "source": "דף השירות העירוני",
+        "sha": "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91",
+        "pages": [],
+        "publicUrl": "https://katsrin.com/69/",
+        "actions": [
+          [
+            "hotline",
+            "דיווח על תקלה",
+            "המועצה מפרסמת את מספר 106 וטופס מקוון להגשת פנייה."
+          ]
+        ]
+      },
+      {
+        "id": "c1",
+        "series": "housing",
+        "topic": "תוספת דירות ברחוב דליות · מגרש 249",
+        "body": "planning",
+        "questions": {
+          "betelman": "האם תוכנן מחסן לכל אחת מ־12 הדירות?",
+          "yaakov": "האם המחסנים בבניין יעמיסו על התשתיות?",
+          "azran": "כיצד הפרשי המפלסים ישפיעו על חזית הבניין?"
+        },
+        "record": "intake-kz-planning-5524-2-2023",
+        "date": "2024-10-13",
+        "primary": true,
+        "title": "מה בדקו לפני שאישרו 12 דירות במקום 10 ברחוב דליות?",
+        "source": "ועדה מקומית 08/24 · סעיף 4",
+        "sha": "ddfab18a88129a1fcf863eedb741578921f57f1b5eb4a8ec648a243a286d51fb",
+        "pages": [
+          1,
+          11,
+          12
+        ],
+        "actions": [
+          [
+            "yaakov",
+            "שאלה",
+            "שאל אם מדובר רק במחסן והתייחס לעומס על התשתיות. ראש הוועדה השיב שמדובר במחסנים רגילים."
+          ],
+          [
+            "betelman",
+            "שאלה",
+            "בירר אם ייבנה מחסן לכל דירה. מהנדסת המועצה השיבה שכן."
+          ],
+          [
+            "azran",
+            "שאלה",
+            "ביקש להבין את הפרשי המפלסים בין חזיתות הבניין."
+          ],
+          [
+            "kogan",
+            "הצבעה בעד",
+            "הצביעה בעד הבקשה לתוספת שתי דירות במגרש 249."
+          ],
+          [
+            "libkin",
+            "הצגה",
+            "המהנדסת הציגה את הבקשה ל־12 דירות במקום 10 במגרש 249."
+          ],
+          [
+            "doeh",
+            "ניהול הדיון",
+            "יו״ר הוועדה העלה את הבקשה להצבעה."
+          ],
+          [
+            "yaakov",
+            "הצבעה בעד",
+            "חבר הוועדה הצביע בעד הבקשה במגרש 249."
+          ],
+          [
+            "ozen",
+            "הצבעה נגד",
+            "חברת הוועדה הצביעה נגד הבקשה במגרש 249."
+          ],
+          [
+            "planning",
+            "אישור בתנאים",
+            "הבקשה אושרה בתנאים ברוב של חמישה מול אחת. מתן ההיתר הותנה במילוי דרישות."
+          ]
+        ]
+      },
+      {
+        "id": "c2",
+        "series": "housing",
+        "topic": "תוספת דירות ברחוב דליות · מגרש 249",
+        "body": "planning",
+        "record": "intake-kz-planning-5524-2-2023",
+        "date": "2026-12-13",
+        "checked": true,
+        "title": "האם כבר ניתן היתר בנייה ל־12 הדירות ברחוב דליות?",
+        "source": "מרשם התכנון · 5524-2/2023",
+        "sha": "c812f43668e089cdf66b44ca21adeb12fb9caf87c757733691ab56d0b84c76b2",
+        "pages": [],
+        "actions": [
+          [
+            "planning",
+            "בדיקת מרשם",
+            "בתיק הבקשה 5524-2/2023 הופיעו 21 דרישות. בעותק שנבדק לא נמצא היתר שהופק."
+          ]
+        ]
+      },
+      {
+        "id": "d1",
+        "series": "water",
+        "topic": "ייצוג בתאגיד המים",
+        "body": "water",
+        "record": "intake-kz-hatanur-ratification-317",
+        "date": "2021-09-05",
+        "primary": true,
+        "title": "מי אושר לכהונה נוספת כנציג ציבור במי התנור?",
+        "source": "מליאה 317 · סעיף 5",
+        "sha": "0f459c785e062976f730c976009542643ce6e7098b99fd3e47816b5ab0f56f95",
+        "pages": [
+          8,
+          9
+        ],
+        "actions": [
+          [
+            "stein",
+            "מינוי",
+            "כל תשעת חברי המליאה אישרו כהונה נוספת בדירקטוריון תאגיד המים."
+          ]
+        ]
+      },
+      {
+        "id": "d2",
+        "series": "water",
+        "topic": "ייצוג בתאגיד המים",
+        "body": "water",
+        "record": "intake-kz-hatanur-removed-337",
+        "date": "2024-03-28",
+        "primary": true,
+        "title": "האם נבחר נציג לתאגיד המים בישיבת מרץ?",
+        "source": "מליאה 337 · סעיף 8",
+        "sha": "13f8dd32e47698dd1a241f75048debeff78264dc238a5ee650139ec5c69b62e1",
+        "pages": [
+          1,
+          14
+        ],
+        "actions": [
+          [
+            "doeh",
+            "הסרה מסדר היום",
+            "ראש המועצה הסיר את סעיף מינוי הדירקטור. לא נרשמה הצבעה על מועמד בסעיף זה."
+          ]
+        ]
+      },
+      {
+        "id": "d3",
+        "series": "water",
+        "topic": "ייצוג בתאגיד המים",
+        "body": "water",
+        "record": "intake-kz-hatanur-appointment-338",
+        "date": "2024-04-07",
+        "primary": true,
+        "title": "את מי הציע ראש המועצה לדירקטוריון מי התנור?",
+        "source": "מליאה 338 · סעיף 9",
+        "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+        "pages": [
+          1,
+          49,
+          50
+        ],
+        "actions": [
+          [
+            "doeh",
+            "הצעה",
+            "ראש המועצה הציע את עו״ד שמרית יעקובו. הוא לא נקב בשם הנציג שכהונתו הסתיימה."
+          ],
+          [
+            "plenary",
+            "מינוי",
+            "המליאה אישרה פה אחד את עו״ד שמרית יעקובו כנציגת קצרין. השם מוצג כפי שנכתב בהחלטה."
+          ]
+        ]
+      },
+      {
+        "id": "d4",
+        "series": "water",
+        "topic": "ייצוג בתאגיד המים",
+        "body": "water",
+        "record": "intake-kz-hatanur-ratification-317",
+        "date": "2025",
+        "title": "מי ייצגו את קצרין בדירקטוריון מי התנור במהלך 2025?",
+        "source": "דוח מי התנור לתושב · סעיף ז׳",
+        "sha": "4caedf7fc179462e8d5b471f4a587a316c33cc618e0b317a088d5e843767c501",
+        "pages": [
+          3
+        ],
+        "actions": [
+          [
+            "water",
+            "דוח שנתי",
+            "בדוח התאגיד מופיעים שמרית יעקובוב וארקדי שטיין כנציגי קצרין שכיהנו במהלך השנה."
+          ]
+        ]
+      },
+      {
+        "id": "d5",
+        "series": "water",
+        "topic": "ייצוג בתאגיד המים",
+        "body": "water",
+        "record": "intake-kz-hatanur-appointment-338",
+        "date": "2026-12-12",
+        "checked": true,
+        "title": "אילו נציגים של קצרין הופיעו באתר מי התנור בדצמבר 2026?",
+        "source": "רשימת הדירקטורים",
+        "sha": "0ab63e48ea26ae4938d61add4c93e631ec44820a8e6148efe7583f25e04005b8",
+        "pages": [],
+        "actions": [
+          [
+            "water",
+            "בדיקת רשימה",
+            "באתר הופיעו שימרית יעקובוב והודיה מרדכי. הרשימה אינה מציינת מתי השתנה ההרכב. אין להסיק מהאיות לבדו שמדובר באותה נציגה."
+          ]
+        ]
+      },
+      {
+        "id": "e1",
+        "series": "camping",
+        "topic": "קמפינג בפארק קצרין העתיקה",
+        "body": "plenary",
+        "record": "intake-kz-camp-planning",
+        "date": "2021-02-14",
+        "primary": true,
+        "title": "מי התנגד להקצאת 70 אלף ש״ח לתכנון הקמפינג?",
+        "source": "מליאה 312 · תקציבי פיתוח",
+        "sha": "db4876c9a4338c2cdb74c4e5e4cb294b672f5be72e5d548bfb4a6d7cd0d20cc2",
+        "pages": [
+          1,
+          32,
+          33,
+          34,
+          35
+        ],
+        "actions": [
+          [
+            "apterzev",
+            "הצעה",
+            "ראש המועצה הציג תקציב של 70 אלף ש״ח לתכנון הקמפינג והצביע בעדו."
+          ],
+          [
+            "nemimi",
+            "הצבעה נגד",
+            "הצביע נגד תקציב התכנון. בדיון הסתייג מסיכון כספי ציבור בהפעלת האתר."
+          ],
+          [
+            "mordechai",
+            "הצבעה נגד",
+            "הצביע נגד תקציב התכנון."
+          ],
+          [
+            "plenary",
+            "אישור",
+            "תקציב התכנון אושר בחמישה קולות מול שלושה."
+          ]
+        ]
+      },
+      {
+        "id": "e2",
+        "series": "camping",
+        "topic": "קמפינג בפארק קצרין העתיקה",
+        "body": "plenary",
+        "record": "intake-kz-camp-planning",
+        "date": "2021-02-14",
+        "title": "האם הוחלט לצאת למכרז להפעלת הקמפינג?",
+        "source": "מליאה 312 · סעיף 10",
+        "sha": "db4876c9a4338c2cdb74c4e5e4cb294b672f5be72e5d548bfb4a6d7cd0d20cc2",
+        "pages": [
+          45,
+          46,
+          49,
+          50
+        ],
+        "actions": [
+          [
+            "mordechai",
+            "הצעה",
+            "הציע בהחלטה נפרדת לצאת למכרז להפעלת הקמפינג והצביע בעד הצעתו."
+          ],
+          [
+            "nemimi",
+            "הצבעה בעד",
+            "הצביע בעד הצעת מרדכי לצאת למכרז להפעלת הקמפינג."
+          ],
+          [
+            "plenary",
+            "דחייה",
+            "ההצעה למכרז הפעלה נדחתה בחמישה קולות מול שלושה. תחילת נוסח ההחלטה סותרת את הסיכום, את ההכרזה ואת טבלת ההצבעה."
+          ]
+        ]
+      },
+      {
+        "id": "e3",
+        "series": "camping",
+        "topic": "קמפינג בפארק קצרין העתיקה",
+        "body": "plenary",
+        "record": "intake-kz-camp-and-hubs",
+        "date": "2021-06-13",
+        "primary": true,
+        "title": "מדוע אי אפשר לבודד הצבעה על תוספת של 100 אלף ש״ח לקמפינג?",
+        "source": "פרוטוקול המליאה · תקציבי פיתוח",
+        "sha": "c7fe818f2e1783a2d34b8932f9cfce0629d65c69fa501890f52e84574909194b",
+        "pages": [
+          9,
+          10
+        ],
+        "actions": [
+          [
+            "plenary",
+            "אישור משותף",
+            "תוספת של 100 אלף ש״ח לתכנון הקמפינג אושרה יחד עם תקציב למתחמי עבודה. חמישה הצביעו בעד וארבעה לא השתתפו."
+          ],
+          [
+            "nemimi",
+            "אי־השתתפות",
+            "לא השתתף בהצבעה המשותפת על תוספת התכנון ומתחמי העבודה."
+          ]
+        ]
+      },
+      {
+        "id": "e4",
+        "series": "camping",
+        "topic": "קמפינג בפארק קצרין העתיקה",
+        "body": "plenary",
+        "record": "intake-kz-camp-budget",
+        "date": "2023-09-26",
+        "primary": true,
+        "title": "האם 19.86 מיליון ש״ח היו העלות הסופית של הקמפינג?",
+        "source": "מליאה 335 · סעיף 3",
+        "sha": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+        "pages": [
+          1,
+          16,
+          17,
+          18,
+          19
+        ],
+        "actions": [
+          [
+            "nemimi",
+            "שאלה",
+            "שאל כמה יעלה הפרויקט כולו. הגזבר השיב שהתקציב עשוי להשתנות עם התקדמות העבודות."
+          ],
+          [
+            "ohana",
+            "הסבר תקציבי",
+            "הגזבר הציג תקציב מעודכן של 19.86 מיליון ש״ח, כולל תוספת של כחמישה מיליון ש״ח מקק״ל. לדבריו, הסכום עשוי להשתנות."
+          ],
+          [
+            "apterzev",
+            "הצגת תכנון",
+            "ראש המועצה תיאר שלב ראשון של 300 מקומות לינה ואפשרות להגיע ל־500. אלה יעדי תכנון."
+          ],
+          [
+            "nemimi",
+            "הצבעה נגד",
+            "הצביע נגד עדכון תקציב 578 והסביר שלדעתו ההפעלה צריכה להיות בידי זכיין פרטי."
+          ],
+          [
+            "mordechai",
+            "הצבעה נגד",
+            "הצביע נגד עדכון תקציב 578."
+          ],
+          [
+            "plenary",
+            "אישור",
+            "המליאה אישרה את העדכון בארבעה קולות מול שניים."
+          ]
+        ]
+      },
+      {
+        "id": "f1",
+        "series": "emergency",
+        "topic": "מקלטים ומימון חירום",
+        "body": "plenary",
+        "questions": {
+          "betelman": "איך אפשר לשמור את שלטי המזגנים במקלטים?",
+          "doeh": "האם התחייב להעביר פירוט של הקריאות על המקלטים?",
+          "ohana": "האם האישור העקרוני להלוואה מחייב למשוך את הכסף?"
+        },
+        "record": "intake-kz-conditional-emergency-loan",
+        "date": "2025-06-25",
+        "primary": true,
+        "title": "מי ביקש פירוט על הטיפול במקלטים ומה אושר לשעת חירום?",
+        "source": "מליאה 351 · סעיף 12",
+        "sha": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+        "pages": [
+          1,
+          25,
+          29,
+          31
+        ],
+        "actions": [
+          [
+            "betelman",
+            "הצעה",
+            "הציע לתעדף את שיפוץ המקלטים ולשים את שלטי המזגנים בקופסה שתאפשר להשתמש בהם בלי להוציא אותם מהמקום."
+          ],
+          [
+            "azran",
+            "שאלה",
+            "בדיון על המקלטים ביקש דוח ממחלקת הביטחון על הטיפול שנעשה."
+          ],
+          [
+            "doeh",
+            "התחייבות מותנית",
+            "ראש המועצה אמר שאם יקבל פנייה בדוא״ל ידאג להעברת פירוט הקריאות והמענים. הפרוטוקול אינו מאשר שהפנייה או הדוח נשלחו."
+          ],
+          [
+            "ohana",
+            "הסבר תקציבי",
+            "הגזבר הבהיר שמדובר באישור עקרוני להלוואה לתקופת חירום."
+          ],
+          [
+            "plenary",
+            "אישור עקרוני",
+            "המליאה אישרה פה אחד אפשרות להלוואת חירום של שני מיליון ש״ח. ההחלטה אינה אסמכתה למשיכת הכסף."
+          ]
+        ]
+      },
+      {
+        "id": "f2",
+        "series": "emergency",
+        "topic": "מקלטים ומימון חירום",
+        "body": "council",
+        "record": "intake-kz-conditional-emergency-loan",
+        "date": "2025",
+        "title": "האם המועצה משכה את הלוואת החירום של שני מיליון ש״ח ב־2025?",
+        "source": "דוח כספי מבוקר · נספח 3 לטופס 1",
+        "sha": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+        "pages": [
+          3,
+          29
+        ],
+        "actions": [
+          [
+            "council",
+            "דוח כספי",
+            "בטבלת ההלוואות לשנת 2025 נרשמו הלוואות חדשות של 283 אלף ש״ח למערכות סולאריות. לא מופיעה משיכת הלוואת חירום של שני מיליון ש״ח באותה שנה."
+          ]
+        ]
+      },
+      {
+        "id": "g1",
+        "series": "tax",
+        "topic": "עדכון הארנונה לשנת 2027",
+        "body": "plenary",
+        "questions": {
+          "doeh": "האם המועצה ביקשה העלאת ארנונה חריגה?",
+          "ohana": "כמה צפוי עדכון הארנונה להוסיף לקופת המועצה?"
+        },
+        "record": "intake-kz-arnona-order-2027",
+        "date": "2026-06-29",
+        "primary": true,
+        "title": "בכמה יעלו תעריפי הארנונה ב־2027?",
+        "source": "ישיבת המועצה · סעיף 1",
+        "sha": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+        "pages": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "actions": [
+          [
+            "yaakov",
+            "שאלה",
+            "שאל אם צו המסים עוסק רק בארנונה ומה שיעור העדכון האוטומטי. הגזבר השיב שמדובר בארנונה בלבד ובעדכון של 3.05%."
+          ],
+          [
+            "ohana",
+            "הסבר תקציבי",
+            "הגזבר הסביר שתעריפי 2027 עולים ב־3.05% לעומת 2026. הוא העריך שתוספת ההכנסה למועצה תהיה כ־600 אלף ש״ח."
+          ],
+          [
+            "doeh",
+            "הצגת הצו",
+            "ראש המועצה אמר שקצרין לא ביקשה להעלות את הארנונה מעבר לעדכון האוטומטי."
+          ],
+          [
+            "plenary",
+            "אישור",
+            "צו המסים לשנת 2027 אושר פה אחד. העדכון האוטומטי בתעריפים הוא 3.05%."
+          ]
+        ]
+      },
+      {
+        "id": "g2",
+        "series": "tax",
+        "topic": "הסדר חובות ארנונה בשנת היובל",
+        "body": "plenary",
+        "record": "intake-kz-jubilee-tax-arrears",
+        "date": "2026-06-29",
+        "primary": true,
+        "title": "האם הסדר היובל מוחק את החוב או מאפשר לפרוס אותו?",
+        "source": "ישיבת המועצה · סעיף 2",
+        "sha": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+        "pages": [
+          1,
+          4,
+          13,
+          14,
+          15
+        ],
+        "actions": [
+          [
+            "ohana",
+            "הסבר על ההסדר",
+            "הגזבר תיאר אפשרות לפרוס תשלומים או להפחית ריבית פיגורים על חובות ארנונה. מחיקת הקרן שמורה למקרים חריגים."
+          ],
+          [
+            "doeh",
+            "פנייה לציבור",
+            "ראש המועצה ביקש לעודד תושבים לפנות להסדרת החוב והדגיש שכל מקרה ייבחן לגופו."
+          ],
+          [
+            "plenary",
+            "אישור",
+            "מדיניות הסדר היובל אושרה פה אחד בהצבעה נפרדת מצו המסים. האישור אינו מקנה מחיקה אוטומטית של חוב אישי."
+          ]
+        ]
+      },
+      {
+        "id": "h1",
+        "series": "streets",
+        "topic": "שמות הרחובות ברובע היובל",
+        "body": "plenary",
+        "questions": {
+          "ozen": "מי יעדכן את הדואר כששמות הרחובות ישתנו?",
+          "kogan": "האם שנתיים יספיקו לעבודות הפיתוח ברובע היובל?",
+          "shukir": "מה הצפי לעבודות הפיתוח ברובע היובל?"
+        },
+        "record": "intake-kz-yovel-renaming",
+        "date": "2026-05-31",
+        "primary": true,
+        "title": "איך יקבלו תושבי רובע היובל הודעה על שינוי הכתובת?",
+        "source": "מליאה 360 · סעיף 10",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "pages": [
+          1,
+          34,
+          35,
+          36
+        ],
+        "actions": [
+          [
+            "ozen",
+            "שאלה",
+            "שאלה מי יעדכן את משרדי הממשלה ואת הדואר אחרי שינוי שמות הרחובות ברובע 11."
+          ],
+          [
+            "doeh",
+            "התחייבות",
+            "ראש המועצה הסביר שהמשטרה ומד״א פנו בעניין שמות הרחובות. לדבריו, המועצה תעדכן את הגופים ותודיע מראש לתושבים גם במכתב אישי. הפרוטוקול אינו מאשר שהמכתבים נשלחו."
+          ],
+          [
+            "shukir",
+            "שאלה",
+            "בדיון על מצב הרובע שאלה מה לוח הזמנים לעבודות הפיתוח. ראש המועצה העריך שעבודות כאלה נמשכות כשנתיים. זה אינו מועד לשינוי הכתובות."
+          ],
+          [
+            "kogan",
+            "הבהרה",
+            "השוותה את הצפי לכשנתיים של פיתוח ברובע לפרויקט בצפת שבו עבודות בשטחים הפתוחים לבדן ארכו 21 חודשים. לדבריה, זה לוח זמנים מהיר אם יתממש."
+          ],
+          [
+            "plenary",
+            "אישור",
+            "המועצה אישרה פה אחד את פרוטוקול ההתנגדויות ואת פרוטוקול שינוי שמות הרחובות ברובע 11."
+          ]
+        ]
+      }
+    ],
+    "institutions": [
+      "tenders",
+      "shefa",
+      "head",
+      "plenary",
+      "hotline",
+      "planning",
+      "water",
+      "council"
+    ],
+    "names": {
+      "kogan": "ויקטוריה קוגן",
+      "betelman": "שי בטלמן",
+      "swisa": "יוגב סוויסה",
+      "shukir": "צאלה שוקיר",
+      "benshoshan": "עמית בן שושן",
+      "sharvit": "יעל שרביט",
+      "biton": "תומר ביטון",
+      "nun": "אייל נון",
+      "yaakov": "אביחי יעקב",
+      "azran": "ניסים עזרן",
+      "doeh": "יהודה דואה",
+      "hominer": "חיים הומינר",
+      "sarusi": "חדוה סרוסי",
+      "ozen": "יעל אוזן",
+      "libstein": "ישי ליבשטיין",
+      "libkin": "אנה ליבקין",
+      "stein": "ארקדי שטיין",
+      "apterzev": "דימי אפרצב",
+      "nemimi": "שימי נמימי",
+      "mordechai": "אלי מרדכי",
+      "ohana": "מאור אוחנה",
+      "tenders": "ועדת המכרזים",
+      "shefa": "מחלקת שפ״ע",
+      "head": "ראש המועצה",
+      "plenary": "מליאת המועצה",
+      "hotline": "מוקד 106",
+      "planning": "הוועדה המקומית לתכנון ולבנייה",
+      "water": "דירקטוריון מי התנור",
+      "council": "מועצה מקומית קצרין"
+    },
+    "roleSources": {
+      "R1": {
+        "source": "רשימת המליאה · 31.5.2026",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "pages": [
+          1
+        ]
+      },
+      "R2": {
+        "source": "רשימת המליאה · 29.6.2026",
+        "sha": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+        "pages": [
+          1
+        ]
+      },
+      "R3": {
+        "source": "דף חברי המועצה · נבדק ב־18.12.2026",
+        "sha": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+        "pages": [],
+        "publicUrl": "https://katsrin.com/חברי-המועצה/"
+      },
+      "R4": {
+        "source": "לשכת ראש המועצה והמנכ״ל · נבדק ב־18.12.2026",
+        "sha": "940128f09cdc1876a5aaf5b8d151e7cac071c7c486d5a7da993479f23daef21c",
+        "pages": [],
+        "publicUrl": "https://katsrin.com/לשכת-ראש-המועצה/"
+      },
+      "R5": {
+        "source": "גזברות · נבדק ב־18.12.2026",
+        "sha": "31378c96a546a11a65d6deed60dc84db112cc4a564c2b29ede28fcd24179d02d",
+        "pages": [],
+        "publicUrl": "https://katsrin.com/גזברות/"
+      },
+      "R6": {
+        "source": "הנדסה · נבדק ב־18.12.2026",
+        "sha": "aaccc94e1a99490a2f336cebc186971394ac4d42fdb6ca9ab3ba30ad1ff30419",
+        "pages": [],
+        "publicUrl": "https://katsrin.com/הנדסה/"
+      },
+      "R7": {
+        "source": "שירותים עירוניים · נבדק ב־18.12.2026",
+        "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+        "pages": [],
+        "publicUrl": "https://katsrin.com/שירותים-עירוניים/"
+      },
+      "R8": {
+        "source": "מינויי ועדת המכרזים · 25.12.2025",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "pages": [
+          31,
+          32
+        ]
+      },
+      "R9": {
+        "source": "רשימת המליאה · 26.9.2023",
+        "sha": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+        "pages": [
+          1
+        ]
+      },
+      "R10": {
+        "source": "מינוי לדירקטוריון · 5.9.2021",
+        "sha": "0f459c785e062976f730c976009542643ce6e7098b99fd3e47816b5ab0f56f95",
+        "pages": [
+          8
+        ]
+      },
+      "A1": {
+        "source": "ישיבת ועדת התכנון · 13.10.2024",
+        "sha": "ddfab18a88129a1fcf863eedb741578921f57f1b5eb4a8ec648a243a286d51fb",
+        "pages": [
+          1
+        ]
+      },
+      "A2": {
+        "source": "רשימת המליאה · 25.6.2025",
+        "sha": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+        "pages": [
+          1
+        ]
+      }
+    },
+    "roster": {
+      "city": "municipality-katzrin",
+      "dates": "לפי הרשימות האחרונות שמצאנו במליאה, מ־31.5.2026 ומ־29.6.2026. הרשימות כוללות גם חברים שנעדרו.",
+      "comparison": "בדף חברי המועצה מופיעים ניסים עזרן ולילך טובי תורג׳מן. בשתי הרשימות המתוארכות מופיעים צאלה שוקיר ועמית בן שושן במקום שני השמות האלה. אין בכך כדי לקבוע מי החליף את מי."
+    },
+    "team": [
+      {
+        "id": "doeh",
+        "group": "council",
+        "title": "ראש המועצה",
+        "refs": [
+          "R4",
+          "R2"
+        ]
+      },
+      {
+        "id": "yaakov",
+        "group": "council",
+        "title": "סגן וממלא מקום ראש המועצה",
+        "refs": [
+          "R2",
+          "R8"
+        ],
+        "note": "ב־25.12.2025 אשררה המועצה את מינויו הזמני לממלא מקום יו״ר ועדת המכרזים. בהצבעה נפרדת מינתה אותו ליו״ר הוועדה."
+      },
+      {
+        "id": "kogan",
+        "group": "council",
+        "title": "חברת מועצה · סגנית ראש המועצה לפי רשימת מאי",
+        "refs": [
+          "R1",
+          "R2"
+        ],
+        "note": "ברשימת יוני מופיעה בשם ויקי קוגן, כחברת מועצה.",
+        "alias": "ויקי קוגן"
+      },
+      {
+        "id": "betelman",
+        "group": "council",
+        "title": "חבר מועצה · סגן ראש המועצה לפי רשימת מאי",
+        "refs": [
+          "R1",
+          "R2"
+        ],
+        "note": "ברשימת יוני מופיע כחבר מליאה."
+      },
+      {
+        "id": "ozen",
+        "group": "council",
+        "title": "חברת מועצה",
+        "refs": [
+          "R2"
+        ]
+      },
+      {
+        "id": "swisa",
+        "group": "council",
+        "title": "חבר מועצה",
+        "refs": [
+          "R1",
+          "R2"
+        ],
+        "note": "בפרוטוקול יוני שם המשפחה נכתב סויסה.",
+        "alias": "יוגב סויסה"
+      },
+      {
+        "id": "shukir",
+        "group": "council",
+        "title": "חברת מועצה",
+        "refs": [
+          "R2"
+        ]
+      },
+      {
+        "id": "hominer",
+        "group": "council",
+        "title": "חבר מועצה",
+        "refs": [
+          "R2",
+          "R8"
+        ],
+        "note": "ב־25.12.2025 מונה גם לממלא מקום יו״ר ועדת המכרזים."
+      },
+      {
+        "id": "benshoshan",
+        "group": "council",
+        "title": "חברת מועצה לפי רשימת מאי",
+        "refs": [
+          "R1",
+          "R2"
+        ],
+        "note": "השם מופיע בשתי הרשימות, גם ברשימת הנעדרים ביוני."
+      },
+      {
+        "id": "libstein",
+        "group": "staff",
+        "title": "מנכ״ל המועצה",
+        "refs": [
+          "R4"
+        ]
+      },
+      {
+        "id": "ohana",
+        "group": "staff",
+        "title": "גזבר המועצה",
+        "refs": [
+          "R5"
+        ],
+        "note": "הגזברות עוסקת בין היתר בתכנון ובבקרת התקציב ובגביית מיסים."
+      },
+      {
+        "id": "sharvit",
+        "group": "staff",
+        "title": "מהנדסת המועצה",
+        "refs": [
+          "R6"
+        ],
+        "note": "באתר ההנדסה אפשר למצוא שעות קבלת קהל וקישור לוועדה המקומית לתכנון ולבנייה."
+      },
+      {
+        "id": "sarusi",
+        "group": "staff",
+        "title": "מנהלת מחלקת שפ״ע",
+        "refs": [
+          "R7"
+        ],
+        "note": "לפנייה על מפגע במרחב הציבורי אפשר לפנות למוקד 106."
+      },
+      {
+        "id": "biton",
+        "group": "staff",
+        "title": "מנהל אגף שירות לתושב",
+        "refs": [
+          "R7"
+        ],
+        "note": "לפנייה על מפגע במרחב הציבורי אפשר לפנות למוקד 106."
+      },
+      {
+        "id": "nun",
+        "group": "staff",
+        "title": "היועץ המשפטי למועצה · יוני 2026",
+        "refs": [
+          "R2"
+        ]
+      },
+      {
+        "id": "azran",
+        "group": "past",
+        "title": "חבר מועצה ב־2025",
+        "refs": [
+          "A2",
+          "R8"
+        ],
+        "note": "בדצמבר 2025 דיווח ראש המועצה שעזרן הודיע על פרישתו מהמועצה."
+      },
+      {
+        "id": "libkin",
+        "group": "past",
+        "title": "מהנדסת המועצה לפי ישיבת אוקטובר 2024",
+        "refs": [
+          "A1"
+        ]
+      },
+      {
+        "id": "stein",
+        "group": "past",
+        "title": "נציג ציבור בדירקטוריון מי התנור · מינוי ב־2021",
+        "refs": [
+          "R10"
+        ]
+      },
+      {
+        "id": "apterzev",
+        "group": "past",
+        "title": "ראש המועצה ב־2023",
+        "refs": [
+          "R9"
+        ]
+      },
+      {
+        "id": "nemimi",
+        "group": "past",
+        "title": "חבר מועצה ב־2023",
+        "refs": [
+          "R9"
+        ]
+      },
+      {
+        "id": "mordechai",
+        "group": "past",
+        "title": "חבר מועצה ב־2023",
+        "refs": [
+          "R9"
+        ]
+      }
+    ]
+  },
+  "finance-cases": {
+    "financeCases": {
+      "municipality-katzrin": [
+        {
+          "id": "gamla",
+          "version": "1",
+          "title": "מבית הכנסת ברובע חן לכיתות בגמלא",
+          "amount": "600,000 ₪",
+          "status": "העברה שאושרה",
+          "refs": [
+            "תב״ר 613",
+            "מכרז 59/2025"
+          ],
+          "summary": "המועצה אישרה להעביר חלק מתקציב בית הכנסת למבנים יבילים בבית הספר.",
+          "records": [
+            [
+              "intake-kz-school-capital-august-2025",
+              "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+              "2025-08-26",
+              12
+            ],
+            [
+              "intake-kz-hen-tbr-613",
+              "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+              "2023-07-23",
+              5
+            ],
+            [
+              "intake-kz-school-capacity",
+              "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+              "2025-06-25",
+              7
+            ],
+            [
+              "intake-kz-gamla-59-acceptance",
+              "52676b5a75bbe264df22447dba58a692effc32953741204b335a74316fbbcdf0",
+              "2025-08-10",
+              2
+            ]
+          ],
+          "projects": [
+            "katzrin/hen-613",
+            "katzrin/education-capital-august",
+            "katzrin/gamla-classrooms"
+          ],
+          "questions": [
+            "katzrin/hen-613:remaining",
+            "katzrin/education-capital-august:gamla-mobiles",
+            "katzrin/gamla-classrooms:cost",
+            "katzrin/gamla-classrooms:classrooms"
+          ],
+          "transfer": [
+            [
+              "בית הכנסת ברובע חן · תב״ר 613",
+              "katzrin/hen-613:remaining"
+            ],
+            [
+              "כיתות יבילות בבית הספר גמלא",
+              "katzrin/education-capital-august:gamla-mobiles"
+            ]
+          ],
+          "related": [
+            "eitan",
+            "העברה נוספת באותה הצבעה"
+          ],
+          "steps": [
+            [
+              "26.8.2025 · העברה תקציבית",
+              "הגזבר ציין במפורש את תב״ר 613 כמקור לתוספת לגמלא. המליאה אישרה את עדכון התקציבים.",
+              [
+                [
+                  "הסבר הגזבר",
+                  "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+                  9
+                ],
+                [
+                  "הצבעה",
+                  "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+                  12
+                ]
+              ]
+            ],
+            [
+              "מה נשאר לבית הכנסת?",
+              "ביולי 2023 גדל התקציב מ־3.6 ל־4.4 מיליון ₪. באוגוסט 2025 ציין הגזבר 3.14 מיליון ₪ אחרי כמה הפחתות. הסכום הזה מתאר תקציב מעודכן. היתרה הפנויה לבנייה אינה ידועה.",
+              [
+                [
+                  "תקציב 2023",
+                  "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+                  5
+                ],
+                [
+                  "הפחתות",
+                  "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+                  9
+                ]
+              ]
+            ],
+            [
+              "מה אושר לרכישה?",
+              "ביוני 2025 אושרו 240 אלף ₪ לכיתות. במכרז 59/2025 נכללו גם שני מרחבים מוגנים. סכום ההצעה שנבחרה נראה בכתב היד כ־885,932 ₪ כולל מע״מ. בלי פירוט החוזה ומקורות המימון אי אפשר לחשב פער.",
+              [
+                [
+                  "דיון ביוני",
+                  "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+                  5
+                ],
+                [
+                  "אישור ביוני",
+                  "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+                  7
+                ],
+                [
+                  "מכרז",
+                  "2eab9a4a48a7e02dfa3664c2883813cc906821136f855539c80dfbd134f04768",
+                  1
+                ],
+                [
+                  "הצעה",
+                  "52676b5a75bbe264df22447dba58a692effc32953741204b335a74316fbbcdf0",
+                  1
+                ],
+                [
+                  "בחירה",
+                  "52676b5a75bbe264df22447dba58a692effc32953741204b335a74316fbbcdf0",
+                  2
+                ]
+              ]
+            ],
+            [
+              "19.3.2026 · היתר בנייה",
+              "היתר 5909 מזכיר מרחב מוגן אחד. ההיתר עצמו אינו אישור להתחלת העבודות. צריך לברר אילו חלקים מהמכרז הוא מכסה.",
+              [
+                [
+                  "היתר",
+                  "aede19a6053064c5509288d5728c9f089a2c2f2b4724b494f8214d4b308e651b",
+                  1
+                ],
+                [
+                  "מרשם הרישוי",
+                  "ee3a38c1f977b44c6eba8caa130cfa5ed48b9f31d81b0a381171e2e07a538c9c"
+                ]
+              ]
+            ]
+          ],
+          "gap": "כדי לדעת כמה שולם ואם הכיתות נמסרו, דרושים חוזה חתום, חשבון ששולם ואישור מסירה. אין כאן עדות לביטול בית הכנסת."
+        },
+        {
+          "id": "eitan",
+          "version": "1",
+          "title": "מבית הוותיקים לשיקום מרכז איתן",
+          "amount": "800,000 ₪",
+          "status": "העברה שאושרה",
+          "refs": [
+            "תב״ר 614"
+          ],
+          "summary": "הגזבר זיהה את תקציב מבנה הוותיקים כמקור לתוספת למרכז המסחרי.",
+          "records": [
+            [
+              "intake-kz-school-capital-august-2025",
+              "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+              "2025-08-26",
+              12
+            ],
+            [
+              "intake-kz-senior-centre-budget-614",
+              "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+              "2023-07-23",
+              4
+            ]
+          ],
+          "projects": [
+            "katzrin/senior-day-centre",
+            "katzrin/culture-square"
+          ],
+          "questions": [
+            "katzrin/senior-day-centre:transfer-614",
+            "katzrin/culture-square:cost"
+          ],
+          "transfer": [
+            [
+              "מבנה הוותיקים · תב״ר 614",
+              "katzrin/senior-day-centre:transfer-614"
+            ],
+            [
+              "מרכז איתן · תכנון, פיתוח ושיקום",
+              "katzrin/culture-square:cost"
+            ]
+          ],
+          "related": [
+            "gamla",
+            "העברה נוספת באותה הצבעה"
+          ],
+          "steps": [
+            [
+              "26.8.2025 · עדכון שאושר במליאה",
+              "הגזבר הציג את התוספת למרכז איתן ואת מקורה בתב״ר 614. ההצבעה התייחסה לחבילת עדכונים.",
+              [
+                [
+                  "הסבר הגזבר",
+                  "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+                  9
+                ],
+                [
+                  "הצבעה",
+                  "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+                  12
+                ]
+              ]
+            ],
+            [
+              "למה נועד התקציב במקור?",
+              "ביולי 2023 אושרו תכנון והקמה של מבנה קהילתי לוותיקים, ובדיון נכללו שירותי יום.",
+              [
+                [
+                  "תכנון השירותים",
+                  "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+                  3
+                ],
+                [
+                  "אישור תב״ר 614",
+                  "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+                  4
+                ]
+              ]
+            ],
+            [
+              "בקשה נוספת או מימון חלופי?",
+              "ביולי 2025 דובר על בקשה באותו סכום ממשרד השיכון לעבודות בכיכר התרבות. עד לקבלת טבלת מימון מעודכנת אין בסיס לספור את הסכום פעמיים.",
+              [
+                [
+                  "הדיון ביולי",
+                  "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+                  8
+                ],
+                [
+                  "משרד השיכון",
+                  "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+                  9
+                ]
+              ]
+            ]
+          ],
+          "gap": "נדרשים דוח ביצוע ותוכנית עדכנית לבית הוותיקים. מההעברה לבדה אי אפשר לקבוע שהמיזם בוטל או ששירותים נדחו."
+        },
+        {
+          "id": "streets",
+          "version": "1",
+          "title": "איך שיווק ברובע 12 קשור לרחובות הוותיקים?",
+          "amount": "שתי הזמנות נפרדות",
+          "status": "חשבוניות מדווחות",
+          "refs": [
+            "הזמנה 4502170162",
+            "הזמנה 4502343952",
+            "סעיף 70-10-01-24"
+          ],
+          "keywords": [
+            "משרד השיכון",
+            "שיקום רחובות",
+            "ישן מול חדש"
+          ],
+          "summary": "רק בהזמנה למימון מוקדם של שיקום הרחובות מוזכר רובע 12 במפורש. החשבוניות בשתי ההזמנות אינן מעידות כמה שולם.",
+          "records": [
+            [
+              "intake-kz-veteran-infrastructure-opening",
+              "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423",
+              "2022-05-01",
+              6
+            ]
+          ],
+          "projects": [
+            "katzrin/streets",
+            "katzrin/district12"
+          ],
+          "questions": [
+            "katzrin/streets:old-new"
+          ],
+          "steps": [
+            [
+              "1.5.2022 · מסגרת לשיקום",
+              "המועצה פתחה תקציב של 50 מיליון ₪ לארבע שנים. בדיון הוזכרו 15 מיליון ₪ לשלב הראשון. לא נמצא פירוט שקושר כל הזמנה למסגרת הזאת.",
+              [
+                [
+                  "החלטת המליאה",
+                  "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423",
+                  6
+                ]
+              ]
+            ],
+            [
+              "הזמנה 4502170162 · מימון מוקדם",
+              "משרד השיכון הגדיר מימון מוקדם על חשבון שיווק ברובע 12. ברבעון הראשון של 2025 נוספו חשבוניות של 3.75 מיליון ₪ ל־11.25 מיליון ₪ שנרשמו קודם. החשבוניות הגיעו למלוא ערך ההזמנה, 15 מיליון ₪.",
+              [
+                [
+                  "Sheet1 · שורה 6370",
+                  "a45b20bb4711d31ac8e38a96c337d9412363dfcf8b653a3af1e59e109660396f"
+                ],
+                [
+                  "Sheet1 · שורה 6122",
+                  "9b058c0f1f56af9629f147e244fcdb062413fe5c91b848cfe2d94640db58eea4"
+                ]
+              ]
+            ],
+            [
+              "הזמנה 4502343952 · שיווק מוצלח",
+              "בסעיף 70-10-01-24 מופיעה גם הזמנה נפרדת. ברבעון השלישי של 2026 נוספו 1,150,000 ₪ ל־3,663,133 ₪. החשבוניות הגיעו ל־4,813,133 ₪ מתוך 7,024,633 ₪. ההזמנה אינה מזהה את השיווק המסוים.",
+              [
+                [
+                  "Sheet1 · שורה 5824",
+                  "fb8394824b77c2e384e59e0a7a63da5755b162fbbb7ac9bfbbc6c3b6c7ac9bcf"
+                ],
+                [
+                  "Sheet1 · שורה 5792",
+                  "423f8e79dd0f31f8f05ee05a4bb2a01077af39c9e81b5dd4588f156d2a002a3f"
+                ]
+              ]
+            ]
+          ],
+          "gap": "בקבצים, עמודה M מציגה את ערך ההזמנה, O את החשבוניות המצטברות ו־T את הסכום לתקופה. כדי לברר מה שולם או קוזז ומה בוצע בכל רחוב דרושים רישומי תשלום וחשבונות מפורטים."
+        },
+        {
+          "id": "development",
+          "version": "1",
+          "title": "תקציב משותף לשוק, למבני ציבור ולספורט",
+          "amount": "27.8 מיליון ₪",
+          "status": "הקצאה מותנית",
+          "refs": [
+            "החלטת ממשלה 4057",
+            "סעיף 4"
+          ],
+          "aliases": [
+            "החלטה 4057",
+            "החלטה 4057 סעיף 4",
+            "החלטת ממשלה 4057 סעיף 4"
+          ],
+          "summary": "מסגרת אחת לפיתוח קצרין בשנים 2026–2027. החלוקה בין המיזמים תלויה בתוכנית עבודה מאושרת.",
+          "records": [],
+          "event": [
+            "katzrin/golan-growth-funds#public-facilities",
+            "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+            "2026-04-16",
+            82
+          ],
+          "projects": [
+            "katzrin/golan-growth-funds"
+          ],
+          "questions": [
+            "katzrin/golan-growth-funds:work-plan",
+            "katzrin/golan-growth-funds:market",
+            "katzrin/north-sport:funds"
+          ],
+          "related": [
+            "recycling",
+            "תקציב נפרד באותה החלטת ממשלה"
+          ],
+          "steps": [
+            [
+              "16.4.2026 · החלטה 4057, סעיף 4",
+              "הממשלה קבעה חלוקה שווה בין השנים לתשתיות ומבני ציבור, קריית ספורט אזורית, חידוש השוק ותגבור ועדת התכנון. לכל אלה מסגרת משותפת.",
+              [
+                [
+                  "החלטת הממשלה",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  80
+                ],
+                [
+                  "סעיף 4",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  82
+                ]
+              ]
+            ],
+            [
+              "למה מופיעים שני סכומים?",
+              "בראש הסעיף נכתב 27.8 מיליון ₪. בהמשך מפורטים 4.2 מיליון ₪ ממשרד הבינוי והשיכון ועוד 23.62 מיליון ₪ מהתקציב שבסעיף 81(א), יחד 27.82 מיליון ₪. ייתכן שמדובר בעיגול. הסיבה לפער של 20 אלף ₪ אינה מוסברת.",
+              [
+                [
+                  "פירוט המקורות",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  82
+                ]
+              ]
+            ],
+            [
+              "13.7.2026 · הרשאה להתחייב",
+              "בנספח לשנת 2026 מופיעים 13.91 מיליון ₪ לסעיף הזה. ועדת הכספים אישרה חבילה רחבה שמאפשרת למדינה להתחייב להוצאה. הסכום לשנה כלול במסגרת הדו־שנתית.",
+              [
+                [
+                  "בקשות 41–43",
+                  "64d7c3395b23b813f3d915f4ce97c19e311c0933af9fbb3560b26926ded91345",
+                  1
+                ],
+                [
+                  "נספח 2026",
+                  "64d7c3395b23b813f3d915f4ce97c19e311c0933af9fbb3560b26926ded91345",
+                  5
+                ],
+                [
+                  "פרוטוקול 981",
+                  "548d5dfc512a6638aa1a0f49797166872529c7cb85a2ce5e455b061396a1398d"
+                ]
+              ]
+            ]
+          ],
+          "gap": "צריך לאתר תוכנית מאושרת, התחייבויות לפי מיזם ואישורי העברה. אין כאן סכום נפרד לשוק או זיהוי ודאי של מתחם הספורט בצפון."
+        },
+        {
+          "id": "emergency",
+          "version": "1",
+          "title": "האם המועצה לקחה את הלוואת החירום?",
+          "amount": "2 מיליון ₪",
+          "status": "אישור עקרוני",
+          "refs": [],
+          "summary": "ההלוואה אושרה למקרה הצורך. בדוח הכספי לשנת 2025 אין רישום של משיכת הלוואת חירום.",
+          "records": [
+            [
+              "intake-kz-conditional-emergency-loan",
+              "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+              "2025-06-25",
+              31
+            ]
+          ],
+          "projects": [
+            "katzrin/emergency-borrowing"
+          ],
+          "questions": [
+            "katzrin/emergency-borrowing:draw",
+            "katzrin/emergency-borrowing:repayments",
+            "katzrin/emergency-borrowing:loan-register"
+          ],
+          "steps": [
+            [
+              "25.6.2025 · אישור עקרוני",
+              "ראש המועצה אמר שבאותו שלב אין צורך בהלוואה. המליאה אישרה את האפשרות ללוות אם יתעורר צורך.",
+              [
+                [
+                  "דיון",
+                  "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+                  25
+                ],
+                [
+                  "הצבעה",
+                  "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+                  31
+                ]
+              ]
+            ],
+            [
+              "מה נרשם בסוף 2025?",
+              "בדוח המבוקר נרשמו הלוואות חדשות בסך 283 אלף ₪. מלוא הסכום מיוחס למערכות סולאריות.",
+              [
+                [
+                  "דוח כספי",
+                  "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+                  7
+                ],
+                [
+                  "פירוט המלוות",
+                  "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+                  29
+                ]
+              ]
+            ],
+            [
+              "החזרי כלל ההלוואות",
+              "ב־2025 פרעה המועצה קרן בסך 1,853,000 ₪ ושילמה 634,000 ₪ ריבית. אלה נתונים לכלל המלוות ואין לייחס אותם להלוואת החירום.",
+              [
+                [
+                  "פירוט המלוות",
+                  "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+                  29
+                ]
+              ]
+            ]
+          ],
+          "gap": "הדוח מכסה את שנת 2025 בלבד. כדי לבדוק משיכה מאוחרת יותר דרושים מרשם הלוואות עדכני, אישור מהבנק ולוח סילוקין."
+        },
+        {
+          "id": "recycling",
+          "version": "1",
+          "title": "כמה צריכה קצרין להוסיף למיחזור גרוטאות ורהיטים?",
+          "amount": "2 מיליון ₪",
+          "status": "הקצאה מותנית",
+          "refs": [
+            "החלטת ממשלה 4057",
+            "סעיף 16"
+          ],
+          "aliases": [
+            "החלטה 4057",
+            "החלטה 4057 סעיף 16",
+            "החלטת ממשלה 4057 סעיף 16"
+          ],
+          "summary": "השתתפות המשרד להגנת הסביבה מותנית בתוכנית מאושרת ובהשתתפות מקומית.",
+          "records": [],
+          "event": [
+            "katzrin/golan-growth-funds#public-facilities",
+            "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+            "2026-04-16",
+            82
+          ],
+          "projects": [
+            "katzrin/golan-growth-funds"
+          ],
+          "questions": [],
+          "related": [
+            "development",
+            "תקציב נפרד באותה החלטת ממשלה"
+          ],
+          "steps": [
+            [
+              "16.4.2026 · החלטה 4057, סעיף 16",
+              "הממשלה ייעדה תקציב נפרד לשנת 2026 להקמה ולהפעלה של מערך לטיפול בגרוטאות וברהיטים משומשים. קצרין צריכה להגיש תוכנית ולעמוד בתנאי המשרד.",
+              [
+                [
+                  "החלטת הממשלה",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  80
+                ],
+                [
+                  "סעיף 16",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  84
+                ]
+              ]
+            ],
+            [
+              "חישוב ההשתתפות המקומית",
+              "המועצה נדרשת לתקצב לפחות 10% מסכום ההקצאה של המשרד. אם המשרד יקצה את מלוא הסכום, חלקה של קצרין יהיה לפחות 200 אלף ₪.",
+              [
+                [
+                  "תנאי ההקצאה",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  84
+                ]
+              ]
+            ]
+          ],
+          "gap": "טרם נמצא כאן אישור לתוכנית, תקצוב מקומי בפועל, תשלום או תחילת הפעלה."
+        },
+        {
+          "id": "technology",
+          "version": "1",
+          "title": "מי מממן את המבנה הטכנולוגי?",
+          "amount": "13.8 מיליון ₪",
+          "status": "תקציב מעודכן",
+          "refs": [],
+          "summary": "הרשאה מתוקנת של משרד הפנים והתחייבות שעליה דיווח הגזבר מרכיבות יחד את התקציב.",
+          "records": [
+            [
+              "intake-kz-veteran-infrastructure-2024",
+              "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+              "2024-06-06",
+              6
+            ]
+          ],
+          "projects": [
+            "katzrin/industrial-workspace"
+          ],
+          "questions": [
+            "katzrin/industrial-workspace:net-budget"
+          ],
+          "steps": [
+            [
+              "משרד הפנים · 12 מיליון ₪",
+              "ההרשאה המתוקנת מחליפה את ההרשאה המוקדמת לתכנון בסך 1.1 מיליון ₪. הסכום המוקדם כבר כלול בחישוב.",
+              [
+                [
+                  "הסבר הגזבר",
+                  "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+                  3
+                ],
+                [
+                  "תיקון ההרשאה",
+                  "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+                  4
+                ]
+              ]
+            ],
+            [
+              "החברה לפיתוח קצרין · 1.8 מיליון ₪",
+              "הגזבר דיווח על התחייבות שאושרה בעבר לחלק זה במימון. ב־6.6.2024 אישרה המליאה את עדכון התקציב כחלק מחבילה של ארבעה עדכונים.",
+              [
+                [
+                  "מקורות המימון",
+                  "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+                  4
+                ],
+                [
+                  "אישור החבילה",
+                  "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+                  6
+                ]
+              ]
+            ]
+          ],
+          "gap": "דרושים מסמך התחייבות חתום, רישום התקבולים ודוח ביצוע. יתר הסכומים בחבילת ההחלטות שייכים למיזמים אחרים."
+        },
+        {
+          "id": "solar",
+          "version": "1",
+          "title": "גגות סולאריים · מימון והחזר ההלוואה",
+          "amount": "5,367,387 ₪",
+          "status": "הלוואה שאושרה",
+          "refs": [],
+          "summary": "לצד ההלוואה הציג הגזבר הרשאות ממשלתיות בכ־5.4 מיליון ₪. ההכנסה הצפויה אמורה לסייע בהחזר.",
+          "records": [
+            [
+              "intake-kz-solar-development-loan",
+              "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+              "2026-05-31",
+              26
+            ]
+          ],
+          "projects": [
+            "katzrin/solar-roofs"
+          ],
+          "questions": [
+            "katzrin/solar-roofs:loan-bridge",
+            "katzrin/solar-roofs:interest-term"
+          ],
+          "steps": [
+            [
+              "31.5.2026 · אישור מימון",
+              "המועצה אישרה את המיזם ואת הלוואת הפיתוח. ההשקעה הוערכה בכ־10.8 מיליון ₪, כולל הרשאות ממשרדי ממשלה. הסכומים המעוגלים אינם מאפשרים לחשב פער מדויק.",
+              [
+                [
+                  "מקורות המימון",
+                  "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+                  21
+                ],
+                [
+                  "הצבעה",
+                  "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+                  26
+                ]
+              ]
+            ],
+            [
+              "תחזית מול התחייבות",
+              "בדיון הוצעה פריסה לעשר שנים. ההכנסה השנתית החזויה הייתה 1.2–1.3 מיליון ₪ לפני החזרי החוב. כדי לחשב את היתרה צריך לדעת את הריבית והוצאות ההפעלה בפועל.",
+              [
+                [
+                  "תנאי המימון",
+                  "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+                  22
+                ],
+                [
+                  "דיון בהכנסות",
+                  "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+                  23
+                ]
+              ]
+            ],
+            [
+              "הלוואות קודמות",
+              "בדוח 2025 נרשמו 283 אלף ₪ של הלוואות חדשות למערכות סולאריות. הרישום קדם לאישור ממאי 2026.",
+              [
+                [
+                  "דוח המלוות",
+                  "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+                  29
+                ]
+              ]
+            ]
+          ],
+          "gap": "כדי לבדוק מה נמשך וכמה נשאר למועצה צריך להשוות את חוזה ההלוואה ולוח הסילוקין לנתוני חיבור, הכנסות והוצאות בפועל."
+        }
+      ]
+    }
+  },
+  "city-questions": {
+    "byCity": {
+      "municipality-katzrin": [
+        {
+          "id": "housing",
+          "browse": [
+            "planning"
+          ],
+          "topic": "בנייה ודיור",
+          "reviewed": "18.12.2026",
+          "title": "כמה דירות התחילו לבנות בקצרין ואיך השתנה הקצב לעומת הארץ?",
+          "answer": "ב־2025 החלה בקצרין בנייתן של 1,280 דירות, לעומת 51 בשנה הקודמת. בקצרין מספר ההתחלות גדל פי 25 בקירוב. בארץ כולה נרשמה עלייה של 14.6%.",
+          "coverage": "התחלות בנייה בכל קצרין ובארץ בשנים 2022–2025 לפי סיכום הלמ״ס מ־19.3.2026, לצד תוכניות ומועדי אכלוס של רובע 12.",
+          "comparison": {
+            "title": "מספר הדירות שהחלה בנייתן בכל שנה",
+            "columns": [
+              "שנה",
+              "קצרין",
+              "כל הארץ"
+            ],
+            "rows": [
+              [
+                "2022",
+                "32",
+                "69,460"
+              ],
+              [
+                "2023",
+                "155",
+                "65,200"
+              ],
+              [
+                "2024",
+                "51",
+                "69,810"
+              ],
+              [
+                "2025",
+                "1,280",
+                "80,010"
+              ]
+            ],
+            "note": "בין 2024 ל־2025 נוספו בקצרין 1,229 התחלות בנייה. היחס בין השנים גבוה במיוחד כי ב־2024 התחילו לבנות מעט דירות. כל ארבע השנים נלקחו מאותו פרסום, כי הלמ״ס מעדכנת גם נתונים משנים קודמות.",
+            "sources": [
+              [
+                "הלמ״ס · סיכום 2025 · לוח א׳, עמ׳ 7",
+                "https://www.cbs.gov.il/he/mediarelease/DocLib/2026/089/04_26_089b.pdf#page=7"
+              ]
+            ]
+          },
+          "sections": [
+            {
+              "title": "כמה מזה שייך לרובע 12?",
+              "text": "בתוכנית לרובע 12 הוצגו 1,642 דירות לאורך כמה שלבים. נתון ההתחלות של הלמ״ס מכסה את כל קצרין בשנה אחת. חלוקה של מספר ההתחלות במספר הדירות בתוכנית לא תיתן את אחוז הביצוע ברובע.",
+              "sources": [
+                [
+                  "תוכנית רובע 12 · יולי 2025 · עמ׳ 47",
+                  "16c19eaf4fcf56269ded57930084066635bece5d42749a3b6ed306450c1137a0",
+                  47
+                ],
+                [
+                  "הלמ״ס · סיכום 2025 · לוח א׳, עמ׳ 7",
+                  "https://www.cbs.gov.il/he/mediarelease/DocLib/2026/089/04_26_089b.pdf#page=7"
+                ]
+              ]
+            },
+            {
+              "title": "מתי התושבים יצטרכו שירותים בשכונה?",
+              "text": "במאי 2026 צפה ראש המועצה שכ־400 משפחות יעברו לרובע ב־2027. בנובמבר הציג היזם צפי לאכלוס שלב א׳ ברבעון הראשון של 2028. אלה תחזיות שעשויות להתייחס לבניינים שונים. לתכנון גנים וקווי אוטובוס חשוב לדעת מתי ייכנסו משפחות לכל רחוב.",
+              "sources": [
+                [
+                  "מליאה 360 · עמ׳ 16",
+                  "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+                  16
+                ],
+                [
+                  "מצגת היזם · 30.11.2026 · עמ׳ 20",
+                  "2a132daca31b26d067c087ecbaae13a96d68723dd0f30cab6f50665e05e46a1c",
+                  20
+                ]
+              ]
+            }
+          ],
+          "nextTitle": "איך עוקבים אחרי המעבר מבנייה לאכלוס?",
+          "next": "כדאי להשוות בכל רבעון את מספר הדירות שבנייתן הסתיימה למספר הדירות שנמסרו למשפחות, בחלוקה לשכונות.",
+          "records": [
+            "intake-kz-planning-5866-1-2023",
+            "intake-kz-planning-5734-2-2023"
+          ],
+          "questions": [
+            "katzrin/district12:phase-a-starts",
+            "katzrin/district12:form-2",
+            "katzrin/district12:occupancy-dates",
+            "katzrin/district12:physical-progress"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "השוואת התחלות הבנייה בקצרין ובארץ מול תוכנית הרובע ותחזיות האכלוס."
+            ]
+          ]
+        },
+        {
+          "id": "moves",
+          "browse": [
+            "community"
+          ],
+          "topic": "אוכלוסייה והגירה פנימית",
+          "reviewed": "18.12.2026",
+          "title": "מי עובר לקצרין ומי עוזב, ואיך זה משתנה לפי גיל?",
+          "answer": "ב־2024 עברו לקצרין מיישובים אחרים 34 אנשים יותר משעזבו אותה. עד גיל 14 נוספו במאזן 53 ילדים, ואילו מגיל 15 עד 29 עזבו 23 צעירים יותר משהגיעו.",
+          "coverage": "מעברים בין יישובים בישראל בשנים 2022–2024, לפי גיל. המאזן הכולל כולל את כל הגילים ואינו כולל לידות, פטירות והגירה מחו״ל או לחו״ל.",
+          "comparison": {
+            "title": "מעברים בין קצרין ליישובים אחרים בארץ",
+            "columns": [
+              "שנה",
+              "נכנסו",
+              "יצאו",
+              "מאזן"
+            ],
+            "rows": [
+              [
+                "2022",
+                "493",
+                "386",
+                "+107"
+              ],
+              [
+                "2023",
+                "356",
+                "327",
+                "+29"
+              ],
+              [
+                "2024",
+                "362",
+                "328",
+                "+34"
+              ]
+            ],
+            "note": "בכל שלוש השנים הגיעו יותר אנשים משעזבו. בין 2022 ל־2024 ירד מספר הנכנסים ב־131 ומספר היוצאים ירד ב־58. הירידה החדה יותר בכניסות מסבירה מדוע המאזן הצטמצם.",
+            "sources": [
+              [
+                "הלמ״ס · 2022 · גיליון 2 · AX193–BF193 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_22.xlsx"
+              ],
+              [
+                "הלמ״ס · 2023 · גיליון 2 · AY194–BG194 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_23.xlsx"
+              ],
+              [
+                "הלמ״ס · 2024 · גיליון 2 · AY194–BG194 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_24.xlsx"
+              ]
+            ]
+          },
+          "sections": [
+            {
+              "title": "מאזן המעברים לפי גיל",
+              "columns": [
+                "שנה",
+                "עד גיל 14",
+                "מגיל 15 עד 29"
+              ],
+              "rows": [
+                [
+                  "2022",
+                  "+48",
+                  "+17"
+                ],
+                [
+                  "2023",
+                  "+16",
+                  "-9"
+                ],
+                [
+                  "2024",
+                  "+53",
+                  "-23"
+                ]
+              ],
+              "note": "ב־2024 הגיעו 92 צעירים ועזבו 115. באותה שנה הגיעו 135 ילדים ועזבו 82. הטבלה מתארת שתי קבוצות גיל נבחרות. אי אפשר ללמוד ממנה למה אנשים עברו.",
+              "sources": [
+                [
+                  "הלמ״ס · 2022 · גיליון 2 · BB193–BJ193 (Excel)",
+                  "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_22.xlsx"
+                ],
+                [
+                  "הלמ״ס · 2023 · גיליון 2 · BC194–BK194 (Excel)",
+                  "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_23.xlsx"
+                ],
+                [
+                  "הלמ״ס · 2024 · גיליון 2 · BC194–BK194 (Excel)",
+                  "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_24.xlsx"
+                ]
+              ]
+            },
+            {
+              "title": "מה ישתנה כשמשפחות יעברו לרובע 12?",
+              "text": "ב־2024 נרשמו עוד 402 שינויי כתובת בתוך קצרין. הם אינם נספרים בטבלת הכניסות והיציאות. גם התחזית ל־400 משפחות ברובע ב־2027 כוללת משפחות שכבר גרות בקצרין. מעבר שלהן עשוי לשנות את הביקוש לגן בשכונה בלי להגדיל את מספר הילדים ביישוב.",
+              "sources": [
+                [
+                  "הלמ״ס · 2024 · גיליון 2 · BN194 (Excel)",
+                  "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_24.xlsx"
+                ],
+                [
+                  "מליאה 360 · 31.5.2026 · עמ׳ 16",
+                  "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+                  16
+                ]
+              ]
+            }
+          ],
+          "nextTitle": "אילו נתונים כדאי להשוות בשנה הבאה?",
+          "next": "את הכניסות והיציאות בכל קבוצת גיל לאורך שנה שלמה. כך אפשר לראות אם הפער אצל הצעירים נמשך גם כשנוספות דירות.",
+          "records": [
+            "intake-kz-marketing-616-334",
+            "intake-kz-golan-development-debate"
+          ],
+          "questions": [
+            "katzrin/golan-growth-funds:growth-sources",
+            "katzrin/golan-growth-funds:residents",
+            "katzrin/town-marketing:homes",
+            "katzrin/district12-school:families-in-town"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "בדיקת מאזן המעברים הכולל ולפי גיל מול התחזית לקליטת משפחות ברובע 12."
+            ]
+          ]
+        },
+        {
+          "id": "water",
+          "browse": [
+            "environment"
+          ],
+          "topic": "מים וגינון ציבורי",
+          "reviewed": "18.12.2026",
+          "title": "איפה גדלה צריכת המים יותר, בבתים או בגינות הציבוריות?",
+          "answer": "בין 2022 ל־2024 גדלה צריכת המים בגינון הציבורי בקצרין ב־48,440 מ״ק ובמגורים ב־26,474 מ״ק. ב־2024 סך הצריכה בבתים עדיין היה גדול פי שלושה בערך מהצריכה בגינות.",
+          "coverage": "שלושה שימושים במים לפי הלמ״ס בשנים 2022–2024. דוח מי התנור ל־2025 מכסה את כלל השימושים בקצרין.",
+          "comparison": {
+            "title": "צריכת מים שנתית בקצרין במ״ק",
+            "columns": [
+              "שנה",
+              "מגורים",
+              "מוסדות הרשות",
+              "גינון ציבורי"
+            ],
+            "rows": [
+              [
+                "2022",
+                "444,748",
+                "80,030",
+                "105,214"
+              ],
+              [
+                "2023",
+                "462,713",
+                "88,648",
+                "120,920"
+              ],
+              [
+                "2024",
+                "471,222",
+                "126,080",
+                "153,654"
+              ]
+            ],
+            "note": "צריכת המים בגינון עלתה ב־46% לעומת 6% במגורים. במוסדות הרשות נוספו 46,050 מ״ק. הלמ״ס מפרסמת באלפי מ״ק, ולכן הכפלנו ב־1,000. אלה שלושה שימושים מתוך כלל הצריכה ביישוב.",
+            "sources": [
+              [
+                "הלמ״ס · 2022 · גיליון 2 · GH193–GJ193 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_22.xlsx"
+              ],
+              [
+                "הלמ״ס · 2023 · גיליון 2 · GU194–GW194 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_23.xlsx"
+              ],
+              [
+                "הלמ״ס · 2024 · גיליון 2 · GU194–GW194 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_24.xlsx"
+              ]
+            ]
+          },
+          "sections": [
+            {
+              "title": "מה ההבדל בין השקיה לפחת מים?",
+              "text": "מים שנמכרו להשקיה נכללים במכירות התאגיד. ב־2025 קנתה מי התנור לקצרין 1,734,632 מ״ק ומכרה 1,580,191 מ״ק לכל השימושים יחד. לפער של 154,441 מ״ק, כ־8.9% מהכמות שנקנתה, קוראים פחת. מהפער לבדו אי אפשר לדעת כמה מים אבדו בנזילות.",
+              "sources": [
+                [
+                  "מי התנור · דוח 2025 · רכישות, מכירות ופחת · עמ׳ 4",
+                  "4caedf7fc179462e8d5b471f4a587a316c33cc618e0b317a088d5e843767c501",
+                  4
+                ]
+              ]
+            },
+            {
+              "title": "מה לבדוק אם החשבון הביתי עלה?",
+              "text": "בבניין משותף מחלקים בין הדירות גם את הפער בין המד הראשי לסכום הקריאות בדירות. בדקו בחשבון את הצריכה הפרטית ואת הפרשי המדידה בנפרד. השקיית גינת הבניין עשויה להופיע בהפרש הזה, בנפרד מהגינון הציבורי ברחבי קצרין.",
+              "sources": [
+                [
+                  "מי התנור · הפרשי מדידה בבניין · עמ׳ 9",
+                  "4caedf7fc179462e8d5b471f4a587a316c33cc618e0b317a088d5e843767c501",
+                  9
+                ]
+              ]
+            }
+          ],
+          "nextTitle": "איך בודקים אם ההשקיה התייעלה?",
+          "next": "משווים את כמות המים לכל דונם מושקה בתקופות עם תנאי מזג אוויר דומים. תוספת גינות יכולה להגדיל את הצריכה הכוללת גם אם הצריכה לדונם ירדה.",
+          "records": [
+            "intake-kz-hatanur-appointment-338",
+            "intake-kz-hatanur-dividend-316"
+          ],
+          "questions": [
+            "katzrin/water:loss",
+            "katzrin/water:shared",
+            "katzrin/water:household",
+            "katzrin/water-representation:board"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "השוואת שלושה שימושים במים ובדיקת ההבדל בין צריכה, פחת והפרשי מדידה."
+            ]
+          ]
+        },
+        {
+          "id": "waste",
+          "browse": [
+            "environment"
+          ],
+          "topic": "פסולת ומיחזור",
+          "reviewed": "18.12.2026",
+          "title": "כמה פסולת נאספת לתושב בקצרין לעומת הארץ, ואיזה חלק מועבר למיחזור?",
+          "answer": "ב־2025 נאספו בקצרין 2.10 ק״ג פסולת לתושב ביום, לעומת 1.79 ק״ג בארץ. זה פער של כ־17%. למיחזור ולהשבה הועברו 14.6% מהפסולת בקצרין, לעומת 15.7% בארץ.",
+          "coverage": "פסולת ביתית ומסחרית שנאספה בשנים 2023–2025. ההשוואה מתחילה ב־2023, אז השתנה חישוב המיחזור האורגני. בלוח הלמ״ס מופיעה כוכבית ליד 2025 ללא הסבר.",
+          "comparison": {
+            "title": "כמה נאסף בקצרין וכמה הועבר למיחזור ולהשבה?",
+            "columns": [
+              "שנה",
+              "נאספו בטונות",
+              "הועברו בטונות",
+              "חלק שהועבר"
+            ],
+            "rows": [
+              [
+                "2023",
+                "5,444",
+                "908",
+                "16.7%"
+              ],
+              [
+                "2024",
+                "5,305",
+                "548",
+                "10.3%"
+              ],
+              [
+                "2025",
+                "6,223",
+                "908",
+                "14.6%"
+              ]
+            ],
+            "note": "ב־2023 וב־2025 הועברו כ־908 טונות בכל שנה. ב־2025 נאספו בסך הכול כ־779 טונות יותר, ולכן החלק שהועבר קטן. הנתון מתאר כמות שנשלחה לטיפול. כמות החומר שמוחזר בסוף התהליך עשויה להיות קטנה יותר.",
+            "sources": [
+              [
+                "הלמ״ס · לוח 4 · גיליונות 2023–2025, שורות 14, 227–228 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/psolet/%D7%9C%D7%95%D7%97%204%20-%20%D7%A4%D7%A1%D7%95%D7%9C%D7%AA%20%D7%91%D7%99%D7%AA%D7%99%D7%AA%20%D7%95%D7%9E%D7%A1%D7%97%D7%A8%D7%99%D7%AA%20%D7%A9%D7%A0%D7%90%D7%A1%D7%A4%D7%94%2C%20%D7%9C%D7%A4%D7%99%20%D7%90%D7%95%D7%A4%D7%9F%20%D7%98%D7%99%D7%A4%D7%95%D7%9C%20%D7%95%D7%A8%D7%A9%D7%95%D7%AA%20%D7%9E%D7%A7%D7%95%D7%9E%D7%99%D7%AA.xlsx"
+              ],
+              [
+                "הלמ״ס · עותק הלוח שנבדק (Excel)",
+                "efc8d6c04fea63dfadcef125a9aecd918646ee3597da6af346a2766a9a4fbacb"
+              ]
+            ]
+          },
+          "sections": [
+            {
+              "title": "כמה ק״ג נאספו לתושב ביום?",
+              "columns": [
+                "שנה",
+                "קצרין",
+                "כל הארץ"
+              ],
+              "rows": [
+                [
+                  "2023",
+                  "1.87",
+                  "1.77"
+                ],
+                [
+                  "2024",
+                  "1.81",
+                  "1.77"
+                ],
+                [
+                  "2025",
+                  "2.10",
+                  "1.79"
+                ]
+              ],
+              "note": "גם אחרי חלוקה במספר התושבים, נרשמה בקצרין עלייה של 15.8% מ־2024 ל־2025. המדד כולל גם פסולת מעסקים, וייתכן שנכללה פסולת מרשויות אחרות. הוא אינו מודד כמה השליכה משפחה ממוצעת.",
+              "sources": [
+                [
+                  "הלמ״ס · לוח 4 · גיליונות 2023–2025, שורות 14, 227–228 (Excel)",
+                  "https://www.cbs.gov.il/he/publications/DocLib/2019/psolet/%D7%9C%D7%95%D7%97%204%20-%20%D7%A4%D7%A1%D7%95%D7%9C%D7%AA%20%D7%91%D7%99%D7%AA%D7%99%D7%AA%20%D7%95%D7%9E%D7%A1%D7%97%D7%A8%D7%99%D7%AA%20%D7%A9%D7%A0%D7%90%D7%A1%D7%A4%D7%94%2C%20%D7%9C%D7%A4%D7%99%20%D7%90%D7%95%D7%A4%D7%9F%20%D7%98%D7%99%D7%A4%D7%95%D7%9C%20%D7%95%D7%A8%D7%A9%D7%95%D7%AA%20%D7%9E%D7%A7%D7%95%D7%9E%D7%99%D7%AA.xlsx"
+                ]
+              ]
+            },
+            {
+              "title": "מה אפשר לייחס לפחים הכתומים?",
+              "text": "בדצמבר 2024 התקבלה ההמלצה במכרז לפינוי אריזות מהפחים הכתומים. ב־2025 עלה שיעור ההעברה למיחזור ולהשבה ב־4.3 נקודות אחוז לעומת 2024. הנתון מסכם את כל סוגי הפסולת יחד, ולכן אי אפשר לייחס את העלייה כולה לאריזות.",
+              "sources": [
+                [
+                  "מכרז 40/2024 · החלטה על פינוי אריזות · עמ׳ 2",
+                  "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35",
+                  2
+                ],
+                [
+                  "הלמ״ס · לוח 4 · גיליונות 2023–2025, שורות 14, 227–228 (Excel)",
+                  "https://www.cbs.gov.il/he/publications/DocLib/2019/psolet/%D7%9C%D7%95%D7%97%204%20-%20%D7%A4%D7%A1%D7%95%D7%9C%D7%AA%20%D7%91%D7%99%D7%AA%D7%99%D7%AA%20%D7%95%D7%9E%D7%A1%D7%97%D7%A8%D7%99%D7%AA%20%D7%A9%D7%A0%D7%90%D7%A1%D7%A4%D7%94%2C%20%D7%9C%D7%A4%D7%99%20%D7%90%D7%95%D7%A4%D7%9F%20%D7%98%D7%99%D7%A4%D7%95%D7%9C%20%D7%95%D7%A8%D7%A9%D7%95%D7%AA%20%D7%9E%D7%A7%D7%95%D7%9E%D7%99%D7%AA.xlsx"
+                ]
+              ]
+            }
+          ],
+          "nextTitle": "איך מודדים את תרומת הפחים הכתומים?",
+          "next": "משווים את משקל האריזות שנאספו בקצרין מדי חודש לפני תחילת השירות ואחריה, בנפרד מהקרטון, הנייר ושאר הפסולת.",
+          "records": [
+            "intake-kz-cardboard-paper-offer",
+            "intake-kz-orange-packaging-acceptance"
+          ],
+          "questions": [
+            "katzrin/cardboard-collection:waste-trend",
+            "katzrin/cardboard-collection:weight-share",
+            "katzrin/orange-packaging:orange-impact",
+            "katzrin/orange-packaging:which"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "השוואה ארצית של כמות הפסולת לתושב ובדיקת השינוי במשקל ובשיעור ההעברה לטיפול."
+            ]
+          ]
+        },
+        {
+          "id": "earnings",
+          "browse": [
+            "employment",
+            "business"
+          ],
+          "topic": "שכר ותעסוקה",
+          "reviewed": "18.12.2026",
+          "title": "מה פער השכר בין קצרין לכלל הארץ, ואיפה רואים אותו?",
+          "answer": "ב־2025 השכר הממוצע לשכיר בקצרין היה 11,844 ש״ח לחודש עבודה, נמוך ב־3,296 ש״ח מהממוצע הארצי. שיעור המשתכרים עד שכר מינימום היה כמעט זהה, ואילו שיעור מקבלי השכר הגבוה מאוד היה קטן יותר בקצרין.",
+          "coverage": "נתוני הכנסה ושכר לשנת 2025 של הביטוח הלאומי לפי יישוב, לצד החלטת המועצה על תשתיות באזור התעשייה.",
+          "comparison": {
+            "title": "שכר והכנסה ממוצעים ב־2025 בש״ח",
+            "columns": [
+              "למי",
+              "קצרין",
+              "כל הארץ"
+            ],
+            "rows": [
+              [
+                "שכיר לחודש עבודה",
+                "11,844",
+                "15,140"
+              ],
+              [
+                "עצמאי לחודש",
+                "9,867",
+                "11,928"
+              ]
+            ],
+            "note": "השכר הממוצע לשכיר בקצרין נמוך ב־21.8% מהממוצע הארצי. אצל עצמאים הנתון הוא הכנסה חודשית. לכל שורה בסיס חישוב משלה, ולכן כדאי להשוות את קצרין לארץ בתוך אותה שורה.",
+            "sources": [
+              [
+                "ביטוח לאומי · נתוני קצרין מול כלל הארץ",
+                "https://www.btl.gov.il/Mediniyut/Situation/statistics/BtlStatistics.aspx?id=4100&type=1"
+              ],
+              [
+                "ביטוח לאומי · עותק הנתונים שנבדקו",
+                "66e1131cfd0efd7439d3d131d8c6e102cc96e18937923ad58ad11e5fb94c19af"
+              ]
+            ]
+          },
+          "sections": [
+            {
+              "title": "מה רואים בשני קצות טבלת השכר?",
+              "columns": [
+                "חלק מהשכירים",
+                "קצרין",
+                "כל הארץ"
+              ],
+              "rows": [
+                [
+                  "עד שכר מינימום",
+                  "26.8%",
+                  "26.6%"
+                ],
+                [
+                  "מעל פי ארבעה מהשכר הממוצע",
+                  "0.6%",
+                  "2.6%"
+                ]
+              ],
+              "note": "שכר גבוה של קבוצה קטנה יכול להעלות את הממוצע. שני הנתונים האלה אינם מראים מהו השכר באמצע ההתפלגות או איזה חלק מהפער מוסבר על ידי מקבלי השכר הגבוה.",
+              "sources": [
+                [
+                  "ביטוח לאומי · נתוני קצרין מול כלל הארץ",
+                  "https://www.btl.gov.il/Mediniyut/Situation/statistics/BtlStatistics.aspx?id=4100&type=1"
+                ],
+                [
+                  "ביטוח לאומי · עותק הנתונים שנבדקו",
+                  "66e1131cfd0efd7439d3d131d8c6e102cc96e18937923ad58ad11e5fb94c19af"
+                ]
+              ]
+            },
+            {
+              "title": "מה הקשר להשקעה באזור התעשייה?",
+              "text": "בדצמבר 2023 אישרה המועצה תוספת של 5,097,054 ש״ח לתשתיות באזור התעשייה, מתקציב משרד הכלכלה והתעשייה. השכר לפי יישוב מתאר את התושבים, שחלקם יכולים לעבוד מחוץ לקצרין. כדי לבדוק מה הוסיפה ההשקעה המקומית צריך לזהות את העסקים והמשרות באזור עצמו.",
+              "sources": [
+                [
+                  "מליאה 336 · תקציב פיתוח 350 · עמ׳ 17–18",
+                  "3ba717124c50389b50e6e85f541499ce4794341f4ab89677255d2ab75ca0ad96",
+                  17
+                ],
+                [
+                  "ביטוח לאומי · נתוני קצרין מול כלל הארץ",
+                  "https://www.btl.gov.il/Mediniyut/Situation/statistics/BtlStatistics.aspx?id=4100&type=1"
+                ]
+              ]
+            }
+          ],
+          "nextTitle": "איך אפשר לעקוב אחרי השינוי בשוק העבודה?",
+          "next": "כדאי להשוות את פער השכר באותן הגדרות משנה לשנה ולצדו לבדוק כמה משרות חדשות מאוישות בידי תושבי קצרין ובאילו ענפים.",
+          "records": [
+            "intake-kz-industry-infrastructure",
+            "intake-kz-tech-5525-extension"
+          ],
+          "questions": [
+            "katzrin/industry:business",
+            "katzrin/industry:jobs",
+            "katzrin/industry:jobs-from-land",
+            "katzrin/industrial-workspace:delivery"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "השוואת שכר והכנסה מול הארץ ובדיקת הקשר להחלטת הפיתוח באזור התעשייה."
+            ]
+          ]
+        },
+        {
+          "id": "schools",
+          "browse": [
+            "education",
+            "planning"
+          ],
+          "topic": "דיור וחינוך",
+          "reviewed": "18.12.2026",
+          "title": "האם יהיו מספיק מקומות בבתי הספר כשהשכונות החדשות יתאכלסו?",
+          "answer": "בין תשפ״ב לתשפ״ד נוספו בבתי הספר בקצרין 243 תלמידים, מהם 212 בחינוך העל־יסודי. ברובע 12 ניתן היתר ל־24 כיתות בבית ספר יסודי. כדי לדעת למי יהיה מקום צריך לבדוק כל שכבת גיל בנפרד.",
+          "coverage": "תלמידים במוסדות בקצרין בארבע שנות לימוד עד תשפ״ד, ותוכניות בנייה ואכלוס עד נובמבר 2026.",
+          "comparison": {
+            "title": "איפה גדל מספר התלמידים?",
+            "columns": [
+              "שנת לימודים",
+              "יסודי",
+              "על־יסודי",
+              "סך הכול"
+            ],
+            "rows": [
+              [
+                "2020/21",
+                "731",
+                "697",
+                "1,428"
+              ],
+              [
+                "2021/22",
+                "725",
+                "710",
+                "1,435"
+              ],
+              [
+                "2022/23",
+                "760",
+                "849",
+                "1,609"
+              ],
+              [
+                "2023/24",
+                "756",
+                "922",
+                "1,678"
+              ]
+            ],
+            "note": "מתשפ״ב עד תשפ״ד גדל מספר התלמידים ביסודי ב־31. מספר הכיתות ביסודי עלה מ־31 ל־35 ובעל־יסודי מ־36 ל־42. בתשפ״ד קצרין קלטה תלמידים בזמן המלחמה. הספירה היא לפי מקום הלימודים וכוללת גם מי שגרים מחוץ ליישוב.",
+            "sources": [
+              [
+                "הלמ״ס · נתוני 2020/21 · עמ׳ 2",
+                "https://www.cbs.gov.il/he/publications/doclib/2023/local_authorities21_1919/935_4100.pdf#page=2"
+              ],
+              [
+                "הלמ״ס · 2021/22 · גיליון 2 · EN193–ET193 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_22.xlsx"
+              ],
+              [
+                "הלמ״ס · 2022/23 · גיליון 2 · FA194–FG194 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_23.xlsx"
+              ],
+              [
+                "הלמ״ס · 2023/24 · גיליון 2 · FA194–FG194 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_24.xlsx"
+              ]
+            ]
+          },
+          "sections": [
+            {
+              "title": "כמה משפחות יעברו ומתי?",
+              "text": "בתוכנית לרובע 12 הוצגו 1,642 דירות. עד סוף ספטמבר 2026 דיווח היזם על מכירת 550 דירות. משפחה שקנתה דירה יכולה להמתין למפתח או לעבור מתוך קצרין.",
+              "sources": [
+                [
+                  "רובע 12 · מצגת מיולי 2025 · עמ׳ 47",
+                  "16c19eaf4fcf56269ded57930084066635bece5d42749a3b6ed306450c1137a0",
+                  47
+                ],
+                [
+                  "דוח היזם לרבעון השלישי של 2026 · עמ׳ 3",
+                  "9d984488ab58925a77154c338d90d3940d9cfc840c52b4a68eefd4a37544e912",
+                  3
+                ]
+              ]
+            },
+            {
+              "title": "שני מועדים מתייחסים להיקפים שונים",
+              "text": "במאי 2026 צפה ראש המועצה שכ־400 משפחות יעברו לרובע ב־2027, כולל משפחות מקומיות. בנובמבר הציג היזם צפי לאכלוס שלב א׳ ברבעון הראשון של 2028. לא ברור אם שתי התחזיות עוסקות באותם בניינים.",
+              "sources": [
+                [
+                  "מליאה 360 · 31.5.2026 · עמ׳ 16",
+                  "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+                  16
+                ],
+                [
+                  "מצגת ברזאני · 30.11.2026 · עמ׳ 20",
+                  "2a132daca31b26d067c087ecbaae13a96d68723dd0f30cab6f50665e05e46a1c",
+                  20
+                ]
+              ]
+            },
+            {
+              "title": "מה ההיתר אומר למשפחה?",
+              "text": "ההיתר מדצמבר 2025 מתאר את המבנה. לתחילת העבודות נדרש אישור נפרד, ומועד פתיחת בית הספר עוד לא אומת. נתוני הלימודים כוללים גם ילדים מחוץ ליישוב. אי אפשר להסיק מהם כמה מקומות פנויים בכל שכבה או כמה ילדים יירשמו ברובע.",
+              "sources": [
+                [
+                  "היתר 5876 · 15.12.2025 · עמ׳ 1",
+                  "56272f522e92340922021722100aaee9820e22109794111bd2a6b4f4113ba7fb",
+                  1
+                ]
+              ]
+            }
+          ],
+          "next": "נוכל להשוות ביקוש למקומות זמינים כשיהיו מועדי מסירת דירות בפועל, רישום לפי שכבת גיל ואזור רישום, ומועד פתיחה עם מספר הכיתות שיאוישו בצוותי הוראה.",
+          "records": [
+            "intake-kz-licensing-5688-2-2024",
+            "intake-kz-golan-development-debate"
+          ],
+          "questions": [
+            "katzrin/district12-school:registration",
+            "katzrin/district12-school:pupil-change",
+            "katzrin/district12:occupancy-dates",
+            "katzrin/district12-school:phase-a-access"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "נוספו נתוני תשפ״ב ומספר הכיתות. ההשוואה מראה באיזה שלב חינוך התרכזה התוספת."
+            ],
+            [
+              "18.12.2026",
+              "בדיקה ראשונה של נתוני הלימודים מול ההיתר ותחזיות האכלוס."
+            ]
+          ]
+        },
+        {
+          "id": "finance",
+          "browse": [
+            "finance",
+            "municipal_taxes"
+          ],
+          "topic": "הכנסות ושירותים",
+          "reviewed": "18.12.2026",
+          "title": "עד כמה קצרין תלויה במדינה, וכמה כסף פנוי לשירותים חדשים?",
+          "answer": "ב־2025 הגיעו כ־68 אגורות מכל שקל בתקציב הרגיל ממקורות ממשלתיים. חלקה של המדינה ירד מעט לעומת 2024. מהדוחות לבדם קשה לדעת כמה כסף אפשר להפנות לשירות חדש.",
+          "coverage": "ביצוע בפועל בשנים 2023–2025 לפי דוחות כספיים מבוקרים. התקציב שאושר ל־2026 הוא תוכנית.",
+          "comparison": {
+            "title": "הכנסות התקציב הרגיל במיליוני ש״ח, במחירי כל שנה",
+            "columns": [
+              "שנה",
+              "ממשלה",
+              "עצמיות",
+              "סך הכול",
+              "חלק המדינה"
+            ],
+            "rows": [
+              [
+                "2023",
+                "64.212",
+                "35.375",
+                "99.587",
+                "64.48%"
+              ],
+              [
+                "2024",
+                "79.727",
+                "36.107",
+                "115.834",
+                "68.83%"
+              ],
+              [
+                "2025",
+                "81.791",
+                "38.850",
+                "120.641",
+                "67.80%"
+              ]
+            ],
+            "note": "חילקנו את ההכנסות מהממשלה בסך ההכנסות בכל שנה. ב־2025 ההכנסות העצמיות גדלו ב־2.743 מיליון ש״ח וההכנסות מהממשלה גדלו ב־2.064 מיליון. חלקה של המדינה ירד ב־1.03 נקודות אחוז ועדיין היה גבוה מב־2023.",
+            "sources": [
+              [
+                "דוח כספי מבוקר 2024 · עמ׳ 30",
+                "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27",
+                30
+              ],
+              [
+                "דוח כספי מבוקר 2025 · עמ׳ 30",
+                "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+                30
+              ]
+            ]
+          },
+          "sections": [
+            {
+              "title": "כמה גדלה ההוצאה אחרי עליית המחירים?",
+              "text": "ההוצאה בתקציב הרגיל עלתה מ־115.583 מיליון ש״ח ב־2024 ל־120.422 מיליון ב־2025, עלייה של 4.19%. אחרי התאמה למדד המחירים לצרכן (חלוקה ב־1.031) העלייה היא כ־1.05%. עלויות המועצה עשויות להשתנות אחרת מהמדד. בלי נתוני אוכלוסייה שנתיים ממוצעים בני השוואה, קשה לדעת מה השתנה בהוצאה לתושב.",
+              "sources": [
+                [
+                  "דוח 2025 · ביצוע התקציב הרגיל · עמ׳ 6",
+                  "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+                  6
+                ],
+                [
+                  "הלמ״ס · מדד המחירים לצרכן · לוח 4.2",
+                  "https://www.cbs.gov.il/he/publications/Madad/DocLib/2026/price06a/a4_2_h.pdf#page=1"
+                ]
+              ]
+            },
+            {
+              "title": "איך ייתכנו גם עודף וגם פער במימון?",
+              "text": "ב־2025 נותר בתקציב הרגיל עודף של 219 אלף ש״ח. בתקציבי הפיתוח שולמו 65.908 מיליון ש״ח והתקבלו 59.810 מיליון, פער של 6.098 מיליון ש״ח. ההפרש יכול לנבוע גם ממועדי קבלת הכסף לפרויקטים שנמשכים כמה שנים.",
+              "sources": [
+                [
+                  "דוח 2025 · תקציב רגיל ופיתוח · עמ׳ 6–7",
+                  "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+                  6
+                ]
+              ]
+            },
+            {
+              "title": "כמה מהיתרה בבנק אפשר להוציא?",
+              "text": "מתוך 25.759 מיליון ש״ח בבנקים, 13.830 מיליון יועדו למטרות מסוימות. נשארו בחישוב 11.929 מיליון ש״ח. גם מהסכום הזה ייתכן שצריך לשלם לספקים ולעמוד בהתחייבויות קיימות.",
+              "sources": [
+                [
+                  "דוח 2025 · ביאור ליתרות בבנקים · עמ׳ 14",
+                  "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+                  14
+                ]
+              ]
+            }
+          ],
+          "next": "פירוט ההתחייבויות, הכספים המיועדים ומועדי התשלום והגבייה יעזור להעריך כמה אפשר להוציא עכשיו. כדי לדעת אם אפשר לממן שירות קבוע צריך גם תחזית הכנסות והוצאות לשנים הבאות.",
+          "records": [
+            "intake-kz-revised-budget-2025",
+            "intake-kz-operating-budget-2026"
+          ],
+          "questions": [
+            "katzrin/budget:reliance",
+            "katzrin/budget:development",
+            "katzrin/budget:education-share",
+            "katzrin/annual-audits:available-cash"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "השוואה ראשונה של מקורות ההכנסה, ההוצאות והיתרות עד סוף 2025."
+            ]
+          ]
+        },
+        {
+          "id": "streets",
+          "browse": [
+            "transport",
+            "planning"
+          ],
+          "topic": "שכונות ותשתיות",
+          "reviewed": "18.12.2026",
+          "title": "האם גם הרחובות הוותיקים נהנים מהבנייה החדשה?",
+          "answer": "חלק מהמימון לשיקום הרחובות קשור לשיווק הדירות ברובע 12. יש דיווח על תחילת עבודות בציון ובסוסיתא, אך עדיין חסר תיעוד שמראה אילו מקטעים הושלמו ונמסרו לתושבים.",
+          "coverage": "החלטות משנת 2021 ואילך, דיווחי מליאה ודוחות התקשרויות של משרד הבינוי והשיכון עד הרבעון השלישי של 2026.",
+          "comparison": {
+            "title": "כמה נרשם בחשבוניות בארבע הזמנות השיקום?",
+            "columns": [
+              "מספר הזמנה",
+              "סכום ההזמנה בש״ח",
+              "חשבוניות מצטברות בש״ח"
+            ],
+            "rows": [
+              [
+                "4502214315",
+                "6,250,000",
+                "6,250,000"
+              ],
+              [
+                "4502362828",
+                "6,250,000",
+                "6,250,000"
+              ],
+              [
+                "4502547151",
+                "6,250,000",
+                "1,562,500"
+              ],
+              [
+                "4502658801",
+                "6,250,000",
+                "3,125,000"
+              ]
+            ],
+            "note": "סכמנו פעם אחת לכל הזמנה את הנתון המצטבר האחרון שמצאנו. סכום החשבוניות הוא 17,187,500 ש״ח מתוך 25 מיליון, שהם 68.75% מערך ארבע ההזמנות. החשבוניות אינן מלמדות כמה מהעבודות הושלמו או כמה שולם לקבלנים.",
+            "sources": [
+              [
+                "משרד השיכון · רבעון 1 של 2025 · שתי ההזמנות הראשונות, שורות 6567 ו־8018, עמודות M ו־O (Excel)",
+                "9b058c0f1f56af9629f147e244fcdb062413fe5c91b848cfe2d94640db58eea4"
+              ],
+              [
+                "משרד השיכון · רבעון 3 של 2026 · שתי ההזמנות האחרונות, שורות 7246 ו־8134, עמודות M ו־O (Excel)",
+                "423f8e79dd0f31f8f05ee05a4bb2a01077af39c9e81b5dd4588f156d2a002a3f"
+              ]
+            ]
+          },
+          "sections": [
+            {
+              "title": "איך השכונה החדשה קשורה לשיקום?",
+              "text": "במאי 2022 הציג הגזבר מימון לשלב הראשון. בהזמנה נפרדת בסך 15 מיליון ש״ח תיאר משרד השיכון מימון מוקדם על חשבון השיווק ברובע 12. לא כללנו אותה בארבע ההזמנות בטבלה. טרם אומת אם הכסף הוחזר מתקבולי השיווק.",
+              "sources": [
+                [
+                  "מליאה 323 · מאי 2022 · עמ׳ 6",
+                  "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423",
+                  6
+                ],
+                [
+                  "משרד השיכון · הזמנה 4502170162 · שורה 6122 (Excel)",
+                  "9b058c0f1f56af9629f147e244fcdb062413fe5c91b848cfe2d94640db58eea4"
+                ]
+              ]
+            },
+            {
+              "title": "מה השתנה בתוכנית הממשלתית?",
+              "text": "בדצמבר 2024 הגדילה הממשלה את מסגרת השיקום מ־50 ל־54 מיליון ש״ח. בתוכה גדל רכיב של 25 מיליון ל־29 מיליון. אי אפשר לשייך את התוספת לרחוב מסוים או לחבר את סכומי המסגרת וההזמנות בלי לדעת מה כלול בכל אחד מהם.",
+              "sources": [
+                [
+                  "החלטת ממשלה 864 · עמ׳ 8",
+                  "b11c4b068b47b498048edc86b4cd8d8470d163d893b7e871653e34eb4c5a60ec",
+                  8
+                ],
+                [
+                  "החלטת ממשלה 2566 · דצמבר 2024 · עמ׳ 19",
+                  "a880de0f81624fd89aab4d677380f9a00d86f708c5929b359a826b9c67b74857",
+                  19
+                ]
+              ]
+            },
+            {
+              "title": "מה ידוע ברמת הרחוב?",
+              "text": "ב־25 ביוני 2025 דיווח ראש המועצה על התחלת עבודות ברחובות ציון וסוסיתא והזכיר את בטרה כשלב הבא. הדיווח אינו מפרט מה נמסר בכל כתובת. ייתכן שנעשו מאז עבודות נוספות.",
+              "sources": [
+                [
+                  "מליאה 351 · 25.6.2025 · עמ׳ 3",
+                  "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+                  3
+                ]
+              ]
+            }
+          ],
+          "next": "הזמנת עבודה לפי רחוב ומקטע, חשבון סופי ופרוטוקול מסירה יאפשרו לבדוק מה בוצע ומתי נפתח המקטע לשימוש.",
+          "records": [
+            "intake-kz-veteran-infrastructure-opening",
+            "intake-kz-veteran-infrastructure-july-2022",
+            "intake-kz-veteran-infrastructure-2023",
+            "intake-kz-veteran-infrastructure-2024",
+            "intake-kz-veteran-infrastructure-2025"
+          ],
+          "questions": [
+            "katzrin/streets:schools-and-streets",
+            "katzrin/streets:invoice-total",
+            "katzrin/streets:streets-delivery",
+            "katzrin/streets:balance-29"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "חיבור ראשון בין החלטות המימון, ארבע ההזמנות ודיווחי השטח."
+            ]
+          ]
+        },
+        {
+          "id": "seniors",
+          "browse": [
+            "community"
+          ],
+          "topic": "גיל שלישי ורווחה",
+          "reviewed": "18.12.2026",
+          "title": "מה משתנה עבור תושבים ותיקים ומשפחות שמטפלות בהם?",
+          "answer": "בנובמבר 2026 קיבלו 406 תושבים גמלת סיעוד. המועצה פרסמה מכרז למרכז יום עם הסעות, ארוחות וטיפול אישי. מועד הפתיחה טרם אומת. משפחה שצריכה סיוע עכשיו יכולה לפנות למחלקה לשירותים חברתיים.",
+          "coverage": "שירותי קהילה מ־2021, מקבלי גמלת סיעוד בסוף כל שנה בשנים 2022–2024 ובנובמבר 2026, ומכרז ההפעלה מדצמבר 2026.",
+          "comparison": {
+            "title": "כמה תושבים קיבלו גמלת סיעוד?",
+            "columns": [
+              "מועד",
+              "מקבלי גמלה בקצרין"
+            ],
+            "rows": [
+              [
+                "סוף 2022",
+                "324"
+              ],
+              [
+                "סוף 2023",
+                "362"
+              ],
+              [
+                "סוף 2024",
+                "374"
+              ],
+              [
+                "1.11.2026",
+                "406"
+              ]
+            ],
+            "note": "מסוף 2022 עד סוף 2024 נוספו 50 מקבלי גמלה, עלייה של 15.4%. הנתון מנובמבר 2026 הוא בדיקה נפרדת של הביטוח הלאומי. מספר מקבלי הגמלה אינו מעיד כמה מהם ביקשו מקום במרכז היום.",
+            "sources": [
+              [
+                "הלמ״ס · 2022 · גיליון 2 · CZ193 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_22.xlsx"
+              ],
+              [
+                "הלמ״ס · 2023 · גיליון 2 · DL194 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_23.xlsx"
+              ],
+              [
+                "הלמ״ס · 2024 · גיליון 2 · DL194 (Excel)",
+                "https://www.cbs.gov.il/he/publications/DocLib/2019/hamakomiot1999_2017/p_libud_24.xlsx"
+              ],
+              [
+                "ביטוח לאומי · נתוני קצרין מול כלל הארץ",
+                "https://www.btl.gov.il/Mediniyut/Situation/statistics/BtlStatistics.aspx?id=4100&type=1"
+              ],
+              [
+                "ביטוח לאומי · עותק הנתונים שנבדקו",
+                "66e1131cfd0efd7439d3d131d8c6e102cc96e18937923ad58ad11e5fb94c19af"
+              ]
+            ]
+          },
+          "contact": [
+            "המחלקה לשירותים חברתיים",
+            "https://katsrin.com/שירותים-חברתיים/",
+            "04-6969646"
+          ],
+          "sections": [
+            {
+              "title": "מה חלקם של בני 65 ומעלה בקצרין?",
+              "text": "לפי הביטוח הלאומי, ב־1 בנובמבר 2026 נמנו בקצרין 1,516 בני 65 ומעלה. חלקם באוכלוסייה היה 17.4% לעומת 13.3% בכלל הארץ. הספירה לפי גיל כוללת גם תושבים שאינם מקבלים גמלת סיעוד.",
+              "sources": [
+                [
+                  "ביטוח לאומי · נתוני קצרין מול כלל הארץ",
+                  "https://www.btl.gov.il/Mediniyut/Situation/statistics/BtlStatistics.aspx?id=4100&type=1"
+                ],
+                [
+                  "ביטוח לאומי · עותק הנתונים שנבדקו",
+                  "66e1131cfd0efd7439d3d131d8c6e102cc96e18937923ad58ad11e5fb94c19af"
+                ]
+              ]
+            },
+            {
+              "title": "2021 · אילו שירותים כבר תוארו?",
+              "text": "המועצה דיווחה על מועדונים ועל תוכנית קהילה תומכת. מרכז יום שמציע גם טיפול אישי עשוי להקל על משפחות במשך חלק מיום העבודה. דוח 2021 אינו מלמד אילו מסגרות פנויות כיום.",
+              "sources": [
+                [
+                  "דוח לתושב · שירותים חברתיים · עמ׳ 9",
+                  "a766e89b47f918e11cd1302e0123c4608c178cc7629a550926924136c039694a",
+                  9
+                ]
+              ]
+            },
+            {
+              "title": "2023–2024 · מתכנון לבנייה",
+              "text": "ביולי 2023 אישרה המועצה תקציב בלתי רגיל (תב״ר 614) לתכנון בית הוותיקים. ביולי 2024 קיבל ראש המועצה את המלצת ועדת המכרזים לבנייה. אלה שלבים בדרך להקמת המבנה.",
+              "sources": [
+                [
+                  "מליאה 334 · יולי 2023 · עמ׳ 4",
+                  "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+                  4
+                ],
+                [
+                  "מכרז בנייה 10/2024 · עמ׳ 2",
+                  "8091aff202cc2f9c81a84550876ce370a980d57c31ab3401df6276c9f3bc907c",
+                  2
+                ]
+              ]
+            },
+            {
+              "title": "דצמבר 2026 · מה אמור מרכז היום להציע?",
+              "text": "ב־9 בדצמבר פורסם מכרז למפעיל. מתוכננות שש שעות פעילות בימים א׳ עד ה׳ לתושבי קצרין והמועצה האזורית גולן, כולל הסעות, ארוחות, פעילות חברתית וטיפול אישי. ההפעלה תלויה בהשלמת המבנה ובאישור משרד הרווחה. הקבלה נבחנת לכל אדם בנפרד.",
+              "sources": [
+                [
+                  "פרסום המכרז באתר המועצה",
+                  "https://katsrin.com/bids/578/"
+                ],
+                [
+                  "מכרז הפעלה 105/2026 · עמ׳ 3–4",
+                  "434fe73ee9b9fe12e1b8031cf4ae2e1c1ea6a2743529acb9b2e011d8671e1f3b",
+                  3
+                ]
+              ]
+            },
+            {
+              "title": "למה אי אפשר לתכנן לפי התאריך במכרז?",
+              "text": "בשער ובסעיף 10.4 מופיע 6 בינואר 2027, ובסעיף 8.2 מופיע 2 בדצמבר 2026. שני התאריכים מתייחסים להגשת הצעות של מפעילים. מועד פתיחה למשפחות לא אומת.",
+              "sources": [
+                [
+                  "מכרז ההפעלה · מועדי הגשה · עמ׳ 6",
+                  "434fe73ee9b9fe12e1b8031cf4ae2e1c1ea6a2743529acb9b2e011d8671e1f3b",
+                  6
+                ]
+              ]
+            }
+          ],
+          "next": "הודעה על בחירת מפעיל, אישור הפעלה ומועד הרשמה יראו מתי אפשר לפנות. מספר המקומות לתושבי קצרין, זמני ההמתנה ומסלולי האיסוף יקבעו למי השירות נגיש בפועל.",
+          "records": [
+            "intake-kz-senior-centre-budget-614",
+            "intake-kz-senior-centre-construction-acceptance",
+            "intake-kz-senior-centre-capital-update"
+          ],
+          "questions": [
+            "katzrin/senior-day-centre:service",
+            "katzrin/senior-day-centre:which-street",
+            "katzrin/senior-day-centre:operator-deadline",
+            "katzrin/senior-day-centre:catchment"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "נוספו נתוני מקבלי גמלת סיעוד והשוואה של חלקם של בני 65 ומעלה לארץ."
+            ],
+            [
+              "18.12.2026",
+              "בדיקה ראשונה של הדרך משירותי הקהילה למכרז להפעלת מרכז יום."
+            ]
+          ]
+        },
+        {
+          "id": "event-4057",
+          "browse": [
+            "finance",
+            "planning",
+            "education",
+            "business"
+          ],
+          "eventDate": "16.4.2026",
+          "topic": "תוכנית ממשלתית",
+          "reviewed": "18.12.2026",
+          "title": "החלטת ממשלה 4057 · פיתוח קצרין והגולן",
+          "answer": "חידוש השוק העירוני חולק תקציב של 27.8 מיליון ש״ח עם עוד מטרות בקצרין. בתחום החינוך כבר פרסמה המועצה מכרז, אך עדיין לא ידוע אילו פעילויות התקיימו בבתי הספר.",
+          "coverage": "הסקירה עוקבת אחרי סעיפים נבחרים בתוכנית לשנים 2026–2030. תקציב אזורי יכול לשרת גם תושבי קצרין בלי שהכסף יעבור לקופת המועצה.",
+          "sections": [
+            {
+              "title": "דיור · איך סופרים 1,500 דירות?",
+              "text": "באפריל 2026 קבעה הממשלה יעד לשיווק 1,500 דירות בקצרין בשנים 2027–2030 ויעד נפרד של 1,500 במועצה האזורית גולן. בקצרין פרסום מכרז לקרקע נחשב לשיווק. עד שייכנסו משפחות לדירות דרושים עוד שלבים. לקבלת התמריץ נדרשת גם תוכנית עבודה מאושרת.",
+              "sources": [
+                [
+                  "החלטה 4057 באתר הממשלה",
+                  "https://www.gov.il/he/pages/dec4057-2026"
+                ],
+                [
+                  "מטרות התוכנית, עמ׳ 80",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  80
+                ],
+                [
+                  "סעיף 2 · תנאי התמריץ והיעדים, עמ׳ 81",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  81
+                ]
+              ]
+            },
+            {
+              "title": "השוק, הספורט ומבני הציבור · תקציב אחד לכמה מטרות",
+              "text": "בסעיף 4 הוקצו לקצרין 27.8 מיליון ש״ח לשנים 2026–2027. חידוש השוק חולק את התקציב עם קריית ספורט, מבני ציבור, תשתיות ותגבור הוועדה לתכנון ולבנייה. המועצה צריכה להגיש תוכנית עבודה לאישור משרד השיכון. 50 מיליון ש״ח בסעיף 5 מיועדים למועצה האזורית גולן.",
+              "sources": [
+                [
+                  "החלטה 4057 · סעיפים 4–5, עמ׳ 82",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  82
+                ]
+              ]
+            },
+            {
+              "title": "מתחם הספורט בצפון · התכנון קדם להחלטה",
+              "text": "בדצמבר 2025 המליצה הוועדה המקומית בתנאים על הפקדת תוכנית 220-1423243. החלטת הממשלה מזכירה קריית ספורט בלי לציין את מספר התוכנית. טרם נמצא אישור שמקצה כסף למתחם הזה מתוך סעיף 4.",
+              "sources": [
+                [
+                  "הוועדה המקומית · 23.12.2025, עמ׳ 9–10",
+                  "0556ef36f480a0e3b528ed2ec821fe70a0723f03482ecab02185a64731ca61fa",
+                  9
+                ],
+                [
+                  "סעיף 4 · קריית ספורט, עמ׳ 82",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  82
+                ]
+              ]
+            },
+            {
+              "title": "אזור התעשייה · מה אישרה המליאה במאי?",
+              "text": "ב־31 במאי הציג ראש המועצה תוספת של 10 מיליון ש״ח לפיתוח באזור התעשייה. המנכ״ל קשר עבודת תכנון להחלטת הממשלה האחרונה. המליאה אישרה יחד את תקציבי הפיתוח. בפרוטוקול אין התאמה בין מלוא התוספת למענקי הפיתוח שבסעיף 28.",
+              "sources": [
+                [
+                  "מליאה 360 · הדיון, עמ׳ 18–19",
+                  "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+                  18
+                ],
+                [
+                  "ההצבעה על תקציבי הפיתוח, עמ׳ 20",
+                  "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+                  20
+                ],
+                [
+                  "החלטה 4057 · סעיף 28, עמ׳ 86",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  86
+                ]
+              ]
+            },
+            {
+              "title": "יולי 2026 · מה אושר בוועדת הכספים?",
+              "text": "ב־13 ביולי אישרה ועדת הכספים של הכנסת את פניות 41–43. בנספח נרשמו 13.91 מיליון ש״ח לסעיף 4 לשנת 2026 במסגרת הרשאה להתחייב. הסכום הוא חלק מהתקציב לשנתיים. מהאישור לבדו אי אפשר לדעת כמה קיבלה המועצה או כמה יעלה שיפוץ השוק.",
+              "sources": [
+                [
+                  "בקשת שינוי תקציב השיכון · נספח, עמ׳ 5",
+                  "64d7c3395b23b813f3d915f4ce97c19e311c0933af9fbb3560b26926ded91345",
+                  5
+                ],
+                [
+                  "פרוטוקול 981 · הצבעה על פניות 41–43",
+                  "548d5dfc512a6638aa1a0f49797166872529c7cb85a2ce5e455b061396a1398d"
+                ]
+              ]
+            },
+            {
+              "title": "חינוך · מכרז שמזכיר במפורש את החלטה 4057",
+              "text": "בספטמבר פרסמה המועצה את מכרז 79/2026 לייעוץ, להדרכת צוותים ולהפעלת תוכניות חינוך. התשלום מותנה בהזמנה חתומה, בביצוע ובמימון ממשרד החינוך. כדי לדעת מה קיבלו התלמידים דרושים פירוט ההזמנות ודיווח על הפעילות בכל מוסד.",
+              "sources": [
+                [
+                  "פרסום המכרז · 1.9.2026",
+                  "https://katsrin.com/bids/555/"
+                ],
+                [
+                  "מכרז 79/2026 · השירותים, עמ׳ 5",
+                  "26b3047e6707dfc6b058863775ff83e1c863d0c3c7e998bdb7a6d1fd102b3ea6",
+                  5
+                ],
+                [
+                  "תנאי התשלום, עמ׳ 34–35",
+                  "26b3047e6707dfc6b058863775ff83e1c863d0c3c7e998bdb7a6d1fd102b3ea6",
+                  34
+                ]
+              ]
+            },
+            {
+              "title": "שדרוג בתי הספר · לאיזו תוכנית שייכות החשבוניות?",
+              "text": "סעיף 45 בהחלטה החדשה מייעד לקצרין 8.5 מיליון ש״ח למבני חינוך. לעומת זאת, שתי ההזמנות לשדרוג מוסדות המשרתים את רובעים 12 ו־13 מציינות את החלטה 864 משנת 2021. עד סוף הרבעון השלישי של 2026 נרשמו בהן חשבוניות בסך 11 מיליון ש״ח. הן שייכות לתוכנית הקודמת.",
+              "sources": [
+                [
+                  "החלטה 4057 · סעיף 45, עמ׳ 89",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  89
+                ],
+                [
+                  "החלטה 864 · סעיף 7(ה), עמ׳ 8",
+                  "b11c4b068b47b498048edc86b4cd8d8470d163d893b7e871653e34eb4c5a60ec",
+                  8
+                ],
+                [
+                  "משרד השיכון · רבעון 3, שורות 5954 ו־8109 (Excel)",
+                  "423f8e79dd0f31f8f05ee05a4bb2a01077af39c9e81b5dd4588f156d2a002a3f"
+                ]
+              ]
+            },
+            {
+              "title": "תחזוקה ופיתוח · מי בודק מה בוצע?",
+              "text": "משרד הפנים נדרש להקצות לקצרין 39.3 מיליון ש״ח לפיתוח, בכפוף לתוכנית ולאישור תקציבי פיתוח נפרדים. לשירותים השוטפים, ובהם תחזוקת שטחים פתוחים, נקבעו 44.3 מיליון ש״ח. משרדי הממשלה נדרשים לדווח למנהלת תנופה לצפון אחת לרבעון או לפי דרישה.",
+              "sources": [
+                [
+                  "סעיפים 65–66 · תקציבי הרשויות, עמ׳ 93–94",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  93
+                ],
+                [
+                  "סעיפים 74–77 · מעקב ודיווח, עמ׳ 95",
+                  "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+                  95
+                ]
+              ]
+            }
+          ],
+          "nextTitle": "מה עדיין חסר כדי לדעת כמה הגיע לקצרין?",
+          "next": "צריך להשוות את תוכנית העבודה שאישר משרד השיכון לדוחות הביצוע של משרדי הממשלה ולרישומי התקבולים של המועצה לפי מספר הרשאה. כך יהיה אפשר לזהות את חלקו של כל פרויקט ואת הסכום ששולם בפועל.",
+          "trends": [
+            "finance",
+            "schools",
+            "housing",
+            "earnings"
+          ],
+          "records": [
+            "intake-kz-rehab-planning",
+            "intake-kz-north-resubmit",
+            "intake-kz-golan-development-debate"
+          ],
+          "context": {
+            "intake-kz-rehab-planning": "ההצבעה כללה כמה תקציבי פיתוח. מקור המימון של כל סעיף דורש בדיקה נפרדת.",
+            "intake-kz-north-resubmit": "התכנון קדם להחלטה 4057. טרם נמצא אישור למימון המתחם מכוחה.",
+            "intake-kz-golan-development-debate": "התקציבים הוזכרו בדיון. ההצבעה הייתה על הענקת אות כבוד בלבד."
+          },
+          "questions": [
+            "katzrin/golan-growth-funds:market",
+            "katzrin/golan-growth-funds:regional",
+            "katzrin/golan-growth-funds:work-plan",
+            "katzrin/golan-growth-funds:implementation",
+            "katzrin/golan-growth-funds:education-orders",
+            "katzrin/industry:173-eligibility",
+            "katzrin/golan-growth-funds:buildings-or-programs"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "נבדקו תנאי המימון, אישור ועדת הכספים, מכרז החינוך וההבחנה בין החלטות 864 ו־4057."
+            ]
+          ]
+        },
+        {
+          "id": "event-rising-lion",
+          "browse": [
+            "safety",
+            "finance"
+          ],
+          "eventDate": "יוני 2025",
+          "topic": "חירום וביטחון",
+          "reviewed": "18.12.2026",
+          "title": "מבצע עם כלביא · המקלטים והוצאות החירום בקצרין",
+          "answer": "בעקבות הוצאות החירום אישרה המליאה עקרונית הלוואה של שני מיליון ש״ח. בדוח הכספי המבוקר לשנת 2025 לא מופיעה משיכה של הסכום הזה.",
+          "coverage": "בישיבת 25 ביוני 2025 סיכם ראש המועצה את פעילות הרשות במבצע. הדוח הכספי המבוקר מאפשר לבדוק בנפרד אילו הלוואות נרשמו באותה שנה.",
+          "sections": [
+            {
+              "title": "במהלך המבצע · מענה לפניות ופתיחת מוסדות החינוך",
+              "text": "ראש המועצה דיווח על טיפול במאות פניות ועל פתיחה מחדש של מוסדות החינוך עם החזרה לשגרה. בדיון על הוצאות החירום תיאר צורך בטיפול בדלתות, בתאורה ובציוד במקלטים.",
+              "sources": [
+                [
+                  "מליאה 351 · סיכום המבצע, עמ׳ 3",
+                  "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+                  3
+                ],
+                [
+                  "הוצאות במקלטים, עמ׳ 25–26",
+                  "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+                  25
+                ]
+              ]
+            },
+            {
+              "title": "נווה וגמלא · מה נאמר על מקלטים בבניינים משותפים?",
+              "text": "חברי המועצה דנו באחריות הדיירים ובסיוע בתחזוקה. נווה וגמלא הוזכרו בדיון, אך אין בפרוטוקול רשימה של בניינים שבהם הושלמו עבודות.",
+              "sources": [
+                [
+                  "מליאה 351 · מקלטים משותפים, עמ׳ 30",
+                  "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+                  30
+                ]
+              ]
+            },
+            {
+              "title": "25 ביוני 2025 · אישור עקרוני להלוואה",
+              "text": "המליאה אישרה פה אחד אפשרות ללוות שני מיליון ש״ח לצורכי חירום. ראש המועצה הסביר שהאישור נועד לאפשר משיכה במקרה הצורך.",
+              "sources": [
+                [
+                  "הסבר ראש המועצה, עמ׳ 25",
+                  "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+                  25
+                ],
+                [
+                  "נוסח ההחלטה, עמ׳ 31",
+                  "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+                  31
+                ]
+              ]
+            },
+            {
+              "title": "הדוח המבוקר לשנת 2025 · מה נרשם בפועל?",
+              "text": "בטבלת ההלוואות מופיעים 283 אלף ש״ח של הלוואות חדשות למערכות סולאריות. בטבלה לא מופיעה משיכה של שני מיליון ש״ח לצורכי חירום. אי אפשר לדעת ממנה לבדה איך שילמה המועצה על הטיפול במקלטים.",
+              "sources": [
+                [
+                  "דוח כספי מבוקר · טבלת המלוות, עמ׳ 29",
+                  "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+                  29
+                ]
+              ]
+            }
+          ],
+          "nextTitle": "מה נדרש כדי לבדוק מקלט מסוים?",
+          "next": "הזמנת עבודה עם כתובת, חשבון ששולם ואישור שהמקלט הוחזר לשימוש יאפשרו לבדוק מה תוקן ומאיזה תקציב. הסקירה מתארת את אירועי 2025 ואינה מדריך למקלטים זמינים כיום.",
+          "trends": [
+            "finance"
+          ],
+          "records": [
+            "intake-kz-conditional-emergency-loan"
+          ],
+          "questions": [
+            "katzrin/emergency-borrowing:draw",
+            "katzrin/shelter-funding:loan",
+            "katzrin/shelter-funding:assistance",
+            "katzrin/shelter-funding:spending"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "נבדקו הדיווח על המבצע, ההצבעה על הלוואת החירום וטבלת המלוות לשנת 2025."
+            ]
+          ]
+        },
+        {
+          "id": "event-district12",
+          "browse": [
+            "planning",
+            "education"
+          ],
+          "eventDate": "10.7.2024",
+          "topic": "דיור ומבני ציבור",
+          "reviewed": "18.12.2026",
+          "title": "רובע הנחלים · תוספת הדירות ותנאי האכלוס",
+          "answer": "הוועדה המקומית אישרה בתנאים תוספת של 65 דירות ברובע 12. היא קשרה את אכלוס 200 הדירות האחרונות בבנייה הרוויה להשלמת מבני ציבור ומתקני ספורט.",
+          "coverage": "הסקירה מחברת בין מכרז תכנן ובנה, החלטות הוועדה בשמונה מגרשים והיתר בית הספר במגרש 401. התנאי המיוחד נוגע לשלב האחרון בבנייה הרוויה.",
+          "sections": [
+            {
+              "title": "מכרז 477/2021 · מה נדרש מהיזם מלכתחילה?",
+              "text": "המכרז חייב את היזם להקים מבני ציבור וחינוך במקביל לעבודות הפיתוח והבנייה. השלמת המבנים שבאחריותו היא תנאי לתעודת השלמה לפרויקט. במפרט מופיעים בין היתר בית ספר, גני ילדים, מעונות יום ומתנ״ס.",
+              "sources": [
+                [
+                  "תנאי המכרז, עמ׳ 27",
+                  "d0c9a99d8e924a19dc1a4cbfb522e27159e517b9cf6d4cc4c08dc368b7e8d101",
+                  27
+                ],
+                [
+                  "מפרט המבנים, עמ׳ 121",
+                  "d0c9a99d8e924a19dc1a4cbfb522e27159e517b9cf6d4cc4c08dc368b7e8d101",
+                  121
+                ]
+              ]
+            },
+            {
+              "title": "יולי 2024 · מה התווסף עם אישור הדירות?",
+              "text": "הוועדה אישרה בתנאים תוספת של 65 דירות בשמונה מגרשים. בנספח א׳ מופיעות תוספות של 129 מ״ר לבית הספר, 315 מ״ר לגנים ו־350 מ״ר להגדלת האולם במתנ״ס ולמזנון. באוגוסט אישרה הוועדה את פרוטוקול יולי.",
+              "sources": [
+                [
+                  "מגרש 500 · ההחלטה וההפניה לנספחים, עמ׳ 7",
+                  "4710b169e3bf5ec2845a1e825694ba1ccbabda40747d7c0c798f21279f2d924d",
+                  7
+                ],
+                [
+                  "נספחים א׳–ב׳ · השטחים והמגרשים, עמ׳ 25–26",
+                  "4710b169e3bf5ec2845a1e825694ba1ccbabda40747d7c0c798f21279f2d924d",
+                  25
+                ],
+                [
+                  "אישור הפרוטוקול · 4.8.2024, עמ׳ 1",
+                  "bb816ab33158f115a89b1d8b874e91bdf7b8c48d4e85f405cbf6752be3b36b3a",
+                  1
+                ]
+              ]
+            },
+            {
+              "title": "200 הדירות האחרונות · שני תנאים שונים",
+              "text": "לפני הוצאת היתרי בנייה לדירות האלה נדרשים היתרים למבני הציבור המוגדלים ולמגרשי הספורט בשטח 850. בשלב האכלוס נדרשים גם אישורי גמר ואכלוס למבנים ולמתקנים. הנספח אינו מזהה את סדר המסירה של כל דירה.",
+              "sources": [
+                [
+                  "נספח ב׳ · שלבי ההיתר והאכלוס, עמ׳ 26",
+                  "4710b169e3bf5ec2845a1e825694ba1ccbabda40747d7c0c798f21279f2d924d",
+                  26
+                ]
+              ]
+            },
+            {
+              "title": "בית הספר · מה מאפשר היתר 5876?",
+              "text": "ההיתר במגרש 401 ברחוב בניאס מתאר בית ספר יסודי בן 24 כיתות ופיתוח שטח. לתחילת עבודה נדרש אישור נפרד. ההיתר לבדו אינו מעיד שמבני הציבור הושלמו או שנקבע מועד פתיחה לבית הספר.",
+              "sources": [
+                [
+                  "היתר 5876 · מגרש 401, עמ׳ 1–2",
+                  "56272f522e92340922021722100aaee9820e22109794111bd2a6b4f4113ba7fb",
+                  1
+                ]
+              ]
+            }
+          ],
+          "nextTitle": "מה עדיין צריך לבדוק לפני מסירת הדירות?",
+          "next": "דרושים רישום של סדר הבנייה והאכלוס ואישורים לכל אחד ממבני הציבור ומתקני הספורט הנדרשים. למשפחות חשוב לבדוק בנפרד גם את מועדי הרישום והפתיחה.",
+          "trends": [
+            "housing",
+            "schools",
+            "moves",
+            "streets"
+          ],
+          "records": [
+            "intake-kz-planning-5741-4-2024",
+            "intake-kz-licensing-5688-2-2024",
+            "intake-kz-licensing-5688-4-2025"
+          ],
+          "questions": [
+            "katzrin/district12:last-homes",
+            "katzrin/district12:public-exchange",
+            "katzrin/district12:homes-childcare",
+            "katzrin/district12-school:registration"
+          ],
+          "history": [
+            [
+              "18.12.2026",
+              "נבדקו התחייבויות היזם, תנאי התוספת והיקף היתר בית הספר."
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

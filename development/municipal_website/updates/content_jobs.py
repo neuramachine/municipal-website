@@ -51,6 +51,30 @@ def latest():
     return row[0],path
 
 
+def same_release(origin, parent, *, scan=None):
+    """Resolve a closed review against a verified copy. Never move a signed request."""
+    origin=Path(origin)
+    for path in (origin,parent):
+        check(path.parent==WORK/'candidates' and path.resolve(strict=True)==path and
+              not (path/'release.json').is_symlink(),'Unexpected private Reader path')
+    identity=sha(parent/'release.json')
+    check(sha(origin/'release.json')==identity,'Different Reader release')
+    with ro(WORK/'updates.sqlite3') as db:
+        for path,number in ((origin,scan),(parent,None)):
+            check(db.execute("""select 1 from scans where status='complete'
+                and json_extract(result,'$.candidate.path')=?
+                and json_extract(result,'$.candidate.manifest')=?
+                and (? is null or id=?)""",(str(path),identity,number,number)).fetchone(),
+                'Reader copy is not bound to its completed scan')
+    if origin!=parent:
+        import reader
+        from compare import inspect
+        inspect(parent)
+        check(reader.access_guard(read(parent/'release.json'))() and
+              sha(parent/'release.json')==identity,'Changed private Reader access')
+    return identity
+
+
 def jobs(home):
     return sorted(k for k in (home/'jobs').glob('*') if k.name.isdigit() and k.is_dir())
 
@@ -62,11 +86,17 @@ def unconfirmed(db,key):
     if not row:
         return {}
     events={name:json.loads(raw) for name,raw in db.execute(
-        "select stage,detail from history where job=? and json_extract(detail,'$.seq')=?",
+        "select stage,detail from history where job=? and json_extract(detail,'$.seq')=? order by rowid",
         (key,row[0]))}
     notices=events.get('transport_failure',{}).get('client_notices',[])
     statuses=[v['status'] for v in notices if type(v.get('status')) is int and 100<=v['status']<=599]
-    return dict(acknowledged='turn' in events,dispatched='dispatch' in events,
+    # Neither a prospective reservation nor an intermediate reading is a final charge.
+    detail={}
+    for name,value in (('reserved_tokens',events.get('intent',{}).get('reserve')),
+                       ('provisional_tokens',events.get('usage',{}).get('id',{}).get('totalTokens'))):
+        if type(value) is int and value>=0:
+            detail[name]=value
+    return dict(**detail,acknowledged='turn' in events,dispatched='dispatch' in events,
                 http_status=statuses[-1] if statuses else None,final_usage_known=False,
                 sequence=row[0],retry=False)
 
@@ -93,12 +123,15 @@ def _progress(job):
         with story_review.database(job/'case') as db:
             status,reason=db.execute('select state,reason from jobs where id=?',(key,)).fetchone()
             turns,tokens=db.execute("""select count(*),coalesce(sum(json_extract(usage,'$.totalTokens')),0)
-                                        from turns where state='returned'""").fetchone()
+                                        from turns where job=? and state='returned'""",(key,)).fetchone()
             deliveries,audits=db.execute("""select
                 count(*) filter(where field glob 'delivery[0-9]' or field glob 'delivery[0-9][0-9]'),
                 count(*) filter(where field like '%.audit') from findings where job=?""",(key,)).fetchone()
-            if status=='submission_unknown' and (pending:=unconfirmed(db,key)):
-                result['unconfirmed']=pending
+            if status in ('running','submission_unknown'):
+                pending=unconfirmed(db,key)
+                if pending:
+                    result['unconfirmed']=pending
+            if status=='submission_unknown' and pending:
                 http=pending['http_status']
                 if pending['dispatched']:
                     reason=(('HTTP '+str(http)+'. ') if http else '')+(
@@ -207,11 +240,13 @@ def batch(home,report,selection):
     return [selection[i:i+5] for i in range(0,len(selection),5)]
 
 
-def budget(groups, *, references=(), knowledge=False,focus=()):
+def budget(groups, *, references=(), knowledge=False,focus=(),resident=None):
     documents={h:1 for g in groups for h in g} | dict.fromkeys(references,1)
     desk=dict(deliveries=groups,documents=documents,references=list(references),knowledge=int(knowledge))
     if focus:
         desk['focus']=sorted(focus)
+    if resident:
+        desk['resident_updates']=resident
     return series.capacity(desk,dict(runtime.LIMITS,images=16))
 
 
@@ -366,9 +401,12 @@ def screen_originals(bank,proposed,*,optional=False):
 
 
 def prepare_job(job,setup,report,old,now,context,groups,edition, *, references=(), knowledge=False,
-                expired=None,complete=False,collection=None,focus=()):
+                expired=None,complete=False,collection=None,focus=(),resident=None,operator_profile=None):
     """Also used by isolated simulations. Each intake has its own pinned worker and signed scope."""
     check(not complete or knowledge,'Subject research requires independent knowledge review')
+    check(not operator_profile or resident,'Account selection is bound to the resident workflow')
+    check(not resident or knowledge and not complete and not focus and not expired,
+          'Expected a separate resident investigation')
     selection=[h for group in groups for h in group]
     withheld={}
     suggested = {}
@@ -396,7 +434,7 @@ def prepare_job(job,setup,report,old,now,context,groups,edition, *, references=(
         references=list(references)
         screen_originals(bank,dict.fromkeys(references))
     check(not focus or complete,'Specialist questions require full subject research')
-    limits=budget(groups,references=references,knowledge=knowledge,focus=focus)
+    limits=budget(groups,references=references,knowledge=knowledge,focus=focus,resident=resident)
     check(all(now['rows'][h]['reader'] for h in selection),'Missing Reader grant for arrival')
     if expired is not None:
         check(expired.parent==job.parent and expired.name.isdigit() and progress(expired)['state']=='closed' and
@@ -411,7 +449,7 @@ def prepare_job(job,setup,report,old,now,context,groups,edition, *, references=(
             intake['withheld_references']=withheld
         desk=inbox.prepare(Path(setup['bank']),job/'case',Path(report['parent']),old,now,selection)
         if collection:
-            check(set(collection)<=set(selection) and complete and not setup['simulation'],
+            check(set(collection)<=set(selection) and (complete or resident) and not setup['simulation'],
                   'Unexpected Collection source binding')
             intake['collection']=collection
             for h,binding in collection.items():
@@ -423,7 +461,10 @@ def prepare_job(job,setup,report,old,now,context,groups,edition, *, references=(
             intake.update(knowledge=1,references={h:now['rows'][h] for h in references})
             if suggested:
                 desk['reference_delivery']=suggested
-        directory=inbox.catalogue(context)
+        directory=resident['projects'] if resident else inbox.catalogue(context)
+        if resident:
+            intake['resident_case']=resident['case']
+            desk['resident_updates']=resident
         if complete:
             import subject_sources
             if catalogue is None:
@@ -441,6 +482,9 @@ def prepare_job(job,setup,report,old,now,context,groups,edition, *, references=(
         standing=story_approval.policy(setup['registration'])
         if standing:
             desk['standing']=standing
+        if operator_profile:
+            desk['research_account']=operator_profile
+            story_approval.operator_policy(job,desk,operator_profile)
         op=job/'operator'
         files=story_worker_copy.prepare(op/'worker')
         if knowledge:
@@ -450,10 +494,10 @@ def prepare_job(job,setup,report,old,now,context,groups,edition, *, references=(
             desk['intake']=digest(intake)
         sources.save(job/'intake.json',intake)
         sources.save(op/'files.json',files)
-        sources.save(op/'registration.json',dict(id=setup['registration']))
+        sources.save(op/'registration.json',dict(id=operator_profile or setup['registration']))
         sources.save(op/'input.json',desk)
         worker(job,'prepare')
-        if standing:
+        if standing and not operator_profile:
             story_approval.issue(job)
     except Exception as e:
         sources.save(job/'failure.json',dict(reason=str(e)))

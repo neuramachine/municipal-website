@@ -97,7 +97,11 @@ class Qualification(unittest.TestCase):
             expected=dict(pin=g1.digest(raw),commit=data['commit'],snapshot=snapshot)
             self.items[role]=qa.package(folder,expected)
         self.report=self.root/'qualification.json'
+        log=self.root/'reader-regression.log'
+        log.write_text('fixture')
+        proof=dict(candidate=self.items['candidate']['pin'],status='PASS',sha256=qa.digest(log))
         qa.save(self.report,dict(decision='GO',packages=self.items,errors=[],
+            reader_regression=proof,files={log.name:qa.digest(log)},
             policy=g1.QA_POLICY,production_authorized=False,status=dict.fromkeys(g1.REQUIRED_QA,'PASS')))
         self.pin=self.items['candidate']['projected']
 
@@ -113,6 +117,20 @@ class Qualification(unittest.TestCase):
         (self.delivery/(self.items['rollback']['projected']+'.checks.json')).unlink()
         with self.assertRaises(FileNotFoundError):
             g1.check_pair(self.pin,self.fetch)
+
+    def test_missing_stale_or_wrong_regression_blocks_issue(self):
+        report=qa.load(self.report)
+        proof=report['reader_regression']
+        for change in ({},dict(proof,candidate=self.items['rollback']['pin']),dict(proof,status='FAIL'),
+                       dict(proof,sha256='0'*64)):
+            self.report.write_bytes(g1.canonical(dict(report,reader_regression=change)))
+            with self.assertRaisesRegex(ValueError,'Reader regression evidence'):
+                self.issue()
+        self.report.write_bytes(g1.canonical(report))
+        (self.root/'reader-regression.log').write_text('changed')
+        with self.assertRaisesRegex(ValueError,'Reader regression evidence'):
+            self.issue()
+        self.assertFalse((self.root/'handoff').exists())
 
     def test_no_conversion(self):
         self.issue()
@@ -218,6 +236,7 @@ class Qualification(unittest.TestCase):
         qa.save(saved/'recovery.json',dict(restored_candidate=dict(manifest_sha256=item['pin']),
                                              verified_restored_models=g1.MODELS,clean=True))
         result=qa.load(self.root/'qualification.json')
+        (saved.parent/'reader-regression.log').write_bytes((self.root/'reader-regression.log').read_bytes())
         result.update(models=g1.MODELS,references='ref',files=g1.inventory(saved.parent))
         qa.save(self.report,result)
         self.issue()
@@ -262,6 +281,83 @@ class Qualification(unittest.TestCase):
     def test_failed_switch_stops_before_both_suites(self):
         self.check_new_pair(switch_fails=True)
 
+    def test_preview_must_match_release_and_complete_full_suite(self):
+        checkout=qa.HERE.parents[3]
+        files={p:qa.digest(checkout/p) for p in [
+            'development/municipal_reader/site/reader.js',
+            'development/municipal_reader/site/reader.css',
+            'development/municipal_reader/site/ask-layout.js',
+            'development/municipal_website/site/map-focus.js',
+            'development/municipal_website/site/govmap-focus.js',
+            'development/municipal_website/site/govmap-focus.html']}
+        candidate=self.root/'preview'
+        candidate.mkdir()
+        fixture=self.root/'questions.json'
+        manifest=candidate/'release.json'
+        def check(unified=False):
+            manifest.write_bytes(g1.canonical(dict(files=files,unified_reader=unified)))
+            return qa.reader_regression(self.root,self.root,candidate,dict(pin=qa.digest(manifest)))
+
+        comparison='28 matched approved references\n'
+        done='Full Reader regression passed '+' '.join(c*64 for c in 'abc')+'\n'
+        def simulate(log,command,env):
+            self.assertEqual(command,['node',checkout/'development/municipal_unified/check-regression.cjs','--full'])
+            self.assertEqual(env['NODE_OPTIONS'],'')
+            log.write_text(output)
+
+        with patch.dict(qa.os.environ,MUNICIPAL_READER_QUESTIONS_FIXTURE=str(fixture)), \
+             patch.object(qa.subprocess,'check_output',return_value='/modules'), \
+             patch.object(qa,'launch',side_effect=simulate) as runner:
+            with self.assertRaisesRegex(ValueError,'differs from candidate'):
+                check(unified=True)
+            for value in (None,False):
+                if value is not None:
+                    fixture.write_bytes(g1.canonical(dict(approved=value)))
+                with self.assertRaisesRegex(ValueError,'approved Reader response'):
+                    check()
+            runner.assert_not_called()
+            fixture.write_bytes(g1.canonical(dict(approved=True)))
+            for output in (comparison,done,'',comparison+done+'aborted'):
+                with self.assertRaisesRegex(ValueError,'Incomplete Reader'):
+                    check()
+            output=comparison+done
+            self.assertFalse(check()['unified_reader'])
+            for folder in ('municipal_unified','municipal_resident'):
+                for path in (checkout/'development'/folder).iterdir():
+                    if path.suffix in ('.css','.html','.js'):
+                        files[str(path.relative_to(checkout))]=qa.digest(path)
+            proof=check(unified=True)
+            self.assertEqual(proof['preview_edition'],'c'*64)
+            self.assertEqual(proof['questions_fixture_sha256'],qa.digest(fixture))
+            self.assertEqual(proof['sha256'],qa.digest(self.root/'reader-regression.log'))
+            files['development/municipal_unified/layers.js']='0'*64
+            with self.assertRaisesRegex(ValueError,'layers.js'):
+                check(unified=True)
+            for name in ('reader.css', 'ask-layout.js'):
+                with patch.dict(files, {'development/municipal_reader/site/'+name:'0'*64}), \
+                     self.assertRaisesRegex(ValueError,name):
+                    check()
+            files['development/municipal_website/site/map-focus.js']='0'*64
+            with self.assertRaisesRegex(ValueError,'map-focus.js'):
+                check()
+
+    def test_failed_reader_regression_stops_even_an_archived_pair(self):
+        receipt=self.root/'build.json'
+        qa.save(receipt,dict(candidate=self.items['candidate'],previous=self.items['rollback']))
+        (self.root/'specialist-preview').mkdir()
+        qa.save(self.root/'specialist-preview/config.json',dict(models=str(self.root)))
+        (self.root/'reader-rollback-acceptance').mkdir()
+        qa.save(self.root/'reader-rollback-acceptance/identity.json',qa.load(receipt))
+        args=SimpleNamespace(**self.folders,workspace=self.root,identity=receipt,output=self.root/'run')
+        with patch.object(qa,'locked',return_value='test'),patch.object(qa.g1,'model_inventory',return_value={}), \
+             patch.object(qa,'launch'),patch.object(qa,'reader_regression',side_effect=ValueError('failed reader')), \
+             patch.object(qa,'history') as history,patch.object(qa,'issue') as issue:
+            with self.assertRaisesRegex(ValueError,'failed reader'):
+                qa.qualify(args)
+            history.assert_not_called()
+            issue.assert_not_called()
+        self.assertEqual(qa.load(args.output/'qualification.json')['decision'],'NO-GO')
+
     def check_new_pair(self,reuse=False,switch_fails=False):
         # Exercise orchestration with isolated doubles, never live identities.
         receipt=self.root/'build.json'
@@ -282,6 +378,7 @@ class Qualification(unittest.TestCase):
                 self.assertNotIn('PYTHONPATH',env)
             log.write_text('PASS browser and HTTP simulated\n'*2)
         with patch.object(qa,'locked',return_value='test'),patch.object(qa,'private_environment'), \
+             patch.object(qa,'reader_regression',return_value={}) as reader, \
              patch.object(qa.g1,'model_inventory',return_value={}),patch.object(qa,'launch',simulated), \
              patch.object(qa,'fresh') as fresh,patch.object(qa,'history') as history, \
              patch('browser_lab.unified_topics',return_value=False),patch.object(qa,'verified_rollback',return_value='f'*64 if reuse else None), \
@@ -291,6 +388,7 @@ class Qualification(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'Missing rehearsal' if switch_fails else 'No handoff'):
                 qa.qualify(args)
             history.assert_not_called()
+            reader.assert_called_once_with(self.root,args.output,self.folders['candidate'],self.items['candidate'])
             rehearsal.assert_called_once()
             expected=[self.folders['candidate']] if reuse else list(self.folders.values())
             if switch_fails:

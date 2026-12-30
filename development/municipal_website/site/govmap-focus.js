@@ -850,10 +850,15 @@
         (window.localRenderer||window.govmap).zoomToXY({...target, level, marker: false}, 'map');
         // The SDK call itself has no acknowledgement. Confirm the actual
         // provider extent before reporting a completed decision-map update.
+        // On a pin handoff the SDK can report the final level and center
+        // while the previous viewport is still animating. Compare meters
+        // per CSS pixel, since the two frames can have different widths.
+        const scale=!request.local&&!request.restore&&focus.pin_resolution;
         const since=Date.now();
         while(current===revision){
           const e=nativeExtent;
-          if(e&&nativeLevel===cameraLevel&&Math.hypot((e.xmin+e.xmax)/2-target.x,(e.ymin+e.ymax)/2-target.y)<Math.max(40,radius*.01))break;
+          if(e&&nativeLevel===cameraLevel&&(!scale||Math.abs((e.xmax-e.xmin)/innerWidth/scale-1)<.01)&&
+              Math.hypot((e.xmin+e.xmax)/2-target.x,(e.ymin+e.ymax)/2-target.y)<Math.max(40,radius*.01))break;
           if(Date.now()-since>6000)throw Error('Map camera did not update');
           await new Promise(resolve=>setTimeout(resolve,60));
         }

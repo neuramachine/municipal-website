@@ -6,14 +6,26 @@ Igor approved the automated policy. The source contract is `reader-automated-v2`
 
 Supply the candidate, rollback and independently obtained packaging identity receipt. The receipt uses the existing candidate and previous entries with pin (SHA-256 of pending release.json), commit and snapshot. Do not infer the expected pins from the directories under test. Require distinct pending and projected manifest hashes and distinct file inventories. The same data edition is allowed only with an unchanged citation register. The private supervisor, HTTP probes and signed-in browser must agree on the pending manifest hash and the independently verified data hash. During a switch only its two endpoints may serve requests. A rejected startup must keep serving the previous pair throughout. The original locked archive can still be checked by its two distinct editions. Never import its results for a new pair. The output directory must be new.
 
+Run from the clean, verified release checkout. Use the existing QA workspace and the absolute path of the development checkout running the managed Reader on 31982 and unified preview on 31990. The example uses the hosting Mac's current paths.
+
 ```sh
-/usr/bin/python3 -B /Users/igor/.codex/worktrees/katzrin-dual/municipal-website/development/municipal_website/deployment/verification/automatic_review.py \
-  --candidate "$CANDIDATE" --rollback "$ROLLBACK" --identity "$IDENTITY" --output "$OUTPUT"
+workspace=/Users/igor/.codex/worktrees/katzrin-dual
+export MUNICIPAL_READER_PREVIEW_CHECKOUT="$workspace/website-updates"
+export MUNICIPAL_READER_QUESTIONS_FIXTURE="$HOME/Desktop/projects/DocSegmantation/runs/reader-map-qa-1229/reviewed.json"
+/usr/bin/python3 -B development/municipal_website/deployment/verification/automatic_review.py \
+  --workspace "$workspace" --candidate "$CANDIDATE" --rollback "$ROLLBACK" \
+  --identity "$IDENTITY" --output "$OUTPUT"
 ```
+
+The questions fixture is the private approved response used for the earlier-answer and citation journey. Its SHA-256 on this Mac is `fe57b986eb3eaa3adefb2bcea73f829569d31c8a4e4b238ef359a45c1fb5a414`. Use its absolute path in the QA workspace if stored elsewhere. Keep it outside Git and the release. The runner records its digest separately from the candidate edition. Never manufacture approval to satisfy this check.
 
 Exit 0 means GO for automated QA only. Any other exit, interruption or missing handoff means NO-GO. Keep first attempts, diagnostics and exceptions. Never rerun to erase a failure. Only the named recovery operations in the original tests can retry. Inspect qualification.json and the referenced logs. No output directory is a trust store.
 
 ## Evidence and execution
+
+The runner starts [the full Reader suite](../../../municipal_unified/check-regression.cjs) before deciding whether earlier rollback or archive evidence can be reused. It uses the QA checkout's tests and approved references. The preview checkout supplies only the managed server check. The suite verifies the served files and the loaded edition and retains independent failures through the end of the run. Keep global Playwright, Chromium, WebKit and live GovMap available.
+
+The runner compares the candidate manifest's shared Reader and GovMap assets with the tested checkout before and after the run. Unified releases also require every published unified and resident asset. On an older Reader release the unified UI run covers the private preview only. The separate package, edition, switch, staged and public checks remain mandatory. Record the preview fingerprint and edition separately from the package snapshot. Missing or changed evidence, an incomplete comparison or a failed check means NO-GO. Preserve the private `reader-regression.log` and check its digest and candidate pin in `qualification.json` before accepting a handoff.
 
 Use the existing Mac QA workspace. The default is the parent of the municipal-website checkout. For another checkout select the independent evidence workspace with `--workspace`. Keep the reviewed QA worktree at reader-phase3b revision db4c184db0934462a403de99221f33ec91a41906, the lab scripts and fixtures listed in qa_inputs.json, the separate deployment account backup helper, the private runtime config and model store, the legacy recovery package and existing Python, Pillow, Node, Playwright and Ollama installations. Allow 25 GiB of available memory and at least 20 GiB scratch for sequential labs plus evidence space. Never point the labs at operational accounts or the installed service.
 

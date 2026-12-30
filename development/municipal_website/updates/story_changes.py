@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 from tempfile import TemporaryDirectory
 
-from inputs import CITY, check, digest, encode, live_epoch, read, ro, sha
+from inputs import CITY, check, digest, encode, live_epoch, read_attempts, read, ro, sha
 from research_targets import source_set
 import story_preview as preview
 from municipal_research import ledger, permit
@@ -61,7 +61,15 @@ def dependencies(root, pin):
 
 def inventory(used):
     """Use the owner's permission-filtered inventory. Keep additions outside the old study."""
-    epoch = live_epoch([store.CORPUS])
+    for _ in read_attempts():
+        epoch = live_epoch([store.CORPUS])
+        current = _inventory(used)
+        if live_epoch([store.CORPUS]) == epoch:
+            return current
+    raise ValueError('Owner database changed during scan')
+
+
+def _inventory(used):
     owner = sources.available()
     current = {}
     for h, row in owner.items():
@@ -74,7 +82,6 @@ def inventory(used):
             end = path.stat()
             check(file == [end.st_dev, end.st_ino, end.st_size, end.st_mtime_ns], 'Original changed during scan')
         current[h] = item
-    check(live_epoch([store.CORPUS]) == epoch, 'Owner database changed during scan')
     return current
 
 

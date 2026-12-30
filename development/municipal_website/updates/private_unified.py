@@ -16,11 +16,15 @@ def local_policy(key,value):
     return value
 
 
-def start(stack,host,port,reader_port,snapshot,allowed,*,offline=False,answer=None):
+def start(stack,host,port,reader_port,snapshot,allowed,*,offline=False,answer=None,questions=False):
     # Each Reader is an isolated process. No managed handler or notification storage is opened.
     sys.path.insert(0,str(SITE.parent/'municipal_unified'))
     import serve as unified
     unified.PORT,unified.READER=port,reader_port
+    if questions and offline:
+        for suffix,mime in [('js','text/javascript'),('css','text/css')]:
+            name='resident-guide.'+suffix
+            unified.ASSETS['/'+name]=(SITE/'updates'/name,mime)
     origin=f'http://{host}:{port}'
 
     class Private(unified.Handler):

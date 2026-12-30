@@ -2,7 +2,6 @@
 
 from collections import OrderedDict
 import csv
-from functools import lru_cache
 from hashlib import sha256
 from html import escape
 import json
@@ -19,6 +18,8 @@ import pymupdf
 
 PDF_LOCK = Lock()
 HTML_RENDER_LOCK = Lock()
+ARCHIVE_CACHE_LOCK = Lock()
+_archives = OrderedDict()
 IMAGE_TYPES = {'image/jpeg', 'image/png'}
 
 
@@ -115,18 +116,30 @@ class ReaderPreviews:
 
 
 def archive_page(file, digest, *, print_copy=False):
-    # A page and its answer can open the same archive concurrently.
-    # Wait briefly for the single offline renderer and check its cache
-    # inside the lock, so both readers can use one checked rendering.
+    # A slow, unrelated offline render must not block an admitted cache hit.
+    key = file, digest, print_copy
+    with ARCHIVE_CACHE_LOCK:
+        if key in _archives:
+            _archives.move_to_end(key)
+            return _archives[key]
     if not HTML_RENDER_LOCK.acquire(timeout=5):
         raise ValueError('Archive renderer busy')
     try:
-        return _archive_page(file, digest, print_copy)
+        # A concurrent request for the same page may have filled it.
+        with ARCHIVE_CACHE_LOCK:
+            if key in _archives:
+                _archives.move_to_end(key)
+                return _archives[key]
+        result = _archive_page(file, digest, print_copy)
+        with ARCHIVE_CACHE_LOCK:
+            _archives[key] = result
+            if len(_archives) > 4:
+                _archives.popitem(last=False)
+        return result
     finally:
         HTML_RENDER_LOCK.release()
 
 
-@lru_cache(maxsize=4)
 def _archive_page(file, digest, print_copy):
     if file.stat().st_size > 16_000_000:
         raise ValueError('Large HTML file')

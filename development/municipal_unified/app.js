@@ -6,7 +6,7 @@ import {openShare,trackMapMarkers} from "./share.js";
 import {alreadyShown,serviceLinks,serviceValue,cardQuestion,chronology,comparison,decisionBrief,eventCitation,milestones,permitNotice} from "./context.js";
 import {layers,viewer,mapFormat} from "./layers.js";
 import {answerOverview} from "./question-views.js";
-import {$,load,esc,displayValue,ic,mark,button,keyOf,one,watchSourceLinks} from "./catalog.js";
+import {$,load,json,esc,displayValue,ic,mark,button,keyOf,one,watchSourceLinks} from "./catalog.js";
 import {nearby} from "./nearby.js";
 import {geography,makeMap} from "./map.js";
 import {sources,cite,external,documentId,zoomPage} from "./sources.js";
@@ -654,7 +654,7 @@ function directory(t) {
   if(t.browse==="discover"){
     const links=serviceButton()+(managedReader?
       (guide?.entries?button("maintained",ic("talk")+"שאלות שנבדקו במקורות","tiny outline"):"")+
-      button("archive","למאגר הרשויות","tiny outline"):"");
+      (window.readerRelease?"":button("archive","למאגר הרשויות","tiny outline")):"");
     return discovery(c,t,brief,tabIcon,links);
   }
   const special=directoryContent(c,t,tile,topicIcons);
@@ -1096,6 +1096,18 @@ function showMapAnswer(t){
   pane.hidden=!t.ask?.onMap;
   pane.innerHTML=pane.hidden?"":reply(t,c,tile,guide?.followUp(t.ask));
 }
+function restoreNearbyChoice(){
+  const saved=active.nearReturn;
+  if(!saved||!isHome(active))return;
+  delete active.nearReturn;
+  const choice=[...$("#near-results").querySelectorAll(".nearby-picks .choice:not([hidden])")]
+    .find(button=>button.dataset.key===saved.key);
+  if(!choice)return;
+  $("#near-layout").scrollTop=saved.top;
+  $("#near-results").scrollTop=saved.results;
+  choice.focus({preventScroll:true});
+  return true;
+}
 function closeMapAnswer(){
   // A new pin or filter returns control to the existing nearby selection.
   if(active.mapOrigin&&story.parentElement===$("#near-layout")){
@@ -1387,7 +1399,8 @@ function capture() {
 }
 function remember() {
   capture();
-  history.replaceState({...publicState(active),previousTab:history.state?.previousTab,sourceStep:!!active.doc&&history.state?.sourceStep},"",route(active));
+  history.replaceState({...publicState(active),previousTab:history.state?.previousTab,
+    mapStep:!!active.big&&history.state?.mapStep,sourceStep:!!active.doc&&history.state?.sourceStep},"",route(active));
   save();
 }
 function display(push=true,initial=false) {
@@ -1399,6 +1412,8 @@ function display(push=true,initial=false) {
   if(push&&previous?.uid!==active.uid)snapshot.previousTab=previous?.uid;
   if(!push&&previous?.uid===active.uid)snapshot.previousTab=previous.previousTab;
   if(!push&&active.doc&&history.state?.sourceStep)snapshot.sourceStep=history.state.sourceStep;
+  if(active.big&&previous?.uid===active.uid&&previous.slot===active.slot&&
+     (push?!previous.big:previous.mapStep))snapshot.mapStep=true;
   history[push?"pushState":"replaceState"](snapshot,"",route(active));
   if(push&&snapshot.previousTab)active.openLength=history.length;
   render();
@@ -1571,7 +1586,11 @@ function action(target,keyboard=false) {
     case "maintained":return directoryTab({browse:"discover"});
     case "directory":return directoryTab({browse:"discover",classic:managedReader});
     case "published":return navigate({key,layer:1,published:true});
-    case "brief":return visit(key,1,target.closest?.("#near-results .nearby-picks")?t:undefined);
+    case "brief":{
+      const nearby=target.closest?.("#near-results .nearby-picks");
+      if(nearby)t.nearReturn={key,top:$("#near-layout").scrollTop,results:$("#near-results").scrollTop};
+      return visit(key,1,nearby?t:undefined);
+    }
     case "ask-map":return navigate({layer:1,draft:t.ask?.query});
     case "find-zone":return findZone(key);
     case "account":return openAccount();
@@ -1657,10 +1676,13 @@ function action(target,keyboard=false) {
       t.records=a==="show-records";t.y=0;return display(false);
     case "summary":return changeDepth(1);
     case "map":
+      // Only pop a map that we opened ourselves. A shared map link can be
+      // the first entry in this tab and must close inside the Reader.
+      if(t.big&&history.state?.mapStep)return history.back();
       remember();
       if(t.big){t.big=false;t.y=t.mapY;delete t.compare;}
       else {t.mapY=t.y;t.big=true;t.y=0;}
-      display();
+      display(t.big);
       return;
     case "retry-map":
       if(!c.geo)return loadMap();
@@ -1706,6 +1728,7 @@ function action(target,keyboard=false) {
     case "retry-ask":return requests.retry(t);
     case "near-list":
       closeMapAnswer();
+      if(restoreNearbyChoice())return;
       return ($("#near-results .nearby-picks .choice:not([hidden])")||page).focus({preventScroll:true});
     case "previous":
       if(!t.ask?.onMap)return history.back();
@@ -1713,11 +1736,14 @@ function action(target,keyboard=false) {
       return ($("#near-results .all-nearby summary,#near-results .study-filters summary")||page).focus({preventScroll:true});
   }
 }
-async function loadMap() {
+async function loadMap(initial) {
   c.mapFailed=false;
   // This same request supplies the dated source directory used by
   // saved extracts. An answer may arrive before the map is ready.
-  c.sourcesReady=geography(c).catch(()=>{c.mapFailed=true;});
+  c.sourcesReady=(initial?initial.then(data=>{
+    if(data)c.setGeography(data);
+    else c.mapFailed=true;
+  }):geography(c)).catch(()=>{c.mapFailed=true;});
   await c.sourcesReady;
   if(!active)return;
   requests?.mapReady();
@@ -1780,7 +1806,11 @@ async function start() {
     });
     window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   }
-  c=await load();
+  const catalog=load();
+  // The managed gateway serves one municipality. Fetch its map alongside
+  // the catalogue, retaining setGeography's city check and the retry path.
+  const initialMap=managedReader?json("/context-api/resident-geography?research=1&progress_preview=1").catch(()=>null):null;
+  c=await catalog;
   const municipality=new URL(location.href).searchParams.get("municipality");
   if(municipality&&municipality!==c.city){
     // Only a verified public directory entry may point to another collection.
@@ -1833,9 +1863,11 @@ async function start() {
   function pickPoint(tab,{x,y},level,frame){
     if(tab!==active||active.doc||![x,y,level].every(Number.isFinite))return;
     const preset=tab.mapRadius;
-    const extent=frame?.contentWindow?.municipalMapState?.extent;
+    const {extent,provider}=frame?.contentWindow?.municipalMapState||{};
     const center=extent&&{x:(extent.xmin+extent.xmax)/2,y:(extent.ymin+extent.ymax)/2};
-    navigate({layer:1,near:{pin:{x,y},preset,radius:preset??500,label:""},pinView:{level,center}});
+    const resolution=extent&&provider==="govmap"&&frame.clientWidth?
+      (extent.xmax-extent.xmin)/frame.clientWidth:undefined;
+    navigate({layer:1,near:{pin:{x,y},preset,radius:preset??500,label:""},pinView:{level,center,resolution}});
   }
   desk=investigation(c,views,{action,visit,save,openDoc,pickPoint,current:()=>active});
   map=makeMap(c,openInfo,navigate,pickPoint);
@@ -1874,7 +1906,7 @@ async function start() {
   // Some public questions only exist in the map catalogue.
   const mapRoute=/(?:area|(?:map|renter)-question)=/.test(location.href)||saved?.tabs?.some(t=>t?.zone||/^(?:map|renter)-question:/.test(t?.key))||
     c.subscriptions.entries().some(([key])=>/^(area|(?:map|renter)-question):/.test(key));
-  if(mapRoute)await loadMap();
+  if(mapRoute)await loadMap(initialMap);
   // The loopback Google callback returns to the Reader in the same tab.
   // Restore only the already saved public tab, never an arbitrary return URL.
   let login;
@@ -2045,6 +2077,7 @@ async function start() {
     display(false);
     if(!panel.open){
       returnFocus=null;
+      if(restoreNearbyChoice())return;
       if(active.returnKey){
         const target=[...story.querySelectorAll("[data-key]")].find(b=>b.dataset.key===active.returnKey);
         target?.focus({preventScroll:true});
@@ -2059,7 +2092,7 @@ async function start() {
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden&&(panel.open||c.subscriptions.entries().length))follows.refresh();
   });
-  if(!mapRoute)loadMap();
+  if(!mapRoute)loadMap(initialMap);
 }
 $(".skip-link").onclick=e=>{e.preventDefault();page.focus({preventScroll:true});};
 start().catch(error=>{

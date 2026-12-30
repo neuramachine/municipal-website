@@ -25,7 +25,7 @@ import content_control
 ADDRESS = (HOST,32240)
 ORIGIN = 'http://%s:%s'%ADDRESS
 STATIC = {'/':HERE/'index.html','/updates.js':HERE/'updates.js','/updates.css':HERE/'updates.css',
-          '/content.js':HERE/'content.js',
+          '/content.js':HERE/'content.js','/resident-operator.js':HERE/'resident-operator.js',
           '/weekly.css':SITE/'weekly/weekly.css','/style.css':COLLECTION.parent/'style.css'}
 MIME = {'.js':'application/javascript','.css':'text/css','.html':'text/html'}
 ENV = {k:v for k,v in os.environ.items() if k in ('HOME','PATH','LANG','TMPDIR','LC_ALL')}
@@ -98,7 +98,10 @@ def refresh(request):
         decision = request and request.get('decision')
         if request and not decision and request.get('action') in ('revoke','exclude','hold'):
             stop('candidate')
-        result = parent() if decision or request=={'resume':True} else scan(request)
+        manual = request == {'manual_katzrin': True}
+        if not decision and request!={'resume':True} and status.get('result'):
+            content_control.invoke('resident','write',{'action':'baseline'})
+        result = parent() if decision or request=={'resume':True} else scan(None if manual else request)
         resume = request=={'resume':True}
         if resume:
             with ro(WORK/'updates.sqlite3') as db:
@@ -107,16 +110,45 @@ def refresh(request):
             result = register.update(result,decision)
         if resume and result['candidate']:
             workflow.candidate_ok(result['candidate'])
-        status['message'] = 'Loading verified Reader editions…'
-        pinned=result['retained']
-        candidate=result['candidate'] or pinned
-        launch('retained',Path(pinned['path']),pinned['manifest'],result['baseline']['snapshot'])
-        launch('candidate',Path(candidate['path']),candidate['manifest'],candidate['summary']['snapshot'])
-        if len({v['source'] for v in status['readers'].values()})!=1:
-            raise RuntimeError('Reader code changed during startup. Check again.')
+        if manual:
+            # The managed Reader resolves its approved edition through the owner bridge.
+            # A stale diagnostic preview must never block or masquerade as this update.
+            if result['candidate']:
+                workflow.candidate_ok(result['candidate'])
+            for name in ('retained','candidate'):
+                existing=status['readers'].get(name)
+                current=result['retained'] if name=='retained' else result['candidate'] or result['retained']
+                if existing and children.get(name,(None,None))[1]!=(current['manifest'],fingerprint()):
+                    stop(name)
+        else:
+            status['message'] = 'Loading verified Reader editions…'
+            pinned=result['retained']
+            candidate=result['candidate'] or pinned
+            launch('retained',Path(pinned['path']),pinned['manifest'],result['baseline']['snapshot'])
+            launch('candidate',Path(candidate['path']),candidate['manifest'],candidate['summary']['snapshot'])
+            if len({v['source'] for v in status['readers'].values()})!=1:
+                raise RuntimeError('Reader code changed during startup. Check again.')
         status['result'] = result
         status['message'] = 'Check complete'
-        content_control.resume()
+        if manual:
+            mode = 'resident'
+            status['message'] = 'Checking changed sources and preparing private content…'
+            content_control.errors.pop(mode,None)
+            content_control.operation[mode] = 'update'
+            try:
+                outcome = content_control.invoke(mode,'write',{'action':'update'})
+                content_control.summary[mode] = outcome['message']
+                if 'views' in outcome:
+                    content_control.open_resident(mode,outcome['views'])
+            except Exception as exc:
+                content_control.errors[mode] = str(exc)
+                status['message'] = 'Private update stopped. See Resident updates.'
+            else:
+                status['message'] = 'Check complete'
+            finally:
+                content_control.operation.pop(mode,None)
+        else:
+            content_control.resume()
     except Exception as exc:
         import traceback
         traceback.print_exc()
@@ -157,6 +189,15 @@ class Control(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.scoped():
             return self.send_error(421)
+        if self.path=='/content/katzrin-status':
+            if not self.owner():
+                return self.send_error(403)
+            result=content_control.status('resident',True)
+            if status['busy']:
+                result.update(busy=True,stage=status['message'],stale='')
+            if status['error']:
+                result['problem']=status['error']
+            return self.send(encode(result).encode())
         if match:=re.fullmatch('/content/verified/(web|register)',self.path):
             if not self.owner():
                 return self.send_error(403)
@@ -165,7 +206,7 @@ class Control(BaseHTTPRequestHandler):
                 return self.send(encode(result).encode())
             except (ValueError,RuntimeError,subprocess.TimeoutExpired):
                 return self.send_error(409)
-        if match:=re.fullmatch('/content/(live|simulation)',self.path):
+        if match:=re.fullmatch('/content/(live|simulation|resident|resident-test)',self.path):
             return self.send(encode(content_control.status(match[1],self.owner())).encode())
         if match:=re.fullmatch(r'/decision-evidence/([a-f0-9]+-\d+)/(\d+)',self.path):
             if not self.owner():
@@ -214,7 +255,21 @@ class Control(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.scoped() or self.headers.get('Origin')!=ORIGIN or self.headers.get('X-Updates')!='local':
             return self.send_error(403)
-        if match:=re.fullmatch('/content/(live|simulation)',self.path):
+        if self.path=='/content/katzrin-reader':
+            if not self.owner():
+                return self.send_error(403)
+            try:
+                n=int(self.headers.get('Content-Length','0'))
+                if not 0<n<=8192:
+                    return self.send_error(400)
+                value=json.loads(self.rfile.read(n))
+                if not isinstance(value,dict) or set(value)!={'side','search','view'}:
+                    return self.send_error(400)
+                result=content_control.invoke('resident','write',dict(value,action='reader'))
+                return self.send(encode(result).encode())
+            except (RuntimeError,ValueError,subprocess.TimeoutExpired):
+                return self.send_error(409)
+        if match:=re.fullmatch('/content/(live|simulation|resident|resident-test)',self.path):
             if not self.owner():
                 return self.send_error(403)
             try:
@@ -222,13 +277,25 @@ class Control(BaseHTTPRequestHandler):
                 if self.headers.get_content_type()!='application/json' or not 0<size<=131072:
                     return self.send_error(400)
                 req=json.loads(self.rfile.read(size))
-                if not isinstance(req,dict) or req.get('action') not in ('prepare','process','open','build','restore'):
+                actions=(('scan','process','open','approve','rollback') if match[1] in content_control.resident
+                         else ('prepare','process','open','build','restore'))
+                if not isinstance(req,dict) or req.get('action') not in actions:
+                    return self.send_error(400)
+                if match[1] in content_control.resident and (set(req)!={'action','case','edition'} or
+                        any(not isinstance(req[k],str) or not re.fullmatch('[0-9a-f]{64}',req[k])
+                            for k in ('case','edition'))):
                     return self.send_error(400)
             except ValueError:
                 return self.send_error(400)
             if status['busy'] or status['error'] or not content_control.start(match[1],req,gate):
                 return self.send_error(409)
             return self.send(b'{}',code=202)
+        if self.path=='/update-katzrin':
+            if not self.owner():
+                return self.send_error(403)
+            if self.headers.get('Content-Length','0')!='0' or self.headers.get('Transfer-Encoding'):
+                return self.send_error(400)
+            return self.send(b'{}',code=202 if start({'manual_katzrin':True}) else 409)
         if self.path in ('/review','/decision'):
             try:
                 size=int(self.headers.get('Content-Length','0'))
@@ -289,4 +356,4 @@ def serve(*,resume=False):
 
 
 if __name__=='__main__':
-    serve(resume=sys.argv[1:]==['--resume'])
+    serve(resume=(WORK/'updates.sqlite3').exists())

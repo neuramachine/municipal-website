@@ -1,10 +1,13 @@
-/* Run with Node and globally installed Playwright while the reader is running.
-   Use the local reader exclusively. No model submissions or saved report files. */
+/* Use the isolated Reader described in ../README.md. The shared bookmark on
+   31982 redirects to the unified site. Keep testing the classic UI separately. */
 const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
 const path = require('node:path');
 const {chromium, webkit} = require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
+process.env.MUNICIPAL_READER_PORT ||= '32042';
 const {home,example}=require('./reader-url.cjs');
+const unifiedOrigin='http://127.0.0.1:31990/';
+const unified=unifiedOrigin+'_account/reader/';
 const {monitorMap, verifiedWorkflow,nativeImage}=require('./map-retry.cjs');
 const {observeExperience}=require('../../municipal_website/deployment/verification/journeys_v2/recovery.cjs');
 async function check(browserType,phone,sizes){
@@ -20,7 +23,7 @@ async function check(browserType,phone,sizes){
       page.setDefaultTimeout(10000);
       lookup=await monitorMap(page,errors,cancellations);
       verifyMap=observeExperience(page,lookup);
-      page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)
+      page.on('response',r=>{if((r.url().startsWith(home)||r.url().startsWith(unifiedOrigin))&&r.status()>=400)
         errors.push(r.status()+' '+new URL(r.url()).pathname);});
       page.on('request',req=>{
         const url=new URL(req.url());
@@ -304,7 +307,6 @@ async function check(browserType,phone,sizes){
         assert.equal(await current(),taxId);
       }
       console.log('Question return, grouped search, selection and search clearing OK');
-      const readerOrigin=new URL(page.url()).origin;
       await find('#narrative-municipality').selectOption('municipality-afula');
       // This crosses to the separate live archive, with its own full page load.
       await page.waitForURL(url=>url.port==='31981'&&url.searchParams.get('municipality')==='municipality-afula',
@@ -363,11 +365,18 @@ async function check(browserType,phone,sizes){
       const links=frame.locator('#municipal-document-results[data-corpus-state=ready] a.layoutDocumentLink');
       await links.first().waitFor();
       assert.deepEqual(await links.evaluateAll(ns=>ns.map(n=>n.dataset.documentId)),results.map(r=>r.id));
-      await find('#narrative-municipality').selectOption('municipality-katzrin');
-      // The archive returns to the account-enabled Reader used by start.command.
-      await page.waitForURL(u=>u.origin===readerOrigin&&
-        u.pathname==='/progress-timeline/'&&u.searchParams.get('municipality')==='municipality-katzrin');
-      await page.locator('#reader-home:visible [data-tab=area]').waitFor();
+      // The public-facing local Reader consumes the municipality parameter
+      // and normalizes the home URL once the selected city has loaded.
+      const [arrival]=await Promise.all([
+        page.waitForResponse(r=>r.request().isNavigationRequest()&&r.frame()===page.mainFrame()&&
+          r.url()===unified+'?municipality=municipality-katzrin'),
+        find('#narrative-municipality').selectOption('municipality-katzrin')
+      ]);
+      assert.equal(arrival.status(),200);
+      await page.waitForURL(unified);
+      await page.locator('#reader-home:visible #near-latest .choice').first().waitFor();
+      await page.locator('#reader-home:visible #near-search').waitFor();
+      assert.equal(page.url(),unified);
       console.log('Afula full-width records, archive history, Akko documents and return to Katzrin OK');
     });
     // Exercise a record with a municipal boundary only, then one published

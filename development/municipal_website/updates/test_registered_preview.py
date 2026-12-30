@@ -124,6 +124,51 @@ class Registered(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"Stale inputs"):
                     workflow.current_inventory(*values,[1])
 
+    def test_live_collection_writes_require_same_scoped_rows(self):
+        import workflow
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('create table reviews(city, active)')
+            db.execute("insert into reviews values('A', 1)")
+            reader=workflow.CollectionReads(db)
+            self.assertEqual(reader.execute('select active from reviews where city=?',('A',)).fetchall(),[(1,)])
+            self.assertEqual(list(reader.cursor().execute("select active from reviews where city='B'")),[])
+            db.execute("insert into reviews values('C', 1)")
+            self.assertTrue(reader.matches(db))
+            db.execute("insert into reviews values('B', 0)")
+            self.assertFalse(reader.matches(db))
+            db.execute("delete from reviews where city='B'")
+            db.execute("update reviews set active=0 where city='A'")
+            self.assertFalse(reader.matches(db))
+
+    def test_compare_again_after_concurrent_unrelated_writes(self):
+        import workflow
+        state=[0]*18
+        next_state=list(state)
+        next_state[4]=1
+        values=({'doc':1},{},[])
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('create table grants(allowed)')
+            db.execute('insert into grants values(1)')
+            def observe(path,*,snapshot):
+                for source in snapshot[0][1:3]:
+                    self.assertEqual(source.execute('select allowed from grants').fetchall(),[(1,)])
+                return *values,state
+            def snapshot():
+                return nullcontext(([db]*6,state))
+            def read_pair():
+                return [snapshot(),nullcontext(([db]*6,next_state))]
+            with patch.object(workflow,'observe',side_effect=observe), patch.object(
+                    workflow,'owner_snapshot',side_effect=read_pair()),patch.object(
+                    workflow,'pinned_epoch',side_effect=[None,next_state]):
+                self.assertEqual(workflow.current_inventory(*values,[]),next_state)
+            def changed(*args):
+                db.execute('update grants set allowed=0')
+            with patch.object(workflow,'observe',side_effect=observe), patch.object(
+                    workflow,'owner_snapshot',side_effect=read_pair()),patch.object(
+                    workflow,'pinned_epoch',side_effect=changed):
+                with self.assertRaisesRegex(ValueError,'Stale inputs'):
+                    workflow.current_inventory(*values,[])
+
     def test_pending_rollback_journal_does_not_revoke_a_pinned_snapshot(self):
         p=self.root/"source.sqlite3"
         with closing(sqlite3.connect(p)) as writer:

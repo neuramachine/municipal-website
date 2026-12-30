@@ -80,7 +80,8 @@ def assemble(job):
         intake=read(permit.private(item/'intake.json'))
         check(not view['seed'] and intake['mode']=='simulation' and intake.get('subject_research')==1 and
               active['edition']==intake['edition']==view['edition'],'Open a job on the current simulation')
-        check(scan==(intake['scan'],parent) and str(parent)==intake['parent'],'Review a changed scan first')
+        check(scan[1]==parent and jobs.same_release(intake['parent'],parent,scan=intake['scan'])==info['parent'],
+              'Review a changed Reader first')
         root=item/'case'
         stories,receipt,files,pending,pin,binding=inspect_job(item,state)
         desk=read(permit.private(root/'desk.json'))
@@ -125,6 +126,7 @@ def assemble(job):
     check(len({r['id']for r in rows})==len(rows),'Ambiguous private proposals')
     watched.update(state['watched'])
     state['observed_scan']=scan
+    state['closed_reader']=info['parent']
     check(set(state['links'])-before==set(selected),'Proposal coverage differs')
     ed.prune(state)
     site=state['site']

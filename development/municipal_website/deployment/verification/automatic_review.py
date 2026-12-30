@@ -3,6 +3,7 @@ import argparse
 from urllib.parse import urlsplit
 import importlib.util
 import os
+import runpy
 import shutil
 import hashlib
 import json
@@ -304,6 +305,12 @@ def issue(out, folders, items, report, records):
             result['decision']=='GO' and not result['errors'] and result['packages']==items
             and result['policy']==g1.QA_POLICY and result['production_authorized'] is False,
             'No complete qualification')
+    regression_result = result.get('reader_regression', {})
+    log = 'reader-regression.log'
+    require(regression_result.get('status') == 'PASS'
+            and regression_result.get('candidate') == items['candidate']['pin']
+            and regression_result.get('sha256') == result.get('files', {}).get(log)
+            == digest(report.parent/log), 'Missing or changed Reader regression evidence')
     proof=digest(report)
     stage=out/'unverified'
     stage.mkdir()
@@ -642,6 +649,50 @@ def packaged_tests(out, folders, python):
                    '-s',deploy,'-p','test_*.py'],env,cwd=site,timeout=60)
 
 
+def reader_regression(root, out, candidate, item):
+    """Run the full preview suite once per candidate, before either QA path."""
+    checkout = HERE.parents[3]
+    manifest = load(candidate/'release.json')
+    files = manifest['files']
+    assets = {'development/municipal_reader/site/'+name for name in
+              ('reader.js', 'reader.css', 'ask-layout.js')}
+    assets.update('development/municipal_website/site/'+name for name in
+                  ('map-focus.js', 'govmap-focus.js', 'govmap-focus.html'))
+    unified = manifest.get('unified_reader') is True
+    if unified:
+        # Use the QA checkout's published route list, never import candidate code.
+        assets.update(runpy.run_path(str(HERE.parent/'macos/unified_site.py'))['PUBLIC'].values())
+
+    def verify_assets():
+        require(digest(candidate/'release.json') == item['pin'], 'Changed Reader candidate')
+        for path in sorted(assets):
+            require(path in files and digest(checkout/path) == files[path],
+                    'Reader regression checkout differs from candidate: '+path)
+
+    verify_assets()
+    log = out/'reader-regression.log'
+    fixture = Path(os.environ.get('MUNICIPAL_READER_QUESTIONS_FIXTURE',''))
+    require(fixture.is_absolute() and fixture.is_file() and load(fixture).get('approved') is True,
+            'Set MUNICIPAL_READER_QUESTIONS_FIXTURE to an approved Reader response')
+    fixture_sha = digest(fixture)
+    env = dict(os.environ, NODE_OPTIONS='', NODE_PATH=subprocess.check_output(
+        ['npm','root','-g'], text=True).strip())
+    env.setdefault('MUNICIPAL_PYTHON', str(root.parent/'katzrin-mac-8b/bf21-candidate-venv/bin/python'))
+    env.setdefault('MUNICIPAL_READER_PREVIEW_CHECKOUT', str(root/'website-updates'))
+    launch(log, ['node',checkout/'development/municipal_unified/check-regression.cjs','--full'], env)
+    verify_assets()
+    require(digest(fixture) == fixture_sha, 'Reader response fixture changed')
+    output = log.read_text()
+    passed = re.search(r'^Full Reader regression passed ([a-f0-9]{64}) ([a-f0-9]{64}) ([a-f0-9]{64})\n?\Z',
+                       output, re.MULTILINE)
+    require(passed and re.search(r'^[1-9]\d* matched approved references$', output, re.MULTILINE),
+            'Incomplete Reader regression or missing approved comparison')
+    source, version, edition = passed.groups()
+    return dict(candidate=item['pin'], preview_source=source, preview_version=version,
+                preview_edition=edition, unified_reader=unified, log=log.name,
+                sha256=digest(log), questions_fixture_sha256=fixture_sha, status='PASS')
+
+
 def private_environment(root):
     independent=root.parent/'reader-phase3b/municipal-website'
     def git(*args):
@@ -866,6 +917,7 @@ def qualify(args):
         evidence['models']=g1.model_inventory(models)
         evidence['references']=locked(root,'references')
         evidence['switch_v2']=locked(HERE,'switch_v2')
+        evidence['reader_regression']=reader_regression(root,out,folders['candidate'],items['candidate'])
         baseline=load(root/'reader-rollback-acceptance/identity.json')
         records={}
         for role in ROLES:

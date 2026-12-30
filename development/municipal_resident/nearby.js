@@ -857,7 +857,11 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     if(stories){
       const point=picked&&!selection.label&&!selection.vertices;
       stories.hidden=!!drawing||!go||!c.geo||compactView&&picked&&!point;
-      stories.classList.toggle("suggested",point&&!tab.study);
+      const suggested=stories.classList.toggle("suggested",point&&!tab.study);
+      // Use the same state for the phone layout. WebKit can crash when
+      // matching :has() on the toolbar during a synchronous scroll reset.
+      if(stories.hidden)delete home.dataset.stories;
+      else home.dataset.stories=suggested?"suggested":"visible";
       stories.setAttribute("aria-expanded",String(!!tab.study));
       stories.textContent=tab.study?"חזרה למפה":"מה משתנה כאן?";
     }
@@ -890,10 +894,10 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     if(tab.study){tab.study.page=0;delete tab.study.only;delete tab.study.scope;delete tab.study.areaScope;}
     tab.group="";
     tab.expanded=false;
-    tab.scroll=stack.scrollTop=0;
-    setTools(false);
-    results.replaceChildren();
+    tab.scroll=0;
     results.scrollTop=0;
+    results.replaceChildren();
+    setTools(false); // Resets the stack once, before applying the new layout.
     if(!home.hidden)window.scrollTo(0,0);
   }
   function pointRadius(level,extent){
@@ -912,7 +916,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     return requested<=maxRadius?requested:
       [0.5,1,2,5,10,20,25,50,75,...presets].findLast(r=>r<=maxRadius)??maxRadius;
   }
-  function fitPinView({level,center}){
+  function fitPinView({level,center,resolution}){
     // A decision map can be wider than the map beside the results. Keep
     // its centre unless the smaller frame would hide the new pin. If we
     // have to pan, leave room for the automatic circle as well.
@@ -923,7 +927,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
       p+Math.sign(c-p)*Math.max(0,half-Math.max(margin,pad));
     const cx=fit(center?.x??x,x,w,20*unit),cy=fit(center?.y??y,y,h,40*unit);
     selection.radius=pointRadius(level,{xmin:cx-w,xmax:cx+w,ymin:cy-h,ymax:cy+h});
-    return {level,center:{x:cx,y:cy}};
+    return {level,center:{x:cx,y:cy},resolution};
   }
   function placeAt({place,site,feature,id}) {
     // The directory and the nearby feature list may share an approved
@@ -1641,7 +1645,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
       if(selection.pin&&Number.isFinite(pinView?.level))pinView=fitPinView(pinView);
       if(!c.geo&&!c.mapFailed)return;
       if(!draw)start(pinView);
-      else draw(pinView?.level,false,true,pinView?.center);
+      else draw(pinView?.level,false,true,pinView?.center,pinView?.resolution);
     },
     select(place) {
       tab.study=null;

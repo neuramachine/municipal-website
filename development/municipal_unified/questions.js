@@ -338,7 +338,7 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
     }finally{clearTimeout(timer);}
   }
   // Typing stays local. Only an explicit address lookup contacts GovMap.
-  async function locations(input,query,box,online=false) {
+  async function locations(input,query,box,online=false,streetOnly=false) {
     lookup?.abort();
     const request=lookup=new AbortController();
     const currentBox=()=>!request.signal.aborted&&box.isConnected&&!here()&&input.value.trim()===query;
@@ -377,19 +377,35 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
       }
       const found=await localSearch(query,c.city,c.geo);
       if(!currentBox())return;
+      if(streetOnly){
+        found.suggestions=found.suggestions.filter(hit=>hit.type==="street");
+        message=found.suggestions.length?"מספר הבית לא אומת.":"הרחוב לא נמצא במפה המקומית. אפשר לסמן נקודה במפה.";
+      }
       box.textContent=message;
       const short=residentSearch()&&box.parentElement.dataset.limit==="3"&&!numbered(query);
       for(const match of found.suggestions.slice(0,short?1:3)){
         const label=match.label+(match.type==="street"?" · רחוב בלבד":match.type==="facility"?" · כתובת שפורסמה":"");
         offer(label,()=>setPlace(input,{...match,label}));
       }
-      if(message)box.insertAdjacentHTML("beforeend",external("https://www.govmap.gov.il/","חיפוש במפת GovMap"));
+      if(message){
+        const provider=document.querySelector("#near-provider");
+        if(online&&home()&&provider?.dataset.provider==="govmap"&&!found.suggestions.some(hit=>hit.type==="street")){
+          offer("מעבר למפה המקומית וחיפוש הרחוב בלבד",()=>{
+            if(!currentBox())return;
+            // Invoke the provider control without bubbling an outside click
+            // that would dismiss this search before the street list arrives.
+            if(provider.dataset.provider==="govmap")provider.dispatchEvent(new MouseEvent("click"));
+            locations(input,query,box,false,true);
+          });
+        }
+        box.insertAdjacentHTML("beforeend",external("https://www.govmap.gov.il/","חיפוש במפת GovMap"));
+      }
       const exact=found.suggestions.filter(hit=>normalize(hit.label)===normalize(query));
       if(exact.length===1&&!numbered(query)){
         const hit=exact[0];
         exactPlace={query,...hit,label:hit.label+(hit.type==="street"?" · רחוב בלבד":"")};
       }
-      if(!online&&numbered(query)&&!window.MunicipalMapFocus.activeLocalMap())
+      if(!online&&!streetOnly&&numbered(query)&&!window.MunicipalMapFocus.activeLocalMap())
         offer("בדיקת כתובת ב־GovMap",()=>locations(input,query,box,true));
       noMatches(box.parentElement);
     }catch{
@@ -440,6 +456,13 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
     open=form.querySelector(".suggestions");
     open.dataset.limit=String(limit);
     const compact=resident&&limit===3,scope=here();
+    // A place can change the whole shortlist. Keep the first tap target
+    // stable until the local place index is ready or has failed.
+    if(compact&&!scope&&!c.geo&&c.sourcesReady&&!c.mapFailed&&query.length>=2&&query.length<55&&!readerQuestion(query)){
+      open.innerHTML='<p role="status" class="note" data-waiting-places>טוענים מקומות והצעות לחיפוש…</p>';
+      open.hidden=false;
+      return;
+    }
     const sites=namedSites(query);
     const options=resident?shortcutsFor(query):directory(query);
     const shortcuts=options.slice(0,compact?Number(!sites.length):resident?options.length:2);
@@ -764,7 +787,7 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
   function mapReady(){
     if(!open?.isConnected||selected||pending||!open.dataset.limit)return;
     const input=open.closest("form")?.querySelector("textarea");
-    if(!input?.value.trim()||document.activeElement!==input)return;
+    if(!input?.value.trim()||document.activeElement!==input&&!open.querySelector("[data-waiting-places]"))return;
     const y=open.scrollTop;
     suggestions(input,Number(open.dataset.limit));
     open.scrollTop=y;

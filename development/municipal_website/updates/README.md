@@ -1,8 +1,24 @@
 # Website Updates for Katzrin
 
-Open **Open Website Updates.command** on this Mac. Keep that terminal open. The desk runs at http://127.0.0.1:32240 and starts a check on launch. **Check for updates** repeats it. The default filter shows the most recent Collection run. Choose **All runs and backlog** to see older arrivals and unresolved records.
+Open **Open Website Updates.command** on this Mac. Keep that terminal open. The desk runs at http://127.0.0.1:32240 and resumes the saved comparison on launch. **Check for updates** checks the catalogue only. The default filter shows the most recent Collection run. Choose **All runs and backlog** to see older arrivals and unresolved records.
 
 Use **Website differences** for actual changes. **Changes** lists citation and relationship dependencies. **Processing** separates archive metadata, eligibility for decision source review and register availability. **Preview** links to the retained and proposed Readers (32241 and 32242) and their Unified websites (32245 and 32246). Each local website uses its own Reader and edition. These anonymous previews disable accounts, notifications and answer generation. The managed website on 31990 stays separate. Stop the desk with Control-C to close both preview processes.
+
+## Update Katzrin content manually
+
+Open [the local Reader](http://127.0.0.1:31986/progress-timeline/), sign in as local administrator, and select **ניהול · עדכוני קצרין → Update Katzrin content**, or use the same button under **Resident updates** in the owner launcher. Keep the local desk open. Database writes, signing in, refreshing the page and opening an edition never start research. An in-progress request blocks a second update.
+
+The button runs a fresh catalogue check. It checks new and changed originals, catalogue fields, saved readings and permissions against the last included edition. The first scan records the reading baseline. It cannot reconstruct earlier changes to reading data absent from that baseline. New originals may need private source admission. Missing permission, withdrawn material and unresolved replacements remain visible for review. Each new manual update takes up to two changed searchable PDFs and can use earlier references within the signed limit of 20 files. Other eligible changes remain queued for another manual update after approval. If a request stops without a final receipt, a later manual scan holds the affected deliveries and references and can select untouched documents. Saved partial readings remain private and earn no decision or publication credit. An interrupted handoff can reuse the completed job. A submitted research turn cannot be retried by clicking again.
+
+Follow progress under [ניהול · עדכוני קצרין](http://127.0.0.1:31986/progress-timeline/?research=updates). Open **לפני** and **הצעה** to inspect the two versions on this Reader. Select **אישור מקומי** for local inclusion or **שחזור הגרסה הקודמת** to undo it. The approved questions appear under **שאלות שנבדקו במקורות** and in the homepage search for the signed-in administrator. One private pointer controls the Reader, reviewed search and knowledge receipts. New proposals have no effect on the included edition. Changes to permission or evidence can still invalidate a previous result. No decision admission, public release, schedule or notification is enabled.
+
+New private local batches share an answer limit of two per incoming document across the delivery. The investigator may request one follow-up check after reading if a specific gap could change an answer. This uses the same search, page, turn and token budget. Additional pages require independent readings before they can support a claim. Earlier signed batches retain their original limits.
+
+When a reviewer requests a narrower answer or researchers flag unfinished evidence, the editor can make one correction per affected answer and request one focused round of independent fact review within the same budget. A corrected answer must pass a fresh independent check. Unresolved items stay in the private record. When choosing between competing facts, reviewers must confirm every page they inspected, including supporting context. They can confirm a displayed group of pages together.
+
+For private offline search, run `./resident-search.command --list`, then `./resident-search.command --exact 'SUBJECT · PROPERTY'` using a returned label. Direct lookup also works for included facts that carry reviewed lookup permission only. These return a complete `reviewed_lookup` packet with qualifications and citations. They never enter the vector index or model prompt. A duplicate subject and property returns `ambiguous`. The local installation uses the verified full evidence baseline and the offline-evidence-delivery receiver. `--index` updates the private vector cache. `--ask 'QUESTION'` uses local selection. Reopen after approval, rollback or a source change. A mismatched historical Reader release requires a compatible approved history. These commands leave the managed website and independent evaluation sets unchanged.
+
+If only the presentation has changed, the command can stage a private export without installing it. It rechecks the approved source edition, reviewed records and page permissions before combining the historical and local evidence. A changed source or permission can still require a new review.
 
 ## Review content updates
 
@@ -142,7 +158,7 @@ Withdraw a specific finding with `stage_updates(pointer, base=key, job=job_path,
 
 ### Standing approval on this Mac
 
-The operator has enabled standing approval for on-demand private Katzrin update batches with signed-in Sol Low. It does not authorize publication, register admission, scheduled execution, a paid API fallback, another municipality or a retry of an uncertain submission. Each new selection has its own permission, expiry, workspace and exact budget. Check the local account and the prepared source list before dispatch. An HTTP failure after a submission can leave usage unknown. The displayed totals count only completed responses in that case.
+The operator has enabled standing approval for on-demand private Katzrin update batches. **Resident updates** uses signed-in Astra Medium for the whole investigation, including editing and independent checks. Other update workflows retain their signed-in Sol Low profile. Each new selection has its own permission, expiry, workspace and exact budget. Check the local account and the prepared source list before dispatch. Standing approval excludes publication, register admission, scheduled execution, a paid API fallback, another municipality and retries of uncertain submissions. An HTTP failure after submission can leave usage unknown. In that case the totals count only completed responses.
 
 Website Updates checks the registered account before starting the worker. A reported usage limit leaves the job signed and unsent until its original expiry. A positive check does not guarantee service availability. During an open turn, Codex can report that it is reconnecting. The worker waits through at most two such notices on the same thread and turn before any output or usage. A bare HTTP 429 on that stream is eligible only when Codex explicitly reports that it is reconnecting. A stated limit, a server wait instruction or a final error still stops the job. The application never sends a second request for the assignment.
 
@@ -507,3 +523,70 @@ The first command records the baseline. The second compares the current owner in
 To prepare a small job, repeat the comparison without `--save` and add `--bank "$bank" --prepare "$case" --select "$sha"`. Repeat `--select` for each changed searchable PDF using the full hash. The originals must already be enrolled. An unchanged comparison creates no case. These commands neither sign nor dispatch research. Follow the incremental workflow in `municipal_research/stories/README.md` for the signed study and independent review.
 
 The private preview retains earlier records and links extensions to the original subject. A proposed correction stays out of both the Reader and offline lookup until the earlier citations can be retired safely. Use `story_preview.py verify` and `lookup` on the same edition. Exact titles resolve to the supporting claim revisions and pages. Ambiguous or missing evidence cannot generate an answer. There is no scheduled processing or publication.
+
+## Follow a resident question in the private Reader
+
+Open [מה כדאי לי לדעת?](http://127.0.0.1:32327/?browse=discover). Choose an interest, or leave **הכול** selected to see recommendations for explicitly followed questions, projects, areas and topics. Under **איך המעקב עובד?**, **לנסות מעקב** opens a previous answer. Select **מעקב אחר השאלה**, then **למסמך הבא** under the history. On a phone, **שלבים** jumps to the history. Open **השאלות שלי** to see the change. Reading a notice marks the whole development as read. The example uses historical evidence in simulated order. No email or background processing runs. A draft stays on the page until edited, copied or closed.
+
+For the saved Katzrin pilot, use the checkout and Python paths under **Private RAG export** above. From this directory, check the handoff before consuming it or starting a stopped preview.
+
+```sh
+case_dir="$root/runs/website-updates/phase23a"
+export PYTHONPATH="$PYTHONPATH:$(dirname "$PWD"):$PWD"
+"$root/.venv/bin/python" -B resident_questions.py "$case_dir" --handoff
+# Start only when both loopback ports 32326 and 32327 are free.
+"$root/.venv/bin/python" -B resident_questions.py "$case_dir" --serve
+```
+
+Run `NODE_PATH="$(npm root -g)" node check_resident_questions.cjs` in this directory with the preview running. The check uses fresh desktop and phone browser contexts. The previous private edition remains on 32325.
+
+The pilot reads the closed investigation, separate source reviews, adjudications and edited Hebrew in `review/final.json`. It verifies access, source versions and edition dependencies. A mismatch requires review. The local `handoff/inventory.sqlite3` uses the private export contract. Only the latest question answers enter the joined retrieval view. Earlier versions remain linked to their original evidence and uncertainty. Never use an answer as primary evidence. Call `resident_questions.affected(rows, changes)` with the source changes from `story_inbox.changes` to find questions that need review. New evidence without a previous link still needs discovery. These commands cannot install the index, publish content, sign a job or send a message.
+
+## Continuing resident investigations
+
+Open [Katzrin](http://127.0.0.1:32329/?browse=discover) for personal discovery, places, project finances, participation, fact checks and reviewed search. The [earlier Reader](http://127.0.0.1:32327/?browse=discover) stays separate. [Gan Yavne](http://127.0.0.1:32330/?browse=discover) and [Menashe](http://127.0.0.1:32331/?browse=discover) each demonstrate one investigation in an isolated municipal view.
+
+On this Mac, run from the Website Updates directory. The full Katzrin preview also needs port 32328. Start each stopped server in its own terminal with the same environment. A restart rechecks the earlier evidence and can take about a minute.
+
+```sh
+docs=/Users/igor/Desktop/projects/DocSegmantation
+refresh="$docs/development/municipal_intelligence_refresh"
+web="$HOME/.codex/worktrees/katzrin-mac-8b/bf21-candidate-venv"
+py="$docs/.venv/bin/python"
+study="$docs/runs/website-updates/phase23"
+export PYTHONPATH="$refresh/decision_pipeline:$refresh:$docs:$docs/.venv/lib/python3.14/site-packages:$web/lib/python3.14/site-packages:$(dirname "$PWD"):$PWD"
+"$py" -Bu resident_updates.py "$study" --serve
+"$py" -Bu resident_updates.py "$study" --serve --city 166 --port 32330
+"$py" -Bu resident_updates.py "$study" --serve --city 5514 --port 32331
+```
+
+Run `"$py" -B resident_updates.py "$study" --scan` for an on-demand comparison with the Katzrin archive and the latest completed catalogue scan for the same Reader. Use `--classification-scan N` to specify a particular completed scan. A new change set creates a single private assignment in `pending/`. Repeating it reuses the same file. The queue includes exact dependencies and optional leads. Its instructions leave source selection, meaning, uncertainty and notification judgments to the researcher. Files remain available as receipts after completion.
+
+Use the existing packets in `reviews/` as examples. Preserve prior evidence, the initial judgment and an independent source-only assessment. Resolve disagreements against the original pages. A catalogue label is a discovery aid. A new factual conclusion needs its own source. Missing permission, a different Reader release or pending independent verification blocks dependent work. Hold unresolved conclusions and keep unrelated answers.
+
+For a reviewed continuation, append a versioned entry under `updates` in the private `continued.json`, using the queued job digest, source receipts, prior question revisions, reviewed response and confirmed navigation bindings. Include `arrivals` for newly observed hashes and `originals` for new verified page receipts. The historical examples in `intake.json` and the reclassification in `continued.json` use the same review and revision checks. Unenrolled items remain identified separately. Keep any originals outside the approved Reader in the existing document-admission process.
+
+Run the command without flags to validate and activate the local index, then reopen the affected preview. The server rejects a changed edition until reopened. The current pointer is in `state/<authority>/current.json`. Its adjacent edition folder contains `receipt.json` and `inventory.sqlite3`. Only current reviewed answers are lookup results. Older steps and their sources remain inspectable. Test with `NODE_PATH="$(npm root -g)" node check_continuing.cjs` and `"$py" -B -m unittest test_resident_updates test_resident_preview`.
+
+These are historical simulations with genuine evidence and independent AI review. Personal choices and read markers stay in this browser. To try a notification, open a previous answer, follow the question and select the next document. Inquiry text is editable and can be copied. This workflow never sends it, dispatches paid research, admits formal decisions, writes to the archive, replaces the managed answer index or publishes an edition.
+
+## Resident updates in Website Updates
+
+Open `Open Website Updates.command` on this Mac, then select **Resident updates**. The [read-only view](http://127.0.0.1:32240/#resident) also works in a separate browser. **View private test** switches to a separate workspace for simulated arrivals of real archive documents. The two workspaces have different jobs, approvals and search indexes.
+
+1. Use **Check for updates** when the source catalogue needs refreshing. **Scan sources** compares the latest completed catalogue and the permission-filtered archive with the last locally included resident edition. A repeat observation keeps its work. Dates do not limit intake. The source list distinguishes arrivals, reclassifications, revised files and unavailable permissions.
+2. **Research and propose** starts one signed-in Astra Medium investigation for eligible changes. The signed plan binds the registered account, model, effort and scope. Each returned turn records the actual model and effort. If Astra Medium is unavailable, the investigation stops. Up to 20 searchable PDFs can be opened including earlier references. The owner selects the registered account locally. A changed registration, source, use limit or approval blocks dispatch. Keep the service running and use **Refresh** to return to progress. There is no scheduled execution.
+3. Inspect the original PDF pages, pending documents, holds, earlier answers and proposed Hebrew revisions. For a linked project, expand **Earlier Reader entries** and check the proposed wording against later outcomes. The comparison links open the corresponding reviewed search indexes. An uncertain or uninspected source remains pending. A Decision Desk referral has no formal standing. If the signed research has already returned, **Finish private proposal** only runs the remaining offline checks. An unknown submission stays closed to resubmission.
+4. **Approve local changes** advances one private pointer for the Reader and search. **Restore previous local edition** reverses that choice while the comparison remains current and permitted. A later source change needs a new scan. These actions never admit decisions, publish, message residents or replace the managed Reader.
+
+Two researchers independently draft Hebrew answers from checked passages. The editor can keep, combine, split, rewrite or withhold competing drafts after inspecting the original pages. A fresh reviewer checks the exact proposed copy, including its links and citations, against the originals without seeing either researcher's draft history or the editorial verdict. Missing, ambiguous and unsupported checks hold the affected answer. A job's private ledger retains the original readings, drafts, edits, final checks and source references. Earlier jobs replay under their recorded software and model.
+
+If the private test says **Quality check failed**, the two links compare the baseline with the subset left after a separate source assessment. The rejected answers are withheld from the private Reader, its project history and search. Inspect **Unresolved evidence** in the owner session for the reasons. The original proposal and its scores stay unchanged. The screened test cannot be approved.
+
+Codex can request earlier project headings during source selection. The two investigators and the adjudicator use them for navigation. Every new factual claim still needs checked original evidence. Reclassification of the same PDF can reuse independently verified passages from included investigations, even when those passages led to no answer. The file, page, prior review and current permissions must still match. Reuse never replaces independent editorial review.
+
+The initial local edition replays the verified continuing investigation once with `resident_intake.initialize(resident_intake.HOME, WORK/'phase23')` followed by `resident_intake.scan(resident_intake.HOME)`. The new proposal starts with the actual Reader candidate and the reviewed resident histories. Other experimental subject proposals remain in their respective previews. The registered profile preference is stored separately from the signing policy in the operator's private `resident-choice.json`. Jobs remain bound to their own approval, ledger and implementation.
+
+For offline checks, run `"$py" -B -m unittest test_resident_intake test_resident_dispatch test_resident_revision test_resident_operator` with the same project paths as above. Ports 32333 and 32335 are retired for normal use. The signed-in Reader resolves the approved edition and comparison views on port 31986. The separate simulation checks still use `NODE_PATH="$(npm root -g)" node check_continuing.cjs 32337` or 32339 when the corresponding test views exist.
+
+For a separate, completed simulation under the private Website Updates directory, run `"$py" -B resident_actions.py inspect review-a before "$study"` and the matching `after` command in separate terminals. Both require the prepared comparison, signed ledger, current source permissions and matching Reader. The read-only pair uses ports 32341 and 32343. A second pair on 32345 and 32347 uses `review-b`. Neither pair accepts operator actions or changes the active test.

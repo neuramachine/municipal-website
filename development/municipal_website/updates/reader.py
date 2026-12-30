@@ -147,7 +147,13 @@ def serve(folder, name, identity, *, register=None, registered_case=None):
     check(allowed(),'Preview selection is no longer active')
     overlay = None
     if registered_case is not None:
-        if name in ('subject-preview','subject-comparison','subject-studies'):
+        if name=='resident-questions':
+            import resident_questions as registered_preview
+        elif name=='resident-continuing':
+            import resident_updates as registered_preview
+        elif name.startswith('resident-local-'):
+            import resident_preview as registered_preview
+        elif name in ('subject-preview','subject-comparison','subject-studies'):
             import subject_preview as registered_preview
         elif name.startswith('content-'):
             import content_editions as registered_preview
@@ -224,7 +230,8 @@ def serve(folder, name, identity, *, register=None, registered_case=None):
         if name in private_unified.PORTS:
             private_unified.start(stack,HOST,private_unified.PORTS[name],PORTS[name],snapshot,allowed,
                                   offline=registered_case is not None,
-                                  answer=overlay.get('answer') if overlay else None)
+                                  answer=overlay.get('answer') if overlay else None,
+                                  questions=name.startswith('resident-'))
         proxy.ready = True
         Thread(target=backend.serve_forever,daemon=True).start()
         print('Ready',name,snapshot,fingerprint(),SITE,flush=True)
