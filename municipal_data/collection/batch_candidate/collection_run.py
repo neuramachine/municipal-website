@@ -51,6 +51,17 @@ def provider_mode(spec):
     return '8h' if spec.get('backgroundReview') else 'standard'
 
 
+def signed_pilot(job, api, signed, fallback, mode):
+    """Match the dispatcher's existing refusal list without probing or changing credentials."""
+    if signed:
+        return True
+    if not fallback or mode != 'standard':
+        return False
+    if api is None:
+        return bool(job.get('fundingUnavailable') and job.get('fundingReason'))
+    return classification_keys.available(classification_keys.keys(api._key)) is None
+
+
 class OutsideScope(ValueError):
     pass
 
@@ -269,6 +280,27 @@ def verify_replies(worker,packet,*,render):
     for saved in worker.execute("SELECT * FROM requests WHERE state='done'"):
         answer,_=A.worker_result.receipt(worker,packet,saved,verified_bound=packet['bound'] if render else None)
         L.require(answer==json.loads(saved['answer']),'Changed saved reply')
+
+
+def recover_followup(worker,packet):
+    """On authorized continuation, reuse a complete overrun after verifying prior readings."""
+    i=packet['bound']['id']
+    rows=worker.execute("SELECT * FROM requests WHERE doc=? AND state!='done'",(i,)).fetchall()
+    if len(rows)!=1:
+        return
+    row=rows[0]
+    if (row['state']!='error' or row['error']!=agent_codex.OUTPUT_ERROR
+            or W.request_mode(worker,row['section'])!='codex'):
+        return
+    answer,source=A.worker_result.receipt(worker,packet,row,verified_bound=packet['bound'])
+    L.require(answer==json.loads(row['answer']) and 'invalid' not in answer
+              and source['usage']['output']>row['output_limit'],'Invalid saved follow-up')
+    with worker:
+        changed=worker.execute("""UPDATE docs SET state='waiting',detail=NULL WHERE id=?
+            AND result IS NULL AND (state='waiting' OR (state='held' AND detail=?))""",(i,row['error']))
+        L.require(changed.rowcount==1,'Changed follow-up hold')
+        worker.execute("UPDATE requests SET state='done',error=NULL WHERE id=?",(row['id'],))
+        S.event(worker,'recovered_codex_followup',dict(request=row['id'],error=row['error'],usage=source['usage']))
 
 
 def confirmed_outside(packet,result,years):
@@ -506,10 +538,14 @@ def execute(worker,control,ledger,job,item,api,admit):
                 W.queue(worker,packet,*step)
                 worker.execute('UPDATE docs SET result=NULL WHERE id=?',(i,))
     if not worker.execute('SELECT 1 FROM docs WHERE id=?',(i,)).fetchone():
+        live = worker.execute('PRAGMA database_list').fetchone()[2]==str(L.STATE/'field-reviews'/f'{i}.sqlite3')
         S.prepare(worker,[i],mode='verify',selective=True,agent=job['spec'].get('agentReview',False),
                   agent_policy=job['spec'].get('agentPolicy',S.agent_source.V3),
                   ocr_mode=job['spec'].get('ocrMode','after'),
                   catalogue_model=job['spec'].get('catalogueModel',''),
+                  signed_pilot=live and signed_pilot(job,api,signed,fallback,mode),
+                  desk_pilot=live,
+                  nonbidder_run=job['id'] if job['spec'].get('_nonBidder') is True else None,
                   scope_years=scope.years(ledger,job['spec']),require_year=job['spec'].get('requireYear',False))
     L.running()
     row=worker.execute('SELECT state,detail FROM docs WHERE id=?',(i,)).fetchone()
@@ -523,6 +559,9 @@ def execute(worker,control,ledger,job,item,api,admit):
             raise ValueError('Source check failed before review. '+(row['detail'] or 'Original unavailable'))
         raise DocumentHold(row['detail'] or 'Source checks failed')
     packet=S.packet(worker,i)
+    if 'nonbidder_run' in packet:
+        L.require(job['spec'].get('_nonBidder') is True and packet['nonbidder_run']==job['id'],
+                  'The non-bidder declaration belongs to a different collection')
     if packet.get('catalogue_model'):
         L.require(packet['catalogue_model']==job['spec'].get('catalogueModel')
                   and ((packet['catalogue_model']==scope.AGENT_CODEX_MODEL)==signed
@@ -542,6 +581,8 @@ def execute(worker,control,ledger,job,item,api,admit):
             L.require(packet==S.agent_source.rebuild(item,packet),
                       'Changed agent source packet')
         verify_replies(worker,packet,render=True)
+        if signed or switched:
+            recover_followup(worker,packet)
     # Reconcile saved handles and terminal envelopes without authorizing retries.
     if switched and api is not None and not retrying and restore_unsent_api(worker,control,i,prior):
         switched=False
@@ -869,19 +910,28 @@ UNCHANGED = ('Context only. Existing archive permissions and evidence preserved.
              'No missing fields independently confirmed. Existing archive preserved.')
 
 
-def unchanged_ids(db,run=None):
+def unchanged_ids(db,run=None,*,members=None):
     # Also recognize receipts from versions which reported these outcomes as holds.
-    return {r[0] for r in db.execute('''SELECT item FROM field_work WHERE
-            (status='unchanged' OR (status='held' AND message IN (?,?)))
-            AND (? IS NULL OR run=?)''',(*UNCHANGED,run,run))}
+    sql="""SELECT item FROM field_work WHERE
+            (status='unchanged' OR (status='held' AND message IN (?,?)))"""
+    return _field_ids(db,sql,UNCHANGED,run,members)
 
 
-def skipped_ids(db,run=None):
+def _field_ids(db,sql,args,run,members):
+    if run is not None:
+        sql+=' AND run=?'
+        args=(*args,run)
+    if members is not None:
+        sql+=' AND item IN (SELECT value FROM json_each(?))'
+        args=(*args,members)
+    return {r[0] for r in db.execute(sql,tuple(args))}
+
+
+def skipped_ids(db,run=None,*,members=None):
     # Historical runs stored the same scope disposition as a hold.
-    skipped={r[0] for r in db.execute("""SELECT item FROM field_work WHERE
+    skipped=_field_ids(db,"""SELECT item FROM field_work WHERE
           (status='outside' OR (status='held' AND message IN
-            ('Verified year outside selected scope','Undated documents excluded by run settings')))
-          AND (? IS NULL OR run=?)""",(run,run))}
+            ('Verified year outside selected scope','Undated documents excluded by run settings')))""",(),run,members)
     if run is not None:
         skipped.update(r[0] for r in db.execute("""SELECT ref FROM steps WHERE run=? AND lane='classify'
             AND status='skipped' AND json_extract(detail,'$.stage')='outside'""",(run,)))

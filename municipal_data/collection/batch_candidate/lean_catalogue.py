@@ -64,7 +64,8 @@ def action_transport(schema):
     if 'sitting' not in choices:
         return schema
     other=obj(**dict(dates,kind=C.enum(k for k in choices if k!='sitting')))
-    block=obj(printed=STR,value=STR,refs=array(STR),subjects=array(STR))
+    relevance={'relevance':dates['relevance']} if 'relevance' in dates else {}
+    block=obj(printed=STR,value=STR,refs=array(STR),subjects=array(STR),**relevance)
     compact=dict(props,information_dates=array(other),sitting_acts=array(block))
     return dict(schema,properties=compact,required=list(compact))
 
@@ -91,7 +92,8 @@ def expand_actions(raw,properties):
                   'Give the action and original evidence or omit the group')
         for text in block['subjects']:
             value['information_dates'].append(dict(kind='sitting',scope='fact',subject=text,
-                dates=[dict(value=block['value'],printed=block['printed'])],refs=block['refs']))
+                dates=[dict(value=block['value'],printed=block['printed'])],refs=block['refs'],
+                **({'relevance':block['relevance']} if 'relevance' in fields else {})))
     return L.encode(value),obj(**props)
 
 

@@ -10,6 +10,7 @@ import time
 
 import api_plan
 import api_retry
+import agent_inputs
 import codex_review
 import codex_plan
 import attribution
@@ -460,6 +461,8 @@ def run_file(db,control,job,key,until):
                     event='Checking source of disagreement' if step.endswith(' diagnosis') else 'Stronger section review'
                 auto.report(control,job,event,step.removesuffix(auto.SUFFIX),
                             body['model']+' · '+body['reasoning']['effort']+' · Waiting for reply')
+        if not job['comparison']:
+            agent_inputs.capture(control,(job['id'],attempt),body)
         def usage(inputs,outputs):
             with control:
                 control.execute('UPDATE verification_calls SET inputs=?,outputs=? WHERE job=? AND step=?',

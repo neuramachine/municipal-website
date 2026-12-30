@@ -176,6 +176,14 @@ class Client:
                 raise AccessUnavailable('Codex usage limit reached. Resume when allowance returns.')
             if info=='unauthorized':
                 raise AccessUnavailable('Codex refused authorization for this worker. Check Codex access, then resume.')
+            # Keep the transport category and status, never the raw provider
+            # text, which may contain URLs, credentials or source material.
+            if isinstance(info,dict) and len(info)==1:
+                code,details=next(iter(info.items()))
+                if code in ('responseStreamConnectionFailed','responseStreamDisconnected','httpConnectionFailed'):
+                    status=details.get('httpStatusCode') if isinstance(details,dict) else None
+                    http=f' HTTP {status}' if type(status) is int and 100<=status<=599 else ''
+                    raise IncompleteTurn(f'Codex did not finish this turn. {code}{http}.')
             raise IncompleteTurn('Codex did not finish this turn.')
         if review:
             return (answer if raw else json.loads(answer)),usage

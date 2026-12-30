@@ -168,16 +168,26 @@ def complete(meta,fields,results,labels,job,item):
         raise Unresolved('Missing supported '+', '.join(remaining)+'. Original archive unchanged.')
     meta['collection_archive_review']=provenance
 
-def store_text(out,item,results,total):
-    did=item['doc']
+def recovered_text(results,total):
     pages={t['page']:t['text'] for part in results for t in part['transcriptions']}
     L.require(set(pages)==set(range(1,total+1)) and any(any(c.isalnum() for c in v) for v in pages.values()),
               'No substantial text or tables recovered.')
+    return pages,{n:L.corpus.search_text(t) for n,t in pages.items() if t.strip()}
+
+
+def check_text(out,did,pages,indexed):
+    saved=out.execute('SELECT page,raw_text FROM pages WHERE document_id=?',(did,))
+    search=out.execute('SELECT page,text FROM page_search WHERE document_id=?',(did,))
+    L.require(sorted((n,t) for n,t in saved)==sorted(pages.items()) and
+              sorted((int(n),t) for n,t in search)==sorted(indexed.items()),'Scan readback failed.')
+
+
+def store_text(out,item,results,total):
+    did=item['doc']
+    pages,indexed=recovered_text(results,total)
     prior=dict(out.execute('SELECT page,raw_text FROM pages WHERE document_id=?',(did,)))
     L.require(set(prior)<=pages.keys() and not any((v or '').strip() for v in prior.values()),
               'Existing text found. No pages overwritten.')
-    indexed={n:L.corpus.search_text(t) for n,t in pages.items() if t.strip()}
-    first=out.execute('SELECT coalesce(max(rowid),0) FROM page_search').fetchone()[0]
     for n,t in pages.items():
         out.execute('INSERT INTO pages VALUES(?,?,?) ON CONFLICT(document_id,page) DO UPDATE SET raw_text=excluded.raw_text',
                     (did,n,t))
@@ -187,6 +197,4 @@ def store_text(out,item,results,total):
                    WHERE id=? AND text_pages=0""",(total,len(indexed),sum(map(len,pages.values())),did))
     L.require(tuple(out.execute('SELECT pages,text_pages,characters FROM documents WHERE id=?',(did,)).fetchone())
               ==(total,len(indexed),sum(map(len,pages.values()))),'Archive page counts changed.')
-    L.require(dict(out.execute('SELECT page,raw_text FROM pages WHERE document_id=?',(did,)))==pages and
-              {int(n):t for n,t in out.execute('SELECT page,text FROM page_search WHERE rowid>? AND document_id=?',
-                (first,did))}==indexed,'Scan readback failed.')
+    check_text(out,did,pages,indexed)

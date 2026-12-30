@@ -3,6 +3,7 @@ from collections import Counter
 from contextlib import closing, nullcontext
 import json
 import re
+import sqlite3
 
 import ledger as L
 from batch_candidate import date_index
@@ -80,14 +81,48 @@ def available(db):
     return bool(db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='document_date_search'").fetchone())
 
 
-def for_archive(db,city=None):
+def for_archive(db,city=None,*,evidence=False):
     if not available(db):
         return {}
-    return {(doc,sha,sig):json.loads(years) for doc,sha,sig,years in db.execute("""
-        SELECT d.doc,d.sha,d.signature,d.years FROM document_date_search d JOIN items i ON i.id=d.item
+    return {(doc,sha,sig):((item,json.loads(years),json.loads(roles)) if evidence else json.loads(years))
+            for doc,sha,sig,years,item,roles in db.execute("""
+        SELECT d.doc,d.sha,d.signature,d.years,d.item,d.roles FROM document_date_search d JOIN items i ON i.id=d.item
         WHERE i.step='done' AND i.doc=d.doc AND i.sha=d.sha
         AND json_extract(i.receipt,'$.approval.signature')=d.signature
         AND (? IS NULL OR i.city=?)""",(city,city))}
+
+
+def reviewed_relevance(item,packet_hash):
+    """Trust only the exact review packet bound to the archive record."""
+    from batch_candidate import approval, contract
+    if not packet_hash:
+        return False
+    try:
+        with closing(approval.open_managed(item)) as worker:
+            row=worker.execute('SELECT packet FROM docs WHERE id=? AND seal=?',
+                               (item,packet_hash)).fetchone()
+            if row:
+                packet=json.loads(row[0])
+                return (isinstance(packet,dict) and packet.get('date_relevance')==1
+                        and contract.digest(packet)==packet_hash)
+    except (OSError,sqlite3.Error,ValueError,TypeError):
+        pass
+    return False
+
+
+def coverage_leads(entry,packet_hash,requested,dates):
+    """Separate legacy information years from independently supported search leads."""
+    if not entry:
+        return set(),set()
+    item,years,roles=entry
+    leads=set(requested).intersection(map(int,years))-dates
+    if not leads or not dates or max(dates)>=min(requested):
+        return leads,set()
+    publication={int(v[:4]) for v in roles.get('publication',[]) if v[:4].isdigit()}
+    pending=leads-publication
+    if pending and reviewed_relevance(item,packet_hash):
+        pending=set()
+    return leads-pending,pending
 
 
 def rebuild(db,*,apply=False):

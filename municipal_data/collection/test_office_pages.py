@@ -11,7 +11,8 @@ import pymupdf
 import office_pages as office
 import review_source
 from batch_candidate import agent, agent_source, evidence, worker_result
-from batch_candidate.test_agent import submit, packet
+from batch_candidate.test_agent import submit
+from batch_candidate.test_workspace import units
 
 
 class OfficePages(TestCase):
@@ -39,9 +40,8 @@ class OfficePages(TestCase):
         return office.subprocess.CompletedProcess(command,0,stdout=L.encode(manifest).encode())
 
     def packet(self):
-        p=packet('Example publisher')
-        p.update(workspace_version=agent_source.WORKSPACE_VERSION,information_dates=6,
-                 review_format=2,date_review=2,scope_years=[2024],require_year=True,meeting_index=[])
+        p=units('Example publisher')
+        del p['literal_cells']
         p.update(format='.docx',focused_review=1,unit_delivery=1,images=office.prepare(self.item,'.docx'))
         p['coverage']['pages']=self.pages
         return p

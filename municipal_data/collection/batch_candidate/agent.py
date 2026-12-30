@@ -506,6 +506,16 @@ def expanded_schema(schema):
     return expand({k:v for k,v in schema.items() if k!='$defs'})
 
 
+def evidence_content(s, text, views, render):
+    content = [dict(type='input_text', text=text)]
+    if render:
+        views = E.materialize(s.p, views)
+    for key, view in views.items():
+        url = 'data:image/jpeg;base64,' + view if isinstance(view, str) else 'offline:' + L.encode(view)
+        content.extend([dict(type='input_text', text=key), dict(type='input_image', image_url=url, detail='high')])
+    return content
+
+
 def body(s, stage, data, views, instructions, render, limit=8192):
     if stage in C.READS and (n:=s.p.get('graphic_page')) and f'p{n}.image' in views:
         instructions+=f"""
@@ -582,12 +592,7 @@ operative scope. A named submitter or approving body need not be the issuer."""
                     data['speech_location']=ref
             elif stage=='adjudicate' and data.get('subject_checks'):
                 data['other_definitions']={k:v for k,v in C.VOCAB.items() if k not in data['subjects']}
-    content = [dict(type='input_text', text=L.encode(data))]
-    if render:
-        views = E.materialize(s.p, views)
-    for key, view in views.items():
-        url = 'data:image/jpeg;base64,' + view if isinstance(view, str) else 'offline:' + L.encode(view)
-        content.extend([dict(type='input_text', text=key), dict(type='input_image', image_url=url, detail='high')])
+    content = evidence_content(s, L.encode(data), views, render)
     from .workflow import models
     model, effort = models()[stage]
     if data.get('use_check'):
@@ -719,6 +724,13 @@ and unrelated dates. Cite the link in your reason."""
 For period pairs check the identical continuous right and its endpoints on the actual
 source. For a table use the common printed title. Accept equivalent text and image
 references only when you have inspected both and verified the shared facts."""
+    if s.p.get('sheet_screen'):
+        instructions += '''
+source.sheet_screen maps original workbook units to their original print pages when available.
+Only the listed skipped units are outside mandatory coverage. Their consistent annual rows
+are outside the requested years. Inspect them explicitly if needed for context, restrictions
+or conflicting dates. Never claim full workbook coverage. Verify dates from delivered cells
+or pages, never from tab names or this navigation map.'''
     if s.p.get('direct_cells'):
         instructions += '''
 Use the original visible sheet names and static cell values. Each text unit is one
@@ -887,6 +899,9 @@ Normalize BOTH to the same full meeting day. Abstain on conflicting evidence."""
             instructions += ' Test the strongest competing interpretation against the original.'
         if hint:=s.p.get('notice_hint'):
             instructions += f" Check t{hint['page']} for possible use limits, affected parties and exceptions. A match proves nothing."
+    if (s.p.get('date_relevance') and stage in C.READS and 'information_dates' in wire['properties']
+            and not data.get('date_only')):
+        instructions += information_dates.RELEVANCE
     if anchored and data.get('date_only'):
         instructions += '\n'+catalogue_prompt.ANCHORS
     if terminal:
@@ -2448,7 +2463,8 @@ def read_role(s, stage, pending, groups, trace, render, *, retry=False, restart=
         # of spending another turn asking each reader which pages to open.
         commands=[f'p{n}.image' for n in range(1,min(s.pages,source.MAX_VIEWS)+1)]
     # Reserve room for coverage of large originals, plus inspection and correction.
-    batches = (s.pages + source.MAX_VIEWS - 1)//source.MAX_VIEWS if s.pages else len(s.missing(()))
+    batches = ((s.pages - len(s.skipped_pages) + source.MAX_VIEWS - 1)//source.MAX_VIEWS
+               if s.pages else len(s.missing(())))
     limit = CATALOGUE_TURNS if s.catalogue else TURNS + max(0, batches - 12)
     stopped = LIMIT_STOP
     recovery=False
@@ -2635,7 +2651,7 @@ def read_role(s, stage, pending, groups, trace, render, *, retry=False, restart=
                 earlier=[note for note in prior_page_notes if note['section']!=trace[-1]['section']]
                 if earlier:
                     data['prior_page_notes']=earlier
-            if whole and all(s.displayed(k,output['text']) for k in whole):
+            if whole and not s.skipped_units and all(s.displayed(k,output['text']) for k in whole):
                 data['all_units_supplied']=True
             if action_pages:
                 data['action_pages'] = action_pages
@@ -2744,7 +2760,7 @@ def read_role(s, stage, pending, groups, trace, render, *, retry=False, restart=
                     elif s.text_first:
                         commands=s.text_opening()
                     elif 0 < s.pages <= s.view_limit:
-                        commands=[f'p{n}.image' for n in range(1,s.pages+1)]
+                        commands=[f'p{n}.image' for n in range(1,s.pages+1) if n not in s.skipped_pages]
                     continue
                 stopped = 'Repeated inspection without progress'
                 break
@@ -3031,6 +3047,7 @@ date_observations, searchable and inspect empty. If unclear abstain.''',render,l
             return
         proposed=answer.get('information_dates',[])
         C.check(proposed,information_dates.schema(s.p))
+        proposed=information_dates.substantive(s.p,proposed,reader)
         if s.p.get('critical_review',0)>=2:
             if any(g['kind']=='conditional' for g in proposed):
                 reader['conditional_period']=True
@@ -3110,16 +3127,17 @@ def _replay(p, groups, *, render=False, progress=None, retry=False, extend=False
                 from .workflow import models
                 model, effort = models()[stage]
                 data = L.encode(dict(brief, role=stage))
+                views={k:p['images'][k] for k in brief.get('word_views',())}
                 message = dict(model=model, reasoning=dict(effort=effort), store=False,
                     instructions=information_dates.screen_rules(brief), max_output_tokens=512,
-                    input=[dict(role='user', content=[dict(type='input_text', text=data)])],
+                    input=[dict(role='user', content=evidence_content(s,data,views,render))],
                     text=dict(format=dict(type='json_schema', name='agent_'+stage,
                                           strict=True, schema=information_dates.screen_schema(brief))))
                 return (sid,stage,message),None
             L.require(set(groups[sid])=={stage},'Unexpected screening role')
             trace.append(dict(section=sid,stage=stage,scope_check=True,brief=True,structural_correction=False))
             answer=groups[sid][stage]
-            vote=information_dates.outside_vote(brief,answer)
+            vote=information_dates.outside_vote(brief,answer,calendar_version=p.get('calendar_version'))
             if p.get('scope_investigation')==2 and not vote:
                 from . import relevance
                 step,vote=relevance.inspect(s,brief,answer,stage,groups,trace,render)

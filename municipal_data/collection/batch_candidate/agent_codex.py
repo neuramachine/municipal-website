@@ -36,6 +36,21 @@ def uses_developer_rules(p):
     return bool(p.get('compact_review',0)>=5 or p.get('reader_flow') or p.get('developer_rules') is True)
 
 
+OUTPUT_ERROR='Codex response exceeded the Source Agent output limit.'
+
+
+def output_limit(body):
+    # App Server reports usage after the turn. Keep the sealed question and
+    # API reservation intact, but allow a full reading for multi-date checks.
+    limit=body['max_output_tokens']
+    if limit==1536:
+        data=reader_flow.input_data(body)
+        if (data.get('correction') is True and data.get('required')==[]
+                and 'selected_information_years' in data and data.get('role') in C.READS):
+            return 8192
+    return limit
+
+
 def receipt(p,row,job,body,actual,*,db=None):
     """Replay the exact role, original views, thread, answer and usage recorded for this request."""
     reply=json.loads(row['response'])
@@ -61,7 +76,7 @@ def receipt(p,row,job,body,actual,*,db=None):
               and reply['model']==body['model']==row['model']==model
               and reply['effort']==body['reasoning']['effort']==effort and reply['serviceTier']=='default'
               and counts and counts['input']==row['counted'] and row['cost'] is None
-              and counts['output']<=row['output_limit']==body['max_output_tokens'],
+              and row['output_limit']==body['max_output_tokens'] and counts['output']<=output_limit(body),
               'Incomplete or changed signed-in Codex receipt')
     source=dict(request=rid,response=job['remote'],thread=reply['thread'],model=model,effort=effort,
                 seal=seal,job=job['id'],mode='codex',cost=None,usage=counts,stage=row['stage'],
@@ -191,8 +206,8 @@ def dispatch(db,control,p,*,selected_job=None):
     error=None
     if not counts or not turn:
         error='Missing Codex turn or token usage. Check account activity before reconciliation.'
-    elif counts['output']>row['output_limit']:
-        error='Codex response exceeded the Source Agent output limit.'
+    elif counts['output']>output_limit(body):
+        error=OUTPUT_ERROR
     with db:
         db.execute("UPDATE jobs SET remote=?,detail=?,state='received' WHERE id=?",
                    (turn,L.encode(detail),job))

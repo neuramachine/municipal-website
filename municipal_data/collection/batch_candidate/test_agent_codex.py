@@ -174,7 +174,6 @@ class SignedIntegration(unittest.TestCase):
 class SignedAgent(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.dict(F.os.environ,OPENAI_API_KEY='',OPENAI_API_KEY2=''))
-        self.enterContext(patch.object(F.classification_keys,'_until',{}))
         self.enterContext(patch.object(F.classification_keys,'_saved',
             {'OPENAI_API_KEY2':(F.classification_keys.ORDER.stat().st_mtime_ns,None)}))
         self.db,self.arc,*_=self.enterContext(U.fixture())
@@ -192,7 +191,24 @@ class SignedAgent(unittest.TestCase):
     def test_external_government_review(self):
         self.external_collection('example.gov.il')
 
-    def external_collection(self,host):
+    def test_government_apex(self):
+        for host in ('gov.il','www.gov.il','dept.example.gov.il'):
+            self.assertTrue(L.government_host(L.domain('https://'+host)))
+        for host in ('notgov.il','gov.il.example','.gov.il','x..gov.il','-x.gov.il',None):
+            self.assertFalse(L.government_host(host))
+        self.external_collection('www.gov.il')
+
+    def test_saved_government_apex(self):
+        with patch.object(L,'government_host',return_value=False):
+            item=self.external_collection('www.gov.il',legacy=True)
+        before=list(self.client.turns)
+        row=L.get(self.db,'items',item)
+        self.assertEqual(row['stage'],'held')
+        F.reassess(self.control,self.db,dict(item=item,revision=row['revision'],confirm=True))
+        self.assertEqual(L.get(self.db,'items',item)['step'],'merge')
+        self.assertEqual(self.client.turns,before)
+
+    def external_collection(self,host,legacy=False):
         web=runs.web_discovery
         reading=check.T.reading
         self.enterContext(patch.object(check.T,'reading',side_effect=lambda **kw:reading(relationship='external_context',**kw)))
@@ -234,7 +250,7 @@ class SignedAgent(unittest.TestCase):
         item,=self.control.execute('SELECT item FROM field_work WHERE run=?',(ident,)).fetchone()
         with closing(check.A.open_managed(item)) as worker:
             packet=check.S.packet(worker,item)
-            self.assertEqual(packet['bound']['external_publication']['review_only'],host=='agency.test')
+            self.assertEqual(packet['bound']['external_publication']['review_only'],legacy or host=='agency.test')
             self.assertIsNone(packet['bound']['published'])
             if host=='agency.test':
                 self.assertIn('Publisher verification',L.get(self.db,'items',item)['detail'])
@@ -242,6 +258,7 @@ class SignedAgent(unittest.TestCase):
         self.assertFalse(self.db.execute("select 1 from sources where origin='external_shortlist' and status='ready'").fetchone())
         search.assert_called_once()
         screen.assert_called_once()
+        return item
 
     def scan_run(self, mode, *, budget=100, lost=False, api=False, failed_page=False):
         import local_ocr as O
@@ -688,6 +705,27 @@ class SignedAgent(unittest.TestCase):
         self.assertIsNone(item['doc'])
         self.assertIn('No verified document year',item['detail'])
 
+    def test_bidder_confirmation_is_a_separate_run_scoped_choice(self):
+        args=self.hybrid(500)
+        args['spec']['catalogueModel']='gpt-6.2-sol'
+        for invalid in (1,'yes',None):
+            with self.assertRaisesRegex(ValueError,'non-bidder'):
+                self.manager.command(self.db,dict(args,confirmNonBidder=invalid))
+        with self.assertRaisesRegex(ValueError,'Unknown collection setting'):
+            self.manager.command(self.db,dict(args,spec=dict(args['spec'],_nonBidder=True)))
+        for edit in (dict(catalogueModel='gpt-6.1-terra'),
+                     dict(finishSaved=True,lanes=['process','classify'])):
+            with self.assertRaisesRegex(ValueError,'non-bidder'):
+                self.manager.command(self.db,dict(args,spec=dict(args['spec'],**edit),confirmNonBidder=True))
+        auto=dict(args['spec'],archiveMode='eligible')
+        with self.assertRaisesRegex(ValueError,'automatic archiv'):
+            self.manager.command(self.db,dict(args,spec=auto,confirmNonBidder=True))
+        self.manager.command(self.db,dict(args,confirmNonBidder=True))
+        spec=json.loads(self.control.execute('select spec from runs').fetchone()[0])
+        self.assertIs(spec['_nonBidder'],True)
+        self.assertNotIn('_archiveConsent',spec)
+        self.assertEqual(self.client.calls,0)
+
     def test_automatic_approval_modes_and_audit(self):
         body=start()
         body['spec']['archiveMode']='verified'
@@ -762,6 +800,18 @@ class SignedAgent(unittest.TestCase):
         with closing(check.A.open_managed(row['item'])) as w:
             self.assertEqual(w.execute('SELECT count(*) FROM retries WHERE cost=0').fetchone()[0],2)
             check.A.worker_result.completed(w,row['item'])
+
+    def test_refusal_survives_clock_and_reload(self):
+        import importlib
+        keys=F.classification_keys
+        first,second='fixture-one','fixture-two'
+        keys.exhausted(first)
+        with patch('time.monotonic',return_value=10**12):
+            self.assertEqual(keys.available([first,second]),second)
+        keys.exhausted(second)
+        importlib.reload(keys)
+        self.assertIsNone(keys.available([first,second]))
+        self.assertEqual(keys.available([first,'replacement']),'replacement')
 
     def test_key_order_count_and_rate_limit(self):
         key=self.hybrid()['apiKey']

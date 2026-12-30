@@ -589,29 +589,93 @@ def completed_response(db,ident,spec,lane):
     except (KeyError,ValueError,TypeError,AttributeError,IndexError):
         return None
 
-def retry_timeouts(control,ledger,job,seen,*,outages=None):
-    """Keep single-read retries separate from a persistently unreachable site."""
+def publisher_backoff(ledger,used,seen):
+    """One pass per municipality. A TCP probe cannot prove TLS or HTTP recovery."""
+    if not any(r['access_failure'] for r in used):
+        return {}
+    sources=[r for r in used if r['lane'] in ('file','register') and r['status'] in ('ok','error')]
+    hosts={ref:intake.urlsplit(url).hostname for ref,url in ledger.execute(
+        "SELECT id,url FROM sources WHERE id IN (SELECT value FROM json_each(?))",
+        (L.encode([r['ref'] for r in sources]),))}
+    streaks={}
+    tls_failures=('TLS certificate','TLS handshake')
+    # Reconsider each failed TLS source once when due. Scope filters, source
+    # status and per-link due times still apply. Never repeat a 403.
+    tried=set()
+    for row in sources:
+        ref=row['ref']
+        host=hosts.get(ref)
+        reason=row['access_failure']
+        if reason in tls_failures and ref not in tried and row['at']+1800<=time.time():
+            seen.discard((row['lane'],ref))
+        elif ref in tried:
+            seen.add((row['lane'],ref))
+        tried.add(ref)
+        if not reason:
+            streaks.pop(host,None)
+            continue
+        previous,count,_=streaks.get(host,(None,0,0))
+        streaks[host]=(reason,count+1 if reason==previous else 1,row['at'])
+    blocked={}
+    for host,(reason,count,at) in streaks.items():
+        threshold=2 if reason in tls_failures else 3
+        # After the wait, the next normal eligible request tests recovery.
+        # Never reissue a forbidden request or spend attempts on skipped URLs.
+        if count>threshold:
+            blocked[host]=(reason,None)
+        elif count==threshold and at+1800>time.time():
+            blocked[host]=(reason,at+1800)
+    return blocked
+
+
+def temporary_source_error(detail):
+    if 'temporarySourceError' in detail:
+        return detail['temporarySourceError'] is True
+    # Earlier saved steps only retained the exception text.
+    message=detail.get('error','')
+    if message.startswith('HTTP Error '):
+        return message.split(':',1)[0] in {f'HTTP Error {code}' for code in intake.TRANSIENT_HTTP}
+    return any(reason in message.lower() for reason in (
+        'timed out','connection reset by peer','connection refused','network is unreachable',
+        'remote end closed connection without response','temporary failure in name resolution'))
+
+
+def retry_timeouts(control,ledger,job,seen,*,outages=None,exhausted=None):
+    """Recover temporary publisher failures from durable source and step records."""
     now=time.time()
     pending=[]
     cooling={}
     groups={}
-    for lane,ref,at,attempts in control.execute("""
-        SELECT lane,ref,max(at),count(*) FROM steps
-        WHERE run=? AND pass=? AND lane IN ('file','register') AND status!='interrupted'
-        GROUP BY lane,ref HAVING status='error' AND detail LIKE '%timed out%'""",
+    for lane,ref,at,detail in control.execute("""
+        SELECT lane,ref,at,detail FROM steps WHERE id IN (
+            SELECT max(id) FROM steps WHERE run=? AND pass=? AND lane IN ('file','register')
+            AND status!='interrupted' GROUP BY lane,ref) AND status='error'""",
         (job['id'],job['pass'])):
+        detail=json.loads(detail)
+        if not temporary_source_error(detail):
+            continue
         source=ledger.execute("SELECT url,status,attempts,due,kind FROM sources WHERE id=? AND city=?",
                               (ref,job['city'])).fetchone()
-        if not source or source['status']!='ready' or not source['attempts']:
+        if not source or not source['attempts']:
             continue
-        if attempts==1:
-            if source['due']<=now:
-                seen.discard((lane,ref))
-            else:
-                pending.append(source['due'])
+        member=source['status']=='check' and job.get('spec',{}).get('publisherNetwork') and ledger.execute(
+            """SELECT 1 FROM events WHERE entity='source' AND ref=? AND action='publisher_permission'
+               AND json_extract(info,'$.run')=?""",(ref,job['id'])).fetchone()
+        if source['status']!='ready' and not member:
+            if exhausted is not None and source['status']=='failed':
+                exhausted.add(ref)
+            continue
+        if source['due']<=now:
+            seen.discard((lane,ref))
+        else:
+            pending.append(source['due'])
         url=source['url']
         parts=intake.urlsplit(url)
-        if source['kind'] in ('file','register') and parts.scheme=='https' and parts.netloc==parts.hostname:
+        if parts.scheme=='https' and parts.netloc==parts.hostname:
+            # Respect a publisher's explicit throttle across its other links.
+            if source['due']>now and (detail.get('publisherThrottle')
+                    or detail.get('error','').startswith('HTTP Error 429:')):
+                cooling[parts.hostname]=max(cooling.get(parts.hostname,0),source['due'])
             groups.setdefault(parts.hostname,[]).append((at,lane,ref,source['due'],url))
     for host,rows in groups.items():
         # A successful read on the same origin ends a previous outage.
@@ -624,18 +688,15 @@ def retry_timeouts(control,ledger,job,seen,*,outages=None):
         recovered=max((at for at,data in checks if data['ok']),default=0)
         last_ok=max(last_ok,recovered)
         failed=[r for r in rows if r[0]>last_ok]
-        for at,lane,ref,due,url in rows:
-            if at<recovered and due<=now:
-                seen.discard((lane,ref))
-            elif at<recovered and due>now and due not in pending:
-                pending.append(due)
         if len(failed)<2:
             continue
         latest,_,_,_,url=max(failed)
         resume=control.execute("""SELECT max(at) FROM transcript WHERE run=? AND event='queued'
                              AND body='Resuming saved settings'""",(job['id'],)).fetchone()[0] or 0
         misses=[at for at,data in checks if at>max(latest,resume) and not data['ok']]
-        due=latest+1800 if not misses else misses[0]+(1800 if len(misses)==1 else 7200)
+        due=max(latest+1800,max(r[3] for r in failed))
+        if misses:
+            due=max(due,misses[0]+(1800 if len(misses)==1 else 7200))
         if len(misses)>=3:
             due=0
         cooling[host]=due
@@ -659,8 +720,13 @@ def resume_check(db,ident,spec,plan,*,legacy_auth=False,credit=None,retry_step=N
             ('running','queued','waiting','pausing','stopping')""",(spec['city'],)).fetchone():
         return 'Another run for this municipality is active.',None
     recovered=None
-    if (spec.get('explore') or (plan or {}).get('discovery')) and db.execute("""SELECT 1 FROM steps WHERE run=? AND lane='codex'
-            AND status NOT IN ('ok','auth_rejected','retry_authorized') AND id!=?""",(ident,retry_step or -1)).fetchone():
+    discovery=(plan or {}).get('discovery',{})
+    # A failed ranking turn may have been sealed while ordinary downloads
+    # continued. Resumption can drain that work, never repeat the planner.
+    held=discovery.get('heldStep') if discovery.get('stop') and not discovery.get('nextRound') else None
+    if (spec.get('explore') or discovery) and db.execute("""SELECT 1 FROM steps WHERE run=? AND lane='codex'
+            AND status NOT IN ('ok','auth_rejected','retry_authorized') AND id!=?
+            AND NOT (id=? AND status='error')""",(ident,retry_step or -1,held or -1)).fetchone():
         return 'Exploration was interrupted. Review usage before authorizing a new search.',None
     lane='investigate' if plan else 'codex'
     if not plan or spec.get('investigator') and 'followup' not in plan:
@@ -754,6 +820,26 @@ def restorable(db,job):
             'Batch halted after API error. Review usage and start a fresh run.',
             'Batch halted after API error. Review usage before a fresh run.')
 
+def old_attachment_steps(db,condition,args):
+    """Identify old HTTP-200 file successes that captured HTML inspection pages."""
+    rows=db.execute(f"""SELECT s.id,s.ref,json_extract(s.detail,'$.item') AS delivery,
+        json_extract(s.detail,'$.same_bytes') AS duplicate
+        FROM steps s WHERE s.lane='file' AND s.status='ok' AND ({condition})
+        AND (json_extract(s.detail,'$.step')='inspect' OR json_extract(s.detail,'$.same_bytes') IS NOT NULL)""",
+        args).fetchall()
+    if not rows:
+        return []
+    refs=list({r['delivery'] or r['duplicate'] for r in rows if r['delivery'] or r['duplicate']})
+    pages=set()
+    with closing(L.ledger('ro')) as ledger:
+        for start in range(0,len(refs),500):
+            chunk=refs[start:start+500]
+            placeholders=','.join('?' for _ in chunk)
+            pages.update(r[0] for r in ledger.execute(f"""SELECT id FROM items
+                WHERE id IN ({placeholders}) AND {L.attachment_page()}""",chunk))
+    return [r for r in rows if (r['delivery'] or r['duplicate']) in pages]
+
+
 def batch_progress(db,batch):
     """Count real work started since the last resume, even after a reload or pause."""
     # Resume writes all queue transitions under the scheduler lock before any
@@ -768,12 +854,19 @@ def batch_progress(db,batch):
         count(*) FILTER(WHERE status='ok' AND lane='file' AND json_extract(detail,'$.item') IS NOT NULL) files,
         count(*) FILTER(WHERE status='ok' AND lane='file' AND json_extract(detail,'$.step') IN ('done','recover')) matched,
         count(*) FILTER(WHERE status='ok' AND lane='file' AND json_extract(detail,'$.same_bytes') IS NOT NULL) duplicates,
+        count(*) FILTER(WHERE status='ok' AND lane='file' AND json_extract(detail,'$.reused_source') IS NOT NULL) reused,
         count(*) FILTER(WHERE status='ok' AND lane='process') processed,
         count(*) FILTER(WHERE status='ok' AND lane='classify' AND json_extract(detail,'$.classified')=1) classified,
         count(*) FILTER(WHERE status='ok' AND lane IN ('classify','store') AND json_extract(detail,'$.readback') IS NOT NULL) stored,
         max(at) latest
         FROM batches b JOIN steps s ON b.run=s.run WHERE b.batch=? AND s.at>=?""",
         (batch,resumed or 0)).fetchone())
+    old=old_attachment_steps(db,"s.run IN (SELECT run FROM batches WHERE batch=?) AND s.at>=?",
+                             (batch,resumed or 0))
+    stats['files']-=sum(r['delivery'] is not None for r in old)
+    stats['duplicates']-=sum(r['duplicate'] is not None for r in old)
+    stats['completed']-=len(old)
+    stats['errors']+=len(old)
     # A worker can be selecting a task or cooling down between downloads.
     # Only active step receipts represent in-flight work.
     stats['live']=[dict(r) for r in db.execute("""SELECT city,s.run,s.lane,s.at,s.ref
@@ -793,9 +886,12 @@ def unchanged_item(ledger,row):
 def history_files(db,run):
     # File refs identify publisher URLs. Only the response links identify the actual bytes.
     files={}
-    for row in db.execute("""SELECT lane,status,ref,json_extract(detail,'$.item') delivery,
+    excluded={r['id'] for r in old_attachment_steps(db,'s.run=?',(run,))}
+    for row in db.execute("""SELECT id,lane,status,ref,json_extract(detail,'$.item') delivery,
             json_extract(detail,'$.same_bytes') duplicate FROM steps WHERE run=?
             AND ((lane='file' AND status='ok') OR lane IN ('process','store','classify')) ORDER BY id DESC""",(run,)):
+        if row['id'] in excluded:
+            continue
         ref=row['ref'] if row['lane']!='file' else row['delivery'] or row['duplicate']
         if ref:
             # A file stays visible during and after an interruption. Only
@@ -894,8 +990,8 @@ def link_outcomes(db,ledger,job,at):
     """Reconcile each discovered file link once. Register pages are not documents."""
     s=job['spec']
     ys=scope.years(ledger,s)
-    attempted={r['ref']:r['status'] for r in db.execute(
-        "SELECT ref,status FROM steps WHERE run=? AND lane='file' ORDER BY id",(job['id'],))}
+    attempted={r['ref']:r for r in db.execute(
+        "SELECT ref,status,detail FROM steps WHERE run=? AND lane='file' ORDER BY id",(job['id'],))}
     touched=history_ids(db,job['id'])
     reasons={}
     counts={}
@@ -905,13 +1001,25 @@ def link_outcomes(db,ledger,job,at):
                 WHERE city=? AND kind IN ('file','article') AND json_extract(proof,'$.run')=?""",
                 (s['city'],job['id'])):
             if row['id'] in attempted:
-                reason='checked' if attempted[row['id']]=='ok' else 'failed'
+                attempt=attempted[row['id']]
+                detail=json.loads(attempt['detail'] or '{}')
+                if detail.get('reused_source'):
+                    reason='reused'
+                elif detail.get('unavailable') or intake.unavailable_source(ledger,row['id']):
+                    reason='unavailable'
+                elif detail.get('attachment_page') or (ref:=detail.get('item') or detail.get('same_bytes')) and ledger.execute(
+                        f"SELECT 1 FROM items WHERE id=? AND {L.attachment_page()}",(ref,)).fetchone():
+                    reason='review'
+                else:
+                    reason='checked' if attempt['status']=='ok' else 'failed'
             elif 'file' not in s['lanes'] and not s.get('explore'):
                 reason='discovery'
             elif row['status']!='ready':
                 reason='blocked'
             else:
                 reason=scope.file_decision(ledger,arc,dict(row),s,ys,job.get('plan') or {},at)
+                if reason in ('retry','tried','scheduled','fetch') and intake.unavailable_source(ledger,row['id']):
+                    reason='unavailable'
                 if s.get('explore') and reason=='fetch':
                     address=L.request_url(row['url'])
                     reason='repeated' if address in candidates else 'candidate'
@@ -922,7 +1030,7 @@ def link_outcomes(db,ledger,job,at):
                     reason='reused'
             reasons[str(row['id'])]=reason
             counts[reason]=counts.get(reason,0)+1
-    unresolved=sum(counts.get(key,0) for key in ('blocked','failed','retry','fetch','local','deferred','review','protected'))
+    unresolved=sum(counts.get(key,0) for key in ('blocked','failed','unavailable','retry','fetch','local','deferred','review','protected'))
     return dict(counts=counts,unresolved=unresolved),reasons
 
 
@@ -991,6 +1099,16 @@ def _completion(db,job,ledger,arc):
         unresolved=job['failures'] and db.execute('''SELECT 1 FROM steps e WHERE e.run=? AND e.status='error'
             AND NOT EXISTS (SELECT 1 FROM steps ok WHERE ok.run=e.run AND ok.lane=e.lane
                 AND ok.ref IS e.ref AND ok.id>e.id AND ok.status='ok') LIMIT 1''',(job['id'],)).fetchone()
+        if job['failures'] and not unresolved:
+            old=old_attachment_steps(db,'s.run=?',(job['id'],))
+            if old:
+                excluded={r['id'] for r in old}
+                refs={r['ref'] for r in old}
+                latest={r['ref']:r for r in db.execute("""SELECT id,ref,status,detail FROM steps
+                    WHERE run=? AND lane='file' ORDER BY id""",(job['id'],)) if r['ref'] in refs}
+                unresolved=any(r['id'] in excluded or r['status']!='ok' or not (
+                    (data:=json.loads(r['detail'] or '{}')).get('item') or data.get('same_bytes'))
+                    for r in latest.values())
         gaps=pending or rejected or unresolved or job.get('linksReport',{}).get('unresolved')
         job['completion']='Coverage incomplete' if job['status']=='incomplete' else 'Finished with gaps' if gaps else 'Awaiting storage' if storing else 'Awaiting review' if waiting else 'Fully classified' if ids-outside else 'Finished'
         if job['spec'].get('reviewFile',{}).get('reclassify') and db.execute(
@@ -1030,6 +1148,12 @@ def step_totals(db,job):
         count(*) FILTER(WHERE json_extract(detail,'$.stage')='enriched') enriched,
         count(json_extract(detail,'$.readback')) imports
         FROM steps WHERE run=? AND status='ok'""",(job['id'],)).fetchone())
+    old=old_attachment_steps(db,'s.run=?',(job['id'],))
+    job['results']['deliveries']-=sum(r['delivery'] is not None for r in old)
+    job['results']['duplicates']-=sum(r['duplicate'] is not None for r in old)
+    if old:
+        job['counts']['file']-=len(old)
+        job['failures']+=len(old)
 
 
 def batch_activity(db,batch):
@@ -1199,7 +1323,7 @@ def _activity(db,city,ident,items,archive,costs):
     documents={job['id']:job['charges']['documents'] for job in output if costs and job['spec'].get('fieldReview')}
     costs=run_costs.reported(db,usage,documents=documents) if costs else None
     return dict(usage=usage,usageCosts=costs,credit=credit,budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),classificationLimit=worker_limit(db,"classificationLimit"),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
-                explorationRounds=scope.EXPLORE_ROUNDS,outsideWeb=True,
+                explorationRounds=scope.EXPLORE_ROUNDS,outsideWeb=True,publisherNetwork=True,
                 key=pause_key() if paused else '',free=shutil.disk_usage(L.STATE).free//2**30,
                 reserve=intake.DOWNLOAD_DISK_RESERVE//2**30,
                 active=db.execute("SELECT count(*) FROM runs WHERE status IN ('queued','waiting','running','pausing','stopping')").fetchone()[0])
@@ -1305,6 +1429,8 @@ def drained(db,ledger,job):
         for r in db.execute("SELECT DISTINCT ref FROM steps WHERE run=? AND lane IN ('register','file') AND status='error'",(job['id'],)):
             source=L.get(ledger,'sources',r[0])
             if source['status']=='ready' and source['attempts'] and s['mode']!='untried':
+                if scope.awaiting_relisting(ledger,s,source):
+                    continue
                 return 'waiting','Publisher retry pending.',max(time.time()+60,min(due,source['due']))
     errors=db.execute("SELECT count(*) FROM steps WHERE run=? AND status='error'",(job['id'],)).fetchone()[0]
     return 'finished','Available work exhausted.'+(' Inspect recorded errors and Issues.' if errors else ''),0
@@ -1424,8 +1550,14 @@ class Manager:
 
     def worker_for(self,control,i):
         if control.execute("SELECT 1 FROM field_work WHERE item=?",(i,)).fetchone():
-            return approval.managed_path(i)
+            return approval.proposal_path(i)
         return self.field_worker
+
+    def storage_worker(self,control,ledger,i):
+        if approval.legacy_update(ledger,i):
+            return nullcontext()
+        path=self.worker_for(control,i)
+        return closing(L.connect(path,'ro')) if path else None
 
     def check_worker(self,startup=False):
         """Consume completed verification only. No model calls or spending authority."""
@@ -1442,13 +1574,13 @@ class Manager:
                     self.recovery_needed=True
                     raise
                 for i, in pending:
-                    path=self.worker_for(control,i)
-                    if path:
-                        try:
-                            with closing(L.connect(path,'ro')) as source:
+                    try:
+                        storage=self.storage_worker(control,ledger,i)
+                        if storage:
+                            with storage as source:
                                 self.storage_outcomes[i]=approval._finish(ledger,i,source)
-                        except (Exception,SystemExit) as exc:
-                            self.storage_outcomes[i]=dict(ok=False,problem=str(exc)[:300])
+                    except (Exception,SystemExit) as exc:
+                        self.storage_outcomes[i]=dict(ok=False,problem=str(exc)[:300])
             if not self.field_worker:
                 return
             with self.lock,closing(L.connect(self.field_worker,'ro')) as worker:
@@ -1491,6 +1623,7 @@ class Manager:
             self.check_worker(startup=True)
         with closing(L.ledger()) as ledger,closing(database()) as control:
             if not L.paused():
+                intake.reconcile_request_forms(ledger)
                 intake.storage.recover(ledger)
                 self.worker_errors.update(verification.repair_comparisons(ledger,control))
                 with L.worker_write(ledger):
@@ -2005,10 +2138,10 @@ class Manager:
                 verification.second_read.guard(control,body)
                 opinion=verification.second_read.selection(ledger,control,body)
                 i=body.get('item')
-                path=self.worker_for(control,i)
-                if path:
+                storage=self.storage_worker(control,ledger,i)
+                if storage:
                     try:
-                        with closing(L.connect(path,'ro')) as worker:
+                        with storage as worker:
                             result=approval.decide(ledger,body,worker,opinion=opinion)
                         self.storage_outcomes.pop(i,None)
                         return result
@@ -2021,14 +2154,15 @@ class Manager:
         if action=='retryStorage':
             with self.review_lock,closing(database()) as control:
                 i=body.get('item')
-                path=self.worker_for(control,i)
-                L.require(path and type(i) is int,'Reconnect the classification worker.')
+                L.require(type(i) is int,'Choose one proposal.')
                 ensure_no_reclassification(control,i)
                 item,row,_,_,done=approval._operation(ledger,i)
                 L.require(not done and body.get('revision')==item['revision'] and body.get('signature')==row['signature'],
                           'Stale storage selection. Reopen the record.')
                 try:
-                    with closing(L.connect(path,'ro')) as worker:
+                    storage=self.storage_worker(control,ledger,i)
+                    L.require(storage,'Reconnect the classification worker.')
+                    with storage as worker:
                         outcome=approval._finish(ledger,i,worker)
                 except (Exception,SystemExit) as exc:
                     self.storage_outcomes[i]=dict(ok=False,problem=str(exc)[:300])
@@ -2078,12 +2212,22 @@ class Manager:
                 if class_reserve(spec) or spec['provider']=='responses':
                     result['reserve']=start_reserve(spec)
                 return result
+            nonbidder = body.get('confirmNonBidder', False)
+            L.require(type(nonbidder) is bool and (not nonbidder or all(
+                s.get('agentReview') and s.get('catalogueModel') == 'gpt-6.2-sol'
+                and s.get('_archiveScope') == 'new' for s in specs)),
+                'A non-bidder declaration applies only to new Sol PDF reviews.')
             if spec.get('archiveMode','manual')!='manual':
                 L.require(body.get('authorizeArchive')==spec['archiveMode'] and spec.get('agentReview'),
                           'Confirm automatic archiving for this collection.')
             if spec.get('paidOcr'):
                 L.require(body.get('allowPaidOcr') is True and local_ocr.installed(),
                           'Confirm paid scan checks and verify the local OCR installation.')
+            if spec.get('publisherNetwork'):
+                L.require(body.get('allowPublishers') is True and body.get('allowCodex') is True,
+                          'Confirm public publisher research and the additional signed-in reviews.')
+                for selection in specs:
+                    selection['_publisherConsent']=True
             if spec.get('webProvider'):
                 L.require(body.get('allowSearch')==spec['webProvider'],'Confirm the external search provider.')
                 web_discovery.key(spec['webProvider'])
@@ -2160,6 +2304,8 @@ class Manager:
                         s['_costTariff']=run_costs.TARIFF
                         if s.get('agentReview'):
                             s['agentPolicy']=approval.agent_source.POLICY
+                        if nonbidder:
+                            s['_nonBidder'] = True
                         ids.append(db.execute("""INSERT INTO runs(city,spec,status,created,updated,due,message)
                             VALUES(?,?,'queued',?,?,?,?)""",
                             (s['city'],L.encode(s),now,now,s.get('startAt',0),
@@ -2549,7 +2695,7 @@ class Manager:
                 return 'paused',message+' Continue to skip web search.',0
             with db:
                 db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(result),step))
-            if job['spec'].get('outsideWeb'):
+            if job['spec'].get('outsideWeb') or job['spec'].get('publisherNetwork'):
                 return 'queued',f"{provider} returned {result['results']} hits. Checking outside links.",0
             return 'queued',f"{provider} added {result['added']} new official document links.",0
 
@@ -2645,8 +2791,10 @@ class Manager:
             with db:
                 db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(plan),job['id']))
             return 'queued','Rechecked saved navigation against the source list.',0
-        used = list(db.execute("""SELECT lane,ref,status FROM steps WHERE run=? AND pass=?
-                 AND status!='interrupted' AND lane NOT IN ('codex','investigate','web') ORDER BY id""",(job['id'],job['pass'])))
+        used = list(db.execute("""SELECT lane,ref,status,at,
+                 CASE WHEN lane IN ('file','register') AND status='error' THEN json_extract(detail,'$.accessFailure') END AS access_failure
+                 FROM steps WHERE run=? AND pass=?
+                 AND status!='interrupted' AND lane NOT IN ('codex','investigate','web','publishers','repository','authority','network') ORDER BY id""",(job['id'],job['pass'])))
         seen = {(x['lane'],x['ref']) for x in used}
         deferred=[x['ref'] for x in used if x['status']=='deferred']
         retry=db.execute("""SELECT id,ref,detail FROM steps WHERE run=? AND status='budget_retry'
@@ -2734,9 +2882,12 @@ class Manager:
             limited=len(picked)>=s['documents']
         discover=scope.discover(s)
         delayed,cooling,outages=[],{},{}
+        access={} if s.get('outsideWeb') else publisher_backoff(ledger,used,seen)
+        exhausted=set()
+        if (not s.get('outsideWeb') and s['mode']!='untried' and
+                any(r['status']=='error' and r['lane'] in ('file','register') for r in used)):
+            delayed,cooling=retry_timeouts(db,ledger,job,seen,outages=outages,exhausted=exhausted)
         if discover:
-            if any(r['status']=='error' for r in used):
-                delayed,cooling=retry_timeouts(db,ledger,job,seen,outages=outages)
             if (not follow_item and not s.get('seed') and any(r['lane']=='register' and r['status']=='error' for r in used)
                     and not public_navigation.replacement(ledger,s['city'])
                     and not db.execute("SELECT 1 FROM transcript WHERE run=? AND event='Homepage check'",(job['id'],)).fetchone()
@@ -2756,9 +2907,20 @@ class Manager:
                     db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',
                                (job['id'],time.time(),'Homepage check',result))
             s=scope.discovery_seed(ledger,s)
+        cooling.update(access)
         seed = None if limited or follow_item else scope.seed_row(ledger,s,seen)
         if seed and intake.urlsplit(seed['url']).hostname in cooling:
             seed=None
+        publishers=None
+        if s.get('publisherNetwork'):
+            import publisher_network
+            publishers=publisher_network.saved(db,job['id'])
+            if publishers:
+                s=dict(s,_publisherRefs=publishers['files'])
+            elif not seed and not follow_item:
+                if hold:
+                    return 'paused',hold,0
+                return publisher_network.advance(self,db,ledger,job)
         follow=bool(s.get('investigator') and job['plan'] and 'followup' not in job['plan'] and job['plan'].get('investigate_now'))
         explore=s.get('explore')
         discovery=job['plan'].get('discovery',{})
@@ -2770,7 +2932,7 @@ class Manager:
             assessing=False
         next_round=assessing or explore and job['plan'].get('nextRound')
         planner_held=hold and s['model'] and s['provider'] in ('','codex') and (not job['plan'] or follow or next_round)
-        if not planner_held and not seed and not follow_item and not cooling and s['model'] and (not job['plan'] or follow or next_round):
+        if not planner_held and not seed and not follow_item and not cooling and not (delayed and next_round) and s['model'] and (not job['plan'] or follow or next_round):
             task='investigate' if follow else 'codex'
             expected=job['plan'].get('rounds',0) if explore else 0
             if assessing:
@@ -2909,6 +3071,18 @@ class Manager:
                 return 'paused',reason,0
             except (Exception,SystemExit) as exc:
                 self.failed_step(db,step,exc)
+                if (discover and not is_api and not follow and not s.get('investigator')
+                        and isinstance(exc,(codex_plan.IncompleteTurn,TimeoutError))
+                        and not L.cancelled.get().is_set() and not L.paused()):
+                    # The planner only ranks eligible indexes and proposes navigation.
+                    # Preserve its error and any prior selections. Never guess a route,
+                    # retry an uncertain submission or declare coverage sufficient.
+                    state=dict(discovery,nextRound=False,heldStep=step,
+                               stop='Codex search interrupted. Coverage incomplete. Usage unconfirmed.')
+                    plan=dict(job['plan'] or dict(aliases=[],routes=[]),discovery=state)
+                    with db:
+                        db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(plan),job['id']))
+                    return 'queued','Search interrupted. Continuing eligible work without repeating the search.',0
                 with self.lock,db:
                     if is_api or not (L.cancelled.get().is_set() or L.paused()):
                         self.keys.pop(job['id'],None)
@@ -2970,7 +3144,7 @@ class Manager:
                 missing={}
                 if discover and sum(r['lane']=='file' and r['status']=='error' for r in used)>=4:
                     missing=exploration.missing_directories(db,ledger,job)
-                selection=dict(s,_missingDirectories=missing) if missing else s
+                selection=dict(s,_missingDirectories=missing,_coolingHosts=set(cooling))
                 deferred_files={}
                 for k,r in scope.candidates(ledger,selection,job['plan'],seen,dispatch=not limited and not cooling,
                                             skipped=skipped if not limited else None):
@@ -3030,6 +3204,8 @@ class Manager:
                             self.slots[job['id']]=slot
                         hosts=json.loads(ledger.execute('SELECT hosts FROM authorities WHERE city=?',
                                                         (job['city'],)).fetchone()[0])
+                        if publishers and url in publishers['files'].values():
+                            hosts=[L.domain(url)]
                         ok=intake.reachable(url,hosts)
                         with db:
                             db.execute("INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)",
@@ -3039,15 +3215,26 @@ class Manager:
                     if outages:
                         waiting=[due for _,due,n in outages.values() if n<3]
                         names=', '.join(outages)
-                        if not waiting:
+                        if not waiting and not delayed:
                             return 'paused','Connection still unavailable for '+names+'. Resume to check again.',0
                         return 'queued','Waiting to check connection to '+names,min(waiting+delayed)
-                    if delayed:
-                        return 'queued','Waiting to retry timed-out public sources',min(delayed)
+                    # Recurring jobs have their own next pass. A single delayed URL
+                    # must not postpone discovery on healthy pages until it is due.
+                    # Keep host-wide backoff in this pass so a new pass cannot bypass it.
+                    if delayed and (flow not in REPEAT or cooling):
+                        return 'queued','Waiting to retry temporary publisher failures',min(delayed)
+                    if access:
+                        names=', '.join(f'{host} ({reason})' for host,(reason,_) in access.items())
+                        checks=[due for _,due in access.values() if due]
+                        if checks:
+                            return 'queued','Publisher backoff for '+names,min(checks)
+                        return 'incomplete','Repeated access failures on '+names+'. Remaining links preserved for a later collection.',0
                     if deferred:
                         return 'paused',message,0
                     if waiting_review or planner_held:
                         return 'paused',hold,0
+                    if exhausted:
+                        return 'incomplete',f'{len(exhausted)} public sources exhausted their delivery attempts. Check Issues.',0
                     if embedded_limit:
                         return 'incomplete','Embedded navigation limit reached. Coverage remains unverified.',0
                     if explore:
@@ -3065,10 +3252,16 @@ class Manager:
                         return 'queued','Investigating missing sources',0
                     if discover:
                         if discovery.get('stop'):
+                            if discovery.get('heldStep'):
+                                return 'incomplete',discovery['stop'],0
                             if deferred_files:
                                 count=sum(map(len,deferred_files.values()))
                                 return 'incomplete',f'{count} eligible links deferred after repeated HTTP 404/410 responses. Coverage remains incomplete. Retry in a later collection.',0
                             check=discovery['assessment']
+                            if publishers:
+                                gap=publishers['gap'] or publisher_network.report(db,ledger,job['id'])['gap']
+                                if gap:
+                                    return 'incomplete',gap+' See Publishing bodies.',0
                             if discovery['stop']=='Planning limit reached':
                                 return 'incomplete','Discovery limit reached. Coverage remains unverified.',0
                             if not check['sufficient']:
@@ -3260,6 +3453,10 @@ class Manager:
                         if discover and lane=='register' and row['status']=='check':
                             row=scope.open_embedded(ledger,s,row)
                             navigation=True
+                        if lane=='file' and row['origin']=='publisher_network' and row['status']=='check':
+                            L.require(publishers and publishers['files'].get(str(ref))==row['url'],
+                                      'Unconfirmed publisher file.')
+                            row=dict(row,publisher_member=True)
                         if s.get('outsideWeb'):
                             L.require(lane=='file' and job['plan']['externalFiles'].get(str(ref))==row['url'],
                                       'Outside URL does not match the saved shortlist.')
@@ -3273,8 +3470,18 @@ class Manager:
                 if uncertain:
                     self.failed_step(db,step,outcome['detail'])
                 else:
-                    self.save_progress(db,"UPDATE steps SET status='ok',detail=? WHERE id=?",
-                                  (L.encode(outcome),step))
+                    # A publisher may return HTTP 200 and still withhold the
+                    # requested original. Preserve the diagnosis in Activity.
+                    if lane=='file' and (outcome.get('unavailable') or outcome.get('attachment_page')):
+                        outcome.setdefault('error',outcome.get('unavailable') or 'HTML attachment response needs inspection.')
+                        if outcome.get('attachment_page'):
+                            # Preserve the viewer's item for local inspection via Issues.
+                            outcome['inspection_item']=outcome.pop('item',None) or outcome.pop('same_bytes',None)
+                        self.save_progress(db,"UPDATE steps SET status='error',detail=? WHERE id=?",
+                                           (L.encode(outcome),step))
+                    else:
+                        self.save_progress(db,"UPDATE steps SET status='ok',detail=? WHERE id=?",
+                                           (L.encode(outcome),step))
                 # A completed review, including an abstention, ends this file's
                 # chain. Only an explicit stop or an execution failure pauses work.
                 if lane=='classify' and review_remaining(db,job)==0:
@@ -3363,7 +3570,14 @@ class Manager:
     def failed_step(self,db,step,exc):
         with db:
             status = 'interrupted' if L.cancelled.get().is_set() or L.paused() else 'error'
-            db.execute('UPDATE steps SET status=?,detail=? WHERE id=?',(status,L.encode({'error':str(exc)[:500]}),step))
+            detail={'error':str(exc)[:500]}
+            if intake.temporary_failure(exc):
+                detail['temporarySourceError']=True
+                if isinstance(exc,intake.HTTPError) and (exc.code==429 or intake.retry_after(exc,time.time())):
+                    detail['publisherThrottle']=True
+            if getattr(exc,'publisher_failure',None):
+                detail['accessFailure']=exc.publisher_failure
+            db.execute('UPDATE steps SET status=?,detail=? WHERE id=?',(status,L.encode(detail),step))
 
     def complete(self,job,reason):
         s = job['spec']

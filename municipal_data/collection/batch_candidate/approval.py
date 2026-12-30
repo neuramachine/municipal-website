@@ -314,10 +314,10 @@ def check_years(result,selected,*,recover=False):
         raise ScopeHold('Verified year outside selected scope')
 
 
-def eligible(p,r,*,already_stored=False):
+def eligible(p,r,*,already_stored=False,government_recheck=False):
     """Apply archive policy to the resolver's output. No fallback to issue dates for meetings."""
     b,g,label=p['bound'],r['gates'],r['label']
-    L.require(not (b.get('external_publication') or {}).get('review_only'),
+    L.require(government_recheck or not (b.get('external_publication') or {}).get('review_only'),
               'External publisher needs independent verification before archiving.')
     general = r.get('archive_policy')==agent.review.ARCHIVE_POLICY and p.get('agent_policy') in agent_source.SUBJECT_CHECKS
     context = general and r['classification']=='context_only'
@@ -499,6 +499,18 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
     # A changed or removed original link must still fail the complete check.
     history=approved and not item['doc'] and current['step']=='done'
     expected_bound=dict(bound,revision=item['revision']-int(reassess),step='initial' if reassess else item['step'])
+    # Replay the sealed packet unchanged. Only the former apex-host flag may differ.
+    old_pub=p['bound'].get('external_publication') or {}
+    government_recheck=bool(reassess and agent_source.external_pdf(p)
+        and old_pub.get('publisher_host')=='gov.il' and old_pub.get('review_only') is True
+        and old_pub.get('shortlist_run') and expected_bound.get('external_publication')==dict(old_pub,review_only=False))
+    if government_recheck:
+        expected_bound['external_publication']=old_pub
+    isolated=E.review_binding(p['bound'],expected_bound)
+    if isolated is not expected_bound:
+        expected_bound=isolated
+        bound['links']=observed['links']=isolated['links']
+        history=True
     if (not history and not item['doc'] and p.get('agent_policy')==agent_source.V5
             and p['bound']['links']!=bound['links']):
         history=_verified_extra_links(db,item,p['bound'],expected_bound)
@@ -551,7 +563,7 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
                   p.get('agent_policy')==agent_source.V3 or
                   p.get('agent_policy')==agent_source.V4 and saved['state']=='held' or
                   recover or attachment or inspect_hold and agent_source.active(p) or
-                  (_scope_reassessment(p,saved) or external) and (years is None or set(years)==set(p['scope_years'])),
+                  (_scope_reassessment(p,saved) or external or government_recheck) and (years is None or set(years)==set(p['scope_years'])),
                   'Ineligible historical review')
         L.require(len({v['request'] for v in sources.values()})==len(sources)
                   and len({v['response'] for v in sources.values()})==len(sources),
@@ -603,7 +615,9 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
                 if any(original.incomplete_original(r['readings'][k]['seen']) for k in C.READS):
                     raise ScopeHold('Incomplete source coverage. Verify applicability before exclusion.')
         check_years(r,years,recover=recover)
-    passages=eligible(p,original_result,already_stored=already_stored)
+    if government_recheck:
+        check_years(original_result,p['scope_years'])
+    passages=eligible(p,original_result,already_stored=already_stored,government_recheck=government_recheck)
     # Validate the original signed result first. A recovery can additionally
     # corroborate a document date on two separate pages of the same PDF.
     if recover and not r.get('information_dates') and p['information_dates']==4 and p['format']=='.pdf':
@@ -635,6 +649,8 @@ def proposal(db,item,worker,*,index,approved=False,reassess=False,inspect_hold=F
     if reassess:
         proof['reassessment']=dict(policy=r['archive_policy'],original_result_sha256=continuation['result'] if continuation else C.digest(saved),
                                    prior_state='held' if continuation else saved['state'],prior_detail=item['detail'])
+        if government_recheck:
+            proof['reassessment']['government_host_verified']=True
         if recover:
             proof['reassessment']['recovered']=True
     initial=next(v for k,v in sources.items() if k.endswith('/initial'))
@@ -923,6 +939,8 @@ def _store(arc,item,proof,approval,*,done,revision=None):
         if r.get('partial_measurements'):
             meta['collection_evidence']['partial_measurements']=True
         if external:=proof.get('binding',{}).get('external_publication'):
+            if proof.get('reassessment',{}).get('government_host_verified'):
+                external=dict(external,review_only=False)
             meta['collection_evidence']['external_publication_sha256']=E.digest(external)
         # Raw judgments, withheld claims, unsuccessful transcriptions and notes
         # stay in the private Desk. Bind that record without publishing its text.
@@ -1013,10 +1031,9 @@ def _original(arc,item,did):
 
 
 def _update_ready(db,item,row,data,*,approved):
-    """The legacy signed metadata is itself the postcondition for a topics-only update."""
+    """Accept only the signed starting state or a complete, already committed update."""
     u=data['update']
-    L.require(u['fields']==['topics'] and not u.get('reclassify'),
-              'Expected a topics-only update')
+    L.require(item['doc'] and item['stage']=='stored','Expected a stored original')
     L.require(all(item[k]==v for k,v in data['item'].items() if k not in ('revision','updated','step','detail')),
               'Document changed since review')
     L.original(item)
@@ -1028,15 +1045,36 @@ def _update_ready(db,item,row,data,*,approved):
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
         _original(arc,item,item['doc'])
         L.require(reader.visible(arc,item),'Document on hold')
-        snapshot=arc.execute('select metadata_json,pages,text_pages from documents where id=?',(item['doc'],)).fetchone()
-        if approved and list(snapshot)==[u['encoded'],*u['snapshot'][1:]]:
+        snapshot=arc.execute('select metadata_json,pages,text_pages,characters,retrieval_status from documents where id=?',
+                             (item['doc'],)).fetchone()
+        if approved and snapshot[0]==u['encoded']:
+            if 'text' in u['fields']:
+                pages,indexed=sections.archive.recovered_text(u['results'],u['total'])
+                L.require(tuple(snapshot[1:])==(u['total'],len(indexed),sum(map(len,pages.values())),'ocr_text_indexed'),
+                          'Archive page counts changed.')
+                sections.archive.check_text(arc,item['doc'],pages,indexed)
+            else:
+                L.require(list(snapshot[1:3])==u['snapshot'][1:],'Archive page counts changed.')
             return True
-        old=sections.missing(arc,dict(item,step=u['prior_step']),u['complete'])
+        old=sections.missing(arc,dict(item,step=u['prior_step']),u['complete'],u.get('reclassify',False))
         L.require(old and list(old)==u['snapshot'],'Archive changed. No topics overwritten.')
         return False
 
 
 STORING='approved_storage'
+
+
+def legacy_update(db,i):
+    """A signed update to an archived original needs no external field worker."""
+    # On a new Desk this table only appears after the first staged review.
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='merge_proposals'").fetchone():
+        return False
+    row=db.execute("""SELECT p.payload FROM merge_proposals p JOIN items i ON i.id=p.item
+                      WHERE p.item=? AND i.doc IS NOT NULL""",(i,)).fetchone()
+    if not row:
+        return False
+    data=json.loads(row[0])
+    return 'update' in data and 'field_review' not in data
 
 
 def _validate(db,item,row,data,worker,*,approved,years=None):
@@ -1067,8 +1105,15 @@ def _operation(db,i):
         receipt=json.loads(item['receipt'] or '{}')
         L.require(receipt.get('verification')==FORMAT and receipt.get('document_id')==item['doc']
                   and receipt.get('approval',{}).get('signature')==row['signature'],'Invalid storage receipt')
+    # An earlier merged proposal may predate the current reclassification.
+    # Keep every subsequent approval, including conflicting signatures.
+    since=0
+    if 'field_review' not in data and data.get('update',{}).get('reclassify'):
+        since=db.execute("""SELECT coalesce(max(id),0) FROM events WHERE entity='item' AND ref=?
+                            AND action='reclassified' AND json_extract(info,'$.job')=?""",(i,row['job'])).fetchone()[0]
     history=[(action,json.loads(info)) for action,info in db.execute("""select action,info from events
-        where entity='item' and ref=? and action in ('storage_approved','operator_merge') order by id""",(i,))]
+        where entity='item' and ref=? and id>? and action in ('storage_approved','operator_merge') order by id""",
+        (i,since))]
     L.require(history and history[0][0]=='storage_approved','Missing explicit approval')
     approval=history[0][1]
     L.require(history==[history[0]]+([('operator_merge',approval)] if done else [])
@@ -1082,10 +1127,13 @@ def _operation(db,i):
 def _finish(db,i,worker,body=None):
     # The ledger write lock serializes retries. A crash rolls back this transaction
     # without losing the earlier approval. An archive commit survives independently.
-    authorize_desk(db,worker,i)
+    if worker is not None:
+        authorize_desk(db,worker,i)
     with L.desk_slot(),L.worker_write(db):
         db.execute('begin immediate')
         item,row,data,approval,done=_operation(db,i)
+        L.require(worker is not None or (item['doc'] and 'update' in data and 'field_review' not in data),
+                  'Reconnect the classification worker.')
         if body is not None:
             L.require(all(body.get(k)==approval[k] for k in ('signature','revision')),'Conflicting retry')
             choice=approval.get('opinion',{})
@@ -1136,7 +1184,8 @@ def _finish(db,i,worker,body=None):
 
 def decide(db,body,worker,*,opinion=None,independent=None):
     i=body.get('item')
-    authorize_desk(db,worker,i)
+    if worker is not None:
+        authorize_desk(db,worker,i)
     L.require(type(i) is int,'Choose one proposal')
     if body.get('decision')!='merge':
         return queue.decide(db,body)
@@ -1148,8 +1197,9 @@ def decide(db,body,worker,*,opinion=None,independent=None):
             item,row,data=queue.load(db,i)
             L.require(item['step']=='merge' and item['revision']==body.get('revision')
                       and row['signature']==body.get('signature'),'Stale selection')
-            if 'field_review' not in data and not (item['doc'] and data['update']['fields']==['topics']
-                    and not data['update'].get('reclassify')):
+            L.require(worker is not None or (item['doc'] and 'update' in data and 'field_review' not in data),
+                      'Reconnect the classification worker.')
+            if 'field_review' not in data and not item['doc']:
                 legacy=True
             else:
                 legacy=False

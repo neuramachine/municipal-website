@@ -324,7 +324,7 @@ def national(db,item,receipt):
         lead=saved['lead']
         host=_https(item['url'])
         code,name=db.execute('SELECT code,he FROM authorities WHERE city=?',(city,)).fetchone()
-        if (host!=lead['domain'] or not host.endswith('.gov.il')
+        if (host!=lead['domain'] or not L.government_host(host)
                 or not name or receipt['media']!='application/pdf' or receipt['final_url']!=item['url']
                 or row['state']!='original_needs_scope_review' or row['url']!=item['url']
                 or row['path']!=item['path'] or row['sha256']!=item['sha']

@@ -136,7 +136,7 @@ def current_contract(p):
 
 
 def prepare(db,ids=E.PILOT,*,mode='primary',selective=False,agent=False,agent_policy=agent_source.POLICY,
-            scope_years=None,require_year=False,ocr_mode="after",catalogue_model=''):
+            scope_years=None,require_year=False,ocr_mode="after",catalogue_model='',nonbidder_run=None,desk_pilot=False,signed_pilot=False):
     L.require(not agent or (mode=='verify' and selective),'Source agent requires verified fields')
     L.require(not setting(db,'limit') and not db.execute('SELECT 1 FROM jobs').fetchone(),
               'Authorized or submitted sample is frozen')
@@ -163,6 +163,17 @@ def prepare(db,ids=E.PILOT,*,mode='primary',selective=False,agent=False,agent_po
                     if require_year and agent_policy in agent_source.REGISTER_POLICIES:
                         p['require_year']=True
                         agent_source.seal_scope(p,i)
+                if nonbidder_run is not None and p.get('compact_review') == 4:
+                    p['nonbidder_run'] = nonbidder_run
+                    L.require(agent_source.valid_review(p), 'Invalid non-bidder declaration')
+                    agent_source.use_search.attach(p)
+                if desk_pilot and old is None:
+                    from . import pilot
+                    pilot.route(p,signed=signed_pilot)
+                    if p.get('reader_flow',0) >= 4:
+                        from . import reader_flow
+                        reader_flow.seal_overlay(p,E.origin(i)[0])
+                agent_source.seal_guidance(p)
             else:
                 p=source_packet(i,mode,selective=True) if selective else source_packet(i,mode)
             raw=L.encode(p)

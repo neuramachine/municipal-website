@@ -31,14 +31,41 @@ class ManagedReview(unittest.TestCase):
     def status(self):
         return tuple(self.ctrl.execute('select status,message from runs where id=1').fetchone())
 
+    def capped_launch(self, body):
+        # Only select the pre-change terms at preview/start. Exercise the real
+        # reservations, receipts and restart logic against the saved terms.
+        with patch.object(runs, 'collection_classification', return_value=False):
+            result=self.m.command(self.db,body)
+        if body['action']=='start':
+            self.assertFalse(runs.batch_budget(self.ctrl,result['batch'])['unlimitedClassification'])
+        return result
+
+    def test_new_classification_accounts_even_without_a_monetary_cap(self):
+        self.spec['budgetCents']=0
+        body=dict(self.body,availableCents=0)
+        self.assertEqual(self.m.command(self.db,dict(body,action='preview'))['reserve'],0)
+        self.m.command(self.db,body)
+        with self.ctrl:
+            self.ctrl.execute("INSERT INTO field_work(item,run,revision,sha,status) VALUES(1,1,1,'sha','active')")
+        F.reserve(self.ctrl,1,1,100_000_000,runs.funded_budget)
+        budget=runs.batch_budget(self.ctrl,1)
+        self.assertTrue(budget['unlimitedClassification'])
+        self.assertEqual((budget['held'],budget['limitedSpend']),(100_000_000,0))
+        self.assertEqual(runs.api_credit(self.ctrl)['held'],100_000_000)
+        with patch.object(runs.api_plan,'cutoff_reached',return_value=True),self.assertRaises(F.NoFunds):
+            F.reserve(self.ctrl,1,1,200_000_000,runs.funded_budget)
+        self.assertEqual(runs.batch_budget(self.ctrl,1)['held'],100_000_000)
+
     def test_explicit_access_and_approval(self):
         disabled=runs.Manager()
         self.addCleanup(disabled.shutdown)
         with self.assertRaisesRegex(ValueError,'disabled'):
             disabled.command(self.db,self.body)
-        for change in [dict(reviewBeforeMerge=False),dict(classEffort='medium'),dict(budgetCents=0)]:
+        for change in [dict(reviewBeforeMerge=False),dict(classEffort='medium'),dict(budgetCents=-1)]:
             with self.assertRaises(ValueError):
                 self.m.command(self.db,dict(self.body,spec=dict(self.spec,**change)))
+        with self.assertRaisesRegex(ValueError,'spending limit'):
+            self.capped_launch(dict(self.body,spec=dict(self.spec,budgetCents=0)))
         for change in [dict(allowAPI=False),dict(allowStore=True),dict(shareOriginals=False)]:
             with self.assertRaises(ValueError):
                 self.m.command(self.db,dict(self.body,**change))
@@ -130,7 +157,7 @@ class ManagedReview(unittest.TestCase):
 
     def test_one_balance_for_two_municipalities(self):
         self.spec['budgetCents']=100
-        self.m.command(self.db,dict(self.body,cities=['Karmiel','Ashdod']))
+        self.capped_launch(dict(self.body,cities=['Karmiel','Ashdod']))
         with self.ctrl:
             self.ctrl.executemany("""INSERT INTO field_work(item,run,revision,sha,status)
                       VALUES(?,?,1,'fixture','active')""",[(1,1),(2,2)])
@@ -153,7 +180,7 @@ class ManagedReview(unittest.TestCase):
 
     def test_desk_snapshot_does_not_block_twenty_writers_or_overspend(self):
         self.spec['budgetCents']=100
-        self.m.command(self.db,self.body)
+        self.capped_launch(self.body)
         count=runs.MAX_WORKERS
         with self.ctrl:
             self.ctrl.executemany("""INSERT INTO field_work(item,run,revision,sha,status)
@@ -182,11 +209,11 @@ class ManagedReview(unittest.TestCase):
     def test_limit_is_not_an_upfront_charge(self):
         self.spec['budgetCents']=5000
         body=dict(self.body,availableCents=1,creditRevision=0)
-        preview=self.m.command(self.db,dict(body,action='preview'))
+        preview=self.capped_launch(dict(body,action='preview'))
         self.assertEqual(preview['reserve'],1)
         with self.assertRaises(ValueError):
-            self.m.command(self.db,dict(body,availableCents=0))
-        self.m.command(self.db,body)
+            self.capped_launch(dict(body,availableCents=0))
+        self.capped_launch(body)
         initial=runs.activity(self.ctrl)
         self.assertEqual(initial['budgets'][1]['left'],50_000_000_000)
         self.assertEqual(initial['credit']['available'],10_000_000)
@@ -208,7 +235,7 @@ class ManagedReview(unittest.TestCase):
         self.assertEqual(runs.api_credit(self.ctrl)['revision'],2)
 
     def test_estimate_tracks_receipts_hidden_work_and_replaced_holds(self):
-        self.m.command(self.db,dict(self.body,availableCents=100))
+        self.capped_launch(dict(self.body,availableCents=100))
         with self.ctrl:
             self.ctrl.execute("""INSERT INTO field_work(item,run,revision,sha,status,spent,held,calls)
                           VALUES(1,1,1,'sha','active',150000000,500000000,1)""")
@@ -233,7 +260,7 @@ class ManagedReview(unittest.TestCase):
 
     def test_two_batches_cannot_spend_the_same_credit(self):
         for city in ('Karmiel','Ashdod'):
-            self.m.command(self.db,dict(self.body,cities=[city],availableCents=100))
+            self.capped_launch(dict(self.body,cities=[city],availableCents=100))
         with self.ctrl:
             self.ctrl.executemany("""INSERT INTO field_work(item,run,revision,sha,status)
                                   VALUES(?,?,1,'sha','active')""",[(1,1),(2,2)])
@@ -448,7 +475,7 @@ class ManagedReview(unittest.TestCase):
 
     def test_stop_before_admission_releases_claim(self):
         self.spec['budgetCents']=1
-        self.m.command(self.db,self.body)
+        self.capped_launch(self.body)
         with patch.object(F.Provider,'create_response') as send:
             self.m.tick(self.ctrl)
             self.assertIn('Insufficient',self.status()[1])

@@ -15,6 +15,10 @@ import ledger as L
 _browser=threading.Lock()
 
 
+class TransportFailure(ValueError):
+    """An anonymous HTTPS request could not complete."""
+
+
 def request(url,hosts,*,html=None,media=None,preferred=None):
     import intake
     target=urlsplit(url)
@@ -38,13 +42,14 @@ def request(url,hosts,*,html=None,media=None,preferred=None):
                               env=env,timeout=48 if html else 23,stdout=subprocess.PIPE,
                               stderr=subprocess.DEVNULL,check=True)
     except subprocess.SubprocessError:
-        raise ValueError('Anonymous HTTPS site check failed.') from None
+        raise TransportFailure('Anonymous HTTPS site check failed.') from None
     L.running()
     return json.loads(result.stdout)
 
 
 def exact_get(url,hosts,kind,*,navigation=False):
     import delegated_storage as storage
+    import intake
     original=url
     hops=[]
     seen={L.request_url(url)}
@@ -65,7 +70,7 @@ def exact_get(url,hosts,kind,*,navigation=False):
     L.require(data['status']==200,'Public site HTTP '+str(data['status'])+'. Redirects require separate verification.')
     raw=base64.b64decode(data['body'],validate=True)
     media=data['type'].partition(';')[0].strip().lower()
-    L.require(raw and (kind!='register' or media in ('text/html','application/xhtml+xml')),
+    L.require(raw and (kind!='register' or media in intake.INDEX_MEDIA),
               'Expected a complete public response.')
     return raw,dict(request_url=original,final_url=url,redirects=hops,media=media,http_status=200,
                     authentication='none',transport='node_https',address=data['ip'])
@@ -76,12 +81,13 @@ def rendered_links(url,hosts,raw,media,preferred=None):
     if len(raw)>4000000 or not url.startswith('https://') or b'<script' not in raw.lower():
         return None
     from document_links_2020 import extract
+    from scope import local_toggle
     links=extract(raw,url,hosts)['items']
     def useful(p):
         route=urlsplit(p['resolved_url'])
         here=urlsplit(url)
         # A site logo linking to a parent page is not a usable menu.
-        return (p['route_kind']=='page' and route[:2]==here[:2] and L.allowed(p['resolved_url'],hosts)
+        return (p['route_kind']=='page' and not local_toggle(p) and route[:2]==here[:2] and L.allowed(p['resolved_url'],hosts)
                 and (route.query or not (here.path.rstrip('/')+'/').startswith(route.path.rstrip('/')+'/'))
                 and route[:4]!=here[:4])
     if any(L.document_link(p) or useful(p) for p in links):

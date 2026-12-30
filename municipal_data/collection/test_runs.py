@@ -337,6 +337,19 @@ class Controls(unittest.TestCase):
         self.assertEqual(actual['unknown'],2)
         self.assertEqual([c.args[1] for c in prices.call_args_list],[second])
 
+    def test_scope_queries_respect_run_and_selected_members(self):
+        first,second=self.start(),self.start(OTHER)
+        with self.control:
+            self.control.executemany("""INSERT INTO field_work(item,run,revision,sha,status,message)
+                VALUES(?,?,0,'test',?,?)""",[(10,first,'outside',''),(11,first,'unchanged',''),
+                  (12,second,'held','Verified year outside selected scope'),
+                  (13,second,'held',runs.fields.UNCHANGED[0])])
+        for query,one,two in ((runs.fields.skipped_ids,10,12),(runs.fields.unchanged_ids,11,13)):
+            self.assertEqual(query(self.control),{one,two})
+            self.assertEqual(query(self.control,first),{one})
+            self.assertEqual(query(self.control,members='[12,13]'),{two})
+            self.assertEqual(query(self.control,members='[]'),set())
+
     def test_mixed_run_costs_and_missing_usage(self):
         record=runs.run_costs.breakdown
         model='gpt-6.2-sol'
@@ -1059,6 +1072,64 @@ class Controls(unittest.TestCase):
             arc.execute("UPDATE documents SET municipality=?",(OTHER,))
         self.assertEqual(decision(),'fetch')
 
+    def test_new_only_skips_corroborated_aliases_from_both_stores_before_fetch(self):
+        www=INDEX.replace('://','://www.')
+        links=b'<a href="/a.pdf">Minutes</a><a href="/b.pdf">Budget</a>'
+        self.fixture.poll(self.fixture.route('register',www),links,'text/html')
+        def source(url):
+            return self.db.execute('select id from sources where url=?',(url,)).fetchone()[0]
+        self.fixture.poll(source('https://www.example.test/a.pdf'),fixtures.fixture())
+        with self.fixture.arc as arc:
+            arc.execute("insert into documents(id,municipality,sha256) values('saved',?,'prior')",(CITY,))
+            arc.execute("insert into source_urls values(?,'saved',?)",('https://www.example.test/b.pdf',
+                L.encode(dict(discovery_page=www+'?filter=1',publisher_link_text='Budget'))))
+        self.fixture.poll(self.fixture.route('register',INDEX),
+                          links+b'<a href="/a.pdf?v=2">Minutes</a>','text/html')
+        options=dict(workflow='complete',mode='new',lanes=['file'],undated=True)
+        preview=scope.preview(self.db,scope.validate(self.db,dict(options,city=CITY)))
+        self.assertEqual(preview['counts']['file'],1)
+        self.assertEqual(preview['sample'][0]['url'],'https://example.test/a.pdf?v=2')
+        run=self.start(**options)
+        with patch.object(intake,'fetch',return_value=(b'%PDF-new',dict(media='application/pdf',
+                          final_url='https://example.test/a.pdf?v=2',http_status=200))) as get:
+            self.tick()
+            self.tick()
+            get.assert_called_once()
+            self.assertEqual(get.call_args.args[0]['url'],'https://example.test/a.pdf?v=2')
+        skipped={x[0] for x in self.control.execute('select source from skipped_urls where run=?',(run,))}
+        for name in ('a','b'):
+            ref=source('https://example.test/'+name+'.pdf')
+            self.assertIn(ref,skipped)
+            self.assertIsNone(L.get(self.db,'sources',ref)['last'])
+
+    def test_alias_requires_original_and_current_unambiguous_matching_lists(self):
+        alias='https://www.example.test/index'
+        link=b'<a href="/a.pdf">Record</a>'
+        parent=self.fixture.route('register',alias)
+        self.fixture.poll(parent,link,'text/html')
+        self.fixture.poll(self.fixture.route('register',INDEX),link,'text/html')
+        original='https://www.example.test/a.pdf'
+        new='https://example.test/a.pdf'
+        ref=self.db.execute('select id from sources where url=?',(new,)).fetchone()[0]
+        def known():
+            return scope.known_url(self.db,self.fixture.arc,CITY,new,ref)
+        self.assertFalse(known())
+        target=self.db.execute('select id from sources where url=?',(original,)).fetchone()[0]
+        self.fixture.poll(target,b'<html>Viewer</html>','text/html')
+        self.assertFalse(known())
+        self.fixture.poll(target,fixtures.fixture())
+        self.assertTrue(known())
+        with self.fixture.arc as arc:
+            arc.execute("insert into documents(id,municipality,sha256) values('saved',?,'different')",(CITY,))
+            arc.execute("insert into source_urls values(?,'saved','{}')",(original,))
+        self.assertFalse(known())
+        with self.fixture.arc as arc:
+            arc.execute("delete from source_urls where url=?",(original,))
+        self.fixture.poll(parent,link+b'<a href="/a.pdf">Revised</a>','text/html')
+        self.assertFalse(known())
+        self.fixture.poll(parent,b'<a href="/a.pdf">Revised</a>','text/html')
+        self.assertFalse(known())
+
     def test_complete_discovers_after_a_match_and_checks_coverage(self):
         spec=dict(MODEL,workflow='complete',lanes=['register','file'],mode='new',
                   start=2025,end=2025,undated=True)
@@ -1095,6 +1166,113 @@ class Controls(unittest.TestCase):
         self.assertEqual(job['linksReport']['counts'],dict(checked=2))
         self.assertEqual(job['charges']['total']['unpriced'],60)
         self.assertEqual(job['plan']['discovery']['rounds'],3)
+
+    def test_new_skips_stale_404_until_publisher_relists(self):
+        parent=self.fixture.route('register',INDEX)
+        raw=b'<a href="/gone.pdf">2025</a><a href="/also.pdf">2025</a>'
+        self.fixture.poll(parent,raw,'text/html')
+        for ident in (2,3):
+            with self.db,intake.HTTPError(INDEX,404,'missing',{},None) as exc:
+                intake.failure(self.db,L.get(self.db,'sources',ident),exc)
+        spec=scope.validate(self.db,dict(city=CITY,start=2025,end=2025,mode='new',lanes=['file']))
+        def eligible(**changes):
+            return [r['id'] for _,r in scope.candidates(self.db,dict(spec,**changes),{},set())]
+        self.assertEqual(eligible(mode='refresh'),[])
+        burst=self.fixture.route('register',INDEX+'-mirror')
+        self.fixture.poll(burst,raw,'text/html')
+        for ident in (2,3):
+            row=L.get(self.db,'sources',ident)
+            self.assertEqual(scope.file_decision(self.db,self.fixture.arc,row,spec,{2025},{},row['due']+1),'blocked')
+        with self.db:
+            self.db.execute("UPDATE sources SET due=? WHERE kind='file'",(time.time(),))
+        self.assertEqual(eligible(),[])
+        self.assertEqual(scope.preview(self.db,spec)['exclusions']['links'],dict(blocked=2))
+        self.assertEqual(eligible(mode='refresh'),[2,3])
+        evidence=runs.exploration.coverage(self.control,self.db,dict(id=99,spec=spec),[])
+        self.assertEqual(evidence['missingLinks'],dict(count=2,listings={'/index':2}))
+        evidence.update(archive=[dict(year=2025,types={'budget':1})],pages=[dict(id=1)],limited=False)
+        result=runs.exploration.assessment(dict(coverage=evidence,coverage_gaps=[]),
+            dict(sufficient=True,reason='Checked',routes=[],evidence_ids=[1]))
+        self.assertFalse(result['sufficient'])
+        self.fixture.poll(parent,None)
+        self.fixture.poll(parent,raw+b'<footer>Changed</footer>','text/html')
+        self.assertEqual(eligible(),[])
+        self.fixture.poll(parent,b'<a href="/also.pdf">2025</a>','text/html')
+        self.fixture.poll(parent,raw,'text/html')
+        self.assertEqual(eligible(),[2])
+        other=self.fixture.route('register',INDEX+'2')
+        self.fixture.poll(other,raw,'text/html')
+        self.assertEqual(eligible(),[2,3])
+        with self.db,intake.HTTPError(INDEX,404,'still missing',{},None) as exc:
+            intake.failure(self.db,L.get(self.db,'sources',2),exc)
+        self.assertEqual(eligible(),[3])
+
+    def test_failed_ranking_drains_known_work_without_replaying_codex(self):
+        self.fixture.route('register',INDEX+'2')
+        ident=self.start(**MODEL,workflow='complete',lanes=['register','file'],mode='new',
+                         start=2025,end=2025,undated=True,seed=INDEX)
+        fetched=[]
+        def receive(row,hosts):
+            fetched.append(row['url'])
+            page=row['kind']=='register'
+            return (DATA if page else b'file'),dict(final_url=row['url'],request_url=row['url'],
+                authentication='none',media='text/html' if page else 'application/pdf',http_status=200)
+        with patch.object(intake,'fetch',receive),patch.object(codex_plan,'plan',
+                side_effect=codex_plan.IncompleteTurn('Codex did not finish this turn.')) as plan, \
+                patch.object(runs.exploration,'signed_plan') as search:
+            for _ in range(12):
+                if not self.manager.tick(self.control):
+                    break
+            plan.assert_called_once()
+            search.assert_not_called()
+        job=self.job(ident)
+        self.assertEqual(job['status'],'incomplete',job['message'])
+        self.assertIn('unconfirmed',job['message'])
+        self.assertEqual(fetched.count('https://example.test/library-2025.pdf'),1)
+        self.assertIn(INDEX+'2',fetched)
+        self.assertNotIn('https://example.test/minutes',fetched)
+        held=job['plan']['discovery']['heldStep']
+        self.assertEqual(self.control.execute('SELECT status FROM steps WHERE id=?',(held,)).fetchone()[0],'error')
+        self.assertFalse(runs.resume_check(self.control,ident,job['spec'],job['plan'])[0])
+        job['plan']['discovery']['nextRound']=True
+        self.assertTrue(runs.resume_check(self.control,ident,job['spec'],job['plan'])[0])
+
+    def test_discovery_follows_xml_index_and_stops_on_coverage_timeout(self):
+        pages={
+            'index':(b'<a href="/index.xml">Map</a>','text/html'),
+            'index.xml':(b'<sitemapindex><sitemap><loc>https://example.test/files.xml</loc></sitemap></sitemapindex>','text/xml'),
+            'files.xml':(b'<urlset><url><loc>https://example.test/2025/new.pdf</loc></url>'
+                         b'<url><loc>https://example.test/2012/old.pdf</loc></url></urlset>','application/xml'),
+            'new.pdf':(b'example file','application/pdf')}
+        fetched=[]
+        def receive(row,hosts):
+            key=row['url'].split('/')[-1]
+            fetched.append(key)
+            raw,media=pages[key]
+            return raw,dict(final_url=row['url'],request_url=row['url'],authentication='none',
+                            media=media,http_status=200)
+        def turn(cwd,s,content,**kwargs):
+            packet=json.loads(content[0]['text'])
+            if not packet['registers']:
+                raise TimeoutError('timeout')
+            return dict(routes=[r['id'] for r in packet['registers']],aliases=[],sufficient=False,
+                        reason='More entries',evidence_ids=[packet['coverage']['pages'][-1]['id']]),None
+        i=self.start(**MODEL,workflow='complete',lanes=['register','file'],mode='new',seed=INDEX,
+                     start=2025,end=2025,undated=True)
+        with patch.object(intake,'fetch',receive),patch.object(codex_plan,'session') as session,patch.object(codex_plan,'signed_in'):
+            client=unittest.mock.Mock()
+            session.return_value.__enter__.return_value=(client,None)
+            client.turn.side_effect=turn
+            for _ in range(18):
+                if not self.manager.tick(self.control):
+                    break
+        job=self.job(i)
+        self.assertEqual(job['status'],'incomplete',job['message'])
+        self.assertIn('unconfirmed',job['message'])
+        self.assertEqual(client.turn.call_count,3)
+        self.assertEqual(fetched,['index','index.xml','files.xml','new.pdf'])
+        self.assertEqual(job['linksReport']['counts'],dict(checked=1,year=1))
+        self.assertEqual(job['plan']['discovery']['rounds'],2)
 
     def test_missing_files_defer_only_one_directory(self):
         self.check_missing_files(False)
@@ -1342,6 +1520,133 @@ class Controls(unittest.TestCase):
         with patch.object(runs.public_navigation,'request',side_effect=ValueError('unavailable')), self.db:
             self.assertTrue(poll()['navigation_incomplete'])
 
+    def test_missing_issuer_uses_verified_os_trust_only_on_direct_get(self):
+        from email.message import Message
+        from unittest.mock import MagicMock
+        import sys
+        if sys.platform!='darwin':
+            self.skipTest('macOS trust verification')
+        row=dict(url=INDEX,kind='file',etag=None,modified=None)
+        error=intake.ssl.SSLCertVerificationError()
+        error.verify_code=20
+        failure=intake.URLError(error)
+        response=MagicMock(status=200,headers=Message())
+        response.geturl.return_value=INDEX
+        response.headers['Content-Type']='application/pdf'
+        response.read.side_effect=[b'%PDF-123',b'']
+        with patch.object(intake,'check_public') as check,patch.object(intake,'build_opener') as opener:
+            opener.return_value.open.side_effect=[failure,response]
+            raw,receipt=intake.fetch(row,['example.test'])
+            self.assertEqual(raw,b'%PDF-123')
+            self.assertEqual(receipt['tls_verification'],'macOS system trust')
+            self.assertEqual(check.call_count,2)
+            ctx=opener.call_args.args[1]._context
+            self.assertTrue(ctx.check_hostname)
+            self.assertEqual(ctx.verify_mode,intake.ssl.CERT_REQUIRED)
+            for code,flags in [(62,{}),(10,{}),(18,{}),(20,dict(shortlisted=True)),
+                               (20,dict(direct_storage=True)),(20,dict(kind='article'))]:
+                error.verify_code=code
+                opener.reset_mock()
+                opener.return_value.open.side_effect=failure
+                with self.assertRaises(intake.URLError):intake.fetch(dict(row,**flags),['example.test'])
+                self.assertEqual(opener.call_count,1)
+            opener.reset_mock()
+            with self.assertRaises(intake.URLError):
+                intake.publisher_open(intake.Request(INDEX),object,row,['example.test'],[{}])
+            self.assertEqual(opener.call_count,1)
+            opener.reset_mock()
+            with self.assertRaises(intake.URLError):intake.fetch(row,['example.test'])
+            self.assertEqual(opener.call_count,2)
+
+    def test_unlabeled_panel_toggles_are_not_municipal_pages(self):
+        parent=self.fixture.route('register',INDEX)
+        tag='<a data-click-toggle data-target="#panel" href="unused.html">'
+        self.fixture.poll(parent,(tag+'<img src="/icon.png"></a>'
+            '<a href="/menu/" data-toggle="collapse" data-target="#panel">Minutes</a>'
+            '<a href="/icon/" aria-label="Archive" data-toggle="collapse" data-target="#panel"></a>'
+            '<a href="/budget/"></a>').encode(),'text/html')
+        s=dict(scope.DEFAULT,city=CITY,seed=INDEX,lanes=['register'])
+        self.assertEqual([r['url'].split('.test')[-1] for r in scope.navigation(self.db,s)],
+                         ['/menu/','/icon/','/budget/'])
+        saved=self.fixture.route('register',INDEX+'-old',dict(pointer=dict(raw_start_tag=tag)))
+        with self.db:
+            self.db.execute("update sources set origin='publisher_navigation' where id=?",(saved,))
+        self.assertEqual(list(scope.candidates(self.db,s,{},set())),[])
+        self.assertEqual(scope.seed_row(self.db,dict(s,seed=INDEX+'-old'),set())['id'],saved)
+
+    def test_publisher_certificate_backoff_recovers_in_regular_collection(self):
+        self.check_publisher_backoff(True)
+
+    def test_publisher_handshake_backoff_and_recovery(self):
+        self.check_publisher_backoff(True,handshake=True)
+
+    def test_repeated_tls_failure_leaves_document_queue_intact(self):
+        ids=[self.fixture.route('file',INDEX+str(n)+'.pdf') for n in range(154)]
+        run=self.start(workflow='complete',lanes=['file'],undated=True)
+        with patch.object(intake,'check_public'),patch.object(intake,'build_opener') as opener:
+            opener.return_value.open.side_effect=intake.URLError(intake.ssl.SSLCertVerificationError())
+            for _ in range(3):self.tick()
+            self.assertEqual(opener.call_count,2)
+            self.assertGreater(self.job(run)['due'],time.time())
+            with self.control,self.db:
+                self.control.execute("update steps set at=at-1900 where run=?",(run,))
+                self.control.execute("update runs set due=0 where id=?",(run,))
+                self.db.execute('update sources set due=0')
+            self.tick()
+            self.tick()
+            self.assertEqual(opener.call_count,3)
+            self.assertEqual(self.job(run)['status'],'incomplete')
+            self.assertEqual(sum(not L.get(self.db,'sources',i)['attempts'] for i in ids),152)
+
+    def test_forbidden_backoff_stops_after_one_new_link_and_preserves_queue(self):
+        self.check_publisher_backoff(False)
+
+    def check_publisher_backoff(self,tls,handshake=False):
+        from io import BytesIO
+        count=2 if tls else 3
+        urls=[INDEX+str(n) for n in range(8)]
+        ids=[self.fixture.route('register',url) for url in urls]
+        other='https://www.example.test/other'
+        self.fixture.route('register',other)
+        run=self.start(workflow='complete',lanes=['register'])
+        calls=[]
+        def send(request,timeout):
+            url=request.full_url
+            calls.append(url)
+            if url!=other and (not tls or len(calls)<=count):
+                if handshake:
+                    error=intake.ssl.SSLError()
+                    error.reason='SSLV3_ALERT_HANDSHAKE_FAILURE'
+                    raise intake.URLError(error)
+                if tls:
+                    raise intake.URLError(intake.ssl.SSLCertVerificationError())
+                raise intake.HTTPError(url,403,'Forbidden',{},BytesIO())
+            from email.message import Message
+            r=unittest.mock.MagicMock(status=200,headers=Message())
+            r.headers['Content-Type']='text/html'
+            r.geturl.return_value=url
+            r.read.side_effect=[b'<html>Index</html>',b'']
+            return r
+        with patch.object(intake,'check_public'),patch.object(intake,'build_opener') as opener:
+            opener.return_value.open.side_effect=send
+            for _ in range(count+2):self.tick()
+            self.assertEqual(calls,urls[:count]+[other])
+            self.assertGreater(self.job(run)['due'],time.time()+1700)
+            self.assertEqual(L.get(self.db,'sources',ids[count])['attempts'],0)
+            with self.control,self.db:
+                self.control.execute("update steps set at=at-1900 where run=?",(run,))
+                self.control.execute("update runs set due=0 where id=?",(run,))
+                self.db.execute('update sources set due=0')
+            for _ in range(12):
+                if not self.manager.tick(self.control):break
+            if tls:
+                self.assertEqual(calls[count+1:],urls)
+                self.assertTrue(all(L.get(self.db,'sources',i)['attempts']==0 for i in ids))
+            else:
+                self.assertEqual(calls[count+1:],[urls[count]])
+                self.assertEqual(self.job(run)['status'],'incomplete')
+                self.assertEqual(L.get(self.db,'sources',ids[count+1])['attempts'],0)
+
     def test_tls_fallback_never_bypasses_certificate_or_external_controls(self):
         row=dict(url=INDEX,kind='register',municipal_discovery=True,etag=None,modified=None)
         handshake=intake.ssl.SSLError()
@@ -1355,6 +1660,11 @@ class Controls(unittest.TestCase):
             opener.return_value.open.side_effect=intake.URLError(intake.ssl.SSLCertVerificationError())
             with self.assertRaises(intake.URLError):intake.fetch(row,['example.test'])
             get.assert_called_once_with(INDEX,['example.test'],'register',navigation=True)
+            opener.return_value.open.side_effect=intake.URLError(handshake)
+            get.side_effect=runs.public_navigation.TransportFailure('Transport failed')
+            with self.assertRaises(runs.public_navigation.TransportFailure) as failed:
+                intake.fetch(row,['example.test'])
+            self.assertEqual(failed.exception.publisher_failure,'TLS handshake')
 
     def test_connection_outage_preserves_retries_until_reachable(self):
         ids=[self.fixture.route('register',INDEX+str(n)) for n in range(2)]
@@ -1403,6 +1713,87 @@ class Controls(unittest.TestCase):
                 connect.side_effect=[TimeoutError(),unittest.mock.MagicMock()]
                 self.assertTrue(intake.reachable(INDEX,['example.test']))
                 self.assertEqual(connect.call_count,2)
+
+    def test_delivery_recovers_saved_resets_after_restart(self):
+        ids=[self.fixture.route('file',INDEX+str(n)+'.pdf') for n in range(19)]
+        other=self.fixture.route('file','https://www.example.test/other.pdf')
+        run=self.start(workflow='complete',lanes=['file'],undated=True,mode='new')
+        job=self.job(run)
+        with self.control,self.db:
+            for sid in ids:
+                error=ConnectionResetError(54,'Connection reset by peer')
+                intake.failure(self.db,L.get(self.db,'sources',sid),error)
+                runs.log(self.control,job,'file',sid,'PDF','error',dict(error=str(error)))
+            self.db.execute('update sources set due=0')
+        def respond(row,hosts):
+            return b'%PDF-1.4 '+str(row['id']).encode(),dict(final_url=row['url'],request_url=row['url'],
+                    http_status=200,media='application/pdf',authentication='none')
+        with patch.object(intake,'fetch',side_effect=respond) as get,patch.object(
+                intake,'reachable',return_value=True) as probe,patch.object(threading.Event,'wait',return_value=False):
+            self.tick()
+            self.assertEqual(get.call_args.args[0]['id'],other)
+            self.tick()
+            self.assertGreater(self.job(run)['due'],time.time())
+            probe.assert_not_called()
+            with self.control:
+                self.control.execute('update steps set at=at-1900 where run=?',(run,))
+                self.control.execute('update runs set due=0 where id=?',(run,))
+            self.tick()
+            self.assertEqual(probe.call_count,1)
+            for _ in ids:
+                self.tick()
+            self.assertCountEqual([call.args[0]['id'] for call in get.call_args_list],[other]+ids)
+            self.assertEqual(self.db.execute("select count(distinct sha) from items").fetchone()[0],20)
+            self.assertEqual(self.db.execute("select count(*) from issues where resolved is null").fetchone()[0],0)
+
+    def test_delivery_bounds_retries_and_respects_server_delay(self):
+        sid=self.fixture.route('file',INDEX+'.pdf')
+        run=self.start(workflow='complete',lanes=['file'],undated=True)
+        errors=[intake.HTTPError(INDEX,503,'Busy',{'Retry-After':'4000'},None),
+                intake.URLError(ConnectionRefusedError()),ConnectionResetError()]
+        self.addCleanup(errors[0].close)
+        with patch.object(intake,'fetch',side_effect=errors) as get,patch.object(
+                threading.Event,'wait',return_value=False):
+            for count,delay in enumerate((4000,7200),1):
+                self.tick()
+                self.tick()
+                job=self.job(run)
+                self.assertEqual(job['status'],'queued',job['message'])
+                self.assertGreater(job['due'],time.time()+delay-5)
+                self.assertEqual(get.call_count,count)
+                with self.control,self.db:
+                    self.control.execute('update runs set due=0 where id=?',(run,))
+                    self.db.execute('update sources set due=0 where id=?',(sid,))
+            self.tick()
+            self.tick()
+            self.assertEqual(get.call_count,3)
+            self.assertEqual(self.job(run)['status'],'incomplete')
+            self.assertEqual(L.get(self.db,'sources',sid)['status'],'failed')
+
+    def test_delivery_throttle_blocks_only_the_affected_host(self):
+        for n in range(3):
+            self.fixture.route('file',INDEX+str(n)+'.pdf')
+        other=self.fixture.route('file','https://www.example.test/free.pdf')
+        run=self.start(workflow='complete',lanes=['file'],undated=True)
+        with intake.HTTPError(INDEX,429,'Busy',{},None) as error,patch.object(
+                intake,'fetch',side_effect=error) as fetch,patch.object(threading.Event,'wait',return_value=False):
+            self.tick()
+            self.tick()
+            self.tick()
+            self.assertEqual(fetch.call_count,2)
+            self.assertEqual(fetch.call_args.args[0]['id'],other)
+            self.assertGreater(self.job(run)['due'],time.time())
+
+    def test_delivery_distinguishes_denials_and_temporary_errors(self):
+        for code in (401,403,404,410,408,429,500,502,503,504):
+            error=intake.HTTPError(INDEX,code,'fixture',{},None)
+            self.addCleanup(error.close)
+            expected=code in (408,429,500,502,503,504)
+            self.assertEqual(intake.temporary_failure(error),expected)
+            self.assertEqual(runs.temporary_source_error(dict(error=str(error))),expected)
+        self.assertFalse(intake.temporary_failure(intake.URLError(intake.ssl.SSLCertVerificationError())))
+        self.assertTrue(intake.temporary_failure(intake.URLError(TimeoutError())))
+        self.assertTrue(intake.temporary_failure(intake.socket.gaierror(intake.socket.EAI_AGAIN,'try again')))
 
     def test_host_cools_down_after_two_timeout_sources(self):
         ids=[self.fixture.route('register',INDEX+str(n)) for n in range(2)]
@@ -2433,6 +2824,21 @@ class Controls(unittest.TestCase):
         with self.assertRaises(ValueError):
             get(item=1)
         self.assertFalse(get()['files'][0]['path'])
+
+    def test_codex_transport_error_keeps_status_only(self):
+        client=codex_plan.Client(None,lambda:None)
+        client.call=lambda name,p: {'thread':{'id':'ours'}} if name=='thread/start' else {'turn':{'id':'active'}}
+        error=dict(message='private message',codexErrorInfo=dict(responseStreamDisconnected=dict(
+                   httpStatusCode=503,additionalDetails='private text')))
+        client.read=lambda:dict(method='turn/completed',params=dict(threadId='ours',turn=dict(
+                            id='active',status='failed',error=error)))
+        with self.assertRaises(codex_plan.IncompleteTurn) as failed:
+            client.turn('/tmp',MODEL,{})
+        self.assertIn('responseStreamDisconnected HTTP 503',str(failed.exception))
+        self.assertNotIn('private',str(failed.exception))
+        error['codexErrorInfo']='unauthorized'
+        with self.assertRaises(codex_plan.AccessUnavailable):
+            client.turn('/tmp',MODEL,{})
 
     def test_codex_interrupt(self):
         client=codex_plan.Client(None,lambda:None)

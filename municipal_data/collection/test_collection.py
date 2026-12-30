@@ -126,6 +126,49 @@ class Workflow(unittest.TestCase):
             self.assertEqual(raw[offset:offset+pointer['source_tag_bytes']],pointer['raw_start_tag'].encode())
         self.assertEqual([r['title'] for r in scope.navigation(self.db,dict(city=CITY,seed=url,onlySeed=False))],['Page','Other'])
 
+    def test_document_subfolders_and_media_do_not_become_page_visits(self):
+        import scope
+        url='https://example.test/list'
+        page=self.route('register',url)
+        raw=b'''<a href="/get?file=reports%2Fannual.xlsx">2025</a>
+            <a href="/meeting.m4a">Audio</a><a href="/map.dwg">Plan</a>
+            <a href="/next">Next</a>'''
+        self.assertEqual(self.poll(page,raw,'text/html'),dict(found=1,added=1))
+        self.assertEqual(L.get(self.db,'sources',2)['url'],'https://example.test/get?file=reports%2Fannual.xlsx')
+        self.assertEqual([r['title'] for r in scope.navigation(self.db,dict(city=CITY,seed=url,onlySeed=False))],['Next'])
+        for value in ('../a.pdf','%2F%2Fother.test/a.pdf','https://other.test/x.pdf','a%5Cb.pdf','folder/./a.pdf'):
+            self.assertFalse(L.document_link(dict(route_kind='page',resolved_url=url+'?f='+value)))
+
+    def test_sitemap_discovery_and_legacy_conditional_recovery(self):
+        import scope
+        url='https://example.test/index.xml'
+        page=self.route('register',url)
+        raw=b'''<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <sitemap><loc>https://example.test/documents.xml</loc></sitemap>
+            <sitemap><loc>https://other.test/hidden.xml</loc></sitemap></sitemapindex>'''
+        self.assertEqual(self.poll(page,raw,'text/xml'),dict(found=0,added=0))
+        spec=dict(city=CITY,seed=url,onlySeed=False)
+        self.assertEqual([r['url'] for r in scope.navigation(self.db,spec)],['https://example.test/documents.xml'])
+        child=self.route('register','https://example.test/documents.xml')
+        body=b'''<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="urn:image">
+            <url><loc>https://example.test/records.pdf</loc><image:loc>https://example.test/wrong.pdf</image:loc></url>
+            <url><loc>https://other.test/cross.pdf</loc></url><url><loc>https://example.test/archive</loc></url>
+            <url><loc>https://example.test/get?token=abc.pdf</loc></url></urlset>'''
+        with patch.object(intake,'register',return_value=dict(found=0,added=0)):
+            self.poll(child,body,'application/xml')
+        self.assertEqual(self.poll(child,None),dict(unchanged=True,found=1,added=1))
+        self.assertEqual(self.poll(child,None),dict(unchanged=True))
+        self.assertEqual(self.poll(child,body,'application/xml'),dict(unchanged=True,downloaded=True))
+        self.assertEqual([u for u, in self.db.execute("SELECT url FROM sources WHERE kind='file'")],
+                         ['https://example.test/records.pdf'])
+        self.assertEqual([r['url'] for r in scope.navigation(self.db,dict(spec,seed='https://example.test/documents.xml'))],
+                         ['https://example.test/archive'])
+        for invalid in [b'<rss/>',b'<urlset>',b'<!DOCTYPE urlset><urlset/>',b'<urlset xmlns="urn:other"/>',
+                        '<!DOCTYPE urlset><urlset/>'.encode('utf-16')]:
+            with self.assertRaises(ValueError):
+                self.poll(child,invalid,'text/xml')
+        self.assertEqual(self.poll(child,b'<html><a href="/new.pdf">new</a></html>','text/html')['added'],1)
+
     def test_exploration_does_not_read_opaque_download_bodies(self):
         from email.message import Message
         row=L.get(self.db,'sources',self.route('register','https://example.test/untyped'))

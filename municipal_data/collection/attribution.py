@@ -90,7 +90,9 @@ def publisher(db,item,*,resolve_base=False):
                 path=Path(r['path']).resolve()
                 if not path.is_relative_to(L.DATA) or not path.is_file() or L.digest(path)!=r['sha256']:
                     return None
-                if parent['kind'] in ('sitemap','table','json'):
+                import intake
+                kind=intake.register_kind(parent,r)
+                if kind in ('sitemap','table','json'):
                     # A structured register has no HTML start tag. Authenticate its
                     # exact URL and field/row pointer, including relative targets.
                     if (source['kind']!='file' or not isinstance(p,dict)
@@ -104,11 +106,11 @@ def publisher(db,item,*,resolve_base=False):
                             or r['request_sha256']!=json.loads(parent['proof'])['request_sha256']):
                         return None
                     field=json.loads(parent['proof'])['field'] if parent['kind']=='json' else None
-                    index=_register_files(raw,parent['kind'],parent['url'],r['final_url'],field)
+                    index=_register_files(raw,kind,parent['url'],r['final_url'],field)
                     if index[item['url'],L.encode(p)]!=1:
                         return None
                     proof.update(listing=public_url(r['final_url']),listingSha256=r['sha256'],
-                                 registerKind=parent['kind'],pointerSha256=L.sha(L.encode(p).encode()))
+                                 registerKind=kind,pointerSha256=L.sha(L.encode(p).encode()))
                     return proof
                 offset=p['source_byte_offset']
                 tag=p['raw_start_tag']

@@ -103,6 +103,11 @@ def query(db,s):
     host=host if host in hosts else next(iter(hosts),'')
     L.require(host,'Web search requires an approved municipal domain.')
     terms=' '.join(s['webQuery'].split())
+    if s.get('publisherNetwork'):
+        # Keep this to the single explicitly authorized provider query. No
+        # filetype restriction. A hit is a lead for inspection, never a grant.
+        municipality=(name or s['city']).strip().replace('"',' ')
+        return f'"{municipality}" {terms} -site:{host}',hosts
     if not terms:
         targets=scope.coverage_targets(db,s,scope.years(db,s))
         # A specific type or topic should never be narrowed by an unrelated gap.
@@ -285,8 +290,10 @@ def discover(ledger,job,q,hosts):
     s=job['spec']
     provider=s['webProvider']
     hits=search(provider,q)
-    if s.get('outsideWeb'):
+    if s.get('outsideWeb') or s.get('publisherNetwork'):
         result=dict(provider=provider,query=q,results=len(hits),**outside_hits(ledger,s,hits,hosts))
+        if s.get('publisherNetwork'):
+            result.update(publisherLeads=result.pop('candidates'),added=0)
     else:
         result=official_hits(ledger,job,q,hosts,hits)
     if provider=='brave':
@@ -348,6 +355,15 @@ def report(db,run):
         pool={r['id']:r for r in info['candidates']}
         result.update(excluded=info['excluded'],candidates=len(pool),screened='choices' in plan,
                       shortlist=[dict(pool[r['id']],reason=r['reason']) for r in plan.get('choices',[])])
+        if plan.get('externalFiles'):
+            shared={plan['externalFiles'].get(str(ref)):bool(reused) for ref,reused in db.execute("""
+                SELECT ref,json_extract(detail,'$.reused_source') FROM steps
+                WHERE run=? AND lane='file' AND status='ok'
+                AND (json_extract(detail,'$.reused_source') IS NOT NULL
+                     OR json_extract(detail,'$.same_bytes') IS NOT NULL)""",(run,))}
+            for hit in result['shortlist']:
+                if hit['url'] in shared:
+                    hit['shared']='reused' if shared[hit['url']] else 'identical'
     if 'leads' in info:
         leads=info['leads']
         for ref,raw in db.execute("SELECT ref,detail FROM steps WHERE run=? AND lane='file' AND status='ok' ORDER BY id",(run,)):
@@ -413,7 +429,22 @@ def publication(db,item,receipt):
     row=db.execute('SELECT * FROM sources WHERE id=?',(link['source'],)).fetchone()
     if not row:
         return
-    if row['origin']!='external_shortlist' or row['url']!=url or row['city']!=city or row['sha']!=item['sha']:
+    if row['origin'] not in ('external_shortlist','publisher_network') or row['url']!=url or row['city']!=city or row['sha']!=item['sha']:
+        return
+    if row['origin']=='publisher_network':
+        import publisher_network
+        with closing(runs.database()) as control:
+            job=control.execute('SELECT city,spec FROM runs WHERE id=?',(link['run'],)).fetchone()
+            pins=publisher_network.saved(control,link['run'])
+            if (not job or job['city']!=city or not json.loads(job['spec']).get('_publisherConsent')
+                    or not pins or pins['files'].get(str(row['id']))!=url or link['capture']!=receipt):
+                return
+        publisher_network.check_pin(db,row,link['run'])
+        code,name=db.execute('SELECT code,he FROM authorities WHERE city=?',(city,)).fetchone()
+        if name:
+            return dict(file=public_url(final),sha256=item['sha'],publisher_host=host,candidate=city,
+                        registered_name=name,authority_code=code,intake_sha256=digest(link),
+                        shortlist_run=link['run'],review_only=True)
         return
     proof=json.loads(row['proof'])
     if proof['run']!=link['run'] or link['capture']!=receipt:
@@ -433,4 +464,4 @@ def publication(db,item,receipt):
         return
     return dict(file=public_url(final),sha256=item['sha'],publisher_host=host,candidate=city,
                 registered_name=name,authority_code=code,intake_sha256=digest(link),shortlist_run=link['run'],
-                review_only=not host.endswith('.gov.il'))
+                review_only=not L.government_host(host))

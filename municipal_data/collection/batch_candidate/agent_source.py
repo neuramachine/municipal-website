@@ -164,7 +164,7 @@ def authenticated(b, *, external=False):
         if (not isinstance(record,dict) or not record.get('registered_name')
                 or not record.get('publisher_host') or record['publisher_host']!=L.domain(b['url'])
                 or not b['url'].startswith('https://')
-                or not record['publisher_host'].endswith('.gov.il') and not
+                or not L.government_host(record['publisher_host']) and not
                 (record.get('review_only') is True and record.get('shortlist_run') and record.get('intake_sha256'))):
             return False
         identity=record.get('candidate')
@@ -275,6 +275,7 @@ def prepare(i, *, policy=POLICY, ocr_mode="after", catalogue_model=''):
             packet['information_dates'] = INFORMATION_DATE_VERSION
             if INFORMATION_DATE_VERSION==6:
                 packet['date_review'] = DATE_REVIEW_VERSION
+                packet['calendar_version'] = 1
                 packet['workspace_version'] = WORKSPACE_VERSION
                 packet['critical_review'] = CRITICAL_REVIEW_VERSION
                 if packet['format']!='.pdf':
@@ -431,6 +432,12 @@ def rebuild(item, packet):
         original['information_dates'] = packet['information_dates']
         if packet.get('date_review') in (1,DATE_REVIEW_VERSION) and packet['information_dates']==6:
             original['date_review'] = packet['date_review']
+            # A new parser can change which correction comes next. Historical
+            # requests must reconstruct the original validation decisions.
+            if 'calendar_version' in packet:
+                L.require(type(packet['calendar_version']) is int and packet['calendar_version']==1,
+                          'Unknown calendar validation version')
+                original['calendar_version']=1
             if 'workspace_version' in packet:
                 version=packet['workspace_version']
                 L.require(type(version) is int and version in (1,WORKSPACE_VERSION),'Unknown evidence workspace')
@@ -479,8 +486,8 @@ def rebuild(item, packet):
     if 'meeting_candidates' in packet:
         # Frozen hints are part of the authenticated request. Recheck the chosen parent at storage.
         original['meeting_candidates']=packet['meeting_candidates']
-    if packet.get('scope_investigation'):
-        seal_scope(original, item['id'], previous=packet)
+    if packet.get('scope_investigation') or 'date_relevance' in packet:
+        seal_scope(original, item['id'], previous=packet, item=item)
     if 'record_review' in packet:
         L.require(valid_review(packet), 'Invalid record review')
         original['record_review']=packet['record_review']
@@ -521,7 +528,70 @@ def rebuild(item, packet):
     return original
 
 
-def seal_scope(packet, i, *, previous=None):
+def word_screen(item, packet):
+    """Reuse the exact Office print, including headers, tables and embedded graphics."""
+    import pymupdf
+    with office_pages.printed(item,packet['format']) as (folder,manifest):
+        if manifest.keys()!=packet['images'].keys():
+            return
+        if any(isinstance(v,dict) for v in packet['images'].values()) and manifest!=packet['images']:
+            return
+        pages={}
+        views=[]
+        size=0
+        with pymupdf.open(folder/'source.pdf') as doc:
+            if len(doc)!=packet['coverage']['pages']:
+                return
+            for n,page in enumerate(doc,1):
+                text=page.get_text()
+                size+=len(text)
+                if size>DOCUMENT_CHARS or '\ufffd' in text:
+                    return
+                pages[str(n)]=text
+                if n==1 or len(text.strip())<60 or page.get_image_info() or len(page.get_cdrawings())>=24:
+                    views.append(f'p{n}.image')
+                    if len(views)>review_source.MAX_PAGES:
+                        return
+        if sum(4*(((folder/f"{manifest[k]['page']}.jpg").stat().st_size+2)//3)
+               for k in views)>review_source.MAX_IMAGES:
+            return
+        return dict(pages=pages,views=views)
+
+
+def seal_scope(packet, i, *, previous=None, item=None):
+    # Never change the evidence contract on replay of an existing request.
+    if (packet.get('information_dates')==6 and packet.get('require_year') and packet.get('scope_years')
+            and (previous is None or previous.get('date_relevance')==1)):
+        packet['date_relevance']=1
+        if (packet.get('format')=='.xlsx' and packet.get('unit_delivery')
+                and not packet['bound']['archive'] and len(packet['excerpts'])>1
+                and (packet['coverage']['pages'] or packet.get('direct_cells'))
+                and (previous is None or 'sheet_screen' in previous)):
+            from . import sheet_screen
+            try:
+                selection=sheet_screen.screen(item or E.origin(i)[0],packet)
+            except (OSError, RuntimeError, ValueError, KeyError, sheet_screen.BadZipFile):
+                if previous is not None:
+                    raise
+                selection=None
+            if selection:
+                packet['sheet_screen']=selection
+        if (packet.get('format') in ('.docx','.doc','.rtf') and packet.get('unit_delivery')
+                and packet['coverage']['pages']>MAX_VIEWS
+                and not any(str(y) in text for text in packet['excerpts'].values() for y in packet['scope_years'])
+                and not (packet.get('date_warnings') or packet.get('meeting_candidates')
+                         or packet.get('register_date') or packet['coverage'].get('ocr'))
+                and (previous is None or 'word_screen' in previous)):
+            original=item or E.origin(i)[0]
+            try:
+                screen=word_screen(original,packet)
+            except (OSError, RuntimeError, ValueError):
+                # Optional navigation may fail. Never downgrade a sealed review.
+                if previous is not None:
+                    raise
+                return
+            if screen:
+                packet['word_screen']=screen
     if not (packet.get('delivery_version') and packet.get('relevance_review')
             and packet.get('scope_years') and packet.get('require_year')):
         return
@@ -553,6 +623,9 @@ def current(p):
 
 
 def valid_review(p):
+    if 'calendar_version' in p and (type(p['calendar_version']) is not int or p['calendar_version']!=1
+            or p.get('information_dates')!=6 or p.get('agent_policy')!=V5 or not p.get('date_review')):
+        return False
     if 'evidence_guidance' in p and (type(p['evidence_guidance']) is not int or p['evidence_guidance']!=1
             or p.get('compact_review')!=4 or p.get('format')!='.pdf'):
         return False
@@ -618,6 +691,11 @@ class Source:
             self.view_limit = 2
         self.pdf = packet['format'] == '.pdf'
         self.pages = packet['coverage']['pages']
+        self.skipped_units = set()
+        self.skipped_pages = set()
+        if 'sheet_screen' in packet:
+            from . import sheet_screen
+            self.skipped_units, self.skipped_pages = sheet_screen.exclusions(packet)
         self.role = role
         self.workspace = 'workspace_version' in packet
         if 'critical_review' in packet:
@@ -688,6 +766,7 @@ class Source:
     def overview(self):
         c = self.p['coverage']
         return dict(format=self.p['format'], print_pages=self.pages, lines=self.sizes,
+                    **({'sheet_screen':self.p['sheet_screen']} if self.skipped_units else {}),
                     headings=c['headings'], layout_hints=c['flags'], ocr=c['ocr'],
                     publication=self.p['bound']['published'])
 
@@ -697,10 +776,11 @@ class Source:
             # A paragraph is a text address, not an extra tool invocation.
             # Bound both source and address overhead. Text-only workbooks get
             # the same maximum full-text allowance as complete PDF openings.
-            sizes=sorted(self.sizes.items(),key=lambda pair:int(pair[0]))
+            sizes=sorted(((u,n) for u,n in self.sizes.items() if u not in self.skipped_units),
+                         key=lambda pair:int(pair[0]))
             keys=[f't{u}:1-{n}' for u,n in sizes if n]
-            if (len(keys)<=512 and sum(self.sizes.values())<=2048
-                    and sum(map(len,self.p['excerpts'].values()))<=self.unit_budget()):
+            if (len(keys)<=512 and sum(n for _,n in sizes)<=2048
+                    and sum(len(self.p['excerpts'][u]) for u,_ in sizes)<=self.unit_budget()):
                 return keys
             return []
         if (not self.unit_index or self.pages>self.view_limit or
@@ -1117,13 +1197,14 @@ class Source:
 
     def missing(self, seen):
         if self.pages and not self.pdf:
-            return [f'p{n}.image' for n in range(1, self.pages+1) if f'p{n}.image' not in seen]
+            return [f'p{n}.image' for n in range(1, self.pages+1)
+                    if n not in self.skipped_pages and f'p{n}.image' not in seen]
         missing = []
         units = self.sizes.items()
         if self.p['agent_policy'] == V5:
             units = sorted(units, key=lambda pair: int(pair[0]))
         for u, size in units:
-            if f'p{u}.image' in seen:
+            if u in self.skipped_units or f'p{u}.image' in seen:
                 continue
             if self.pdf and (int(u) in (1, self.pages) or u in self.p['coverage']['flags']
                              or int(u) in self.p.get('scan', {}).get('pages', ())

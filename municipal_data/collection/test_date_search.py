@@ -96,3 +96,22 @@ class Years(unittest.TestCase):
         self.assertEqual(dict(db.execute('SELECT * FROM document_date_search WHERE item=?',
                                          (item['id'],)).fetchone()),dict(row))
         self.assertEqual(item,L.get(db,'items',item['id']))
+
+class CoverageRelevance(unittest.TestCase):
+    def test_only_authenticated_relevance_restores_secondary_years(self):
+        import sqlite3
+        from unittest.mock import patch
+        from batch_candidate import approval,contract
+        entry=(17,['2021','2023','2024'],{'publication':['2024-01-03'],'effective':['2023-06-23']})
+        for packet,tamper,expected in [
+                ({},False,({2024},{2023})),
+                ({'date_relevance':1},False,({2023,2024},set())),
+                ({'date_relevance':1},True,({2024},{2023}))]:
+            worker=sqlite3.connect(':memory:')
+            worker.execute('create table docs(id,seal,packet)')
+            seal=contract.digest(packet)
+            worker.execute('insert into docs values(17,?,?)',(seal,L.encode(dict(packet,changed=True) if tamper else packet)))
+            with patch.object(approval,'open_managed',return_value=worker):
+                self.assertEqual(search.coverage_leads(entry,seal,{2023,2024},{2021}),expected)
+        with patch.object(approval,'open_managed',side_effect=ValueError):
+            self.assertEqual(search.coverage_leads(entry,'missing',{2023},{2021}), (set(),{2023}))

@@ -164,14 +164,47 @@ function costParts(t,reserved=0){
  if(reserved)parts.push('$'+(reserved/1e9).toFixed(4)+' reserved')
  return parts.join(' · ')||'No metered usage recorded'
 }
-function costSummary(jobs,button){
+function costEstimate(jobs){
  const total={},all=jobs.map(j=>j.charges).filter(Boolean)
  let reserved=0
  for(const row of all){
   for(const [key,value] of Object.entries(row.total))total[key]=(total[key]||0)+value
   reserved+=row.reserved
  }
- return '<small class="costSoFar"><b>Estimated cost so far</b> · '+(all.length===jobs.length?esc(costParts(total,reserved)):'On request')+' '+button('costs','Breakdown')+'</small>'
+ return all.length===jobs.length?costParts(total,reserved):null
+}
+const liveCosts=new Map()
+function costSummary(jobs,button,scope){
+ const key=scope&&new URLSearchParams(scope).toString()
+ const estimate=costEstimate(jobs)
+ const live=key&&!estimate
+ const value=estimate||liveCosts.get(key)?.text||(live?'Checking usage…':'On request')
+ return '<small class="costSoFar"><b>Estimated cost so far</b> · <span'+(live?' data-live-cost="'+esc(key)+'"':'')+'>'+esc(value)+'</span> '+button('costs','Breakdown')+'</small>'
+}
+// Quick status refreshes replace the cards. Keep receipt reads outside that path.
+async function refreshWorkCosts(panel){
+ if(document.hidden)return
+ for(const node of panel.querySelectorAll('[data-live-cost]')){
+  const key=node.dataset.liveCost
+  const previous=liveCosts.get(key)
+  if(previous?.pending||previous?.next>Date.now())continue
+  const entry={pending:true,text:previous?.text||'Checking usage…'}
+  liveCosts.set(key,entry)
+  try{
+   const rows=await api('run-costs',Object.fromEntries(new URLSearchParams(key)))
+   const value=rows.length&&costEstimate(rows)
+   if(!value)throw Error('Missing usage')
+   entry.text=value+' · '+clockTime(Date.now()/1000)
+  }catch{
+   entry.text='Estimate unavailable · retrying'
+  }finally{
+   entry.pending=false
+   entry.next=Date.now()+120000
+   for(const current of panel.querySelectorAll('[data-live-cost]')){
+    if(current.dataset.liveCost===key)current.textContent=entry.text
+   }
+  }
+ }
 }
 async function showCosts(jobs,scope){
  if(jobs.some(j=>!j.charges)){
@@ -524,11 +557,13 @@ async function previewFunding(selection){
 function launchPanel(r,s){
  const api=usesAPI(s.spec)&&!r.fundingReason,count=readyCities.length
  const write=s.spec.classModel||s.spec.lanes.includes('store'),auto=archivePolicy(s.spec)
+ const canRecheck=count&&runsData.nonBidderReview&&r.archiveScope==='new'&&s.spec.agentReview&&s.spec.catalogueModel==='gpt-6.2-sol'
  return ` <div class="panel runBlock launchCard">
  <h2>${!count?'No municipalities ready':api?'Confirm API use':'Ready to start?'}</h2>
  ${r.fundingNote?'<p class="destination" id="fundingNotice">'+esc(r.fundingNote)+'</p>':''}
  <p class="destination"><b>${s.spec.explore?'Save links in the Desk.':auto?'Automatic archive approval':!write?'No database writes.':s.spec.reviewBeforeMerge?'Review before merge is on.':'Automatic import is on.'}</b> ${auto||(s.spec.explore?'The document archive stays unchanged.':!write?'Files stay in the collection desk.':s.spec.reviewBeforeMerge?'Passing files wait for approval in Review.':'Passing files go straight to the main database.')}</p>
  ${auto?'<p>Eligible records enter the archive without individual approval. The readers can agree on an incorrect type, title, issuer or date. Check exceptions in Review.</p><label class="choice"><input type="checkbox" id="archiveConsent"> I authorize these automatic imports for this run, including after a pause. Existing proposals stay unchanged.</label>':''}
+ ${canRecheck?'<label class="choice"><input type="checkbox" id="nonBidderConsent" autocomplete="off" aria-describedby="nonBidderNote"> Our organization is not bidding on any tender in this collection. Allow storage of new PDFs if the restriction applies only to bidders.</label><small id="nonBidderNote">Leave unchecked if unsure. Extra review can use more API credit or signed-in Codex allowance. Both readers must verify that only bidders are restricted. All other checks apply. This grants no publication rights.</small>':''}
  ${s.spec.scanOcr&&!r.fundingReason?'<p>'+scanSummary(s.spec)+'</p>':''}
  ${codexClass(s.spec.classModel)?'<p><b>'+esc(s.spec.agentReview?'Source Agent '+agentVersion(runsData)+' · Codex · '+classificationName(s.spec):(s.spec.classModel==='codex'?'Codex · account default':s.spec.classModel)+' · '+s.spec.classEffort)+'</b><br>'+(s.spec.agentReview?agentAccountNote+' Public originals and extracted text go to OpenAI.':codexNote)+'</p>':''}
  ${r.fundingReason?'<p>Classification · '+esc(classificationName(s.spec))+'</p><p>Use <b>Funding</b> on the Work card to connect API access later. No OpenAI API requests until you connect.</p>':api&&count?`<section class="creditCheck">
@@ -716,6 +751,7 @@ function previewResult(r,s){
  ${s.spec.classModel&&s.spec.lanes.includes('file')?'<small>'+(s.spec.undated?'Undated links included.':'Links without a year are excluded.')+(s.spec.requireYear?' Only documents with a verified year in range can enter the archive.':s.spec.agentReview&&s.spec.undated?' Documents without a verified year may enter the archive as context.':' Confirmed dates outside this range stay out of the database.')+'</small>':''}
  ${s.spec.finishSaved?'<button type="button" class="link" id="toggleUndated">'+(s.spec.undated?'Exclude undated links':'Include undated links')+' and preview again</button>':''}
  <p>Search assistance · ${esc(s.spec.model||'Local')}${s.spec.investigator?' · Investigation · '+esc(s.spec.investigator):''}</p>
+ ${s.spec.publisherNetwork?'<p><b>Other publishing bodies</b> · '+publisherTerms+'</p>':''}
  ${s.spec.webProvider?'<details '+(count<=3?'open':'')+'><summary>Planned web searches</summary>'+
   r.rows.filter(t=>!t.skip&&t.search).map(t=>'<p><b>'+esc(t.city)+'</b> · '+(t.search.previous?'Skip repeat from run #'+t.search.previous.run:'One paid search')+
   '<small dir="auto">'+esc(t.search.query)+'</small></p>').join('')+'</details>':''}
@@ -821,6 +857,7 @@ function runForm(d){
    <label>Topics <span class="optional">Optional</span><input dir="auto" name="topics" placeholder="Comma-separated phrases" maxlength="800"></label></div>
    <label class="choice" id="yearRule" hidden><input type="checkbox" name="requireYear" checked><span>Require a verified year in this range<small>A verified document dateline can establish the year for context only. Decisions still require a governing date.</small></span></label>
    <label class="choice" id="finishSavedOption"><input type="checkbox" name="finishSaved" checked> <span id="finishSavedLabel">Finish matching saved files and incomplete archive records<small>Fill archive gaps without replacing existing data.</small></span></label>
+   <label class="choice" id="publisherOption" hidden><input type="checkbox" name="publisherNetwork"> <span>Include other publishing bodies<small>Check public registers for planning, licensing, regional bodies and other services. Web search is optional.</small></span></label>
    <details id="categoryFilters"><summary id="categorySummary">All document types</summary>
     <label>Coverage target<select name="gap">${options({'':'All eligible years',...gaps},'')}</select></label>
     <fieldset id="families"><legend>Categories</legend>
@@ -961,7 +998,7 @@ function runForm(d){
  </form>`
 }
 function webNotice(spec,count){
- return (spec.webProvider==='brave'?'Brave':'Serper')+' · Up to '+fmt(count)+' web searches, billed separately from OpenAI. '+(spec.outsideWeb?'One per municipality outside its official sites.':'One per municipality on its official domain.')
+ return (spec.webProvider==='brave'?'Brave':'Serper')+' · Up to '+fmt(count)+' web searches, billed separately from OpenAI. '+(spec.outsideWeb||spec.publisherNetwork?'One per municipality outside its official sites.':'One per municipality on its official domain.')
 }
 function showPreviewBalance(){
  const summary=$('#previewWebBalance')
@@ -1068,6 +1105,11 @@ function runSpec(){
  }
  if($('#preset').value==='municipal'&&($('#planner').value!=='codex'||s.workflow!=='complete'||s.onlySeed||!s.lanes.includes('register')||!s.lanes.includes('file')))
   throw Error('Discover and collect needs signed-in Codex, a complete run, index checks, downloads and permission to follow links.')
+ if(!$('#publisherOption').hidden&&fields.has('publisherNetwork')){
+  if(s.lanes.includes('classify')&&(!s.agentReview||s.catalogueModel!=='gpt-6.2-sol'))
+   throw Error('Choose Source Agent with Sol Low for all PDFs to review other publishers.')
+  s.publisherNetwork=true
+ }
  if($('#preset').value==='explore'){
   if(!s.model)throw Error('Choose API or signed-in Codex in Search assistance to explore official sources.')
   if(!s.seed&&!$('#eachHome').checked)throw Error('Select municipal homepages or enter a starting index in Sources, dates and exclusions.')
@@ -1105,8 +1147,10 @@ function formState(save=true){
  $('#categorySummary').textContent=[...categories,...runText(f.elements.types.value)].join(' · ')||'All document types'
  const goal=$('#preset').value,historical=goal==='historical'
  const explore=goal==='explore',outside=goal==='outside'
+ const publishers=goal==='municipal'&&runsData?.publisherNetwork&&fields.has('publisherNetwork')
+ const internalOnly=goal==='municipal'&&!publishers
  $('#exploreHelp').hidden=!explore
- $('#webPanel').hidden=explore||goal==='municipal'||!$('#webProvider').value
+ $('#webPanel').hidden=explore||internalOnly||!$('#webProvider').value
  $('#stageSettings').hidden=explore||outside
  $('#modeHelp').hidden=outside
  $('#useWeb').closest('label').hidden=outside
@@ -1117,7 +1161,7 @@ function formState(save=true){
  $('#moreSettings > summary').textContent=outside?'Search provider and terms':'Schedule, models & budget'
  $('#planner').options[0].disabled=explore
  $('#investigator').closest('label').hidden=$('#investigatorHelp').hidden=explore
- $('#webProvider').closest('label').hidden=explore||goal==='municipal'
+ $('#webProvider').closest('label').hidden=explore||internalOnly
  $('#plannerData').textContent=outside?'One signed-in Codex turn per municipality at most. Screens only public search titles, snippets and paths.':explore?'Each round uses public link titles, source coverage and prior page results. Stops early when no further links are found.':$('#planner').value==='codex'&&f.elements.workflow.value==='complete'&&lanes.includes('register')&&lanes.includes('file')&&!fields.has('onlySeed')?'One plan and up to four additional rounds per municipality use public navigation, archive counts and coverage gaps.':'One plan per municipality uses your filters, public titles and paths. Investigation adds up to one call.'
  $('#customIndex').hidden=historical||outside||selectedCities.size!==1||$('#eachHome').checked
  for(const button of f.querySelectorAll('[data-goal]'))button.setAttribute('aria-pressed',String(button.dataset.goal===goal))
@@ -1166,6 +1210,7 @@ function formState(save=true){
  $('#mergeMode').hidden=classify&&$('#classificationWorkflow').value==='agent'||!classify&&!f.querySelector('[name=lanes][value=store]').checked
  $('#mergeExplanation').textContent=$('#reviewBeforeMerge').checked?'Review each proposal before approval adds or updates an archive record.':'Passing results can create or update archive records automatically.'
  const help=$('#buildHelp')
+ $('#publisherOption').hidden=goal!=='municipal'||!runsData?.publisherNetwork
  help.hidden=!Object.hasOwn(goals,goal)
  help.textContent=[outside?'Screen web results first. Download and fully classify only shortlisted HTTPS PDFs. Other links stay out of the collection.':goal==='municipal'?'Follow new routes from municipal homepages and saved indexes. Download eligible documents as links appear, then check coverage.':historical&&supervised&&separateArchive()?'Update incomplete archive records only. No new files or downloads.':historical?'Saved files only. No discovery or downloads.':goal==='maintain'?'Find new documents and check for updates when due.':supervised&&separateArchive()?'Collect new originals. Archive updates have their own budget.':'Find new documents and finish matching saved files.',supervised?(catalogueEligible($('#classificationWorkflow'))&&$('#classificationWorkflowCatalogue')?.checked?'Source Agent · '+classificationName({agentReview:true,catalogueModel:$('#classificationWorkflowFirstReader')?.value||'gpt-6-luna'})+'.':'Source Agent · Sol Low.'):'',supervised?archivePolicy({archiveMode:$('#classificationWorkflowArchive').value})||'Review before merge.':'',hybridScan($('#classificationWorkflow'))&&$('#classificationWorkflowScanCoverage')?.value==='targeted'?'Paid OCR only on request.':''].filter(Boolean).join(' ')
  const signed=signedWorkflow($('#classificationWorkflow'))||!verified&&codexClass($('#classModel').value)
@@ -1197,10 +1242,11 @@ function formState(save=true){
  $('#creditFields').hidden=$('#planner').value!=='responses'
  $('#plannerData').hidden=!$('#planner').value
  const web=$('#useWeb')
- web.disabled=!$('#webProvider').value||!outside&&(!lanes.includes('file')||fields.has('onlySeed')||goal==='municipal')
+ web.disabled=!$('#webProvider').value||!outside&&(!lanes.includes('file')||fields.has('onlySeed')||internalOnly)
  if(outside)web.checked=!web.disabled
  if(web.disabled)web.checked=false
- $('#webTerms').textContent=outside?'One separately billed search per municipality. Duplicates, known URLs and municipal sites are filtered locally.':web.disabled?'Enable downloads and clear the single-index restriction to search.':
+ $('#webTerms').textContent=publishers?'One separately billed search per municipality for other official publishers. Checking credits alone runs no search.':
+  outside?'One separately billed search per municipality. Duplicates, known URLs and municipal sites are filtered locally.':web.disabled?'Enable downloads and clear the single-index restriction to search.':
   'One query on each municipal domain, billed separately. Checking credits alone runs no search.'
  $('#webQueryField').hidden=!web.checked
  $('#webCacheDays').disabled=!web.checked||!data.finalResults
@@ -1250,6 +1296,10 @@ function useSettings(spec,homepages=false,restoreDraft=false){
  if(spec.outsideWeb){
   $('#preset').value='outside'
   $('#moreSettings').open=true
+ }
+ if(spec.publisherNetwork){
+  $('#preset').value='municipal'
+  f.elements.publisherNetwork.checked=true
  }
  if(spec.explore){
   $('#preset').value='explore'
@@ -1328,7 +1378,7 @@ function batchProgress(g,spec){
  const latest=p.latest?'Last step started '+clockTime(p.latest):g.active?'Waiting for the first step':'No steps yet'
  const steps=[fmt(p.completed)+' steps completed',p.errors&&fmt(p.errors)+' errors',p.interrupted&&fmt(p.interrupted)+' interrupted'].filter(Boolean)
  const work=[fmt(p.registers)+' indexes checked',fmt(p.links)+' new links',fmt(p.files)+' files downloaded',
-  p.matched&&fmt(p.matched)+' already in archive',p.duplicates&&fmt(p.duplicates)+' duplicates',fmt(p.processed)+' processed',p.classified&&fmt(p.classified)+' classified',
+  p.matched&&fmt(p.matched)+' already in archive',p.duplicates&&fmt(p.duplicates)+' duplicates',p.reused&&fmt(p.reused)+' downloads avoided',fmt(p.processed)+' processed',p.classified&&fmt(p.classified)+' classified',
   !spec?.fieldReview&&((spec?.classModel||spec?.lanes.includes('store'))?fmt(p.stored)+' stored':'Archive writes off')].filter(Boolean)
  const active=Object.keys(stepNames).map(k=>{
   const matching=p.live.filter(x=>x.lane===k)
@@ -1458,10 +1508,11 @@ function workCard(jobs,group,expanded){
   <div class="workLine">
    <div class="workTitle"><h3>${kind.label}</h3>${pill(summary,settling||running.length?'blue':'warn')}
     <small>${esc(scope)} · #${id}${esc(source)}${!batch&&j.status==='paused'?' · Paused since '+date(j.updated):''}</small>
+    ${spec._nonBidder?'<small>Non-bidder confirmed for this collection</small>':''}
    </div>
    <div class="workSteps">${state?'<small>'+esc(state)+'</small>':progress?'<small>'+esc(progress)+'</small>':''}
     ${queued.length?'<small>'+(batch?fmt(queued.length)+' queued · ':'')+esc(waits.slice(0,2).join(' · '))+'</small>':''}
-    ${costSummary(group?[...jobs,...(group.extraCosts||[])]:jobs,button)}
+    ${costSummary(group?[...jobs,...(group.extraCosts||[])]:jobs,button,running.length?(batch?{batch}:{id}):null)}
     ${limit?.source?fundingLine(jobs,limit,j.batch):''}
     ${!batch&&j.fieldCounts?'<small>'+[
      j.fieldCounts.approval&&button('mergeQueue','Review pending ('+fmt(j.fieldCounts.approval)+')'),
@@ -1528,6 +1579,7 @@ function renderWork(d){
   panel.rendered=html
   if($('#emptyResults'))$('#emptyResults').onclick=()=>collectionView('results')
  }
+ refreshWorkCosts(panel)
 }
 function updateRunStatus(d){
  // Repainting a form from cached data is not a successful server check.
@@ -1769,7 +1821,7 @@ function documentName(x){
 }
 const linkReasons={
  known:'Known URL · download skipped',
- checked:'Publisher checked',failed:'Download failed or interrupted',articles:'Articles excluded',undated:'No year clue · excluded',
+ checked:'Publisher checked',failed:'Download failed or interrupted',unavailable:'Publisher requires a document request',articles:'Articles excluded',undated:'No year clue · excluded',
  year:'Outside selected years',filters:'Outside selected filters',archiveYear:'Archive date outside selected years',
  deferred:'Known URL · postponed despite missing work',scheduled:'Next check scheduled',retry:'Waiting for publisher retry',
  local:'Saved file · still incomplete',review:'Saved file needs separate review',protected:'Protected or different municipality',
@@ -1792,6 +1844,7 @@ function webResults(web,provider){
   body='<p>'+fmt(web.results)+' results · '+fmt(c.municipal)+' municipal · '+fmt(c.known)+' known · '+fmt(c.duplicate)+' duplicates · '+fmt(c.invalid)+' unsupported</p>'+
    '<p>'+(web.screened?fmt(web.shortlist.length)+' shortlisted from '+fmt(web.candidates)+' candidates.':'Screening incomplete.')+' Search results alone do not establish the publisher or municipality.</p>'+
    web.shortlist.map(r=>'<article class="finalDocument"><b dir="auto">'+esc(r.title||r.host)+'</b><small>'+esc(r.host)+'</small><p>'+esc(r.reason)+'</p>'+
+    (r.shared?'<small>'+(r.shared==='reused'?'Reused a saved PDF.':'Downloaded PDF matched a saved file.')+' Kept as a lead for this municipality. No additional review or archive entry.</small>':'')+
     (r.snippet?'<small dir="auto">'+esc(r.snippet)+'</small>':'')+'<p dir="ltr">'+safeUrl(r.url)+'</p></article>').join('')
  }else if(web.counts){
   const c=web.counts
@@ -1889,7 +1942,9 @@ async function finalResults(j,group='all',offset=0){
   '<div class="recordHeader"><small>Local files include downloads that have yet to reach the archive.</small>'+
   (d.pending?'<button class="link" data-control="mergeQueue" data-job="'+j.id+'">Review pending ('+fmt(d.pending)+') →</button>':'')+'</div>'+
   (d.downloads?'<p class="downloadCounts">Known URLs skipped ('+fmt(d.downloads.skipped)+') · Unchanged files downloaded ('+fmt(d.downloads.unchanged)+') · New documents downloaded ('+fmt(d.downloads.new)+')'+
-   (d.downloads.updated?' · Updated downloads ('+fmt(d.downloads.updated)+')':'')+'</p>':'')+
+   (d.downloads.reused?' · Shared PDFs reused ('+fmt(d.downloads.reused)+')':'')+
+   (d.downloads.updated?' · Updated downloads ('+fmt(d.downloads.updated)+')':'')+
+   (d.downloads.unavailable?' · Attachment responses without a document ('+fmt(d.downloads.unavailable)+')':'')+'</p>':'')+
   (d.scanLeads?.count?'<details><summary>Archived scans needing text and date review ('+fmt(d.scanLeads.count)+')</summary>'+
    '<p>'+Object.entries(d.scanLeads.years).map(([year,n])=>esc(year)+' · '+fmt(n)).join(' &nbsp; ')+'</p>'+
    '<small>Current archive for this municipality. A scan can have several year hints. These do not confirm coverage or count as new downloads.</small></details>':'')+
@@ -2103,6 +2158,7 @@ function renderHistory(){
    </details>
   </div>
   <div class="flex resultActions">${ctl('finalResults',j.spec.outsideWeb&&!j.spec.agentReview?'Web shortlist':'Final results')}${j.spec.outsideWeb&&!j.spec.agentReview?'':ctl('files','Documents')}
+  ${j.spec.publisherNetwork?ctl('publishers','Publishing bodies'):''}
    ${j.linksReport?.counts?.deferred&&j.spec.completeArchive&&!j.spec.fresh&&!j.spec.onlySeed&&j.spec.mode==='due'?ctl('catchUp','Preview remaining work…'):''}
    ${j.heldReviews?ctl('heldReviews','View held ('+fmt(j.heldReviews)+')'):''}
    ${j.waitingMerge?ctl('mergeQueue','Review results ('+j.waitingMerge+')'):''}
@@ -3053,6 +3109,7 @@ async function commandRun(action,id,batch){
    return
   }
   if(action==='files')return await runFiles(job)
+  if(action==='publishers')return await publisherReport(id)
   if(action==='finalResults')return await finalResults(job||(await api('runs',{id})).runs[0])
   if(action==='console')return showConsole(id||0,batch||0)
   if(action==='resume')return confirmContinue(batch?{action,batch}:body)
@@ -3105,7 +3162,9 @@ async function commandRun(action,id,batch){
     if(!$('#archiveConsent')?.checked)throw Error('Confirm automatic archive approval or choose Manual.')
     body.authorizeArchive=s.archiveMode
    }
+   if($('#nonBidderConsent')?.checked)body.confirmNonBidder=true
    if(s.webProvider)body.allowSearch=s.webProvider
+   if(s.publisherNetwork)body.allowPublishers=true
    if(s.paidOcr)body.allowPaidOcr=true
    if(s.excerpt)body.allowExcerpt=true
    if(api){

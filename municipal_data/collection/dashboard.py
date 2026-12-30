@@ -12,7 +12,9 @@ from urllib.parse import parse_qs, urlsplit
 import api_plan
 import mac_key
 import threading
-from concurrent.futures import Future
+from concurrent.futures import Future, ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
+from multiprocessing import get_context
 import ledger as L
 import local_ocr
 import date_search
@@ -32,7 +34,7 @@ STAGES = {
     'classified':"step='done' AND json_extract(receipt,'$.verification') in ('collection_review','collection-fields-1')",
     'advanced':"extraction IS NOT NULL AND doc IS NULL AND step IN ('initial','independent','adjudicate','proof')",
     'candidate':"extraction IS NOT NULL AND stage!='held' AND step NOT IN ('inspect','prior_review')",
-    'downloaded':'1',
+    'downloaded':f'NOT {L.attachment_page()}',
     'processed':"(extraction IS NOT NULL OR step='done')",
     'verified':"(receipt IS NOT NULL OR stage='verified')",
     'stored':"stage='stored'",
@@ -68,7 +70,8 @@ def overview(db,city):
     stats['recent'] = count(f"SELECT count(*) FROM gaps WHERE {where} AND kind='council' AND year>=2023 AND closed_by IS NULL")
     cities = rows(db,'SELECT city,he,code FROM authorities ORDER BY city COLLATE NOCASE')
     baseline = json.loads(db.execute('SELECT baseline FROM authorities WHERE city=?',params).fetchone()[0]) if city else None
-    return dict(service='municipal-collection',checkpoint=meta['checkpoint'],paused=bool(L.paused()),
+    from batch_candidate import pilot
+    return dict(service='municipal-collection',searchablePilot=pilot.status(),checkpoint=meta['checkpoint'],paused=bool(L.paused()),
                 cities=cities,stats=stats,baseline=baseline,token=TOKEN,updated=time.time(),finalResults=True,collectionFilters=True,
                 scanSearch=local_ocr.installed() or local_ocr.database().is_file())
 
@@ -629,7 +632,26 @@ _poll_lock = threading.Lock()
 _polls = {}
 
 
-def status_snapshot(city, ident, quick=False):
+def _reader_paths(state,archive,stops):
+    # Spawn starts a fresh interpreter. Keep disposable Desks on their own
+    # ledgers, including when the parent has overridden the default paths.
+    L.STATE,L.ARCHIVE,L.STOPS=state,archive,stops
+
+
+def status_reader():
+    return ProcessPoolExecutor(1,mp_context=get_context('spawn'),initializer=_reader_paths,
+                               initargs=(L.STATE,L.ARCHIVE,L.STOPS))
+
+
+def read_status(city,ident,quick):
+    with closing(L.connect(L.STATE/'runs.sqlite3','ro')) as control:
+        control.execute('BEGIN')
+        snapshot = runs.activity(control,city,ident,costs=False) if quick else runs.activity(control,city,ident)
+        snapshot['opinionBatch'] = runs.run_costs.opinion_progress(control)
+    return snapshot
+
+
+def status_snapshot(city, ident, quick=False, *, reader=None):
     """Share only overlapping read requests. Never cache a completed poll or a command."""
     key = (L.STATE, city, ident, quick)
     with _poll_lock:
@@ -641,10 +663,16 @@ def status_snapshot(city, ident, quick=False):
             owner = False
     if owner:
         try:
-            with closing(L.connect(L.STATE/'runs.sqlite3','ro')) as control:
-                control.execute('BEGIN')
-                snapshot = runs.activity(control,city,ident,costs=False) if quick else runs.activity(control,city,ident)
-                snapshot['opinionBatch'] = runs.run_costs.opinion_progress(control)
+            if quick and reader is not None:
+                # A full history read can make tens of thousands of SQLite calls.
+                # Keep that work off the collection threads. Only the parent
+                # knows about live slots, credentials and the current Desk token.
+                try:
+                    snapshot=reader.submit(read_status,city,ident,quick).result()
+                except BrokenProcessPool:
+                    snapshot=read_status(city,ident,quick)
+            else:
+                snapshot=read_status(city,ident,quick)
             pending.set_result(snapshot)
         except BaseException as exc:
             pending.set_exception(exc)
@@ -849,7 +877,8 @@ class Handler(BaseHTTPRequestHandler):
                 data['workerErrors']=self.server.manager.worker_errors
             elif url.path=='/api/runs':
                 quick=q.get('quick')=='1' and not ('id' in q or 'city' in q)
-                data = status_snapshot(q.get('city',''),int(q.get('id',0)),quick)
+                data = status_snapshot(q.get('city',''),int(q.get('id',0)),quick,
+                                       reader=getattr(self.server,'status_reader',None))
                 # Open tabs outlive the server. Refresh the same local token as
                 # /overview on a live poll, without replaying a control request.
                 with closing(runs.database()) as control:
@@ -875,6 +904,7 @@ class Handler(BaseHTTPRequestHandler):
                     data['workspaceVersion']=runs.approval.agent_source.WORKSPACE_VERSION
                     data['criticalReviewVersion']=runs.approval.agent_source.CRITICAL_REVIEW_VERSION
                     data['compactReviewVersion']=runs.approval.agent_source.COMPACT_REVIEW_VERSION
+                    data['nonBidderReview']=True
                     data['scopeInvestigationVersion']=runs.approval.agent_source.SCOPE_INVESTIGATION
                     data['scopeTextVersion']=runs.approval.agent_source.SCOPE_TEXT_VERSION
                     data['solAllPdfs']=True
@@ -895,6 +925,10 @@ class Handler(BaseHTTPRequestHandler):
                     a = db.execute('SELECT home FROM authorities WHERE city=?',(city,)).fetchone()
                     L.require(a,'Unknown city')
                     data.update(home=a['home'],gaps=gaps(db,city))
+            elif url.path=='/api/publishers':
+                import publisher_network
+                with closing(L.connect(L.STATE/'runs.sqlite3','ro')) as control:
+                    data=publisher_network.report(control,db,int(q['run']))
             elif url.path=='/api/registry':
                 if q.get('host'):
                     data=source_registry.addresses(db,q)
@@ -915,7 +949,9 @@ class Handler(BaseHTTPRequestHandler):
                     data['fields']['can_reassess']=False
                 if data.get('storage'):
                     with closing(runs.database()) as control:
-                        data['storage']['linked']=bool(self.server.manager.worker_for(control,int(q['id'])))
+                        ident=int(q['id'])
+                        data['storage']['linked']=(runs.approval.legacy_update(db,ident)
+                                                   or bool(self.server.manager.worker_for(control,ident)))
                 if q['entity']=='item':
                     with closing(runs.database()) as control:
                         data['classificationJob']=classification_job(control,data,int(q.get('run',0)))
@@ -970,7 +1006,8 @@ def serve(worker=None):
         runs.approval.LINKED_WORKER=worker
     with ThreadingHTTPServer(('127.0.0.1',PORT),Handler) as http:
         print(f'Collection desk at http://127.0.0.1:{PORT}/',flush=True)
-        with L.exclusive('.desk.lock'):
+        with L.exclusive('.desk.lock'), status_reader() as reader:
+            http.status_reader=reader
             http.manager = configured_manager(worker)
             http.manager.start()
             try:

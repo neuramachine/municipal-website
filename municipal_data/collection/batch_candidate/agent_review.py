@@ -158,7 +158,7 @@ def date_spacing(text):
     return re.sub(r'(?<!\d) +| +(?!\d)', '', ' '.join(text.split()))
 
 
-def printed_day(stamp, printed):
+def printed_day(stamp, printed, *, calendar_version=None):
     """Validate a claimed complete day against its own literal, including PDF layout gaps."""
     if not C.date_parts('issued:'+stamp)[1]:
         return False
@@ -166,7 +166,8 @@ def printed_day(stamp, printed):
     spaced=re.sub(r'(?<=\d)(?=[^\W\d_])|(?<=[^\W\d_])(?=\d)', ' ', token)
     return (D.dated_line(stamp,spaced,full_year=True) or named_date(stamp,spaced)
             or information_dates.calendar_literal(stamp,token)
-            or information_dates.calendar_literal(stamp,date_spacing(token)))
+            or information_dates.calendar_literal(stamp,date_spacing(token))
+            or calendar_version==1 and information_dates.named_day(stamp,token))
 
 
 def date_observations(s, answer, seen):
@@ -202,7 +203,7 @@ def date_observations(s, answer, seen):
                         and re.search(r'\d{4}',token)):
                     extra = (s.p.get('layout_review') and obs['function']=='document_dateline'
                              and information_dates.numeric_day(obs['normalized'],token))
-                    L.require(extra or printed_day(obs['normalized'],token),
+                    L.require(extra or printed_day(obs['normalized'],token,calendar_version=s.p.get('calendar_version')),
                               'Cite a full matching calendar day. Check the original or abstain.')
                 # Preserve real boundaries before tolerating PDF layout gaps.
                 exact = s.p.get('information_dates') in (3,4,5,6) and any(
@@ -640,7 +641,10 @@ def reading(s, answer, seen, questions=None):
     if judging and s.p.get('information_dates') in (4,5,6) and answer.get('measurement_rulings') and not answer.get('inspect'):
         dates['measurement_rulings'] = answer['measurement_rulings']
     if s.p.get('information_dates') and not judging:
-        proposed = answer.get('information_dates', [])
+        proposed = information_dates.substantive(s.p,answer.get('information_dates', []),dates)
+        if s.p.get('date_relevance') and any(issue.get('path','').startswith('information_dates[')
+                                            for issue in answer.get('_rejected',[])):
+            dates['conditional_period']=dates['possible_overlap']=True
         if s.p.get('layout_review'):
             dates['sitting_actions']=[g for g in proposed if g['kind']=='sitting']
             proposed=[g for g in proposed if g['kind']!='sitting']
@@ -895,7 +899,7 @@ def checked_warning_pages(s, reads):
             refs=obs['refs']
             stamp=obs.get('normalized','')
             if (obs.get('error') or obs['century'] or len(stamp)!=10
-                    or obs['function']=='unknown' or not printed_day(stamp,obs['printed'])
+                    or obs['function']=='unknown' or not printed_day(stamp,obs['printed'],calendar_version=s.p.get('calendar_version'))
                     or obs['weekday'] not in ('none',date.fromisoformat(stamp).strftime('%A'))):
                 return False
             if len(refs)==1 and refs[0] in pages:
@@ -1573,6 +1577,9 @@ def finish(s, reads, pending, trace, *, reassess=False, blocked=None):
         result['catalogue_review']=dict(p['archive_index'],pages=s.pages,archive=True,
             inspected_pages={role:len({s.view(ref)['page'] for ref in reads[role]['seen']
                 if ref.startswith('p') and ref.endswith('.image')}) for role in C.READS})
+    if p.get('sheet_screen'):
+        result['sheet_screen']=p['sheet_screen']
+        result['topic_coverage']='partial'
     if p.get('literal_cells'):
         result['literal_cells']=True
     if p.get('information_dates'):
@@ -1751,6 +1758,8 @@ def archive_result(original, *, reassess=False, matched=False, critical=False):
     limits = [v for v in r['issues'] if v in optional]
     if r.get('historical_context'):
         limits.append('Earlier original retained only for verified information in the selected years.')
+    if r.get('sheet_screen'):
+        limits.append('Review scoped to selected years. Other annual sheets remain in the original workbook.')
     if r.get('literal_cells'):
         limits.append('Only visible workbook literals reviewed. Formulas, links and print layout unverified.')
     if any(x['rows'].get('decision',{}).get('context_only') for x in r['readings'].values()):
@@ -1829,6 +1838,9 @@ def authorize(p, r):
               and not set(label['topics']).intersection(r['withheld_topics'])
               and all(not s.required(r['readings'][role]['seen'],role=role) for role in C.READS),
               'Incomplete independent classification or unresolved restriction')
+    if p.get('sheet_screen'):
+        L.require(context and r.get('sheet_screen')==p['sheet_screen'] and r['topic_coverage']=='partial',
+                  'Changed workbook review scope')
     if p.get('literal_cells'):
         L.require(context and r.get('literal_cells') and not r['proof']['passages'],'Workbook literals are context only')
     if p.get('information_dates'):

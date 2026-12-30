@@ -479,7 +479,8 @@ def publish(db,item,prior_step,snapshot,complete,fields,total,encoded,results,jo
         L.running()
         if 'text' in fields:
             archive.store_text(out,item,results,total)
-            L.change(db,item['id'],'stored','done','Recovered text checked against original pages.')
+            if item['step']!='approved_storage':
+                L.change(db,item['id'],'stored','done','Recovered text checked against original pages.')
         elif item['step']=='merge':
             L.change(db,item['id'],'stored','done','Classification merged after operator review.')
         out.execute('UPDATE documents SET metadata_json=? WHERE id=?',(encoded,item['doc']))

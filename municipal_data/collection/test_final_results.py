@@ -1,5 +1,6 @@
 """Disposable ledger and archive. No external searches, downloads or inference."""
 from contextlib import closing
+import threading
 import time
 import unittest
 from unittest.mock import patch
@@ -56,6 +57,20 @@ def response(row,raw):
                     media='application/pdf',authentication='none',etag='fixture')
 
 
+SHARED='https://ministry.test/budget-2025.pdf'
+
+
+def external_capture(db,city,run,url,request):
+    with db:
+        ref=L.add_source(db,city,'file',url,'Report',[],[],'external_shortlist',
+                         dict(run=run,hit=1,provider='serper',discovery_only=True),[],status='check')
+    token=L.run_id.set(run)
+    try:
+        return ref,intake.poll(db,dict(L.get(db,'sources',ref),shortlisted=True),request)
+    finally:
+        L.run_id.reset(token)
+
+
 class Results(unittest.TestCase):
     def setUp(self):
         self.case=test_runs.Controls()
@@ -83,6 +98,110 @@ class Results(unittest.TestCase):
     def outside(self,**changes):
         spec=dict(dict(SPEC,lanes=[],outsideWeb=True,provider='codex',model='fixture',effort='low'),**changes)
         return self.case.command('start',spec=spec,allowSearch=spec['webProvider'],allowCodex=True)['id']
+
+    def test_shared_pdf_does_not_change_publisher_or_start_second_review(self):
+        raw=fixtures.fixture()
+        fetch=unittest.mock.Mock(side_effect=lambda row,hosts:response(row,raw))
+        first,original=external_capture(self.db,CITY,10,SHARED,fetch)
+        item=original['item']
+        before=L.get(self.db,'items',item)
+        for run in range(11,18):
+            city='Town '+str(run)
+            with self.db:
+                self.db.execute("INSERT INTO authorities VALUES(?,?,?,?,'[]','{}',0,0)",(city,run,city,BASE))
+            with closing(L.ledger()) as reopened:
+                ref,shared=external_capture(reopened,city,run,SHARED,fetch)
+            self.assertEqual(shared,dict(shared_item=item,reused_source=first,sha256=before['sha']))
+            self.assertIsNone(L.get(self.db,'sources',ref)['last'])
+            self.assertEqual(self.db.execute("""SELECT json_extract(info,'$.run') FROM events
+                WHERE entity='source' AND ref=? AND action='shared_original'""",(ref,)).fetchone()[0],run)
+        fetch.assert_called_once()
+        self.assertEqual(self.db.execute('SELECT count(*) FROM items').fetchone()[0],1)
+        self.assertEqual(self.db.execute('SELECT count(*) FROM links').fetchone()[0],1)
+        self.assertEqual(L.get(self.db,'items',item),before)
+        # A distinct URL must still be fetched, even if the bytes turn out identical.
+        _,copy=external_capture(self.db,test_runs.OTHER,20,SHARED+'?v=2',fetch)
+        self.assertEqual(fetch.call_count,2)
+        self.assertEqual(copy,dict(same_bytes=item))
+        self.assertEqual(self.db.execute('SELECT count(*) FROM links').fetchone()[0],1)
+        self.assertEqual(self.db.execute('SELECT count(*) FROM issues').fetchone()[0],0)
+
+    def test_simultaneous_shortlists_share_transfer_and_keep_separate_results(self):
+        self.case.manager.supervised_agent=True
+        with self.db:
+            self.db.execute('UPDATE authorities SET he=city')
+        spec=dict(lanes=['file','process','classify'],outsideWeb=True,webProvider='brave',
+                  provider='codex',model='fixture',effort='low',mode='new',workflow='complete',
+                  start=2023,end=2026,undated=True,fieldReview=True,agentReview=True,
+                  reviewBeforeMerge=True,completeArchive=True,sectional=True,
+                  catalogueModel='gpt-6.2-sol',classModel=scope.AGENT_CODEX_MODEL,classEffort='low')
+        release=threading.Event()
+        raw=fixtures.fixture()
+        def delayed(row,hosts):
+            self.assertTrue(release.wait(8))
+            return response(row,raw)
+        def stop_before_review(db,row,*args,**kw):
+            L.change(db,row['id'],'held','review_failed','Offline fixture')
+            return dict(stage='held')
+        self.enterContext(patch.object(runs,'signed_readers',return_value=scope.AGENT_CODEX_MODEL))
+        self.enterContext(patch.object(web,'search',return_value=[dict(url=SHARED,title='Report')]))
+        self.enterContext(patch.object(web,'screen',side_effect=lambda *_:dict(added=1,choices=[dict(id=1,reason='Report')])))
+        fetch=self.enterContext(patch.object(intake,'fetch',side_effect=delayed))
+        process=self.enterContext(patch.object(fixtures.process,'process',side_effect=stop_before_review))
+        self.case.command('workers',workers=2)
+        batch=self.case.command('start',cities=[CITY,test_runs.OTHER],spec=spec,allowSearch='brave',
+                                allowCodex=True,shareOriginals=True,allowStore=False)
+        self.case.start_workers()
+        try:
+            self.case.wait_for(lambda:fetch.called and self.control.execute(
+                "SELECT count(*) FROM runs WHERE json_extract(plan,'$.externalFiles') IS NOT NULL").fetchone()[0]==2)
+        finally:
+            release.set()
+        self.case.wait_for(lambda:all(self.case.job(i)['status']=='finished' for i in batch['ids']))
+        fetch.assert_called_once()
+        process.assert_called_once()
+        progress=runs.batch_progress(self.control,batch['batch'])
+        self.assertEqual((progress['files'],progress['reused'],progress['duplicates']),(1,1,0))
+        results=[self.results(i) for i in batch['ids']]
+        shared,=[r for r in results if r['downloads'].get('reused')]
+        self.assertEqual(shared['files'],[])
+        self.assertEqual(shared['web']['shortlist'][0]['shared'],'reused')
+        self.assertEqual(sum(r['downloads']['new'] for r in results),1)
+
+    def test_shared_pdf_rechecks_stale_missing_or_invalid_receipts(self):
+        raw=fixtures.fixture()
+        first,original=external_capture(self.db,CITY,10,SHARED,lambda row,_:response(row,raw))
+        self.assertEqual(intake.shared_capture(self.db,SHARED)['reused_source'],first)
+        self.assertIsNone(intake.shared_capture(self.db,SHARED+'?edition=2'))
+        for field,value in [('http_status',403),('authentication','private'),('media','text/html'),
+                            ('final_url','https://other.test/report.pdf'),('sha256','invalid')]:
+            with self.subTest(field=field):
+                self.db.execute("""UPDATE events SET info=json_set(info,?,?) WHERE entity='source'
+                    AND ref=? AND action='checked'""",('$.receipt.'+field,value,first))
+                self.assertIsNone(intake.shared_capture(self.db,SHARED))
+                self.db.rollback()
+        self.db.execute('UPDATE sources SET due=0 WHERE id=?',(first,))
+        self.assertIsNone(intake.shared_capture(self.db,SHARED))
+        self.db.rollback()
+        path=L.original(L.get(self.db,'items',original['item']))
+        path.write_bytes(b'changed')
+        self.assertIsNone(intake.shared_capture(self.db,SHARED))
+        path.unlink()
+        self.assertIsNone(intake.shared_capture(self.db,SHARED))
+
+    def test_shared_pdf_preserves_request_spelling_and_ordinary_source_checks(self):
+        url='https://ministry.test/דוח.pdf'
+        raw=fixtures.fixture()
+        first,_=external_capture(self.db,CITY,10,url,lambda row,_:response(row,raw))
+        self.assertEqual(intake.shared_capture(self.db,L.request_url(url))['reused_source'],first)
+        with self.db:
+            ref=L.add_source(self.db,test_runs.OTHER,'file',url,'Report',[],[],'register',{},['ministry.test'])
+        fetch=unittest.mock.Mock(side_effect=lambda row,hosts:response(row,raw))
+        with patch('source_registry.request_hosts',return_value=['ministry.test']):
+            intake.poll(self.db,L.get(self.db,'sources',ref),fetch)
+        fetch.assert_called_once()
+        self.assertEqual(self.db.execute('SELECT count(*) FROM links').fetchone()[0],2)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM issues WHERE category='Attribution'").fetchone()[0],1)
 
     def test_outside_shortlist_uses_one_screen_and_never_enters_collection(self):
         external='https://ministry.test/a.pdf'

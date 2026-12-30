@@ -151,7 +151,8 @@ def reported(db,usage=None,*,documents=None):
     # A signed-in exploration has a separate receipt for each turn. Include
     # those in Desk-wide usage without adding them to the API budget.
     for model,receipt in db.execute("""SELECT json_extract(detail,'$.usageModel'),json_extract(detail,'$.codexUsage')
-            FROM steps WHERE lane='codex' AND status='ok' AND json_type(detail,'$.codexUsage')='object'"""):
+            FROM steps WHERE lane IN ('codex','authority') AND json_type(detail,'$.codexUsage')='object'
+            AND (status='ok' OR lane='authority')"""):
         tokens=json.loads(receipt)
         total.update(codex(model,tokens))
         if usage is not None:
@@ -240,6 +241,10 @@ def breakdown(db, run, spec, plan, class_cost):
             if r['model'].startswith('codex'):
                 stages['classification'].update(unknown=1,unpriced=(r['inputs'] or 0)+(r['outputs'] or 0))
     held=class_cost[1]+(sum(s[1] for s in scans.values()) if spec.get('fieldReview') else 0)
+    for detail, in db.execute("SELECT detail FROM steps WHERE run=? AND lane='authority'",(run,)):
+        reply=json.loads(detail)
+        if not reply.get('reused'):
+            stages['discovery'].update(codex(reply.get('usageModel',spec.get('model')),reply.get('codexUsage')))
     for lane,field,table,saved in [('codex','model','planner_totals',plan),('investigate','investigator','extra_usage',plan.get('followup',{}))]:
         model=spec.get(field)
         if not model:

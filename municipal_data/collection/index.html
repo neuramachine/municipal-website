@@ -15,7 +15,7 @@ Reconnecting automatically. If the desk is closed, run <b>Open Collection Desk.c
 <div class="controls"><label class="picker"><span id="pin"></span><select id="city" aria-label="Municipality"><option>All municipalities</option></select></label><button class="square" id="refresh" aria-label="Refresh data" title="Refresh data"></button></div></div>
 <div id="error" role="alert" hidden></div>
 <section id="screen" aria-live="polite"><div class="panel empty">Opening the local ledger…</div></section>
-<footer><span id="updated"></span><button id="help">How this works</button></footer>
+<footer><span id="updated"></span><a href="http://127.0.0.1:32139/" target="_blank" rel="noopener">Weekly release</a><button id="help">How this works</button></footer>
 </main>
 <dialog id="drawer"><div class="dialogHead"><span id="category" class="kicker"></span><button class="square" id="close" aria-label="Close">✕</button></div><div id="detail"></div></dialog>
 <template id="simpleTemplate">
@@ -43,6 +43,8 @@ Reconnecting automatically. If the desk is closed, run <b>Open Collection Desk.c
      <option value="all" selected>All available · extended search</option>
     </select></label>
     <p id="simpleHint"></p>
+    <label class="simpleConsent" id="simplePublisherOption" hidden><input type="checkbox" name="publisherNetwork">
+     <span>Include other publishing bodies<small>Look for planning committees, municipal companies and regional services. Check public registers and older listings.</small></span></label>
     <button class="primary" id="simplePreview" disabled>Preview collection</button>
     <small id="simpleTerms">Preview is free. Starting uses signed-in Codex.</small>
    </section>

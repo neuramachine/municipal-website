@@ -215,8 +215,18 @@ def results(db,control,q):
     pending=0
     matches=set()
     downloads=dict(new=0,unchanged=0,updated=0)
-    for row in control.execute("SELECT detail FROM steps WHERE run=? AND status='ok' AND lane='file'",(run,)):
-        d=json.loads(row[0])
+    unavailable=0
+    old_pages={r['id'] for r in runs.old_attachment_steps(control,'s.run=?',(run,))}
+    for row in control.execute("SELECT id,status,detail FROM steps WHERE run=? AND lane='file'",(run,)):
+        d=json.loads(row['detail'] or '{}')
+        if d.get('unavailable') or d.get('attachment_page') or row['id'] in old_pages:
+            unavailable+=1
+            continue
+        if row['status']!='ok':
+            continue
+        if d.get('reused_source'):
+            downloads['reused']=downloads.get('reused',0)+1
+            continue
         match=d.get('same_bytes') or (d.get('item') if d.get('step') in ('done','recover') else None)
         if match:
             matches.add(match)
@@ -229,6 +239,8 @@ def results(db,control,q):
     # Count only actual dispatch exclusions. Historical runs cannot be reconstructed
     # from today's URLs without counting links first captured by that very run.
     downloads['skipped']=control.execute('SELECT count(*) FROM skipped_urls WHERE run=?',(run,)).fetchone()[0]
+    if unavailable:
+        downloads['unavailable']=unavailable
     spec=json.loads(job['spec'])
     writes={ref:json.loads(detail) for ref,detail in control.execute("""SELECT ref,detail FROM steps
         WHERE run=? AND status='ok' AND lane IN ('classify','store')

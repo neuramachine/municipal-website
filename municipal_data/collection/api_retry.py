@@ -23,6 +23,11 @@ DENIALS = frozenset({
 _guard = ContextVar('api_retry_guard', default=None)
 
 
+class RetryBoundary(BaseException):
+    """A caller stopped between attempts. Only the transport can attest the prior outcome."""
+    retry = None
+
+
 @contextmanager
 def guard(check):
     """Keep the job's stop checks local to its worker, including nested model calls."""
@@ -98,15 +103,24 @@ def delay(attempt, header):
 
 
 def request(connection, method, path, *, headers, timeout, body=None, limit=None,
-            check=None, read_timeout=None):
+            check=None, read_timeout=None, start_attempt=0):
     """Return the final HTTP status, request ID and bytes inside the caller's one reservation."""
     safe = method == 'GET' or path == '/v1/responses/input_tokens'
-    for attempt in range(len(BACKOFF) + 1):
-        if attempt:
+    if not 0 <= start_attempt <= len(BACKOFF):
+        raise ValueError('Invalid retry position')
+    for attempt in range(start_attempt, len(BACKOFF) + 1):
+        if attempt > start_attempt:
             if check:
                 check()
             if guard_check := _guard.get():
-                guard_check()
+                try:
+                    guard_check()
+                except RetryBoundary as stop_retry:
+                    # Reached only after an eligible response and its full backoff.
+                    # POST transport failures and uncertain writes never get here.
+                    if method == 'POST':
+                        stop_retry.retry = (status, trace, attempt)
+                    raise
         conn = connection('api.openai.com', timeout=timeout)
         phase, status, trace = 'connect', None, None
         stop = False

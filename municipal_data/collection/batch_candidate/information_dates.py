@@ -44,8 +44,40 @@ def schema(p):
         selected = SCOPE_SCHEMA if p.get('information_dates')==6 else SCHEMA
     if p.get('layout_review'):
         fields=selected['items']['properties']
-        return array(obj(**dict(fields, kind=C.enum([*fields['kind']['enum'],'sitting']))))
+        selected=array(obj(**dict(fields, kind=C.enum([*fields['kind']['enum'],'sitting']))))
+    if p.get('date_relevance'):
+        selected=array(obj(**selected['items']['properties'],
+                           relevance=C.enum(['substantive','incidental','uncertain'])))
     return selected
+
+
+RELEVANCE = '''
+For each information_dates group judge relevance independently of the requested years.
+Substantive dates tell when the subject itself was observed, decided, due, applicable
+or covered. Include the original document's own dateline as kind document.
+Incidental dates describe supporting credentials, tools, background or references
+without dating the subject. A certificate expiry does not extend an observation,
+but is substantive when the certificate itself is being renewed or regulated.
+Apply this distinction even when asked to look for later expiry dates. Keep true
+multi-year obligations, proposals and deadlines. Separate mixed uses. If the link
+to the subject is unclear use uncertain and explain in notes. Cite the local
+subject and date together. Never use incidental dates to establish overlap.
+'''
+
+
+def substantive(packet, proposed, reading):
+    """Only source readers decide applicability. Raw answers retain all judgments."""
+    if not packet.get('date_relevance'):
+        return proposed
+    kept=[]
+    for group in proposed:
+        relevance=group.get('relevance')
+        if relevance=='substantive':
+            kept.append({k:v for k,v in group.items() if k!='relevance'})
+        elif relevance!='incidental' and possible_overlap([group],packet['scope_years'],series=True):
+            reading['conditional_period']=True
+            reading['possible_overlap']=True
+    return kept
 
 
 RULES = """
@@ -176,6 +208,34 @@ def printed_day_span(entries, texts, views):
     except ValueError:
         return False
     return [a['value'],b['value']]==days and (bool(views) or any(anchored(token,t) for t in texts))
+
+
+def named_day(value, literal):
+    """Validate one cited Gregorian day. Never search the surrounding passage."""
+    if not re.fullmatch(r'[12]\d{3}-\d\d-\d\d',value):
+        return False
+    try:
+        day=date.fromisoformat(value)
+    except ValueError:
+        return False
+    token=C.norm(literal)
+    names={C.norm(row[day.month-1]) for row in D._MONTHS}
+    if day.month==3:
+        names.update(('מרס','מארס'))
+    month='(?:'+'|'.join(re.escape(name) for name in sorted(names))+')'
+    # Prepositions can be attached to a Hebrew month. Keep them separate
+    # from the month itself and never drop arbitrary leading letters.
+    month=rf'(?:[בל]\s*(?=[א-ת]))?{month}'
+    number=rf'0?{day.day}'
+    year=value[:4]
+    comma=r'\s*[,،]?\s*'
+    if re.fullmatch(rf'{number}\s*{month}{comma}{year}|{month}\s*{number}(?:\s+|\s*[,،]\s*){year}',token):
+        return True
+    # RTL extraction may put the year before the weekday and day. The
+    # weekday must independently agree with the proposed day, even if the
+    # reader omitted it from the structured weekday field.
+    weekday=('שני','שלישי','רביעי','חמישי','שישי','שבת','ראשון')[day.weekday()]
+    return bool(re.fullmatch(rf'{year}\s+(?:יום\s+)?{weekday}{comma}{number}\s*{month}',token))
 
 
 def calendar_literal(value, token):
@@ -392,6 +452,8 @@ def checked(source, groups, seen, *, rejected=None, recover_edition=False):
             elif token and (views or any(anchored(token,text) for text in texts)):
                 normal = (calendar_literal(value,token) if source.p.get('date_review')
                           else literal(value, token, series=series))
+                if not normal and source.p.get('calendar_version')==1:
+                    normal=named_day(value,token)
                 if editions and group['kind']=='document' and not normal:
                     normal=named_month(value,token)
                 if (not normal and source.p.get('scope_investigation') and len(value)==10
@@ -689,6 +751,19 @@ unreadable text, missing context or restrictions vote review and leave unknown f
 
 def brief(s):
     p = s.p
+    if screen:=p.get('word_screen'):
+        if not (p.get('require_year') and p.get('scope_years') and p.get('unit_delivery')
+                and set(screen['pages'])=={str(n) for n in range(1,s.pages+1)}):
+            return
+        # Inspect native paragraphs too. Print conversion can hide a date.
+        text='\n'.join([*p['excerpts'].values(),*screen['pages'].values()])
+        if any(str(y) in text for y in p['scope_years']):
+            return
+        hints=sorted(set(re.findall(r'(?<!\d)[12]\d{3}(?!\d)',text)))
+        if not hints or len(hints)>80:
+            return
+        return dict(selected=p['scope_years'],pages=s.pages,excerpts=screen['pages'],
+                    numeric_hints=hints,complete=True,word_views=screen['views'])
     if p.get('graphic_page'):
         # A text-only scope vote cannot inspect the missing date.
         return
@@ -791,6 +866,12 @@ why nothing extends into the selected years. Never issue a positive classificati
 
 
 def screen_rules(data):
+    if data.get('word_views'):
+        return SCREEN_RULES.replace('PDF excerpts','Word document pages')+RELEVANCE_RULES+"""
+All printed pages are supplied as text. Check the accompanying page images too.
+For outside, cite a full printed date including a four-digit year in the text
+of a supplied image page. Verify it against the image. Use the page number as ref.
+If a chart, short year, term or missing context leaves doubt, vote review."""
     if not data.get('complete'):
         return SCREEN_RULES
     if data.get('scope_investigation'):
@@ -848,7 +929,7 @@ for any conflict, suspect digits, possible overlap, conditional start, continuin
 rights or agreements possibly covering selected years, even inside older records."""
 
 
-def outside_vote(data, vote):
+def outside_vote(data, vote, *, calendar_version=None):
     if vote.get('screen_vote')!='outside' or vote.get('inspect'):
         return
     new=data.get('scope_investigation')
@@ -856,6 +937,9 @@ def outside_vote(data, vote):
     if vote['ref'] in {str(n) for n in data.get('ocr_pages',())}:
         return
     stamp, printed = vote['stamp'], C.norm(vote['printed'])
+    if data.get('word_views') and (f"p{vote['ref']}.image" not in data['word_views']
+                                   or stamp[:4] not in printed):
+        return
     if new and vote['basis']=='measurement':
         quote=C.norm(vote['heading'])
         if (data.get('complete') and not data.get('possible_attachment') and vote['role_type']
@@ -874,6 +958,7 @@ def outside_vote(data, vote):
               date_evidence.calendar_match(stamp,printed,data['excerpts'].get(vote['ref'],'')))
     if (not vote['role_type'] or vote['basis']!=basis or not vote['reason'].strip()
             or len(stamp)!=10 or not (linked or literal(stamp,printed) or
+                calendar_version==1 and named_day(stamp,printed) or
                 new and re.fullmatch(r'\d{1,4}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,4}',printed)
                 and literal(stamp,re.sub(r'\s+','',printed)))
             or int(stamp[:4]) in data['selected'] or not printed

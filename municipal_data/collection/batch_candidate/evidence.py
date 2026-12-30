@@ -348,9 +348,25 @@ def build(path,bound,doc,saved,*,selective=False,item=None):
                 extraction=digest(extraction),render=renderer(bound))
 
 
+def review_binding(sealed, current):
+    """Keep later references to the identical external URL outside the sealed review."""
+    publication = sealed.get('external_publication')
+    if not publication or publication != current.get('external_publication'):
+        return current
+    original_links = sealed['links']
+    if not original_links or any(link['city'] != sealed['city'] for link in original_links):
+        return current
+    added = [link for link in current['links'] if link not in original_links]
+    primary_urls = {link['url_hash'] for link in original_links if link['url'] == publication['file']}
+    if added and all(link['city'] != sealed['city'] and link['url_hash'] in primary_urls for link in added):
+        return dict(current, links=[link for link in current['links'] if link in original_links])
+    return current
+
+
 def _render_source(p, receipt):
     from .store import delta
     item,b=origin(p['bound']['id'])
+    b=review_binding(p['bound'],b)
     # A crash can leave the approved archive commit ahead of the ledger.
     # Only receipt replay may render this exact unchanged, already approved item.
     # Approval still verifies the archive bytes, metadata, signature and every search row.

@@ -452,17 +452,18 @@ class AdvancedReview(unittest.TestCase):
 
     def test_structured_registers_require_exact_saved_pointer(self):
         for kind,field,raw in (
+                ('register',None,b'<urlset><url><loc>https://example.test/auto.pdf</loc></url></urlset>'),
                 ('sitemap',None,b'<urlset><url><loc>https://example.test/map.pdf</loc></url></urlset>'),
                 ('table',None,b'{"items":[{"Attachments":["/list.pdf"]}]}'),
                 ('json','files.*.url',b'{"files":[{"url":"/report.pdf"}]}')):
             with self.subTest(kind=kind):
                 parent=self.f.route(kind,'https://example.test/'+kind,dict(field=field,request_sha256=L.sha(b'listing')))
-                self.f.poll(parent,raw,'text/xml' if kind=='sitemap' else 'application/json')
+                self.f.poll(parent,raw,'text/xml' if kind in ('register','sitemap') else 'application/json')
                 target=self.db.execute("SELECT id FROM sources WHERE json_extract(proof,'$.parent')=?",(parent,)).fetchone()[0]
                 i=self.f.poll(target,kind.encode()+b' public file')['item']
                 item=L.get(self.db,'items',i)
                 publisher=verification.attribution.publisher
-                self.assertEqual(publisher(self.db,item)['registerKind'],kind)
+                self.assertEqual(publisher(self.db,item)['registerKind'],'sitemap' if kind=='register' else kind)
                 original=self.db.execute('SELECT proof FROM sources WHERE id=?',(target,)).fetchone()[0]
                 if kind=='table':
                     with self.db:
@@ -836,6 +837,101 @@ class AdvancedReview(unittest.TestCase):
         self.manager.command(self.db,self.pending())
         self.assertEqual(self.metadata()['source_topics'],['library'])
         self.assertEqual(self.f.arc.execute('SELECT count(*) FROM page_search').fetchone()[0],2)
+
+    def test_scan_approval_survives_both_commit_boundaries(self):
+        old=self.archived_scan()
+        with patch.object(review_model,'call',side_effect=self.archive_answer):
+            self.sectional_run(completeArchive=True,reviewBeforeMerge=True)
+        proposal=self.pending()
+        with patch.object(sections,'publish',side_effect=OSError('before archive commit')):
+            result=self.manager.command(self.db,proposal)
+        self.assertTrue(result['awaitingStorage'])
+        self.assertEqual(self.metadata(),old)
+        storage=dashboard.detail(self.db,'item',self.ident)['storage']
+        self.assertEqual(storage['revision'],proposal['revision']+1)
+        retry=dict(action='retryStorage',item=self.ident,signature=storage['signature'],revision=storage['revision'])
+        with self.assertRaisesRegex(ValueError,'Stale storage'):
+            self.manager.command(self.db,dict(retry,revision=proposal['revision']))
+
+        # Abort only the collection ledger after the separate archive commit.
+        self.db.execute("""CREATE TEMP TRIGGER interrupted BEFORE INSERT ON events
+            WHEN new.action='operator_merge' BEGIN SELECT raise(abort,'after archive commit'); END""")
+        with self.assertRaisesRegex(ValueError,'after archive commit'):
+            self.manager.command(self.db,retry)
+        self.db.execute('DROP TRIGGER interrupted')
+        self.assertEqual(self.metadata()['source_topics'],['library'])
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'approved_storage')
+        self.assertEqual(self.f.arc.execute('SELECT count(*) FROM page_search').fetchone()[0],2)
+
+        restarted=runs.Manager()
+        self.addCleanup(restarted.shutdown)
+        with patch.object(sections,'publish',side_effect=AssertionError('duplicate archive write')):
+            restarted.check_worker(startup=True)
+            self.assertTrue(restarted.storage_outcomes[self.ident]['ok'])
+            self.assertTrue(restarted.command(self.db,proposal)['already_complete'])
+        self.assertEqual(L.get(self.db,'items',self.ident)['revision'],proposal['revision']+2)
+        for kind in ('storage_approved','archive_completed','operator_merge'):
+            self.assertEqual(self.db.execute("SELECT count(*) FROM events WHERE ref=? AND action=?",
+                                             (self.ident,kind)).fetchone()[0],1)
+
+    def test_scan_storage_does_not_certify_changed_text_or_search_rows(self):
+        self.archived_scan()
+        with patch.object(review_model,'call',side_effect=self.archive_answer):
+            self.sectional_run(completeArchive=True,reviewBeforeMerge=True)
+        publish=sections.publish
+        def interrupt(*args,**kwargs):
+            publish(*args,**kwargs)
+            raise OSError('interrupted after commit')
+        with patch.object(sections,'publish',side_effect=interrupt):
+            self.assertTrue(self.manager.command(self.db,self.pending())['awaitingStorage'])
+        arc=self.f.arc
+        for table,column in [('pages','raw_text'),('page_search','text')]:
+            with self.subTest(table=table),arc:
+                before=arc.execute(f'SELECT rowid,{column} FROM {table} LIMIT 1').fetchone()
+                arc.execute(f"UPDATE {table} SET {column}='different' WHERE rowid=?",(before[0],))
+            self.manager.check_worker(startup=True)
+            self.assertIn('readback failed',self.manager.storage_outcomes[self.ident]['problem'])
+            self.assertEqual(L.get(self.db,'items',self.ident)['step'],'approved_storage')
+            with arc:
+                self.assertEqual(arc.execute(f'SELECT {column} FROM {table} WHERE rowid=?',(before[0],)).fetchone()[0],'different')
+                arc.execute(f'UPDATE {table} SET {column}=? WHERE rowid=?',(before[1],before[0]))
+        self.manager.check_worker(startup=True)
+        self.assertTrue(self.manager.storage_outcomes[self.ident]['ok'])
+
+    def test_reclassification_distinguishes_prior_and_conflicting_approvals(self):
+        self.sectional_run(budget=500,reviewBeforeMerge=True,lanes=['classify','store'])
+        first=self.pending()
+        self.manager.command(self.db,first)
+        with patch.object(review_model,'call',side_effect=self.archive_answer):
+            self.retry_one(self.retry_args())
+        second=self.pending()
+        self.assertNotEqual(first['signature'],second['signature'])
+        self.manager.command(self.db,second)
+        self.assertTrue(self.manager.command(self.db,second)['already_complete'])
+        with self.db:
+            L.event(self.db,'item',self.ident,'storage_approved',dict(signature=first['signature']))
+        with self.assertRaisesRegex(ValueError,'conflicting approval history'):
+            self.manager.command(self.db,second)
+
+    def test_reclassification_recovery_keeps_conflicting_archive(self):
+        self.finish('stored')
+        with patch.object(review_model,'call',side_effect=self.archive_answer):
+            self.retry_one(self.retry_args())
+        proposal=self.pending()
+        with patch.object(sections,'publish',side_effect=OSError('interrupted')):
+            self.assertTrue(self.manager.command(self.db,proposal)['awaitingStorage'])
+        saved=self.metadata()
+        with self.f.arc:
+            self.f.arc.execute('UPDATE documents SET metadata_json=?',(L.encode(dict(saved,other='edit')),))
+        self.manager.check_worker(startup=True)
+        self.assertIn('Archive changed',self.manager.storage_outcomes[self.ident]['problem'])
+        self.assertEqual(self.metadata()['other'],'edit')
+        with self.f.arc:
+            self.f.arc.execute('UPDATE documents SET metadata_json=?',(L.encode(saved),))
+        self.manager.check_worker(startup=True)
+        self.assertTrue(self.manager.storage_outcomes[self.ident]['ok'])
+        self.assertEqual(self.metadata()['document_type'],'municipal_council_minutes')
+        self.assertTrue(self.manager.command(self.db,proposal)['already_complete'])
 
     def test_archive_checkpoint_stale(self):
         old=self.legacy()

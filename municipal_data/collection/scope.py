@@ -6,8 +6,10 @@ import sections
 import archive_review
 import codex_review
 import json
+import mimetypes
 from pathlib import Path
 import time
+from bs4 import BeautifulSoup
 from urllib.parse import unquote, urlsplit, urldefrag
 
 import ledger as L
@@ -29,7 +31,7 @@ DEFAULT = dict(archiveMode='manual',archiveOnly=False,finishSaved=False,webProvi
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
 
 def validate(db, args):
-    L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city','startAt','catalogueModel','explore','outsideWeb'},'Unknown collection setting')
+    L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city','startAt','catalogueModel','explore','outsideWeb','publisherNetwork'},'Unknown collection setting')
     s = {**DEFAULT,**args}
     if (s['webProvider'] or s['workflow'] in ('complete','quick')) and 'mode' not in args:
         s['mode']='new'
@@ -192,6 +194,13 @@ def validate(db, args):
             api_plan.check_expiry(s['grantUntil'])
     else:
         L.require(s['provider'] in ('','codex') and (not s['grantUntil'] or 'classify' in s['lanes']),'Invalid planner configuration')
+    L.require(type(s.get('publisherNetwork',False)) is bool and (not s.get('publisherNetwork')
+              or discover(s) and not (s.get('investigator') or s['fresh'] or s['seed'] or s.get('outsideWeb'))
+              and s['mode'] in ('new','due','refresh') and s['passes']==1),
+              'Publisher research needs a complete signed-in discovery run from the municipal homepage.')
+    if s.get('publisherNetwork') and 'classify' in s['lanes']:
+        L.require(s['agentReview'] and s.get('catalogueModel')=='gpt-6.2-sol',
+                  'Choose Source Agent with Sol Low for all PDFs to review other publishers.')
     return s
 
 def years(db,s):
@@ -221,39 +230,64 @@ def coverage_targets(db,s,ys):
     return sorted(targets,key=lambda pair:(-pair[0],pair[1]))
 
 def known_listing(db,arc,city,url,source):
-    """A bare host and www may serve different sites. In new-only mode skip
-    only an archived municipal listing with the same file, page and caption."""
+    """New-only scheduling hint. Never merge hosts, files or publisher evidence."""
     address=urlsplit(url)
     if not source or not address.hostname or address.netloc!=address.hostname:
         return False
     domain=L.domain(url)
     host=domain if address.hostname.startswith('www.') else 'www.'+domain
     other=address._replace(netloc=host).geturl()
-    archived=arc.execute("""SELECT u.metadata_json FROM source_urls u JOIN documents d ON d.id=u.document_id
-        WHERE u.url=? AND d.municipality=?""",(other,city)).fetchone()
-    if not archived:
+    archived=arc.execute("""SELECT u.metadata_json,d.sha256,d.retrieval_status FROM source_urls u
+        JOIN documents d ON d.id=u.document_id WHERE u.url=? AND d.municipality=?""",(other,city)).fetchone()
+    if archived and archived[2]=='sealed_not_opened':
         return False
+    hashes={r[0] for r in db.execute(f"""SELECT i.sha FROM links l JOIN items i ON i.id=l.item
+        WHERE l.city=? AND l.url=? AND i.city=l.city AND NOT {L.attachment_page('i')}""",(city,other))}
+    if archived:
+        hashes.add(archived[1])
+    if len(hashes)!=1 or not all(hashes):
+        return False  # No original or a path reused for multiple editions.
     row=db.execute("""SELECT s.proof,a.home FROM sources s JOIN authorities a USING(city)
         WHERE s.id=? AND s.city=? AND s.url=? AND s.kind='file' AND s.origin='register'""",
         (source,city,url)).fetchone()
     if not row or L.domain(row['home'])!=domain:
         return False
     try:
-        saved=json.loads(archived[0])
         proof=json.loads(row['proof'])
         pointer=proof['pointer']
+        title=pointer['publisher_link_text']
         page=urlsplit(L.request_url(proof['receipt']['final_url']))
-        return bool(page.netloc==address.hostname and saved['source_url']==other
-                    and L.request_url(saved['discovery_page'])==page._replace(netloc=host).geturl()
-                    and urldefrag(pointer['resolved_url']).url==url and pointer['publisher_link_text']
-                    and saved['publisher_link_text']==pointer['publisher_link_text'])
+        if (page.netloc!=address.hostname or not title.strip()
+                or urldefrag(pointer['resolved_url']).url!=url):
+            return False
+        alternate=page._replace(netloc=host).geturl()
+        if archived:
+            saved=json.loads(archived[0] or '{}')
+            if (saved.get('source_url')==other and saved.get('publisher_link_text')==title
+                    and L.request_url(saved.get('discovery_page') or '')==alternate):
+                return True
+        # An archive may cite a different discovery route. Use the actual
+        # municipal listings on both hosts, bound to their current captures.
+        if (address.scheme!='https' or page.scheme!='https' or
+                not db.execute("SELECT 1 FROM sqlite_master WHERE name='publication_members'").fetchone()):
+            return False
+        def captions(target,base):
+            return {caption for caption, in db.execute("""
+                SELECT m.title FROM publication_members m JOIN sources s ON s.id=m.register
+                AND s.city=m.city AND s.sha=m.capture AND s.kind='register' AND s.status='ready'
+                WHERE m.city=? AND m.url=? AND m.base=?""",(city,target,base))}
+        return captions(url,page.geturl())==captions(other,alternate)=={title}
     except (TypeError,AttributeError,KeyError,ValueError):
         return False
+
 
 def known_url(db,arc,city,url,source=None):
     # Preserve query parameters including publisher version numbers. An untried
     # lead alone is never proof of a capture, nor is a URL proof of identical bytes.
-    return any(db.execute('SELECT 1 FROM links WHERE city=? AND url=? LIMIT 1',(city,u)).fetchone()
+    return any(db.execute(f'''SELECT 1 FROM links l WHERE l.city=? AND l.url=?
+                               AND NOT EXISTS (SELECT 1 FROM items i WHERE i.id=l.item
+                                               AND {L.attachment_page('i')}) LIMIT 1''',
+                          (city,u)).fetchone()
                or arc.execute('SELECT 1 FROM source_urls WHERE url=?',(u,)).fetchone()
                for u in L.url_spellings(url)) or known_listing(db,arc,city,url,source)
 
@@ -286,6 +320,50 @@ def file_decision(db,arc,r,s,ys,plan,now):
             return 'year'
     return decision
 
+def missing_delivery(db,ident):
+    event=db.execute("""SELECT json_extract(info,'$.http_status') FROM events
+        WHERE entity='source' AND ref=? AND action IN ('failure','checked','unchanged')
+        ORDER BY id DESC LIMIT 1""",(ident,)).fetchone()
+    return bool(event and event[0] in (404,410))
+
+
+def relisted(db,city,row):
+    """An unchanged listing or a new footer is not evidence of a restored link."""
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='publication_members'").fetchone():
+        return False
+    for parent,digest in db.execute("""SELECT DISTINCT m.register,m.capture FROM publication_members m
+            JOIN sources p ON p.id=m.register AND p.city=m.city AND p.sha=m.capture
+            WHERE m.city=? AND m.url=? AND p.status='ready' AND p.attempts=0 AND p.last>?""",
+            (city,row['url'],row['last'])):
+        # Walk back from the current edition to the last one before the failure.
+        # An intervening removal or a new publisher index is a fresh lead.
+        captures=db.execute("""SELECT at,json_extract(info,'$.receipt.sha256') FROM events
+                WHERE entity='source' AND ref=? AND action='checked' ORDER BY id DESC""",(parent,))
+        latest=captures.fetchone()
+        if not latest or latest[0]<=row['last'] or latest[1]!=digest:
+            continue
+        first_seen=latest[0]
+        for at,sha in captures:
+            if not sha:
+                break
+            if not db.execute("""SELECT 1 FROM publication_members WHERE city=? AND url=?
+                    AND register=? AND capture=?""",(city,row['url'],parent,sha)).fetchone():
+                return True
+            if at<=row['last']:
+                break
+            first_seen=at
+        else:
+            # A second menu in the same burst often repeats the same dead links.
+            if first_seen>=row['due']:
+                return True
+    return False
+
+
+def awaiting_relisting(db,s,row):
+    return (s['mode']=='new' and row['kind']=='file' and row['origin']=='register' and row['attempts']
+            and missing_delivery(db,row['id']) and not relisted(db,s['city'],row))
+
+
 def delivery_decision(db,arc,r,s,ys,plan,now):
     if r['kind']=='article' and not s['articles']:
         return 'articles'
@@ -296,11 +374,13 @@ def delivery_decision(db,arc,r,s,ys,plan,now):
         return 'year' if dates and not dates & ys else 'filters'
     if s['mode']=='untried' and r['last'] is not None:
         return 'tried'
+    if s['mode']=='new' and known_url(db,arc,s['city'],r['url'],r.get('id')):
+        return 'known'
+    if awaiting_relisting(db,s,r):
+        return 'blocked'
     # Never bypass publisher backoff or shorten an actual HTTP check interval.
     if r['due']>now and r['attempts']:
         return 'retry'
-    if s['mode']=='new' and known_url(db,arc,s['city'],r['url'],r.get('id')):
-        return 'known'
     if s['mode']=='refresh' or r['due']<=now:
         return 'fetch'
     if r['last'] is not None or r['origin']!='register':
@@ -363,6 +443,9 @@ def candidates(db,s,plan,seen,planning=False,*,dispatch=False,skipped=None,repor
                 yield 'file',row
         return
     now = time.time()
+    if s.get('_publisherRefs') and not planning:
+        import publisher_network
+        yield from publisher_network.candidates(db,s,seen)
     if {'register','file'}.intersection(s['lanes']):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
             yield from source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped,report)
@@ -380,6 +463,33 @@ def file_directory(url):
     return (u.scheme,u.netloc,folder)
 
 
+def local_toggle(link):
+    """An unlabeled control targeting an in-page panel is not a menu destination."""
+    tag=link.get('raw_start_tag','')
+    if link.get('publisher_link_text') or link.get('title_attribute') or 'toggle' not in tag.lower():
+        return False
+    anchor=BeautifulSoup(tag,'html.parser').find('a')
+    if not anchor or anchor.get('aria-label') or anchor.has_attr('download'):
+        return False
+    return any(name.startswith('data-') and name.endswith('-toggle') for name in anchor.attrs) and any(
+        name.startswith('data-') and name.endswith('-target') and value.startswith('#') and len(value)>1
+        for name,value in anchor.attrs.items())
+
+
+def media_resource(url):
+    media,_=mimetypes.guess_type(urlsplit(url).path)
+    return bool(media and media.startswith(('audio/','video/','image/')))
+
+
+def saved_toggle(db,row):
+    if row['origin']=='publisher_navigation' and media_resource(row['url']):
+        return True
+    if row['origin']!='publisher_navigation' or row['title']:
+        return False
+    proof=db.execute("SELECT json_extract(proof,'$.pointer') FROM sources WHERE id=? AND sha IS NULL",(row['id'],)).fetchone()
+    return bool(proof and proof[0] and local_toggle(json.loads(proof[0])))
+
+
 def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,report=None):
     # The scheduler needs one candidate per lane, except ranked registers.
     # Avoid reopening archive metadata for every link after finding a file.
@@ -392,7 +502,7 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,r
                 continue
             r=L.get(db,'sources',ident)
             if (r['city']==city and r['kind']=='register' and r['status']=='ready' and
-                    r['due']<=now and eligible(r,s,ys,plan,'register')):
+                    r['due']<=now and eligible(r,s,ys,plan,'register') and not saved_toggle(db,r)):
                 yield 'register',r
         return
     rows=db.execute("""SELECT id,kind,title,url,hints,years,last,due,attempts,origin FROM sources
@@ -416,6 +526,8 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,r
         if lane=='register' and s['onlySeed']:
             continue  # The one explicit index is scheduled separately by seed_row.
         if lane not in s['lanes'] or (lane,r['id']) in seen:
+            continue
+        if s.get('_coolingHosts') and intake.urlsplit(r['url']).hostname in s['_coolingHosts']:
             continue
         if lane=='file' and found_file:
             continue
@@ -447,6 +559,9 @@ def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch,skipped=None,r
                     excluded(report,'indexes','retry' if r['attempts'] else 'scheduled',r['due'])
                 else:
                     excluded(report,'indexes','filters')
+            continue
+        if saved_toggle(db,r):
+            excluded(report,'indexes','filters')
             continue
         selected=lane=='register' and r['id'] in plan.get('discovery',{}).get('routes',[])
         # A navigation page may have a generic title. Files keep every requested filter.
@@ -721,6 +836,9 @@ def preview(db,s,*,seen=None):
         turns=EXPLORE_ROUNDS
     elif discover(s):
         turns+=EXPLORE_ROUNDS
+        if s.get('publisherNetwork'):
+            import publisher_network
+            turns+=publisher_network.MAX_TURNS
     return dict(counts=counts,exclusions=report,archiveScope=s.get("_archiveScope"),archiveUpdates=updates,sample=sample,largest=largest,unreadable=unreadable,topicCount=topicCount,
                 topicEstimate=topicEstimate,years=sorted(years(db,s)),turns=turns,
                 maximum=s['limit']*s['passes'])
@@ -750,11 +868,19 @@ def navigation(db,s,*,limit=120):
         path=Path(menu['path']).resolve()
         L.require(path.is_relative_to(L.STATE.resolve()) and menu['original']==row['sha']
                   and L.digest(path)==menu['sha256'],'Recheck rendered navigation')
-    for link in extract(path.read_bytes(),receipt['final_url'],hosts)['items']:
+    raw=path.read_bytes()
+    if receipt.get('media') in intake.XML_MEDIA:
+        links=(dict(pointer,route_kind='page',resolved_url=url,publisher_link_text='')
+               for kind,url,_,pointer in intake.sitemap_entries(raw,True) if kind!='file')
+    else:
+        links=extract(raw,receipt['final_url'],hosts)['items']
+    for link in links:
         u = urldefrag(link['resolved_url']).url
         if menu and urlsplit(u)[:2]!=urlsplit(receipt['final_url'])[:2]:
             continue
         if link['route_kind']!='page' or L.document_link(link) or L.request_url(u) in known or not L.allowed(u,hosts) or L.domain(u)!=L.domain(s['seed']):
+            continue
+        if local_toggle(link) or media_resource(u):
             continue
         known.add(L.request_url(u))
         title = link['publisher_link_text'][:240]

@@ -43,22 +43,22 @@ def held_rows(db,control,arc,city='',members=(),*,skipped=False):
     import sections
     selected=L.encode(list(members))
     # Only completed classification holds, never quarantined downloads.
+    member_filter=' AND i.city=? AND i.id IN (SELECT value FROM json_each(?))' if city else ''
     rows=db.execute("""SELECT i.id item,i.title,i.city,i.revision,i.detail,i.sha,i.step,i.stage
         FROM items i WHERE i.stage='held' AND (
             (i.step='closed' AND EXISTS(SELECT 1 FROM reviews WHERE item=i.id AND step='independent'))
             OR (i.step='review_failed' AND i.extraction IS NOT NULL AND i.doc IS NULL))
-        AND (?='' OR (i.city=? AND i.id IN (SELECT value FROM json_each(?))))
-        ORDER BY i.updated DESC""",(city,city,selected))
+        """+member_filter+" ORDER BY i.updated DESC",(city,selected) if city else ())
     held=[dict(item=r['item'],title=r['title'],city=r['city'],revision=r['revision'],detail=r['detail'])
           for r in rows if reader.visible(arc,dict(r,stage='processed'))]
     from batch_candidate.collection_run import skipped_ids, unchanged_ids
-    outside=skipped_ids(control)
-    unchanged=unchanged_ids(control)
+    outside=skipped_ids(control,members=selected if city else None)
+    unchanged=unchanged_ids(control,members=selected if city else None)
     # Updating an existing record must not quarantine the archived original.
     # As for new files, execution failures belong in Results only.
+    match_members=' AND item IN (SELECT value FROM json_each(?))' if city else ''
     for job in control.execute("""SELECT item,run,revision,sha,message FROM field_work
-        WHERE status IN ('held','outside') AND (?='' OR item IN (SELECT value FROM json_each(?)))""",
-        (city,selected)):
+        WHERE status IN ('held','outside')"""+match_members,(selected,) if city else ()):
         if job['item'] in unchanged or (job['item'] in outside)!=skipped:
             continue
         item=db.execute("""SELECT * FROM items WHERE id=? AND sha=? AND revision=?
@@ -212,6 +212,7 @@ def queue(db,run=0,rejected=False,control=None,status=''):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
             return [dict(r) for r in rows if reader.visible(arc,r)]
     rows=db.execute("""SELECT p.item,p.run,p.title,p.role,p.created,p.signature,
+           json_type(p.payload,'$.field_review.reassessment') IS NOT NULL reassessed,
            json_extract(p.payload,'$.changes') changes,
            json_extract(p.payload,'$.field_review.resolution.classification') archiveClass,i.city,i.revision,i.doc,i.detail FROM merge_proposals p JOIN items i ON i.id=p.item
            WHERE i.step=? AND (?=0 OR (i.city=? AND p.item IN (SELECT value FROM json_each(?))))
@@ -274,9 +275,11 @@ def chosen_update(update,opinion):
 
 def decide(db,body,*,opinion=None):
     import intake
-    import sections
     action=body.get('decision')
     L.require(action in ('merge','reject','reopen') and type(body.get('item')) is int,'Choose one proposal.')
+    if action=='merge' and L.get(db,'items',body['item'])['doc']:
+        from batch_candidate import approval
+        return approval.decide(db,body,None,opinion=opinion)
     with L.desk_slot(),L.worker_write(db):
         db.execute('BEGIN IMMEDIATE')
         item,row,data=load(db,body['item'])
@@ -307,10 +310,8 @@ def decide(db,body,*,opinion=None):
             L.require(json.loads(prior[1])==attribution.publisher(db,item),'Publisher evidence changed. Reclassify before merging.')
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
             L.require(reader.visible(arc,item),'Document on hold.')
-        if item['doc']:
-            sections.publish(db,item,**chosen_update(data['update'],opinion))
-        else:
-            L.require(digest(new_data(db,item))==digest({k:v for k,v in data.items() if k!='item'}),
-                      'Text, source evidence or classification changed. Merge blocked.')
-            review.store(db,item,approved=True,opinion=opinion)
+        L.require(not item['doc'],'Document changed. Reopen the proposal.')
+        L.require(digest(new_data(db,item))==digest({k:v for k,v in data.items() if k!='item'}),
+                  'Text, source evidence or classification changed. Merge blocked.')
+        review.store(db,item,approved=True,opinion=opinion)
         return dict(ok=True,document=L.get(db,'items',ident)['doc'])

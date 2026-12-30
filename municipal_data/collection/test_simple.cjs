@@ -21,7 +21,8 @@ try:
             L.add_source(db,name,'register','https://example.test/records','Meetings',[],[],'fixture',{},[HOST])
     codex_plan.models=lambda:[dict(name=m,efforts=[e]) for m,e in (
         ('gpt-6.2-sol','low'),('gpt-6.1-terra','low'),('gpt-6-luna','medium'),('gpt-6.3-astra','low'))]
-    with dashboard.ThreadingHTTPServer(('127.0.0.1',0),dashboard.Handler) as server:
+    with dashboard.ThreadingHTTPServer(('127.0.0.1',0),dashboard.Handler) as server, dashboard.status_reader() as reader:
+        server.status_reader=reader
         server.manager=runs.Manager(supervised_agent=True)
         thread=threading.Thread(target=server.serve_forever)
         thread.start()
@@ -93,6 +94,8 @@ async function run(){
   await page.goto(origin+'/')
   await at('#simpleTime:not(:empty)').waitFor()
   assert.equal(await at('[name=documents]').inputValue(),'all')
+  assert.equal(await at('#simplePublisherOption').isVisible(),true)
+  assert.equal(await at('[name=publisherNetwork]').isChecked(),false)
   assert.equal(requests.length,0)
   assert.equal(await at('#simplePreview').isDisabled(),true)
   assert.equal(await at('#simpleCities input').count(),3)
@@ -112,6 +115,7 @@ async function run(){
   assert.equal(requests.length,0)
   await at('[name=start]').selectOption('2024')
   await at('[name=documents]').selectOption('1')
+  assert.equal(await at('#simplePublisherOption').isVisible(),false)
   await load()
   assert.equal(await at('#simpleCities :checked').count(),3)
   assert.equal(await at('[name=documents]').inputValue(),'1')
@@ -225,9 +229,11 @@ async function run(){
   await at('#simpleFind').fill('north')
   await all()
   await at('[name=documents]').selectOption('all')
+  await at('[name=publisherNetwork]').check()
   await preview()
   await at('#simpleStart:enabled').waitFor()
   assert.match(await at('#simplePlan').textContent(),/no limit/)
+  assert.match(await at('#simplePlan').textContent(),/6 extra signed-in Codex turns/)
   await at('#simpleArchive').check()
   loseStart=true
   await start()
@@ -240,6 +246,27 @@ async function run(){
   assert.deepEqual([extended.spec.workflow,extended.spec.model,extended.spec.provider,extended.spec.archiveMode],
                    ['complete','gpt-6.2-sol','codex','eligible'])
   assert.equal(extended.spec._archiveConsent.policy,'eligible')
+  assert.equal(extended.spec._publisherConsent,true)
+  assert.equal(requests.findLast(r=>r.action==='start').allowPublishers,true)
+  await page.goto(origin+'/?simple&batch='+extended.batch)
+  await at('[data-publishers]').click()
+  await at('#detail').getByText(/No public repositories/).waitFor()
+  await at('#close').click()
+  await page.route('**/api/publishers*',route=>route.fulfill({json:{
+   city:'North Example',complete:true,gap:'Incomplete',pages:[{
+    title:'Public register',url:'https://example.test/register',found:17,state:'confirmed',
+    assessment:{repository:true,publisher:'Area committee',scope:'shared',missing:'Minutes'},
+    disabledColumns:{Minutes:4},unverified:['2024'],counts:{new:2,known:12},
+    families:{Agendas:{'2025':17}},archived:{agenda:{'2025':3}}
+   }]
+  }}),{times:1})
+  await at('[data-publishers]').click()
+  await at('#detail .publisherPage summary').click()
+  const summary=await at('#detail .publisherPage').innerText()
+  for(const term of ['Area committee','Minutes 4','new 2','known 12','2024','Agendas','2025 3'])
+   assert.ok(summary.includes(term),term)
+  await at('#close').click()
+  await load()
   assert.ok(extended.spec._checkPending)
   assert.ok(requests.findLast(r=>r.action==='start').sampleArchive)
   assert.equal(requests.filter(r=>r.action==='start').length,2)
@@ -263,6 +290,15 @@ async function run(){
   await at('#deskSwitch').click()
   await at('#runForm').waitFor({state:'attached'})
   assert.equal(new URL(page.url()).hash,'#collect')
+  await at('#showSetup').click()
+  await at('#preset').selectOption('municipal')
+  assert.equal(await at('#publisherOption').isVisible(),true)
+  assert.equal(await at('#webProvider').evaluate(e=>e.closest('label').hidden),true)
+  await at('#publisherOption input').check()
+  assert.equal(await at('#webProvider').evaluate(e=>e.closest('label').hidden),false)
+  assert.equal(await at('#useWeb').isChecked(),false)
+  await at('#publisherOption input').uncheck()
+  assert.equal(await at('#webProvider').evaluate(e=>e.closest('label').hidden),true)
   await at('#deskSwitch').click()
   await at('#simpleForm:visible').waitFor()
   assert.deepEqual(errors,[])

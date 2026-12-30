@@ -71,7 +71,8 @@ class InformationDates(TestCase):
             out=response['output'][0]['content'][0]
             a=json.loads(out['text'])
             if 'information_dates' in a:
-                a['information_dates']=[group('effective','Eligibility','2025',ref='p1.image',scope='fact')]
+                a['information_dates']=[dict(group('effective','Eligibility','2025',ref='p1.image',scope='fact'),
+                                             relevance='substantive')]
                 out['text']=json.dumps(a)
             return response,request
         with patch.object(agent_check.Script,'reply',with_dates),patch.object(agent_source,'CATALOGUE_FORMAT',7):
@@ -290,7 +291,7 @@ class InformationDates(TestCase):
             doc=dict(extension='.xlsx',sections={'1':'extraction'},ocr=[])
             with (patch.object(S.L,'original',return_value=path),
                   patch.object(S.E,'original_extraction',return_value=doc),
-                  patch.object(S.review_source,'prepare',return_value={'images':['printed']}) as printed):
+                  patch.object(S.office_pages,'prepare',return_value={'p1.image':'printed'}) as printed):
                 current=S.build(item,bound,prefer_cells=True)
                 self.assertTrue(current['literal_cells'] and current['direct_cells']==1)
                 self.assertEqual(S.rebuild(item,current),current)
@@ -529,6 +530,48 @@ class ScopeEvidenceTests(TestCase):
         self.p['excerpts']['1']=self.heading
         self.vote=dict(screen_vote='outside',role_type='council_minutes',basis='meeting',
                        stamp='2019-12-22',printed='22.12.19',ref='1',reason='Meeting year')
+
+    def test_date_relevance_is_sealed_only_for_new_requests(self):
+        old=deepcopy(self.p)
+        agent_source.seal_scope(self.p,1)
+        self.assertIn('relevance', dates.schema(self.p)['items']['required'])
+        replay=deepcopy(old)
+        agent_source.seal_scope(replay,1,previous=old)
+        self.assertNotIn('relevance', dates.schema(replay)['items']['properties'])
+        agent_source.seal_scope(replay,1,previous=self.p)
+        self.assertEqual(replay,self.p)
+
+    def test_expiry_depends_on_what_the_document_covers(self):
+        p=dict(self.p,date_relevance=1)
+        p['excerpts']['1']='Inspection 2022\nPermit 2024'
+        s=agent_source.Source(p)
+        def read(relevance):
+            groups=[dict(group('measurement','Inspection','2022'),relevance='substantive'),
+                    dict(group('effective','Permit','2024',scope='fact'),relevance=relevance)]
+            return agent.review.reading(s,dict(submit(),information_dates=groups),['t1:1-2'])
+        def result(left,right):
+            reads=dict(initial=read(left),independent=read(right))
+            return dict(label=dict(year_field=None),information_date_version=6,readings=reads,
+                        information_dates=dates.confirmed(s,reads))
+        historical=result('incidental','incidental')
+        self.assertEqual(dates.catalogue_years(historical),[2022])
+        with self.assertRaisesRegex(approval.ScopeHold,'outside selected scope'):
+            approval.check_years(historical,[2024])
+        for vote in ('substantive','uncertain'):
+            mixed=result(vote,'incidental')
+            self.assertEqual(dates.catalogue_years(mixed),[2022])
+            with self.assertRaisesRegex(approval.ScopeHold,'Possible in-scope'):
+                approval.check_years(mixed,[2024])
+        permit=result('substantive','substantive')
+        approval.check_years(permit,[2024])
+        self.assertEqual(dates.catalogue_years(permit),[2022,2024])
+
+    def test_substantive_multi_year_term_survives_background_dates(self):
+        p=dict(self.p,date_relevance=1)
+        facts=[dict(group('period','Service','2022','2025'),relevance='substantive'),
+               dict(group('deadline','Certificate','2026'),relevance='incidental')]
+        self.assertEqual(dates.years(dates.substantive(p,facts,{})),[2022,2023,2024,2025])
+        self.assertEqual(dates.substantive(p,[group('event','Unknown','2024')],{}),[])
 
     def test_dual_calendar_requires_adjacent_original_and_matching_century(self):
         from .date_evidence import calendar_match

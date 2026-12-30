@@ -5,6 +5,7 @@ import fcntl
 import hashlib
 import json
 from pathlib import Path
+import re
 import sqlite3
 import sys
 import threading
@@ -164,6 +165,18 @@ def score(hints, years):
 def domain(url):
     return (urlsplit(url).hostname or '').lower().removeprefix('www.')
 
+def government_host(host):
+    # domain() canonicalizes www.gov.il to the government apex.
+    return isinstance(host,str) and len(host)<=253 and bool(re.fullmatch(
+        r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*gov\.il',host))
+
+def attachment_page(alias=''):
+    """An inspected HTML response has no delivered original."""
+    prefix=alias+'.' if alias else ''
+    return (f"coalesce(({prefix}step='inspect' AND {prefix}doc IS NULL AND {prefix}extraction IS NULL "
+            f"AND {prefix}media IN ('text/html','application/xhtml+xml') AND {prefix}origin='monitor'),0)")
+
+
 def document_link(pointer):
     """An official handler can carry the filename in a parameter instead of its path.
     This is a queue hint only. Keep the literal publisher pointer for verification."""
@@ -176,7 +189,11 @@ def document_link(pointer):
     if len(fields)!=1:
         return False
     name=fields[0][1]
-    return not any(c in name for c in '/\\:?#%\r\n\x00') and Path(name).suffix.lower() in DOCUMENT_SUFFIXES
+    # Permit a relative folder in a single filename parameter. Always fetch
+    # the literal publisher URL, never resolve the parameter as a second URL.
+    return (not any(c in name for c in '\\:?#%\r\n\x00')
+            and not any(part in ('','.','..') for part in name.split('/'))
+            and Path(name).suffix.lower() in DOCUMENT_SUFFIXES)
 
 def request_url(url):
     """The literal HTTP request target used by intake. Preserve escapes and versions."""

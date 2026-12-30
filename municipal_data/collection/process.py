@@ -10,6 +10,13 @@ import time
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
+if __name__ == '__main__':
+    # Reserve the parent's result stream before importing document libraries.
+    # Redirect fd 1 too, so native diagnostics and child processes cannot
+    # interleave bytes with the result, including during interpreter shutdown.
+    result_stream = os.fdopen(os.dup(sys.stdout.fileno()), 'wb')
+    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+
 import ledger as L
 from acquire import detect_format
 from document_investigation import pdf_text, rtl_lines
@@ -203,6 +210,38 @@ def process(db,item,ocr=(),*,check_catalogue=False):
                       'Inspect the original. OCR only genuine scanned text or table pages. Hold visual-only material.')
     return {'id':item['id'],'result':detail,'candidate':str(saved),'needs_text':not ready}
 
+def extraction_result(raw, expected_sha, pages):
+    L.require(raw.strip(), 'Extraction worker returned no result')
+    L.require(raw.strip().startswith(b'{') and raw.strip().endswith(b'}'),
+              'Extraction worker returned an incomplete or non-object response')
+    try:
+        doc = json.loads(raw.decode('utf-8'))
+    except (ValueError, RecursionError) as exc:
+        raise ValueError('Extraction worker returned invalid JSON') from exc
+    L.require(doc.get('sha256') == expected_sha, 'Original changed during reading')
+    validate_extraction(doc, pages)
+    return doc
+
+
+def validate_extraction(doc, pages):
+    sections = doc.get('sections')
+    L.require(isinstance(sections, dict) and sections
+              and all(isinstance(sections.get(str(i)), str) for i in range(1, len(sections)+1))
+              and sum(map(len, sections.values())) <= 20_000_000,
+              'Extraction worker returned invalid or missing sections')
+    empty = doc.get('empty')
+    ocr = doc.get('ocr')
+    L.require(isinstance(empty, list) and all(type(n) is int for n in empty)
+              and empty == [i for i in range(1, len(sections)+1) if not sections[str(i)].strip()]
+              and isinstance(ocr, list) and all(type(n) is int and str(n) in sections for n in ocr)
+              and (ocr in ([], list(range(1,len(sections)+1))) if pages == 'auto' else ocr == list(pages))
+              and (not ocr or doc.get('extension') == '.pdf')
+              and isinstance(doc.get('locators'), dict)
+              and isinstance(doc.get('media'), str) and doc['media']
+              and isinstance(doc.get('extension'), str) and doc['extension'].startswith('.'),
+              'Extraction worker returned inconsistent page or format metadata')
+
+
 def extract_candidate(item,path,pages):
     # An individual corrupt file or slow renderer must not take down the queue.
     command = [sys.executable,str(Path(__file__).resolve()),str(path),item['media'],L.encode(pages)]
@@ -223,10 +262,13 @@ def extract_candidate(item,path,pages):
                 child.kill()
                 child.communicate()
         L.require(not child.returncode,'Extraction failed: '+stderr.decode(errors='replace')[-520:])
-    doc = json.loads(stdout)
-    L.require(doc['sha256']==item['sha'],'Original changed during reading')
+    doc = extraction_result(stdout,item['sha'],pages)
     return L.save_bytes(L.encode(doc).encode(),'.json'),doc
 
 if __name__=='__main__':
-    sys.stdout.buffer.write(L.encode(extract(Path(sys.argv[1]),sys.argv[2],json.loads(sys.argv[3]))).encode())
+    with result_stream:
+        requested = json.loads(sys.argv[3])
+        result = extract(Path(sys.argv[1]), sys.argv[2], requested)
+        validate_extraction(result, requested)
+        result_stream.write(L.encode(result).encode())
 

@@ -85,7 +85,7 @@ def inspect(s, brief, answer, stage, groups, trace, render):
     revised=groups[sid][stage]
     if revised.get('screen_vote')=='review':
         remember(revised.get('ref'))
-    vote=dates.outside_vote(brief,revised)
+    vote=dates.outside_vote(brief,revised,calendar_version=s.p.get('calendar_version'))
     if (repair or revisit) and vote:
         # A correction repairs the citation only. Never turn a changed
         # interpretation, different year or reconstructed title into a skip.

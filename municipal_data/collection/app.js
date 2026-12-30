@@ -476,6 +476,45 @@ function openDialog(title,html){
  if(!drawer.open)drawer.showModal()
  drawer.scrollTop=0
 }
+const publisherTerms='Up to 6 extra signed-in Codex turns and 18 public pages per municipality, including independent source checks. Up to two confirmed registers can open in a fresh anonymous browser with guest initialization. New interactive results can use 3 more turns. Up to 500 eligible links from these registers can enter regular document processing. Unconfirmed relationships stay on hold.'
+async function publisherReport(id){
+ openDialog('Publishing bodies · #'+id,'<p id="loadingPublishers">Checking saved evidence…</p>')
+ const el=$('#loadingPublishers')
+ try{
+  const d=await api('publishers',{run:id})
+  if(!el.isConnected||!drawer.open)return
+  const link=(url,title)=>url&&url.startsWith('https://')?'<a href="'+esc(url)+'" target="_blank" rel="noreferrer">'+esc(title)+'</a>':esc(title)
+  const counts=x=>Object.entries(x).map(([key,n])=>esc(key)+' '+fmt(n)).join(' · ')
+  const body=d.pages.map(p=>{
+   const r=p.assessment||{}
+   const name=r.publisher||p.title||p.url
+   const status=p.error||[p.state,r.scope].filter(Boolean).join(' · ')
+   return '<details class="publisherPage"><summary><bdi>'+esc(name)+'</bdi> · '+esc(status)+
+     (p.found!=null?' · '+fmt(p.found)+' file links':'')+'</summary>'+
+     '<p>'+link(p.url,p.title||p.url)+'<br><small>'+esc(p.url||'')+'</small></p>'+
+     (p.parent?'<p>Linked from '+link(p.parent,p.parent)+'</p>':'')+
+     (r.jurisdiction?'<p>'+esc(r.responsibility)+' · '+esc(r.jurisdiction)+'<br>'+esc(r.period)+'</p>':'')+
+     (r.evidence?'<p dir="auto">“'+esc(r.evidence)+'”</p>':'')+
+     (r.expected?'<p><b>Expected</b> '+esc(r.expected)+'<br><b>Available</b> '+esc(r.available)+'</p>':'')+
+     (p.history?.length?'<p>Earlier listings · '+esc(p.history.join(', '))+'</p>':'')+
+     (p.browserRows!=null?'<p>'+fmt(p.browserRows)+' rows in the public register'+(p.partial?' · Partial check':'')+'</p>':'')+
+     (p.disabled?'<p>'+fmt(p.disabled)+' disabled controls skipped</p>':'')+
+     (Object.keys(p.disabledColumns||{}).length?'<p>Unavailable by column<br>'+counts(p.disabledColumns)+'</p>':'')+
+     '<p>'+counts(p.counts)+'</p>'+
+     (p.distinct?'<p>'+fmt(p.distinct)+' distinct new or revised files</p>':'')+
+     Object.entries(p.archived||{}).map(([k,v])=>'<p>Verified archive years · <bdi>'+esc(k)+'</bdi><br>'+counts(v)+'</p>').join('')+
+     (r.repository&&p.unverified?.length?'<p>No verified archive match at these URLs for '+p.unverified.map(esc).join(', ')+'</p>':'')+
+     Object.entries(p.families||{}).map(([k,v])=>'<p><bdi>'+esc(k)+'</bdi> · Year hints from links<br>'+counts(v)+'</p>').join('')+
+     (r.missing?'<p><b>Gaps</b> '+esc(r.missing)+'</p>':'')+
+     (r.nextCheck?'<p><b>Next check</b> '+esc(r.nextCheck)+'</p>':'')+'</details>'
+  }).join('')
+  openDialog('Publishing bodies · #'+id,'<h2>'+esc(d.city)+'</h2>'+
+   (d.gap?'<p class="simpleNotice">'+esc(d.gap)+'</p>':'')+
+   (d.planning?'<p>'+esc(d.planning)+'</p>':'')+
+   '<p>'+(d.complete?'AI source review. A confirmed publisher does not verify every document. Year hints and attachment counts do not establish coverage.':'Research in progress or interrupted. Reopen to see saved progress.')+'</p>'+
+   (body||'<p>No public repositories assessed yet.</p>'))
+ }catch(e){if(el.isConnected)el.textContent=e.message}
+}
 const line=(k,v)=>'<div class="row"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>'
 const sub=(k,v)=>'<details><summary>'+esc(k)+'</summary><pre>'+esc(typeof v==='string'?v:JSON.stringify(v,null,2))+'</pre></details>'
 function noteButton(city,entity='',ref=''){
@@ -791,6 +830,7 @@ function openSimpleDesk(){
   $('#simpleAll').disabled=!matchesShown.some(c=>!picked.has(c.city))
   fields.end.setCustomValidity(+fields.start.value>+fields.end.value?'Choose an end year on or after the start year.':'')
   const all=fields.documents.value==='all'
+  $('#simplePublisherOption').hidden=!all||!runsData?.publisherNetwork
   $('#simpleHint').textContent=all?'Searches official sites for new links. No document or credit cap. Only verified years qualify.':
    'Checks known municipal sources once, skips saved URLs and requires a verified year.'
   previewButton.disabled=!!blocked||!n||busy||!connection.hidden
@@ -831,6 +871,7 @@ function openSimpleDesk(){
 
  function scope(all=fields.documents.value==='all',start=+fields.start.value,end=+fields.end.value){
   return {start,end,mode:'new',lanes:stageSets.all,
+   ...(all&&runsData?.publisherNetwork&&fields.publisherNetwork.checked?{publisherNetwork:true}:{}),
    ...(all?{workflow:'complete',provider:'codex',model:sol,effort:'low',broad:true}:
     {workflow:'quick',documents:Number(fields.documents.value)}),
    undated:true,requireYear:true,fieldReview:true,agentReview:true,reviewBeforeMerge:true,
@@ -858,6 +899,7 @@ function openSimpleDesk(){
      fmt(r.counts.register)+(r.counts.register===1?' index':' indexes')+' and '+fmt(r.counts.file)+(r.counts.file===1?' file link':' file links')+' ready now. New links may appear during collection.':
      'No known links are ready. Searching official sites can use credits even if it finds no new documents.'}</p>
     ${s.model?'<p>Includes search planning and up to '+fmt(r.discoveryRounds)+' additional searches per municipality.</p>':''}
+    ${s.publisherNetwork?'<p><b>Other publishing bodies</b> · '+publisherTerms+'</p>':''}
    </div>
    <h3>Signed-in Codex</h3>
    <p>OpenAI receives public originals and extracted text for two independent readings. This uses your account allowance and may spend credits. There is no credit cap.</p>
@@ -878,6 +920,7 @@ function openSimpleDesk(){
    if(busy||start.disabled||!drawer.open)return
    const archive=$('#simpleArchive').checked
    const request={action:'start',cities:ready,spec:{...s,archiveMode:archive?'eligible':'manual'},
+    ...(s.publisherNetwork?{allowPublishers:true}:{}),
     ...(archive?{authorizeArchive:'eligible',checkPending:true,sampleArchive:true}:{}),shareOriginals:true,allowStore:false,allowCodex:true}
    busy=true
    updateForm()
@@ -1034,6 +1077,7 @@ function openSimpleDesk(){
        storage&&status!=='held'?`<button class="link" data-storage="${j.id}">Storage (${fmt(storage)})</button>`:
        held?`<button class="link" data-held="${j.id}">Held (${fmt(held)})</button>`:
        runIssue(j)||f?.failed?`<button class="link" data-activity="${j.id}">Activity</button>`:''}
+     ${j.spec.publisherNetwork?'<button class="link" data-publishers="'+j.id+'">Publishing bodies</button>':''}
      <button class="secondary" data-files="${j.id}">Documents</button>
     </div></article>`
   }).join('')
@@ -1057,6 +1101,7 @@ function openSimpleDesk(){
  $('#simpleJobs').onclick=e=>{
   const el=e.target.closest('button')
   if(!el)return
+  if(el.dataset.publishers)return publisherReport(el.dataset.publishers)
   const j=current()?.jobs.find(j=>j.id===Number(el.dataset.pending||el.dataset.held||el.dataset.storage||el.dataset.files||el.dataset.activity))
   if(!j)return
   if(el.dataset.activity)return showConsole(j.id)
@@ -1117,6 +1162,8 @@ function openSimpleDesk(){
    if(!targets.length)throw Error('No remaining eligible municipalities. Refresh to see newer work.')
    const {start,end}=targets[0].spec
    const spec=scope(true,start,end)
+   if(targets.every(j=>j.spec.publisherNetwork)&&runsData?.publisherNetwork)spec.publisherNetwork=true
+   else delete spec.publisherNetwork
    const result=await postRun({action:'preview',cities:targets.map(j=>j.city),spec})
    if(batchId()===id&&!drawer.open)preview(result,spec,id)
   }catch(e){error(e)}

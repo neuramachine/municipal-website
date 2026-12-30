@@ -7,6 +7,22 @@ import dashboard
 
 
 class StatusSnapshot(TestCase):
+    def test_quick_reader_keeps_funding_keys_and_does_not_cache_controls(self):
+        reader=MagicMock()
+        reader.submit.return_value.result.side_effect=[
+            dict(budgets={32:dict(left=1)},runs=[dict(id=1,status='running')]),
+            dict(budgets={32:dict(left=0)},runs=[dict(id=1,status='paused')])]
+        first=dashboard.status_snapshot('',0,True,reader=reader)
+        self.assertEqual(first['budgets'][32]['left'],1)
+        self.assertEqual(dashboard.status_snapshot('',0,True,reader=reader)['runs'][0]['status'],'paused')
+        self.assertEqual(reader.submit.call_count,2)
+        with patch.object(dashboard,'read_status',return_value=dict(runs=[])) as local:
+            reader.submit.side_effect=dashboard.BrokenProcessPool()
+            self.assertEqual(dashboard.status_snapshot('',0,True,reader=reader)['runs'],[])
+            local.assert_called_once_with('',0,True)
+            dashboard.status_snapshot('city',1,False,reader=reader)
+            local.assert_called_with('city',1,False)
+
     def test_overlapping_polls_and_fresh_next_read(self):
         entered, waiting = Event(), Event()
 

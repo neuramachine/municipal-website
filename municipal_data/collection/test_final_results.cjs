@@ -23,22 +23,26 @@ try:
     calls=[]
     new_pdf=f.fixtures.fixture()
     changed_pdf=f.fixtures.fixture()
+    f.external_capture(case.db,f.test_runs.OTHER,900,f.SHARED,lambda row,_:f.response(row,f.fixtures.fixture()))
     def search(provider,q):
         if '-site:example.test' in q:
-            return [dict(url=f.KNOWN), dict(url='https://ministry.test/budget-2025.pdf',
-                    title='Budget <img onerror=alert(1)>',description='Council budget 2025')]
+            return [dict(url=f.KNOWN), dict(url=f.SHARED,
+                    title='Budget <img onerror=alert(1)>',description='Council budget 2025'),
+                    dict(url='https://ministry.test/expired.pdf',title='Expired')]
         calls.append(q)
         assert len(calls)<=2
         return f.hits(provider,q)
     f.web.search=search
     f.runs.codex_plan.models=lambda:[dict(name=m,efforts=['low','medium']) for m in ['gpt-6.2-sol','gpt-6.1-terra','gpt-6-luna','gpt-6.3-astra']]
     def screen(spec,hits,years):
-        assert len(hits)==1 and hits[0]['host']=='ministry.test' and set(spec['lanes'])=={'file','process','classify'}
-        return dict(choices=[dict(id=1,reason='Municipal budget hosted by a ministry.')],added=1)
+        assert len(hits)==2 and hits[0]['host']=='ministry.test' and set(spec['lanes'])=={'file','process','classify'}
+        return dict(choices=[dict(id=1,reason='Municipal budget hosted by a ministry.'),
+                             dict(id=2,reason='Another lead.')],added=2)
     f.web.screen=screen
     case.manager.supervised_agent=True
     def fetch(row,hosts):
-        if row['url']=='https://ministry.test/budget-2025.pdf':
+        assert row['url']!=f.SHARED
+        if row['url']=='https://ministry.test/expired.pdf':
             return f.response(row,b'<html>Expired URL</html>')
         if row['url']==f.KNOWN:
             assert len(calls)==2
@@ -215,10 +219,14 @@ async function test(browser,width){
   await completed(5)
   await page.reload()
   await results(5)
-  assert.match(await page.innerText('.webResults'),/1 shortlisted from 1 candidates/)
+  assert.match(await page.innerText('.webResults'),/2 shortlisted from 2 candidates/)
+  assert.match(await page.innerText('.webResults'),/Reused a saved PDF/)
+  assert.match(await page.innerText('.downloadCounts'),/Shared PDFs reused \(1\)/)
+  assert.match(await page.innerText('.downloadCounts'),/Unchanged files downloaded \(0\)/)
+  assert.match(await page.innerText('.downloadCounts'),/New documents downloaded \(0\)/)
   assert.match(await page.innerText('.webResults'),/Municipal budget hosted by a ministry/)
   assert.equal(await page.locator('.webResults img').count(),0)
-  assert.equal(await page.locator('.webResults a').getAttribute('href'),'https://ministry.test/budget-2025.pdf')
+  assert.equal(await page.locator('.webResults a').first().getAttribute('href'),'https://ministry.test/budget-2025.pdf')
   assert.equal(await page.locator('.resultGroups').count(),1)
   await fit()
   assert.deepEqual(errors,[])

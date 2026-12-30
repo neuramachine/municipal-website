@@ -241,6 +241,11 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:550}
 .simpleConsent{display:flex;align-items:start;gap:10px;padding:17px 0;border-block:1px solid var(--line);margin:22px 0;cursor:pointer}
 .simpleConsent input{margin-top:2px}
 .simpleConsent small{margin-top:4px}
+#simplePublisherOption{margin:8px 0 13px;padding:10px 0;line-height:1.4}
+#simplePublisherOption[hidden]{display:none}
+.publisherPage{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.publisherPage summary{cursor:pointer;font-weight:600}
+.publisherPage p{font-size:14px;line-height:1.5}
 #simpleAccess{color:var(--main);font-size:13px}
 #simpleAccess[role=alert],[data-do=stop]{color:#9d3524}
 @media(max-width:810px){

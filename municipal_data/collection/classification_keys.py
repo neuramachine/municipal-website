@@ -6,14 +6,13 @@ import os
 from pathlib import Path
 import re
 import threading
-import time
 
 import api_plan
 import mac_key
+import ledger
 
 ORDER = Path(__file__).with_name('classification_keys.txt')
 _lock = threading.Lock()
-_until = {}
 _saved = {}
 
 
@@ -49,16 +48,21 @@ def keys(connected):
     return result
 
 
+def _refusal(key):
+    # Store only a fingerprint. Replacing the credential creates a fresh identity.
+    return ledger.STATE / 'refused-classification-keys' / hashlib.sha256(key.encode()).hexdigest()
+
+
 def available(sequence):
     with _lock:
-        return next((k for k in sequence if _until.get(hashlib.sha256(k.encode()).digest(),0)
-                     <= time.monotonic()), None)
+        return next((key for key in sequence if not _refusal(key).exists()), None)
 
 
 def exhausted(key):
-    # Share definitive refusals across workers. Periodically allow replenished credit.
     with _lock:
-        _until[hashlib.sha256(key.encode()).digest()] = time.monotonic() + 3600
+        marker = _refusal(key)
+        marker.parent.mkdir(mode=0o700, exist_ok=True)
+        marker.touch(mode=0o600)
 
 
 if __name__ == '__main__':

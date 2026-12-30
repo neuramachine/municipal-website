@@ -29,12 +29,16 @@ equivalents, with no broader concepts. Use no tools."""
 
 ASSESS = """
 Assess coverage of the requested years and record types, including coverage gaps.
-When missingDirectories reports repeated missing files, seek alternative official
+When missingDirectories or missingLinks reports missing files, seek alternative official
 indexes and replacement repositories in the menu. Do not infer that the whole
-publisher is unavailable or that a missing file was never published.
+publisher is unavailable or that a missing file was never published. missingLinks
+includes unresolved 404/410 responses from previous runs. Its listing paths
+identify the affected indexes, not verified missing documents.
 Archive counts are distinct documents per type and verified or source-reviewed year.
 RelatedYears lists additional search matches by document type, including context, publication
 and referenced years. Use these as leads only. Never count them as verified coverage.
+pendingDateYears counts unconfirmed secondary year matches. Exclude them from coverage
+and search leads. They do not invalidate the document’s own verified date.
 The separate pendingScans counts are catalogue leads by year. A document can have
 several year hints. pendingScanCount counts each document once. These scans need text and review,
 cannot prove coverage, and should not be downloaded again just to fill metadata. A year alone
@@ -78,16 +82,18 @@ def coverage(control,db,job,prior):
     inventory={year:Counter() for year in years}
     scans=Counter()
     scan_count=0
-    search=date_search.for_archive(db,s['city'])
+    search=date_search.for_archive(db,s['city'],evidence=True)
+    pending_dates=Counter()
     related={year:Counter() for year in years}
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
-        for kind,verified,reviewed,status,retrieval,catalog,hints,doc,sha,signature in arc.execute("""
+        for kind,verified,reviewed,status,retrieval,catalog,hints,doc,sha,signature,packet_hash in arc.execute("""
                 SELECT json_extract(metadata_json,'$.document_type'),
                        json_extract(metadata_json,'$.verified_source_dates'),
                        json_extract(metadata_json,'$.reviewed_source_dates'),metadata_status,
                        retrieval_status,json_extract(metadata_json,'$.catalog_date'),
                        metadata_json -> '$.catalog_year_strings',id,sha256,
-                       json_extract(metadata_json,'$.collection_approval.signature') FROM documents
+                       json_extract(metadata_json,'$.collection_approval.signature'),
+                       json_extract(metadata_json,'$.collection_review.packet_sha256') FROM documents
                 WHERE municipality=? AND retrieval_status!='sealed_not_opened'
                 AND json_valid(metadata_json)""",(s['city'],)):
             dates=set()
@@ -99,13 +105,36 @@ def coverage(control,db,job,prior):
                     break
             for year in dates.intersection(inventory):
                 inventory[year][kind or 'unknown']+=1
-            for year in set(map(int,search.get((doc,sha,signature),[]))).intersection(related)-dates:
+            leads,pending=date_search.coverage_leads(search.get((doc,sha,signature)),packet_hash,
+                                                     related.keys(),dates)
+            pending_dates.update(str(y) for y in pending)
+            for year in leads:
                 related[year][kind or 'unknown']+=1
             if not dates and retrieval=='image_only_needs_text':
                 leads=archive_review.scan_years(catalog,json.loads(hints) if hints else None).intersection(inventory)
                 if leads:
                     scan_count+=1
                     scans.update(str(y) for y in sorted(leads))
+        # A publisher request form leaves a known candidate absent even if
+        # its retry date is later or another run first encountered the link.
+        unavailable=0
+        missing=Counter()
+        for row in db.execute("""SELECT s.id,s.kind,s.url,s.title,s.years,s.hints,p.url AS listing
+                FROM sources s LEFT JOIN sources p ON p.id=json_extract(s.proof,'$.parent')
+                AND p.city=s.city WHERE s.city=? AND s.kind='file' AND s.origin='register'
+                AND s.attempts>0 AND s.status IN ('ready','failed')""",(s['city'],)):
+            if (scope.missing_delivery(db,row['id'])
+                    and scope.eligible(dict(row),s,set(years),job.get('plan') or {},'file')
+                    and not scope.known_url(db,arc,s['city'],row['url'],row['id'])):
+                missing[unquote(urlsplit(row['listing'] or '').path)[:120]]+=1
+        for row in db.execute("""SELECT s.* FROM sources s WHERE s.city=? AND s.kind='file'
+            AND s.attempts>0 AND EXISTS (SELECT 1 FROM events e WHERE e.id=(
+                SELECT id FROM events WHERE entity='source' AND ref=s.id
+                AND action IN ('checked','unchanged') ORDER BY id DESC LIMIT 1)
+                AND json_extract(e.info,'$.outcome.unavailable') IS NOT NULL)""",(s['city'],)):
+            if (scope.eligible(dict(row),s,set(years),job.get('plan') or {},'file')
+                    and not scope.known_url(db,arc,s['city'],row['url'],row['id'])):
+                unavailable+=1
     successful=[r for r in prior if r['status']=='ok']
     pages=[]
     for r in successful[-12:]:
@@ -115,10 +144,17 @@ def coverage(control,db,job,prior):
     failures=control.execute("""SELECT count(*) FROM steps e WHERE run=? AND status='error'
             AND NOT EXISTS (SELECT 1 FROM steps ok WHERE ok.run=e.run AND ok.lane=e.lane
                 AND ok.ref IS e.ref AND ok.id>e.id AND ok.status='ok')""",(job['id'],)).fetchone()[0]
-    return dict(archive=[dict(year=y,types=dict(counts.most_common(20))) for y,counts in inventory.items()],
+    result=dict(archive=[dict(year=y,types=dict(counts.most_common(20))) for y,counts in inventory.items()],
                 relatedYears=[dict(year=y,types=dict(counts.most_common(20))) for y,counts in related.items() if counts],
                 checked=len(successful),pages=pages,errors=failures,pendingScans=dict(scans),
                 pendingScanCount=scan_count)
+    if pending_dates:
+        result["pendingDateYears"]=dict(pending_dates)
+    if unavailable:
+        result['unavailableLinks']=unavailable
+    if missing:
+        result['missingLinks']=dict(count=sum(missing.values()),listings=dict(missing.most_common(12)))
+    return result
 
 
 def assessment(packet,reply):
@@ -140,6 +176,10 @@ def assessment(packet,reply):
         issues.append(f"{count} saved scans need text and date review")
     if evidence['errors']:
         issues.append(f"{evidence['errors']} unresolved step errors")
+    if evidence.get('unavailableLinks'):
+        issues.append(f"{evidence['unavailableLinks']} eligible attachment links require a publisher request")
+    if evidence.get('missingLinks'):
+        issues.append(f"{evidence['missingLinks']['count']} unresolved publisher links returned HTTP 404 or 410")
     if evidence['limited']:
         issues.append('Navigation evidence limited')
     if packet['coverage_gaps']:

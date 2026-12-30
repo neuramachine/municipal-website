@@ -63,7 +63,7 @@ def groups(db,item,link,hosts):
         if L.sha(raw)!=sha or c.get('http_status',200)!=200 or c.get('authentication','none')!='none':
             continue
         files=[(urldefrag(x['resolved_url']).url,x['publisher_link_text'])
-               for x in extract(raw,base,hosts)['items'] if x['route_kind'] in ('file','attachment_external')]
+               for x in extract(raw,base,hosts)['items'] if L.document_link(x)]
         if any(u==url and number(label)==number(link['title_hint']) for u,label in files):
             yield sha,files
 
