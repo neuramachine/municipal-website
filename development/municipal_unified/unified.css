@@ -78,8 +78,8 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
 .search-field>svg,.search-field [data-starters] svg{width:32px;height:32px}
 .search-field [data-starters]{padding:0;min-height:36px;flex:none;background:none;color:var(--brand)}
 .search-field [data-starters]:hover{background:var(--tint)}
-.search-field:has(:is([data-clear-area],[data-scope-note]):not([hidden])) :is([data-starters],#query-hint){display:none}
-.search-field:has([data-scope-note]:not([hidden]))>svg{display:none}
+.search-field[data-search-scope] :is([data-starters],#query-hint){display:none}
+.search-field[data-search-scope=wide]>svg{display:none}
 .search-field [data-scope-note]{white-space:nowrap;flex:none}
 .search-field textarea:placeholder-shown{direction:rtl}
 .search-field textarea[aria-invalid=true]{color:#8e2434}
@@ -474,9 +474,9 @@ dialog,#panel[open]{border-radius:var(--dialog-radius)}
 #panel.map-detail .place-preview>.row{justify-content:space-between}
 #panel.map-detail .place-preview .news-title{align-items:start;flex-direction:column}
 @media(max-width:800px){
-  body:has(#panel.map-detail[open]) #reader-home:not(.map-wide):not(:has(.pin-range)) #near-figure{height:clamp(190px,calc(50dvh - 165px),300px)}
-  body:has(#panel.map-detail[open]) #near-layout{overflow:hidden}
-  body:has(#panel.map-detail[open]) #near-results:has(.pin-range){visibility:hidden}
+  body[data-map-detail] #reader-home:not(.map-wide):not([data-pin-range]) #near-figure{height:clamp(190px,calc(50dvh - 165px),300px)}
+  body[data-map-detail] #near-layout{overflow:hidden}
+  body[data-map-detail] #reader-home[data-pin-range] #near-results{visibility:hidden}
   #panel.map-detail #info-body>.place-preview{padding:10px 12px}
   #panel.map-detail .place-preview{display:flex;flex-direction:column}
   #panel.map-detail .place-preview>.row{order:-1;gap:4px}
@@ -1267,7 +1267,7 @@ body[data-layer="1"] #map-warning{margin-block:8px}
 .resident-first .search-field textarea{min-width:0}
 .resident-first [data-clear-area]{max-width:39%;flex:none;gap:6px}
 .resident-first [data-clear-area] span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.resident-first .search-field:has([data-clear-area]:not([hidden]))>svg{display:none}
+.resident-first .search-field[data-search-scope=place]>svg{display:none}
 .resident-first .suggestions .note{margin:6px 10px 0}
 .resident-first #reader-home .choice .teaser{display:block}
 .resident-first #near-latest .news-title small{white-space:normal}
@@ -1284,7 +1284,7 @@ body[data-layer="1"] #map-warning{margin-block:8px}
 .all-nearby[open]>summary span:first-child,.all-nearby:not([open])>summary span:last-child{display:none}
 .resident-first #near-results .study-filters{margin-block-start:0}
 .study-filters[open] summary{margin-block-end:9px}
-#near-layout:has(>#story) #near-results,
+#near-layout[data-map-brief] #near-results,
 #near-settings:not([hidden])~#story,.map-wide #story{display:none}
 #near-layout>#story{grid-area:1/1;height:auto;min-width:0;margin-bottom:14px;container:brief / size}
 #near-layout>#story .brief{padding:14px 16px;border-top:0;border-radius:0 0 var(--round) var(--round)}
@@ -1293,25 +1293,25 @@ body[data-layer="1"] #map-warning{margin-block:8px}
   #near-layout>#story{container-type:normal;flex:none;margin-top:5px}
   #near-layout>#story .brief{border:1px solid var(--edge);border-radius:var(--round);height:auto}
 }
-#near-layout:has(#near-answer:not([hidden])) #near-results,
+#reader-home[data-map-answer] #near-results,
 #near-settings:not([hidden])~#near-answer,.map-wide #near-answer{display:none}
 #near-answer .headline{font-size:22px}
 #near-answer .return{margin-bottom:0}
 #near-answer .tiles{grid-template-columns:minmax(0,1fr)}
 @media(max-width:800px){
-  .resident-first #near-results:has(.all-nearby[open])>h2{display:none}
+  .resident-first #reader-home[data-findings] #near-results>h2{display:none}
   .resident-first .all-nearby[open]{margin-top:0}
   #near-answer .return{float:inline-end}
   #near-answer .headline{clear:both}
   /* Keep the frame stable even while the previous list is being replaced. */
   .resident-first .split:not(.map-wide) #near-figure{flex-basis:var(--changes-height,auto)}
-  .resident-first .split:not(.map-wide) #near-layout:has(.all-nearby[open],.study-filters,#near-answer:not([hidden])) #near-figure{
+  .resident-first .split:not(.map-wide):is([data-findings],[data-study-filters],[data-map-answer]) #near-figure{
     height:clamp(190px,calc(50dvh - 165px),300px)}
 }
 .resident-first .near-overview .item-actions{flex-wrap:wrap;justify-content:space-between}
 .resident-first .near-overview .item-actions button{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:580px) and (max-height:700px){
-  .resident-first #reader-home.picked:has(.all-nearby[open],#near-answer:not([hidden])) #near-hint{display:none}
+  .resident-first #reader-home.picked:is([data-findings],[data-map-answer]) #near-hint{display:none}
   /* Reserve the same space for the pin list and its detail on short phones. */
   .resident-first #reader-home.picked:not(.map-wide)[data-stories=suggested] #near-figure{height:190px}
   .resident-first #near-results .all-nearby>.note{font-size:14px;line-height:1.35;margin-bottom:6px}

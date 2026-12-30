@@ -311,6 +311,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     if(!draw.validSketch()){
       hint.textContent="יש לתקן את הסימון";
       results.innerHTML='<p class="check" role="alert">בטלו את הנקודה האחרונה. השטח צריך להיסגר בלי הצטלבות או חפיפה.</p>';
+      syncResultLayout();
       return;
     }
     selection.complete=true;
@@ -780,6 +781,13 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
       <summary>${marker}<span>${esc(title)}<small>${esc(sub)}</small></span></summary>
       ${contents}</details>`;
   }
+  // Set the map layout directly rather than making WebKit rescan the
+  // changing results tree while measuring the neighbouring iframe.
+  function syncResultLayout(){
+    home.toggleAttribute("data-findings",!!results.querySelector(".all-nearby[open]"));
+    home.toggleAttribute("data-study-filters",!!results.querySelector(".study-filters"));
+    home.toggleAttribute("data-pin-range",!!results.querySelector(".pin-range"));
+  }
   function showStudy(){
     const {view,filter,topic,year,page}=tab.study;
     const {rows,options,topics,years,start}=study,area=selection.relation==="area"&&selection.pin.area;
@@ -825,6 +833,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
       const bus=pageRows[detail.dataset.studyRow].bus;
       if(bus)detail.append(M.stopDetails(bus));
     }
+    syncResultLayout();
     const selector=results.querySelector(".study-filters");
     if(selector)selector.ontoggle=()=>{
       if(!selector.isConnected||!tab.study)return;
@@ -1239,7 +1248,10 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
   function ready(decisions,places,markers=[],focused="",zoomOnly=false){
     if(!c.geo){
       if(c.mapFailed)return failed();
-      if(selection.pin)results.innerHTML='<p class="loading" role="status">טוענים את הממצאים באזור…</p>';
+      if(selection.pin){
+        results.innerHTML='<p class="loading" role="status">טוענים את הממצאים באזור…</p>';
+        syncResultLayout();
+      }
       return;
     }
     results.removeAttribute("aria-busy");
@@ -1252,6 +1264,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
       results.innerHTML=`<p role="status">${selection.vertices.length===100?"הגעתם למגבלה של 100 נקודות. לחצו על סיום או בטלו נקודה.":
         selection.relation==="route"?"סמנו לפחות שתי נקודות ולחצו על סיום. הקו אינו מסלול הליכה מאומת.":
         "סמנו שלוש נקודות לפחות. לחיצה על סיום תסגור את השטח אוטומטית."}</p>`;
+      syncResultLayout();
       return;
     }
     if(!selection.pin)return;
@@ -1407,6 +1420,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
       ${summary?.cards?`<div class="news nearby-picks">${summary.cards}</div>`:
         summary&&!linked?'<p class="note">לא נמצאה תשובה ממוקדת בבחירה הזאת. אפשר לשאול שאלה או לבדוק את הסביבה.</p>':""}
       </div>${compactList?"":list}`;
+    syncResultLayout();
     const open=results.querySelector('[data-near="preview"]');
     if(open)open.onclick=()=>preview(target,open);
     const all=results.querySelector(".all-nearby");
@@ -1419,6 +1433,7 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     if(all)all.ontoggle=()=>{
       if(!all.isConnected||!!tab.expanded===all.open)return;
       tab.expanded=all.open;
+      syncResultLayout();
       tab.scroll=stack.scrollTop=results.scrollTop=0;
       layout();
     };

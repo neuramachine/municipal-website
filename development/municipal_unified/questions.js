@@ -144,11 +144,12 @@ const sendIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="
 
 export function controls(t,selection,modal,start) {
   const field=modal?(t.doc?"sourceDraft":"infoDraft"):"draft";
+  const wide=selection&&!start&&!modal&&t.wide;
   return `<form class="search" role="search" autocomplete="off" data-field="${field}"
     ${selection?`data-decision="${esc(selection.label)}"`:""}>
-    <div class="search-field">${start?`<button type="button" data-starters aria-label="דוגמאות לשאלות" title="דוגמאות לשאלות" aria-expanded="false" aria-controls="${field}-suggestions">${chatIcon}</button>`:chatIcon}
+    <div class="search-field"${wide?' data-search-scope="wide"':""}>${start?`<button type="button" data-starters aria-label="דוגמאות לשאלות" title="דוגמאות לשאלות" aria-expanded="false" aria-controls="${field}-suggestions">${chatIcon}</button>`:chatIcon}
       ${start?'<button class="tiny soft" type="button" data-clear-area hidden><span></span> ×</button>':""}
-      <button type="button" class="tiny soft" data-scope-note ${selection&&!start&&!modal&&t.wide?"":"hidden"} aria-label="חזרה לחיפוש בבחירה הנוכחית">כל היישוב ×</button>
+      <button type="button" class="tiny soft" data-scope-note ${wide?"":"hidden"} aria-label="חזרה לחיפוש בבחירה הנוכחית">כל היישוב ×</button>
       ${start?'<span class="home-query">':""}
       <textarea dir="auto" rows="1" aria-label="שאלה או חיפוש" aria-controls="${field}-suggestions" ${start?'aria-describedby="query-hint"':""}
         enterkeyhint="send" placeholder="מה תרצו לדעת?">${esc(t[field]||"")}</textarea>
@@ -177,7 +178,15 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
   }
   function syncScope(form){
     const badge=form?.querySelector("[data-scope-note]");
-    if(badge)badge.hidden=!scopeOwner().wide||!context();
+    if(!badge)return;
+    badge.hidden=!scopeOwner().wide||!context();
+    syncSearchField(form);
+  }
+  function syncSearchField(form){
+    const field=form.querySelector(".search-field");
+    if(form.querySelector("[data-scope-note]:not([hidden])"))field.dataset.searchScope="wide";
+    else if(form.querySelector("[data-clear-area]:not([hidden])"))field.dataset.searchScope="place";
+    else delete field.dataset.searchScope;
   }
   function syncPlace(){
     const chip=document.querySelector("#top [data-clear-area]");
@@ -185,6 +194,7 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
     const {near,wide,ask}=current(),selected=near?.pin&&!wide;
     chip.form.querySelector("[data-scope-note]").hidden=!wide||!near?.pin;
     chip.hidden=!selected;
+    syncSearchField(chip.form);
     const label=(ask?.onMap&&ask.selection.label)||current().mapView?.study?.scope?.label||near?.label||"האזור שנבחר";
     chip.querySelector("span").textContent=label;
     chip.title=label;

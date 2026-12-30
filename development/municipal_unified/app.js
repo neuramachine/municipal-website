@@ -1169,6 +1169,7 @@ function renderModal(restore) {
   placeSize.disconnect();
   if(panel.open&&panel.classList.contains("map-detail")!==!!dock)panel.close();
   panel.classList.toggle("map-detail",!!dock);
+  document.body.toggleAttribute("data-map-detail",showing&&!!dock);
   infoBody.replaceChildren();
   if(!doc)content.replaceChildren();
   if(!showing) {
@@ -1260,6 +1261,7 @@ function showMapAnswer(t){
   if(isHome(t))syncDiscovery(t);
   const pane=$("#near-answer");
   pane.hidden=!t.ask?.onMap;
+  $("#reader-home").toggleAttribute("data-map-answer",!pane.hidden);
   pane.innerHTML=pane.hidden?"":reply(t,c,tile,guide?.followUp(t.ask));
 }
 function restoreNearbyChoice(){
@@ -1354,6 +1356,7 @@ function render() {
   const besideMap=t.mapOrigin&&layer===1&&!big&&(info.row||reading);
   // Move only the brief. Moving the iframe would restart GovMap.
   $("#near-map").toggleAttribute("data-brief",!!besideMap);
+  $("#near-layout").toggleAttribute("data-map-brief",!!besideMap);
   if(besideMap)$("#near-answer").before(story);
   else if(story.parentElement!==page)$("#geo").before(story);
   $("#desk").hidden=!deep;
