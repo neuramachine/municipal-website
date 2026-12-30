@@ -308,7 +308,7 @@ async function test(browserType,width,height){
       const position=await map.evaluate((f,{x,y})=>{
         const {extent:e}=f.contentWindow.municipalMapState;
         return {x:f.clientWidth*(x-e.xmin)/(e.xmax-e.xmin),y:f.clientHeight*(e.ymax-y)/(e.ymax-e.ymin)};
-      },{x:265464,y:766299});
+      },{x:265464,y:766308});
       if(width>800)await map.click({position});else await map.tap({position});
       await get('#near-results:not([aria-busy]) [data-near=site]').waitFor();
       assert.match(await get('#near-results [data-near=site]').innerText(),/פסג/);
