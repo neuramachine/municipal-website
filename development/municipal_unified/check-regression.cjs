@@ -61,7 +61,7 @@ async function main(){
   const dev=process.env.MUNICIPAL_READER_PREVIEW_CHECKOUT||join(__dirname,"../..");
   if(!run("Managed Reader",join(dev,"development/municipal_website/deployment/macos/local-rag.command"),["--check"]))return;
   const initial=await verifyPreview();
-  suite("Reader layouts and map workflows with controlled responses","test-layout","test-map-ui");
+  suite("Reader layouts and map workflows with controlled responses","test-layout","test-map-ui","test-nearby");
   if(mode==="--full"){
     // check.cjs runs the exact comparator. Keep the first result, even if
     // another capture might render differently. Pending approval blocks QA.

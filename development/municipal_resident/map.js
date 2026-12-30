@@ -978,6 +978,12 @@ export function makeMap(c,openInfo,go,pickPoint) {
       if(msg.status==="camera"&&msg.requestId===requestId&&current&&!restore&&
         [msg.camera?.x,msg.camera?.y,msg.camera?.level].every(Number.isFinite))current.tab.camera=msg.camera;
       if(!provider.accept(msg))return;
+      if(msg.status==="background"&&current?.imagery){
+        current.imagery.checked=msg.background===1;
+        current.tab.aerialYear=1;
+        current.tab.mapLayers=new Set(current.rows.filter(l=>l.checked).map(l=>l.id));
+        sync();
+      }
       if(msg.status==="ready") { ready=true;send(true); }
       if(msg.status==="starting") {clearTimeout(timer);timer=setTimeout(waitForMap,19000);}
       if(msg.status==="rendered"&&msg.requestId===requestId) {

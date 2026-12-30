@@ -1426,6 +1426,19 @@
       }
     }
     let current='';
+    // Accept spelling variants of a category alongside an actual place
+    // name. Keep names, stop codes, route numbers and addresses strict.
+    const categoryWord=word=>word.replace(/^ה(?=[א-ת]{3})/u,'').replace(/י/gu,'');
+    function matchesCategory(terms,place,quoted){
+      const label=mapText(layerName(place)).split(' ');
+      const initials=label.map(w=>w[0]).join('');
+      const words=label.map(categoryWord);
+      return terms.every(term=>{
+        if(!/^[א-ת]{3,}$/u.test(term))return false;
+        const key=categoryWord(term);
+        return key.length>=2&&(words.includes(key)||quoted&&key===initials);
+      });
+    }
     directory.filterPlaces=(text,external=false)=>{
       current=text;
       if(external)group.value='';
@@ -1443,12 +1456,17 @@
           .filter(Boolean).join(' ')).split(' ');
         const rest=terms.filter((t,i)=>!name.some(w=>matchesTerm(w,t,i===terms.length-1)));
         if(!lines.length&&!rest.length)return true;
+        if(!lines.length&&rest.length<terms.length&&terms.some(t=>t.length>=3&&mapText(place.name).split(' ').includes(t))&&
+            matchesCategory(rest,place,/["״]/u.test(text)))return true;
         const match=entry.routes?.find(r=>lines.every(line=>r.numbers.includes(line))&&
           rest.every(t=>r.numbers.includes(t)||(!/^\d+$/.test(t)&&mapMatches(t,[r.to]))));
         if(match)byRoute.push({...entry,match});
         return false;
       });
-      pending.push(...byRoute);
+      // Don't mix an unrelated stop name and destination into a direct
+      // place search. Keep explicit service and destination searches.
+      const direct=pending.length&&!lines.length&&!/\d/.test(query);
+      pending.push(...byRoute.filter(({match})=>!direct||mapMatches(query,[match.to])));
       title.textContent=(query||group.value?'מקומות מתאימים':areas.length?'חיפוש מקומות, מגרשים ותחנות':'חיפוש מקומות ותחנות')+' ('+pending.length+')';
       if(external){
         directory.hidden=!!text&&!pending.length;

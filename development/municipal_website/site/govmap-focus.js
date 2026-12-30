@@ -9,6 +9,7 @@
   let latest, revision = 0, renderedRevision, starting, ready = false, busy = false;
   let layers = [], viewKey = '', drawKey = '', autoFit = null;
   let nativeExtent=null,nativeLevel=null,cameraLevel=null,recoveryRevision=null;
+  let measuredView;
   let drawnNames = [], nativeLayers = new Set();
   const renderers = new Map();
   const pointTargets = document.getElementById('map-point-targets');
@@ -289,10 +290,12 @@
     // Use the same HTTP method as imagery. Some networks allow HEAD while
     // dropping GET. Never pass credentials or consume/cache the response.
     // An opaque response (including a 401) only indicates transport.
-    async function sample(url){
+    async function sample(url,retry=false){
       const request=new AbortController();
       probes.add(request);
-      const deadline=setTimeout(()=>request.abort(),1600);
+      // A cold mobile connection can queue these probes behind the actual
+      // map tiles. Give the confirmation samples more time than the first.
+      const deadline=setTimeout(()=>request.abort(),retry?5000:1600);
       try{
         await fetch(url,{mode:'no-cors',credentials:'omit',cache:'no-store',
           referrerPolicy:'no-referrer',signal:request.signal});
@@ -337,7 +340,7 @@
         if(!reachable){
           timer=setTimeout(async()=>{
             if(id!==version)return;
-            const results=await Promise.all(urls.map(sample));
+            const results=await Promise.all(urls.map(url=>sample(url,true)));
             if(id!==version||document.hidden)return;
             if(results.filter(Boolean).length*2<results.length){
               state.backgroundHealth='failed';
@@ -361,11 +364,6 @@
     });
     observer.observe(document.documentElement);
     document.addEventListener('visibilitychange',()=>{lastTile=null;schedule();});
-    // A provider control can also change the background independently.
-    govmap.onEvent(govmap.events.BACKGROUND_CHANGE,'map').progress(event=>{
-      const id=event?.background??event;
-      if(id===0||id===1)schedule(id);
-    });
     return schedule;
   }
   let checkBackground;
@@ -373,6 +371,8 @@
     const oldLevel=nativeLevel;
     nativeExtent=event.extent;nativeLevel=event.lod?.level;
     state.extent = event.extent; state.level = event.lod?.level;
+    if(nativeExtent&&innerWidth&&innerHeight)
+      measuredView={extent:nativeExtent,width:innerWidth,height:innerHeight};
     checkBackground?.();
     if(latest?.supervised&&nativeExtent&&Number.isFinite(nativeLevel)){
       const {xmin,xmax,ymin,ymax}=nativeExtent;
@@ -399,9 +399,9 @@
   // A phone may load the decision before the map scrolls into view.
   // Start the provider timeout only once it can initialise its embedded map.
   function visibleHost() {
-    // WebKit can miss the intersection notification when Back restores
-    // an already loaded, temporarily hidden reading map.
-    if(inline&&ready){
+    // WebKit can miss the initial intersection notification and the one
+    // after Back restores a temporarily hidden reading map.
+    if(inline){
       const box=window.frameElement?.getBoundingClientRect();
       if(box?.width&&box.height&&box.bottom>0&&box.top<parent.innerHeight&&
          box.right>0&&box.left<parent.innerWidth)return Promise.resolve();
@@ -479,6 +479,17 @@
     }), 20000);
     ready = true;
     checkBackground=watchBackground(config.tile_grid);
+    // The thumbnail belongs to GovMap. Reflect a native change without
+    // issuing another draw or resetting the status of the current camera.
+    govmap.onEvent(govmap.events.BACKGROUND_CHANGE,'map').progress(event=>{
+      const id=event?.background??event;
+      if((id!==0&&id!==1)||id===state.background)return;
+      state.background=id;
+      latest={...latest,background:id};
+      checkBackground?.(id);
+      parent.postMessage({type:'municipal-map-status',epoch,status:'background',
+        requestId:latest.requestId,background:id},location.origin);
+    });
     govmap.onEvent(govmap.events.CLICK, 'map').progress(({mapPoint}) => {
       if(mapPoint?.spatialReference?.wkid===2039)inspectPoint(mapPoint,null,shapeReference(mapPoint));
     });
@@ -829,8 +840,8 @@
       const nextCamera = focus.camera_key || nextView;
       const background = !request.local && [1,39,41,43,42].includes(request.background) ? request.background : 0;
       if (background !== state.background) {
-        govmap.setBackground(background, 'map');
         state.background = background;
+        govmap.setBackground(background, 'map');
         checkBackground?.(background);
       }
       const placesOnly = request.decision_places && !request.layers.length;
@@ -943,6 +954,15 @@
     // frame. A refit here would undo the restored camera on a fast local load.
     if(innerWidth===previousWidth&&innerHeight===previousHeight)return;
     previousWidth=innerWidth;previousHeight=innerHeight;
+    // GovMap resizes around its centre at the current scale, often without
+    // an EXTENT_CHANGE. Always scale from the last provider measurement.
+    if(measuredView&&!latest?.local&&innerWidth&&innerHeight&&nativeExtent){
+      const {extent:e,width,height}=measuredView;
+      const dx=(innerWidth-width)*(e.xmax-e.xmin)/(2*width);
+      const dy=(innerHeight-height)*(e.ymax-e.ymin)/(2*height);
+      state.extent=nativeExtent={...e,xmin:e.xmin-dx,xmax:e.xmax+dx,ymin:e.ymin-dy,ymax:e.ymax+dy};
+      syncPointTargets();
+    }
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (!ready || !latest || !innerHeight || !innerWidth) return;

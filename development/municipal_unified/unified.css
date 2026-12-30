@@ -201,6 +201,7 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
 #near-figure{container-type:inline-size}
 #near-actions{--map-accent:var(--brand)}
 #near-map[data-provider=local]~#near-actions{top:44px}
+#near-map[data-provider=govmap]~#near-actions.opposite{right:auto;left:10px}
 #near-map:not([data-provider=govmap])~#near-actions #near-imagery,
 #reader-home:not(.map-wide) #near-figure:has(#near-retry:not([hidden])) #near-actions{display:none}
 #reader-home.map-wide :is(#near-tools,#near-results){display:none}

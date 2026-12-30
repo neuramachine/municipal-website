@@ -408,8 +408,11 @@
     const pad=win.document.createElement('div');
     // Leave the native zoom, location, imagery and attribution controls
     // interactive in their corners. Clicks there still use GovMap events.
+    // Touch layouts put the location and imagery buttons on the right.
+    const corner=!win.localRenderer&&win.matchMedia('(pointer:coarse)').matches?
+      '100% calc(100% - 136px),calc(100% - 68px) calc(100% - 136px),calc(100% - 68px)':'100%';
     Object.assign(pad.style,{position:'absolute',inset:'0',cursor:'crosshair',touchAction:'none',
-      clipPath:`polygon(84px 0,100% 0,100% calc(100% - 44px),
+      clipPath:`polygon(84px 0,100% 0,${corner} calc(100% - 44px),
         calc(100% - 140px) calc(100% - 44px),calc(100% - 140px) 100%,84px 100%,
         84px max(112px,100% - 144px),0 max(112px,100% - 144px),0 112px,84px 112px)`});
     pad.tabIndex=0;
@@ -551,7 +554,7 @@
   // Reuse the existing same-origin GovMap host and its geometry renderer.
   // Listen for free clicks only in this picker. Evidence maps retain their
   // normal click-to-inspect behaviour. Nothing puts the pin in a URL.
-  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,restarting,onPick,hover,inspect,national,nationalMenu,density,providerButton,explore,pinView}){
+  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,restarting,onPick,onBackground,hover,inspect,national=[],nationalMenu,density,providerButton,explore,pinView}){
     const boundary=pack.local_map?.municipality_area?.geometry;
     if(boundary?.crs!==2039||!boundary.bounds?.every(Number.isFinite)||boundary.bounds.length!==4){
       failed();return;
@@ -581,7 +584,7 @@
         selected.map(layer=>layer.number),lastFocus.level);
       provider.send({type:'municipal-map-focus',requestId:++wireId,focus:lastFocus,
         background:selection.aerial?1:0,
-        density:window.MunicipalMapFocus.densityPlan(density,national,nationalMenu,pack.local_map,null,marks),
+        density:density&&window.MunicipalMapFocus.densityPlan(density,national,nationalMenu,pack.local_map,null,marks),
         layers:selected.flatMap(layer=>layer.aliases),public_url:url});
     }
     draw.retry=provider.retry;
@@ -614,7 +617,7 @@
       // A density or preset change cannot create coverage. Keep unsupported
       // local layers disabled while the next drawing is being acknowledged.
       const prior=frame.contentWindow?.municipalMapState?.layer_statuses;
-      nationalMenu.sync(provider.local&&prior?prior.filter(r=>r.status==='unavailable'):[]);
+      nationalMenu?.sync(provider.local&&prior?prior.filter(r=>r.status==='unavailable'):[]);
       if(delivered===revision)sendLayers();
       else layerChange=true;
     };
@@ -738,6 +741,12 @@
     // Refresh the evidence independently of camera movement, including
     // a pan away from the original pin or the initial town centre.
     draw.keepView=()=>draw(frame.contentWindow.municipalMapState?.level,false,false);
+    draw.attachDirectory=(data,settings)=>{
+      pack=frame.readerGeography=data;
+      ({national,nationalMenu,density}=settings);
+      if(selection.pin)draw.keepView();
+      else if(provider.local)draw.layersChanged();
+    };
     draw.visible=(place,extent)=>{
       const {type,bounds}=place.geometry;
       const point=type==='point'?{x:bounds[0],y:bounds[1]}:{};
@@ -853,7 +862,11 @@
             color:'#6854ac',label_he:pack.name});
         }
         // A closer starting camera leaves the boundary and pin search radius intact.
-        if(frame.dataset.zoomIn){
+        if(viewCenter&&Number.isFinite(level)){
+          focus.level=level;
+          focus.fit_radius_m=0;
+          delete focus.bounds;
+        }else if(frame.dataset.zoomIn){
           const fit=geometry.fittedLevel(focus,frame.clientWidth,frame.clientHeight,true);
           focus.level=Math.min(17,fit+Number(frame.dataset.zoomIn));
           focus.fit_radius_m=0;
@@ -961,8 +974,19 @@
         selection.pin={x,y};
       }
       selection.label='';
+      const {extent}=frame.contentWindow.municipalMapState;
+      const width=frame.clientWidth,height=frame.clientHeight;
       onPick(level);
-      draw(level,false,false);
+      // The results collapse a wide map. Pan only when the smaller view
+      // would hide this pin, keeping the clicked zoom and ground position.
+      let center;
+      if(extent&&!selection.vertices){
+        const {xmin,xmax,ymin,ymax}=extent,cx=(xmin+xmax)/2,cy=(ymin+ymax)/2;
+        const moveX=frame.clientWidth<width&&Math.abs(x-cx)>(frame.clientWidth/2-20)*(xmax-xmin)/width;
+        const moveY=frame.clientHeight<height&&Math.abs(y-cy)>(frame.clientHeight/2-36)*(ymax-ymin)/height;
+        if(moveX||moveY)center={x:moveX?x:cx,y:moveY?y:cy};
+      }
+      draw(level,false,!!center,center);
     }
     function pick({mapPoint},double=false){
       if(signal.aborted||mapPoint?.spatialReference?.wkid!==2039)return;
@@ -989,7 +1013,8 @@
       }
       if(status==='unavailable'){clearTimeout(timer);failed();return;}
       if(requestId!==wireId)return;
-      if(layer_statuses)nationalMenu.sync(layer_statuses);
+      if(status==='background')return onBackground?.(event.data.background===1);
+      if(layer_statuses)nationalMenu?.sync(layer_statuses);
       if(status==='fallback'&&lastFocus?.shapes.some(s=>s.style_key==='canopy')){
         // An optional layer must not cost the reader the original map.
         canopyResult?.(false);

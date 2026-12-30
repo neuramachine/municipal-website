@@ -140,14 +140,15 @@ export const one=items=>items?.length===1 ? items[0] : "";
 export const $=selector=>document.querySelector(selector);
 export const reader=location.origin+"/";
 
-async function resource(url,timeout=15000) {
+// The initial catalogues can take longer than ordinary lookups on mobile.
+async function resource(url,timeout=45000) {
   const response=await fetch(url,{signal:AbortSignal.timeout(timeout)});
   if(!response.ok) throw Error("Reader unavailable");
   return {data:await response.json(),...identity(response)};
 }
 
-export async function json(url) {
-  return (await resource(url)).data;
+export async function json(url,timeout=15000) {
+  return (await resource(url,timeout)).data;
 }
 
 export async function load() {

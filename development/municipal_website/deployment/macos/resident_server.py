@@ -410,6 +410,11 @@ class Handler(BaseHTTPRequestHandler):
                 east,north=Transformer.from_crs(4326,2039,always_xy=True).transform(x,y)
                 return self.value(dict(x=round(east,2),y=round(north,2)))
             if path == '/context-api/resident-geography':
+                if query.get('view') == 'overview':
+                    # The opening camera needs only the published boundary.
+                    data = state.geography
+                    return self.value({'city': data['city'], 'name': data['name'],
+                                       'local_map': {'municipality_area': data['local_map']['municipality_area']}})
                 return self.value(state.geography)
             if path == '/context-api/context':
                 return self.value(state.context(query))

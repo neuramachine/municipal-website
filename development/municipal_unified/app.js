@@ -1924,7 +1924,14 @@ async function loadMap(initial) {
     if(data)c.setGeography(data);
     else c.mapFailed=true;
   }):geography(c)).catch(()=>{c.mapFailed=true;});
+  // A slow directory transfer shouldn't block GovMap. Skip the extra
+  // request on a fast connection, a local-only view or a deep link.
+  const early=initial&&active&&isHome(active)&&window.readerMapProvider!=="local"&&setTimeout(async()=>{
+    const outline=await json("/context-api/resident-geography?view=overview",6000).catch(()=>null);
+    if(outline?.city===c.city&&isHome(active)&&!c.geo&&!c.mapFailed)local.overview(outline);
+  },200);
   await c.sourcesReady;
+  clearTimeout(early);
   if(!active)return;
   requests?.mapReady();
   if(isHome(active))return showNearby(active);
@@ -1989,7 +1996,7 @@ async function start() {
   const catalog=load();
   // The managed gateway serves one municipality. Fetch its map alongside
   // the catalogue, retaining setGeography's city check and the retry path.
-  const initialMap=managedReader?json("/context-api/resident-geography?research=1&progress_preview=1").catch(()=>null):null;
+  const initialMap=managedReader?json("/context-api/resident-geography?research=1&progress_preview=1",45000).catch(()=>null):null;
   c=await catalog;
   const municipality=new URL(location.href).searchParams.get("municipality");
   if(municipality&&municipality!==c.city){

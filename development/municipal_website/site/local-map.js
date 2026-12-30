@@ -65,7 +65,17 @@ export async function createMap(city,point,changed,credit,inspect){
   const css=document.createElement('link');
   css.rel='stylesheet';css.href='/vendor/ol.css';document.head.append(css);
   const [osm,pack]=await Promise.all([baseMap(city).catch(()=>null),edition(city).catch(()=>null)]);
-  const layers=catalogue(pack?.local_map);
+  // Local streets can start with just the boundary. The Reader replaces
+  // it with the complete directory when the longer transfer finishes.
+  let atlas=pack?.local_map,layers=catalogue(atlas);
+  function currentLayers(){
+    const data=window.frameElement?.readerGeography;
+    if(data?.city===city&&data.local_map&&data.local_map!==atlas){
+      atlas=data.local_map;
+      layers=catalogue(atlas);
+    }
+    return layers;
+  }
   const target=document.getElementById('map');
   target.setAttribute('aria-label','מפה מקומית');
   target.style.background='#f1efe8';
@@ -117,6 +127,7 @@ export async function createMap(city,point,changed,credit,inspect){
   // Use the same reviewed geometry as the overlay. Empty results in this
   // subset say nothing about the existence of a parcel or a public service.
   function at({x,y},radius){
+    const layers=currentLayers();
     const results=[];
     for(const layer of MunicipalMapFocus.nationalLayers){
       for(const item of layers.get(layer.aliases[0])||[]){
@@ -149,6 +160,7 @@ export async function createMap(city,point,changed,credit,inspect){
       for(const name of names){const f=source.getFeatureById(name);if(f)source.removeFeature(f);}
     },
     layers(desired){
+      const layers=currentLayers();
       context.getSource().clear();
       const aliases=new Set([...MunicipalMapFocus.nationalLayers.map(l=>l.aliases[0]),...desired]);
       return [...aliases].map(alias=>{
