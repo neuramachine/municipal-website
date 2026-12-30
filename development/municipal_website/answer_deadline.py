@@ -11,12 +11,12 @@ _deadline = ContextVar('answer_deadline', default=None)
 
 
 @contextmanager
-def budget():
+def budget(started=None):
     # A nested answer call must inherit any time already spent in the queue.
     if _deadline.get() is not None:
         yield
         return
-    token = _deadline.set(monotonic() + ANSWER_SECONDS)
+    token = _deadline.set((monotonic() if started is None else started) + ANSWER_SECONDS)
     try:
         yield
     finally:

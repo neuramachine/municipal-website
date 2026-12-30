@@ -346,25 +346,22 @@ async function check(engine,width,height){
     await click("#near-stories");await wait(results+"[data-locate]");await ready();
     await click(results+"[data-locate]");await wait(results+".study-detail");await ready();
     const parcel=await camera("#near-map");
-    // Discover follows the focused project, even though the map tab has
-    // no article key. Dismissing it must leave the same selection in place.
+    // Discovery broadens the topic while preserving the focused map selection.
     const detail=get(results+".study-detail");
     const projectKey=await detail.locator("[data-near=study-timeline]").getAttribute("data-id");
-    const projectTitle=await detail.locator("h2").innerText();
+    assert.equal(projectKey,"project:katzrin/industrial-714-permits");
     const mapURL=p.url();
     await click("#top .discover");await wait("#connections");
-    assert.equal(await get("#connections-title").innerText(),projectTitle);
-    assert.ok(await get(`#connections [data-key="${projectKey}"]`).isVisible());
+    assert.equal(await get("#connections-title").innerText(),"עוד על דיור, תכנון ובנייה");
     assert.ok(await get("#connections .all-topics").isVisible());
     const links=await p.locator("#connections [data-key],#connections [data-doc]").evaluateAll(
       nodes=>nodes.map(n=>n.dataset.key||n.dataset.doc));
-    const related=await p.evaluate(async key=>{
-      const {load,keyOf}=await import("./catalog.js"),c=await load();
-      const questions=c.related(c.describe(c.items.get(key))).map(keyOf);
-      const docs=c.stages.get(c.items.get(key).id).map(e=>c.data.source_copies[e.source?.sha]);
-      return [key,...questions,...docs];
-    },projectKey);
-    assert.ok(links.length>1&&links.every(id=>related.includes(id)));
+    assert.equal(links.length,new Set(links).size);
+    assert.ok(!links.includes(projectKey),"Discovery repeats the focused project");
+    for(const key of ["question:katzrin/industrial-714-permits:built",
+      "question:katzrin/industrial-714-permits:canopy","map-question:kz-employer-permits",
+      "project:katzrin/industrial-714-line","record:intake-kz-yovel-447-july"])
+      assert.ok(links.includes(key),"Missing contextual destination "+key);
     await p.keyboard.press("Escape");
     await get("#connections").waitFor({state:"hidden"});
     assert.equal(p.url(),mapURL);

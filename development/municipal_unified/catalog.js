@@ -273,8 +273,48 @@ export async function load() {
     row.brief=copy;
     displayTitle(row,copy);
   }
+  // Bind numbered place queries to their own labels. Build the vocabulary from
+  // the municipality's location fields, never from arbitrary answer text.
+  const labels=new Set(), locations=new Map();
+  const fieldName=word=>normalize(word.replace(/ות$/u,"ה"));
+  for(const issue of projectList){
+    for(const [,word] of (issue.place||"").matchAll(/(\p{L}+)\s+\d/gu))labels.add(fieldName(word));
+  }
+  function identifiers(text,location=false){
+    const fields=[];
+    // One label can cover a list of individual numbers and disjoint ranges.
+    const groups=/([\p{L} ]+?)\s+(\d+(?:\s*[-–,]\s*\d+)*)/gu;
+    for(const [,phrase,numbers] of (text||"").matchAll(groups)){
+      const words=phrase.trim().split(/\s+/);
+      // A published location can qualify a field with its registry before the list.
+      const first=fieldName(words[0]);
+      const label=location&&labels.has(first)?first:fieldName(words.at(-1));
+      for(const [,from,to] of numbers.matchAll(/(\d+)(?:\s*[-–]\s*(\d+))?/g))
+        fields.push({label,from:+from,to:Number(to||from)});
+    }
+    return fields;
+  }
+  for(const issue of projectList)
+    locations.set(issue.id,identifiers(issue.place,true).concat(identifiers(issue.title)));
+  function placeMatches(query){
+    if(!/^(?:\p{L}+\s+\d+\s*)+$/u.test(query))return;
+    const wanted=identifiers(query);
+    if(!wanted.every(f=>labels.has(f.label)))return;
+    const includes=(fields,target)=>fields.some(f=>
+      (f.label===target.label||/^[בכלמהש]/u.test(f.label)&&f.label.slice(1)===target.label)&&
+      f.from<=target.from&&target.from<=f.to);
+    const hits=[];
+    for(const row of published){
+      const issue=row.kind==="project"?row.id:row.kind==="record"?records.get(row.id)?.issue:answers.get(row.id)?.issue;
+      const fields=identifiers(row.title).concat(locations.get(issue)||[]);
+      if(wanted.every(f=>includes(fields,f)))hits.push({row,exact:normalize(row.title)===query});
+    }
+    return hits;
+  }
   let match=readerSearch(published);
   function search(query) {
+    const places=placeMatches(normalize(query));
+    if(places)return {hits:places,decisionOnly:false};
     const result=match(query);
     if(!result.decisionOnly&&normalize(query).length>=2){
       const project=namedProject(projectList,query,data.events,evidence);
@@ -302,6 +342,24 @@ export async function load() {
       if (g.city!==city) throw Error("Wrong city");
       this.geo=g;
       this.zones=decisionZones(g);
+      // Combine directory records only. Map selections retain their original
+      // point, line or polygon and all existing area links remain usable.
+      const aliases=zone=>normalize(zone.label.split(" · ")[0]).split(" ")
+        .filter(word=>word!==normalize(this.name)).map(word=>word.replace(/^ה(?=[א-ת]{3})/,"")).sort().join(" ");
+      for(const [key,point] of this.zones){
+        if(point.type!=="point")continue;
+        const street=[...point.records.values()][0].kind==="street";
+        const candidates=[...this.zones].filter(([id,shape])=>aliases(point)===aliases(shape)&&
+          (street?shape.type==="line"&&[...shape.records.values()][0].kind==="street":
+            shape.type==="polygon"&&g.local_map.near?.[key]?.neighborhoods?.includes(id)));
+        if(candidates.length!==1)continue;
+        const [id,shape]=candidates[0];
+        point.directoryId=id;
+        (shape.directoryAliases??=[]).push(point.label);
+        shape.directoryRecords??=new Map(shape.records);
+        for(const [record,place] of point.records)shape.directoryRecords.set(record,place);
+        point.directoryRecords=shape.directoryRecords;
+      }
       this.maps=index([...g.questions,...g.renters]);
       // Use only the Reader's explicit feature links, including area-specific choices
       // and approved maps which do not have a separate menu entry.

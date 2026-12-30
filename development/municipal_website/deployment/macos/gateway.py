@@ -665,6 +665,8 @@ class Proxy(BaseHTTPRequestHandler):
         if self.diagnostics and path in POST | MAP_ROUTES:
             headers['X-Municipal-Trace'] = self.trace
         body = None
+        selector = None
+        submitted_at = monotonic()
         if posting:
             if self.headers.get_all('Origin') != [public_origin]:
                 return self.reply(403)
@@ -679,11 +681,17 @@ class Proxy(BaseHTTPRequestHandler):
                 fields = {'query', 'municipality', 'record'}
                 if reader and path == '/context-api/ask':
                     fields.update(('scope', 'context'))
+                    if isinstance(data, dict) and 'rag' in data and getattr(server, 'resident_selector', None):
+                        selector = server.resident_selector
+                        fields.update(('rag', 'prefer'))
+                        if (data['rag'] not in ('selector','context') or 'scope' not in data or
+                                'prefer' in data and (data['scope'] != 'city' or data['rag'] != 'context')):
+                            return self.reply(400)
                 if reader and path == '/context-api/search-suggestions':
                     fields.update(('reviewed','catalogue'))
                 if (not isinstance(data, dict) or set(data) - fields or
                         data.get('municipality', CITY) != CITY or
-                        not all(isinstance(v, str) for k, v in data.items() if k != 'context') or
+                        not all(isinstance(v, str) for k, v in data.items() if k not in ('context', 'prefer')) or
                         not 1 <= len(data.get('query', '').strip()) <= 500):
                     return self.reply(400)
                 if ('context' in data) != (data.get('scope') == 'context'):
@@ -695,6 +703,8 @@ class Proxy(BaseHTTPRequestHandler):
                         data['scope'] == 'decision' and data.get('record') in server.records):
                     return self.reply(400)
                 data['municipality'] = CITY
+                if selector:
+                    selector.directory.resolve(data)
                 body = json.dumps(data, sort_keys=True).encode()
             except (ValueError, TypeError, AttributeError):
                 return self.reply(400)
@@ -725,12 +735,16 @@ class Proxy(BaseHTTPRequestHandler):
                     if reservation:
                         server.settle_search(reservation, attempt)
                     return self.reply(429, b'{"status":"rate_limited"}', [*json_headers, ('Retry-After', '60')])
-            result = self.proxy(target, body, headers, path, approved_source, approved_preview)
+            result = (selector.dispatch(self, data, submitted_at) if selector else
+                      self.proxy(target, body, headers, path, approved_source, approved_preview))
             if path == '/context-api/ask':
                 status, payload, outcome = result
                 if reservation:
                     completed = outcome in ('answered', 'insufficient_evidence')
-                    server.settle_search(reservation, attempt, payload if completed else None)
+                    # Retain only the duplicate guard. A stored answer could
+                    # outlive a withdrawal, even within the same web edition.
+                    receipt = b'' if selector else payload
+                    server.settle_search(reservation, attempt, receipt if completed else None)
                 return self.reply(status, payload, json_headers if payload else [])
         except (OSError, HTTPException, ValueError):
             self.close_connection = True

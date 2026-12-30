@@ -37,15 +37,24 @@ print(json.dumps({name:accounts.guide_asset(Response(),name)
       await p.evaluate(()=>document.fonts.ready);
     };
     const click=s=>first(s).click();
+    let discoveryOrigin;
     const discover=async()=>{
-      const url=p.url();
+      discoveryOrigin=p.url();
       await click("#top .discover");
       await first("#connections:visible").waitFor();
-      assert.equal(p.url(),url);
+      const url=new URL(p.url());
+      assert.equal(url.searchParams.get("browse"),"discover");
+      assert.ok([...url.searchParams.keys()].every(key=>["browse","classic"].includes(key)));
       assert.ok(await first("#connections").evaluate(el=>
-        el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight));
+        el.closest("#page.explore")&&el.scrollWidth<=el.clientWidth+1));
+      const keys=await p.locator("#connections [data-key]").evaluateAll(nodes=>nodes.map(node=>node.dataset.key));
+      assert.equal(keys.length,new Set(keys).size);
     };
-    const dismiss=()=>click("#connections [data-do=dismiss-connections]");
+    const dismiss=async()=>{
+      await click("#connections [data-do=dismiss-connections]");
+      await first("#connections").waitFor({state:"hidden"});
+      assert.equal(p.url(),discoveryOrigin);
+    };
     const selected=".moment[aria-pressed=true]";
     const stage=async()=>{
       await first(selected).waitFor();
@@ -109,8 +118,12 @@ print(json.dumps({name:accounts.guide_asset(Response(),name)
     await discover();
     assert.match(await first("#connections .connection-focus").innerText(),/26\.08\.2025/);
     const other=project+":installed";
-    assert.deepEqual(await p.locator("#connections [data-key]").evaluateAll(bs=>bs.map(b=>b.dataset.key)),
-      ["question:"+other]);
+    const suggestions=await p.locator("#connections [data-key]").evaluateAll(nodes=>nodes.map(node=>node.dataset.key));
+    assert.ok(suggestions.includes("question:"+other));
+    assert.ok(!suggestions.includes("question:"+id));
+    assert.ok(suggestions.includes("record:intake-kz-gamla-gates"));
+    assert.ok(suggestions.includes("project:katzrin/gamla"));
+    assert.ok(suggestions.includes("map-question:kz-access-c1"));
     await click('#connections [data-key="question:'+other+'"]');
     await first(".brief h1").waitFor();
     assert.equal(new URL(p.url()).searchParams.get("investigation"),other);

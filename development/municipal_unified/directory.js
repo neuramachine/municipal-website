@@ -300,14 +300,16 @@ export function discovery(c,t,brief,tabIcon,links="") {
 }
 
 export function directoryContent(c,t,tiles,topicIcons) {
-  const nav=(kind,id,name,icon)=>button(kind,ic(icon)+`<span>${esc(name)}</span>`+ic("arrow"),"dir-pick",`data-key="${esc(id)}"`);
+  const nav=(kind,id,name,icon,aliases)=>button(kind,ic(icon)+`<span>${esc(name)}</span>`+ic("arrow"),"dir-pick",
+    `data-key="${esc(id)}"`+(aliases?` data-terms="${esc(aliases.join(" "))}"`:""));
   if(t.browse==="topics")return listing([...c.categories],([id,label])=>
     nav("topic",id,label,topicIcons[id]||"layers"),true);
   if(t.browse==="areas"){
     if(!c.geo)return c.mapFailed?`<p role="status">רשימת האזורים אינה זמינה כרגע. ${button("retry-map","ניסיון נוסף","outline")}</p>`:
       '<p role="status">טוענים את רשימת האזורים…</p>';
-    const areas=[...c.zones].filter(([,z])=>z.records.size).sort((a,b)=>b[1].records.size-a[1].records.size);
-    return listing(areas,([key,z])=>nav("zone",key,z.label,"pin"),true);
+    const areas=[...c.zones].filter(([,z])=>z.records.size&&!z.directoryId)
+      .sort((a,b)=>(b[1].directoryRecords||b[1].records).size-(a[1].directoryRecords||a[1].records).size);
+    return listing(areas,([key,z])=>nav("zone",key,z.label,"pin",z.directoryAliases),true);
   }
   const rows=({finance:c.finance,officials:c.officials,projects:c.projects})[t.browse];
   if(!rows)return null;

@@ -427,7 +427,13 @@ async function check(engine,width,height){
     assert.equal(await get("#top .tab").count(),tabs);
     assert.match(await get("#connections-title").textContent(),/דרכי נעם/);
     assert.ok(await get("#connections [data-key^='question:']").count());
-    assert.equal(await get("#connections [data-do=wider],#connections [data-key^='record:']").count(),0);
+    assert.equal(await get("#connections [data-do=wider]").count(),0);
+    const briefDecisions=await get("#connections [data-key^='record:']").evaluateAll(
+      nodes=>nodes.map(node=>node.dataset.key));
+    assert.deepEqual(briefDecisions.sort(),[
+      "record:intake-kz-gamla-week","record:intake-kz-noam-wing-jan","record:intake-kz-noam-wing-jul"
+    ].sort());
+    assert.equal(await get('#connections [data-key="record:intake-kz-noam-wing-nov"]').count(),0);
     const briefQuestion=get("#connections [data-key^='question:']").first();
     const questionKey=await briefQuestion.getAttribute("data-key");
     await briefQuestion.click();await screen(1);
@@ -438,15 +444,19 @@ async function check(engine,width,height){
     assert.match(await selected.textContent(),/03.11.2026/);
     step="discovery excludes decisions already on the timeline";
     const protection="intake-kz-noam-wing-jul";
-    const noRepeatedDecisions=async()=>{
-      assert.equal(await get("#connections [data-key^='record:']").count(),0);
-      assert.doesNotMatch(await get("#connections").innerText(),/שלבים קשורים|החלטות נוספות בנושא|ההחלטה בשלב הזה/);
+    const reviewed=await p.request.get(new URL("/progress-timeline/reviewed.json",base).href).then(r=>r.json());
+    const noRepeatedDecisions=async project=>{
+      const stageKeys=new Set(reviewed.records.filter(r=>r.issue===project).map(r=>"record:"+r.id));
+      assert.ok(stageKeys.size>0,project);
+      const links=await get("#connections [data-key^='record:']").evaluateAll(nodes=>nodes.map(n=>n.dataset.key));
+      assert.equal(links.length,new Set(links).size);
+      assert.deepEqual(links.filter(key=>stageKeys.has(key)),[]);
       await click("#connections [data-do=dismiss-connections]");
     };
     assert.match(await get(".moments").innerText(),/מיגון בבניין הקיים/);
     await click("#top .discover");
     assert.ok(await get('#connections [data-key="project:katzrin/noam-wing"]').isVisible());
-    await noRepeatedDecisions();
+    await noRepeatedDecisions("katzrin/noam-wing");
     step="timeline, sources and decision";
     const overviewSource=get(".overview-sources .tiny");
     assert.equal(await overviewSource.getAttribute("data-page"),"14");
@@ -473,7 +483,7 @@ async function check(engine,width,height){
     await unshare();
     await click("#top .discover");
     assert.match(await get(".connection-focus").textContent(),/27.07.2026/);
-    await noRepeatedDecisions();
+    await noRepeatedDecisions("katzrin/noam-wing");
     assert.equal(await get("#depth .go-deep").getAttribute("data-key"),"record:"+protection);
     await depth(3);await screen(3);
     assert.equal(await d("#narrative-timeline-detail").getAttribute("data-episode-id"),protection);
@@ -533,9 +543,15 @@ async function check(engine,width,height){
       assert.ok(nested.payload.includes(nestedTitle));
       assert.ok(nested.url.searchParams.has("question"));
       await unshare();
+      const questionURL=p.url();
       await click("#top .discover");
-      assert.equal(await get("#connections-title").textContent(),nestedTitle);
+      assert.equal(await get("#connections-title").textContent(),"עוד על חינוך");
+      assert.ok(!(await get("#connections").innerText()).includes(nestedTitle));
+      assert.equal(new URL(p.url()).searchParams.get("browse"),"discover");
       await click("#connections [data-do=dismiss-connections]");
+      assert.equal(p.url(),questionURL);
+      await screen(3);
+      assert.equal(await d("#narrative-timeline-detail").getAttribute("data-episode-id"),school);
       await p.keyboard.press("Escape");await d("#pt-dialog[open]").waitFor({state:"hidden"});
     }
     await inside('.r-open-map:visible');
@@ -685,6 +701,8 @@ async function check(engine,width,height){
     await click("#top .discover");
     const guideLinks=get("#connections .jump:visible");
     const menuKeys=()=>guideLinks.evaluateAll(bs=>bs.map(b=>b.dataset.key));
+    const featuredKeys=()=>get("#connections .guide-group .jump:visible")
+      .evaluateAll(nodes=>nodes.map(node=>node.dataset.key));
     const menuFits=async()=>assert.ok(await get("#connections").evaluate(el=>
       el.scrollHeight<=el.clientHeight&&el.scrollWidth<=el.clientWidth),step);
     const openList=view=>click(`#connections [data-view="${view}"]`);
@@ -693,10 +711,14 @@ async function check(engine,width,height){
       assert.equal(await p.evaluate(()=>document.activeElement.dataset.view),view);
     };
     const daycare=await menuKeys();
-    assert.deepEqual(daycare,[
+    assert.deepEqual(await featuredKeys(),[
       "question:katzrin/yovel-daycare:local-centres","service-question:katzrin/early-years",
       "question:katzrin/yovel-daycare:first-budget","question:katzrin/yovel-daycare:handover"
     ]);
+    assert.equal(daycare.length,new Set(daycare).size);
+    assert.ok(!daycare.includes("question:katzrin/yovel-daycare:opening"));
+    for(const key of ["project:katzrin/yovel-daycare","record:intake-kz-yovel-daycare-funding",
+      "map-question:yovel-daycare-district"])assert.ok(daycare.includes(key),key);
     await openList("steps");
     assert.deepEqual(await guideLinks.evaluateAll(bs=>bs.map(b=>b.dataset.key)),[
       "question:katzrin/yovel-daycare:local-centres","service-question:katzrin/early-years",
@@ -735,7 +757,7 @@ async function check(engine,width,height){
       await click("#top .discover");
       await p.evaluate(()=>document.fonts.ready);
       const links=await menuKeys();
-      assert.deepEqual(links,[...guide.steps.slice(0,2),...guide.decisions.slice(0,2)].map(([id])=>id));
+      assert.deepEqual(await featuredKeys(),[...guide.steps.slice(0,2),...guide.decisions.slice(0,2)].map(([id])=>id));
       assert.ok(!links.includes(key)&&links.length===new Set(links).size);
       await menuFits();
       await openList("steps");await menuFits();
@@ -776,7 +798,10 @@ async function check(engine,width,height){
     await click("#top .discover");
     const similar=await get("#connections .jump").evaluateAll(bs=>bs.map(b=>b.dataset.key));
     assert.ok(similar.includes("question:katzrin/noam-wing:area"));
-    assert.ok(similar.every(k=>k.startsWith("question:katzrin/noam-wing:")&&!k.endsWith(":readiness")));
+    assert.equal(similar.length,new Set(similar).size);
+    assert.ok(!similar.includes("question:katzrin/noam-wing:readiness"));
+    for(const key of ["map-question:kz-noam-campus","project:katzrin/noam-wing","record:intake-kz-noam-wing-jul"])
+      assert.ok(similar.includes(key),key);
     await click("#connections [data-do=dismiss-connections]");
     const summary=await share(/בקצרה/);
     assert.match(summary.payload,/דרכי נעם/);
@@ -801,10 +826,9 @@ async function check(engine,width,height){
     const key="question:katzrin/noam-wing:area";
     const originalTabs=await get("#top .tab").count();
     await click("#top .discover");
-    assert.equal(await get("#connections .jump").first().getAttribute("data-key"),"project:katzrin/noam-wing");
-    assert.equal(await get("#connections [data-key^='question:']").count(),0);
+    assert.ok(await get("#connections [data-key^='question:katzrin/noam-wing:']").count());
     assert.equal(await get('#connections [data-key="finance:gamla"]').count(),0);
-    await noRepeatedDecisions();
+    await noRepeatedDecisions("katzrin/noam-wing");
     await depth(3);await screen(3);
     assert.equal(await d(".u-switch button").count(),6);
     assert.equal(await d(".u-study:visible").count(),1);
@@ -831,8 +855,11 @@ async function check(engine,width,height){
     await click("#top .discover");
     assert.match(await get("#connections .connection-focus").textContent(),/382/);
     assert.equal(await get("#connections .source-jump").count(),3);
-    assert.equal(await get('#connections [data-key="project:katzrin/noam-wing"]').count(),0);
+    assert.equal(await get('#connections [data-key="project:katzrin/noam-wing"]').count(),1);
+    assert.equal(await get('#connections [data-key="question:katzrin/noam-wing:readiness"]').count(),0);
     await click("#connections [data-do=dismiss-connections]");
+    await screen(3);
+    assert.equal(await d(".u-switch [aria-pressed=true]").getAttribute("data-index"),"2");
     const study=await share(/382/);
     assert.equal(study.url.searchParams.get("layer"),"3");
     assert.equal(study.url.searchParams.get("study"),"3");
@@ -894,7 +921,8 @@ async function check(engine,width,height){
     const schoolTab=await sameTab();
     await click("#top .discover");
     const linked=get(`#connections [data-key="record:${protection}"]`);
-    assert.match(await linked.innerText(),/הרחבת הבקשה גם למיגון בבניין הקיים/);
+    assert.match(await linked.innerText(),/האם גם הבניין הקיים בדרכי נעם יקבל מיגון/);
+    assert.match(await linked.innerText(),/27\.07\.2026/);
     assert.equal(await get("#connections [data-do=proof],#connections [data-depth]").count(),0);
     await linked.click();await screen(2);
     assert.equal(await sameTab(),schoolTab);
@@ -980,13 +1008,15 @@ async function check(engine,width,height){
     assert.match(await get(".stage-nav").innerText(),/5–6 מתוך 6/);
     await click("#top .discover");
     assert.ok(await get('#connections [data-key="question:katzrin/district12:full-files"]').isVisible());
-    await noRepeatedDecisions();
+    await noRepeatedDecisions("katzrin/district12-lot-513");
+    await screen(2);
+    assert.match(await get(".stage-nav").innerText(),/5–6 מתוך 6/);
     await click(".stage-nav button:first-child");
     assert.match(await get(".moments").innerText(),/14.10.2026/);
     await click(".moment[data-index='2']");
     await click("#top .discover");
     assert.ok(await get("#connections [data-do=related]").count());
-    await noRepeatedDecisions();
+    await noRepeatedDecisions("katzrin/district12-lot-513");
 
     step="discovery has contextual destinations even without direct questions";
     for(const [query,layer,target] of [

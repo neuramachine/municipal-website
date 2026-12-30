@@ -201,6 +201,12 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
   // links, questions citing it, sibling decisions, and the actual map sites.
   function itemPicks(info,stage,questions){
     const {row,issue,answer,mapped,insight}=info;
+    // Reviewed service links take precedence, including a reviewed empty list.
+    if(row.kind==="service-question"&&Object.hasOwn(serviceConnections,row.id))return companions([row]);
+    // A vote covering multiple projects is an unreliable source of terms or
+    // recommendations for any one of them. Use the selected project's questions.
+    const sharedVote=row.kind==="project"&&stage?.kind==="vote"&&c.data.links.some(link=>
+      link.src===stage.id&&link.relation==="history"&&c.data.events[link.dst]?.issue!==stage.issue);
     const rows=discoveryRows(),origin=rows.get(row);
     if(!origin)return [];
     const selected=stage||info.entry;
@@ -324,7 +330,9 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
       primary.push(...similar(info));
       primary.sort((a,b)=>Number(!!a.detail)-Number(!!b.detail));
     }
-    return [...(stage?direct.concat(primary):primary.concat(direct)),...linked,...siblings,...nearby];
+    const picks=[...(stage?direct.concat(primary):primary.concat(direct)),...linked,...siblings,...nearby];
+    return sharedVote?picks.filter(({row:related})=>related?.kind==="question"&&
+      c.describe(related).issue?.id===issue?.id):picks;
   }
   function guidedMenu(info,questions,shown){
     const current=keyOf(info.row),origin=guideOrigins.get(current);

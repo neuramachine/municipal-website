@@ -201,7 +201,20 @@ function researchCard(doc,card,add,t,info,brief,check){
     card.sourceLabel="מקורות";
     card.source=join([card.source,...Array.from(supporting,text)]);
   }
-  if(t.preview)card.source=citation(t.preview);
+  // The preview can still show another chapter after the reader scrolls.
+  if(section){
+    const pages=[...section.querySelectorAll(".reference")].map(ref=>{
+      const title=value(ref,".reference-title strong");
+      const numbers=[...ref.querySelectorAll("[data-doc][data-page]")].map(b=>b.dataset.page);
+      return join([title,numbers.length&&"עמ׳ "+numbers.join(", ")]);
+    }).filter(Boolean);
+    if(pages.length){
+      card.sourceLabel=pages.length>1?"מקורות":"מקור";
+      card.source=join(pages);
+    }
+    if(t.preview&&!Array.from(section.querySelectorAll("[data-doc]")).some(b=>
+      b.dataset.doc===t.preview.id&&Number(b.dataset.page)===t.preview.page))card.link=null;
+  }
 }
 
 function snapshot({t,info,level,city,title,brief,views,popup,source,compare,link,reviewed},desk){
@@ -274,7 +287,7 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,compare,link
     card.title="מה יש בסביבה ב"+city+"?";
     if(selected){
       const results=$("#near-results");
-      card.title=t.near?.relation&&t.near.relation!=="within"?text($("#near-hint")):
+      card.title=t.near?.relation&&t.near.relation!=="within"?t.near.label||text($("#near-hint")):
         "ברדיוס של "+$("#radius").selectedOptions[0].text;
       card.link=null;
       if(results.hasAttribute("aria-busy")||!$("#near-retry").hidden)add("",text($("#near-status")));
@@ -289,6 +302,7 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,compare,link
           label:text(node.firstChild),count:text(node.querySelector("b"))
         }));
         if(!card.counts.length)add("",text(results.querySelector(".near-list>p")));
+        add("חשוב לדעת",text(results.querySelector(".all-nearby > .note")),"sand");
       }
       add("כיסוי המפה",text(results.querySelector(".check")),"sand");
     }else add("",text($("#near-hint")));
@@ -316,7 +330,18 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,compare,link
     card.source=b.mapSource?.title||citation(source);
     if(level===1&&b.references){
       card.sourceLabel="מקורות";
-      card.source=join([...new Set(b.references.map(s=>s.title))]);
+      const groups=new Map();
+      // Keep the primary citation first, then the remaining pages in reading order.
+      if(source?.doc&&source.page&&b.references.some(r=>r.doc===source.doc&&r.page===source.page))
+        groups.set(source.doc,{title:source.title,pages:new Set([source.page])});
+      for(const ref of b.references){
+        const key=ref.doc||ref.url;
+        if(!groups.has(key))groups.set(key,{title:ref.title,pages:new Set()});
+        if(ref.page)groups.get(key).pages.add(ref.page);
+      }
+      card.source=join([...groups.values()].map(({title,pages})=>join([
+        title,pages.size&&"עמ׳ "+[...pages].join(", ")
+      ])));
     }
     if(t.big){
       card.label="מפה";
@@ -339,6 +364,12 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,compare,link
       }
       add(b.whatLabel,b.what);
       for(const n of b.notes)add(n.label,n.text,n.tone);
+      const extra=$("#story .short-source[open],#near-layout .short-source[open]")&&b.moreFact;
+      if(extra){
+        add(extra.label,extra.text,"blue");
+        card.sourceLabel="מקורות";
+        card.source=join([...new Set([card.source,...(extra.documents||[extra.source]).map(s=>s.title)])]);
+      }
       if(b.notes.some(n=>n.source)){
         card.sourceLabel="מקורות";
         card.source=join([...new Set([card.source,...b.notes.map(n=>citation(n.source))])]);
@@ -416,7 +447,9 @@ function paint(card){
     blocks.push(()=>{
       ctx.fillStyle=color;ctx.font=face;
       for(const [i,s] of lines.entries()){
-        const safe=s.replace(/\d+(?:[-–/.,_]\d+)+%?|\d+%/g,"\u2066$&\u2069");
+        // WebKit canvas can ignore isolates around a neutral range separator.
+        const safe=s.replace(/\d+(?:[-–/.,_]\d+)+%?|\d+%/g,number=>
+          "\u2066"+number.replace(/–/g,"\u200e–\u200e")+"\u2069");
         ctx.fillText(safe,width-margin-indent,top+size+i*step,space);
       }
     });

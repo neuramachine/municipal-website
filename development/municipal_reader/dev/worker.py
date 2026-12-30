@@ -149,6 +149,11 @@ def serve(options):
                     site.RequestHandlerClass = ReaderEntry
         if options['reload']:
             sites[0].RequestHandlerClass = DevelopmentProxy
+            if main == local.reader_port:
+                # Only the managed loopback development gateway can opt in.
+                import reader_rag
+                sites[0].resident_selector = reader_rag.Reader(
+                    local.state, sites[0], backend.edition, manifest['snapshot'])
         threads = []
         for site in [*sites, private]:
             site.ready = True

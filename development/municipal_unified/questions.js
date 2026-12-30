@@ -8,10 +8,42 @@ import {readerQuestion} from "/progress-timeline/question-header.js";
 import {cite,external,resultSource,sources} from "./sources.js";
 import {decisionBrief} from "./context.js";
 
+// Opt-in only on the managed local development page. Never store a mode,
+// selection or prior question in a cross-tab browser preference.
+const requested=new URLSearchParams(location.search).get("rag");
+export const ragMode=location.origin==="http://127.0.0.1:31990"&&location.pathname==="/_account/reader/"&&
+  ["selector","context"].includes(requested)?requested:"";
+const fixedScope=s=>s&&(s.references||s.contact||s.directoryUrl||s.investigation||s.pages);
+function preference(s,fields){
+  if(s.doc)return {records:[],doc:s.doc,page:s.page};
+  if(s.entity)return s.entity;
+  if(s.site||s.zone)return "place:"+(s.site||s.zone);
+  if(s.card)return s.card;
+  if(fields.record)return "decision:"+fields.record;
+  return fields.context;
+}
+
 // Reuse only cited public references, never generated prose or a previous query.
 export function answerSelection(ask,c){
   const current=ask.selection;
   if(ask.state!=="answered"||current?.doc||current?.pages||current?.mapPanel||current?.entries!==undefined)return current;
+  if(ask.data.catalog){
+    // A named municipal answer can replace the soft preference. Do not
+    // carry an unrelated project into a follow-up on that answer.
+    if(current&&(!ask.prefer||ask.data.catalog.some(item=>item.relation!=="municipal")))return current;
+    const keys=[...new Set(ask.data.catalog.map(item=>item.key))];
+    const row=keys.length===1&&c.items.get(keys[0]);
+    if(row?.kind==="project")return {records:row.records||[],entity:"issue:"+row.id,label:row.title,kind:"הנושא הזה"};
+    if(row)return {records:row.kind==="record"?[row.id]:row.records||[],card:row.kind==="record"?undefined:keys[0],
+      label:row.title,kind:"התשובה הזו"};
+    const pages=new Map();
+    for(const item of ask.data.catalog){
+      if(!item.links.length)return;
+      for(const link of item.links)pages.set(link.ident+":"+link.page,[link.ident,link.page]);
+    }
+    if(pages.size)return {records:[],pages:[...pages.values()],label:"המקורות שצוטטו",kind:"מקורות התשובה"};
+    return;
+  }
   const topic=ask.data.observation?.topic;
   if(topic&&c.geo?.observation_topics?.includes(topic)&&!current)
     return {records:[],topic,label:c.maps.get(topic)?.title,kind:"הבדיקה הזו"};
@@ -173,6 +205,8 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
     }
   }
   const here=()=>scopeOwner().wide===true?undefined:context();
+  const restrictKey=s=>JSON.stringify([s?.entity,s?.card,s?.doc,s?.page,s?.site,s?.zone,s?.focus,s?.records,s?.links]);
+  const automatic=s=>ragMode==="context"&&s&&!fixedScope(s)&&scopeOwner().only!==restrictKey(s);
   // Keep explicit typed shortcuts. Search suggestions are actual results only.
   function typedAction(form,query) {
     const t=current();
@@ -370,12 +404,16 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
             return;
           }
           message="לא אומת מספר הבית. אפשר לסמן נקודה במפה.";
-        }catch{
+        }catch(error){
           if(!currentBox())return;
-          message="בדיקת הכתובת לא זמינה כרגע. אפשר לסמן נקודה במפה.";
+          message=error?.status===401||error?.response?.status===401?
+            "אין הרשאה לאימות מספר הבית ב־GovMap. אפשר לסמן נקודה במפה.":
+            "בדיקת הכתובת לא זמינה כרגע. אפשר לסמן נקודה במפה.";
         }
       }
-      const found=await localSearch(query,c.city,c.geo);
+      const provider=document.querySelector("#near-provider");
+      const offerLocal=online&&home()&&provider?.dataset.provider==="govmap";
+      const found=await localSearch(query,c.city,c.geo,{includeStreets:streetOnly});
       if(!currentBox())return;
       if(streetOnly){
         found.suggestions=found.suggestions.filter(hit=>hit.type==="street");
@@ -385,11 +423,15 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
       const short=residentSearch()&&box.parentElement.dataset.limit==="3"&&!numbered(query);
       for(const match of found.suggestions.slice(0,short?1:3)){
         const label=match.label+(match.type==="street"?" · רחוב בלבד":match.type==="facility"?" · כתובת שפורסמה":"");
-        offer(label,()=>setPlace(input,{...match,label}));
+        const switchMap=offerLocal&&match.type==="street";
+        offer(switchMap?label+" · במפה המקומית":label,()=>{
+          if(!currentBox())return;
+          if(switchMap&&provider.dataset.provider==="govmap")provider.dispatchEvent(new MouseEvent("click"));
+          setPlace(input,{...match,label});
+        });
       }
       if(message){
-        const provider=document.querySelector("#near-provider");
-        if(online&&home()&&provider?.dataset.provider==="govmap"&&!found.suggestions.some(hit=>hit.type==="street")){
+        if(offerLocal&&found.missingStreets&&!found.suggestions.some(hit=>hit.type==="street")){
           offer("מעבר למפה המקומית וחיפוש הרחוב בלבד",()=>{
             if(!currentBox())return;
             // Invoke the provider control without bubbling an outside click
@@ -470,12 +512,15 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
     const leads=directions(query,scope);
     const entries=reviewedMatches(query,scope);
     if(!compact||!named)for(const entry of entries)if(!leads.some(x=>x.q?.id===entry.q.id))leads.push(entry);
+    const prefer=automatic(scope);
     const choices=matches(query).filter(row=>!resident||
-      inSelection(scope,row)&&!leads.some(x=>row===x.row||row.kind==="question"&&row.id===x.q?.id));
+      (prefer||inSelection(scope,row))&&!leads.some(x=>row===x.row||row.kind==="question"&&row.id===x.q?.id));
     const service=resident&&!scope&&serviceMatch(query,choices);
     if(resident){
       const weight=row=>row.audience==="resident"&&row.kind==="question"?0:row.kind==="record"?2:1;
-      choices.sort((a,b)=>weight(a)-weight(b));
+      choices.sort((a,b)=>prefer?
+        Number(normalize(b.title)===normalize(query))-Number(normalize(a.title)===normalize(query))||
+        Number(inSelection(scope,b))-Number(inSelection(scope,a))||weight(a)-weight(b):weight(a)-weight(b));
       if(service){
         const index=choices.indexOf(service);
         if(index>0&&!choices.slice(0,index).some(row=>normalize(row.title)===normalize(query)))
@@ -495,7 +540,9 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
       ({project:"סקירת נושא",official:"מי במועצה",finance:"כסף ומימון","map-question":"במפה","service-question":"שירות לתושב"})[row.kind]||"שאלה";
     const symbol=row=>({record:"doc",project:"path",insight:"bulb",official:"person",finance:"wallet","map-question":"pin"})[row.kind]||"talk";
     open.innerHTML=`${query.length>=queryLimit-20?`<p class="note" role="status">${query.length} מתוך ${queryLimit} תווים</p>`:""}
-      ${resident&&selection?button("scope",ic("search")+esc(scope?"חיפוש בתוך "+selection.label+" · מעבר לכל היישוב":"חיפוש בכל היישוב · חזרה לבחירה"),"tiny outline"):""}
+      ${resident&&selection?button("scope",ic("search")+esc(prefer?"עדיפות לבחירה · מעבר לכל היישוב":scope?"חיפוש בתוך "+selection.label+" · מעבר לכל היישוב":"חיפוש בכל היישוב · חזרה לבחירה"),"tiny outline"):""}
+      ${ragMode==="context"&&scope&&!fixedScope(scope)&&!scope.entity?.startsWith("topic:")?
+        button("restrict",esc(prefer?"חיפוש רק בבחירה":"חזרה לעדיפות לבחירה"),"tiny outline"):""}
       <div class="place-hits"></div>
       ${shownSites.map(site=>button("find-site",ic("pin")+esc(site.name),"tiny outline",`data-key="${esc(site.id)}"`)).join("")}
       ${shortcuts.map(([kind,id,name])=>button(resident&&kind==="zone"?"find-zone":kind,ic(kind==="zone"?"pin":"list")+
@@ -504,7 +551,7 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
       ${compact&&(featured.length||rows.length)?'<p class="note">הצעות מהמאגר לפי המילים שהקלדתם</p>':""}
       ${featured.map(({q,row})=>`<div class="line">${q?guide.pick(q,ic("talk")+esc(q.title)):choice(row,"","talk")}</div>`).join("")}
       ${choices.length&&!compact?`<div class="counter" aria-live="polite" aria-busy="${!c.geo&&!c.mapFailed}">${choices.length} תוצאות במאגר${!c.geo&&!c.mapFailed?" · טוענים גם את המפה…":""}</div>`:""}
-      ${rows.map(row=>`<div class="line">${choice(row,category(row),symbol(row))}</div>`).join("")}
+      ${rows.map(row=>`<div class="line">${choice(row,prefer&&!inSelection(scope,row)?"בכל היישוב · "+category(row):category(row),symbol(row))}</div>`).join("")}
       ${moreAvailable?button("more-hits",resident?"עוד תוצאות":`עוד תוצאות · ${rows.length} מתוך ${choices.length}`,"tiny outline"):""}
       ${home()&&!selection&&readerQuestion(query)?button("choose-map",ic("pin")+"בחירת מקום במפה","tiny outline"):""}
       ${resident||choices.length||shortcuts.length||numbered(query)||typedAction(form,query)?button("submit",ic("search")+(resident?"שליחת השאלה לחיפוש במקורות":"חיפוש במקורות"),"tiny","data-submit"):""}`;
@@ -527,6 +574,12 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
       suggestions(input,limit+20);
       open.scrollTop=y;
       if(!e.detail)(open.querySelectorAll(".line button")[last]||open.querySelector("[data-submit]"))?.focus();
+    };
+    const restrict=open.querySelector("[data-do=restrict]");
+    if(restrict)restrict.onclick=e=>{
+      e.stopPropagation();
+      scopeOwner().only=prefer?restrictKey(scope):undefined;
+      input.focus();suggestions(input);
     };
     const toggle=open.querySelector("[data-do=scope]");
     if(toggle)toggle.onclick=e=>{
@@ -606,13 +659,16 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
     if(!normalize(query))return "כתבו שאלה במילים שלכם.";
     if(query.length>queryLimit)return `קצרו את השאלה ל־${queryLimit} תווים כדי לשלוח אותה במלואה.`;
     dismiss();
-    submitQuery(query,context(),false);
+    if(ragMode==="context")submitQuery(query,here(),scopeOwner().wide);
+    else submitQuery(query,context(),false);
   }
   function submitQuery(query,selection,wide){
     const fields=scopeFields(selection,c);
-    const ask={query,selection,wide,record:fields.record,id:crypto.randomUUID(),state:"loading"};
+    const prefer=automatic(selection);
+    const ask={query,selection,wide,record:fields.record,id:crypto.randomUUID(),state:"loading",prefer:!!prefer};
+    if(ragMode&&selection&&!prefer&&!fixedScope(selection))ask.only=restrictKey(selection);
     // Do not truncate a large selection or silently broaden an empty one.
-    if(selection&&(selection.investigation&&!selection.pages.length||!selection.doc&&!selection.pages&&!selection.links&&!selection.records.length&&!selection.topic&&!selection.card&&!selection.mapPanel||
+    if(selection&&!(prefer&&selection.entity)&&(selection.investigation&&!selection.pages.length||!selection.doc&&!selection.pages&&!selection.links&&!selection.records.length&&!selection.topic&&!selection.card&&!selection.mapPanel&&!selection.entity||
         selection.pages?.length>12||fields.context?.links?.length>96||selection.records.length>96&&!fields.context?.map_indices||
         new TextEncoder().encode(JSON.stringify(fields)).length>6800))ask.state="narrow";
     submit(ask);
@@ -652,9 +708,11 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
         fields.context.digest=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
       }
       ask.controller.signal.throwIfAborted();
+      // Freeze the original intent even if the resident has switched tabs.
+      const requestFields=ask.prefer?{scope:"city",record:"",prefer:preference(ask.selection,fields)}:fields;
       const res=await fetch("/context-api/ask",{
         method:"POST",headers:{"Content-Type":"application/json","X-Reader-Search":ask.id},
-        body:JSON.stringify({query:ask.query,municipality:c.city,...fields}),
+        body:JSON.stringify({query:ask.query,municipality:c.city,...requestFields,...(ragMode?{rag:ragMode}:{})}),
         signal:ask.controller.signal
       });
       const data=await res.json().catch(()=>({}));
@@ -735,6 +793,7 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
         const hasDraft=!!input.value.trim();
         if(!hasDraft){
           scopeOwner().wide=b.hasAttribute("data-edit-search")||!!current().ask.wide;
+          if(ragMode)scopeOwner().only=current().ask.only;
           input.value=current().ask.query;
           current()[input.form.dataset.field]=input.value;
         }
@@ -1220,16 +1279,48 @@ function evidenceHelp(data,selection){
   if(data?.reason==="card"&&selection?.card?.startsWith("council-question:"))
     return "השאלה למועצה עדיין פתוחה. בכרטיס לא פורסמה תשובה מאומתת. אפשר לעיין בשאלה ולבדוק אילו מסמכים כדאי לבקש.";
   if(Object.hasOwn(reasons,data?.reason))return reasons[data.reason];
+  if(ragMode)return "לא הצלחתי לאמת תשובה לשאלה. אפשר לעיין במקור או להוסיף שם, תאריך או מספר מסמך כדי למקד את החיפוש.";
   if(selection?.doc)return `לא נמצא בעמוד ${selection.page} תיעוד שמאמת את הפרט המבוקש. אפשר לעבור לעמוד שבו מופיעים הנתונים ולשאול שם, או לחפש בכל היישוב עם שם הנושא ומספר המסמך.`;
   if(selection?.pages)return "לא נמצא בעמודים שנבדקו מענה שאפשר לאמת. פתחו עמוד רלוונטי ושאלו עליו, או חפשו בכל היישוב לפי שם הנושא ותאריך.";
   if(selection?.records?.length===1)return "לא נמצא בהחלטה שנבחרה תיעוד לפרט המבוקש. אפשר לפתוח את המקור או לחפש בכל היישוב עם שם הפרויקט ושנת ההחלטה.";
   if(selection)return "לא נמצא מענה מבוסס במקורות שנבחרו. בחרו החלטה אחת או חפשו בכל היישוב לפי שם הפרויקט ותאריך.";
   return "לא נמצא מקור שמאמת את הפרט המבוקש. נסו לציין שם של פרויקט או שירות, תאריך או מספר מסמך. אפשר גם לפתוח מסמך ולשאול על עמוד מסוים.";
 }
+function catalogAnswer(ask,c){
+  const {data,selection,prefer}=ask;
+  if(!ragMode||!data.catalog.length)return "";
+  const parts=[];
+  for(const item of data.catalog){
+    if(!item.text||!Array.isArray(item.links))return "";
+    if(selection&&!prefer){
+      if(item.links.length&&item.links.some(link=>!inScope(selection,{...link,page_evidence:true})))return "";
+      if(!item.links.length&&item.relation!=="selected")return "";
+    }
+    const links=new Map();
+    for(const row of item.links){
+      const source=resultSource(row);
+      if(!source?.doc||source.doc!==row.ident||source.page!==row.page)return "";
+      links.set(source.doc+":"+source.page,cite(source,"outline tiny",item.links.length>1?row.title:"מקור"));
+    }
+    if(item.key&&c.items.has(item.key))
+      links.set(item.key,button("go",ic("doc")+"לכרטיס באתר","outline tiny",'data-key="'+esc(item.key)+'"'));
+    const origin=item.basis==="website"?"לפי התוכן שפורסם באתר":item.basis==="research"?"לפי ממצא שנבדק בסיוע בינה מלאכותית":"מתוך המסמך";
+    const relation=!prefer?"":item.relation==="municipal"?"מידע מכלל היישוב · השיוך לבחירה לא אומת":
+      item.relation==="related"?"מקור קשור לבחירה":"מתוך הבחירה";
+    parts.push(`<div class="answer-finding"><strong>${esc([relation,origin].filter(Boolean).join(" · "))}</strong>
+      ${item.text.split("\n").filter(Boolean).map(line=>`<p dir="auto">${passage(line)}</p>`).join("")}
+      <small>${esc(item.title)}</small><div class="row">${[...links.values()].join("")}</div></div>`);
+  }
+  const warnings=[...data.warnings];
+  if(data.partial&&!warnings.length)warnings.push("ייתכן שהמענה חלקי.");
+  return `<section class="answer-part"><span class="kicker">מה עולה מהמקורות?</span>${parts.join("")}
+    ${warnings.map(note=>`<p class="note">${passage(note)}</p>`).join("")}</section>`;
+}
+
 export function reply(t,c,tile,reviewed="") {
   const {query,state,data,selection}=t.ask;
   const managed=location.pathname==="/_account/reader/";
-  const scope=selection?.label||"כל "+c.name;
+  const scope=t.ask.prefer?"עדיפות לבחירה · "+selection.label:selection?.label||"כל "+c.name;
   const start=`<article class="details">${button("previous",ic("back")+(t.ask.onMap?"חזרה לממצאים":"חזרה למקום הקודם"),"return")}
     <p class="search-info">חיפוש במקורות · ${esc(scope)}</p><h1 class="headline" id="heading" dir="auto">${esc(query)}</h1>`;
   const access={
@@ -1256,7 +1347,8 @@ export function reply(t,c,tile,reviewed="") {
   }
   let body="";
   const rows=Array.isArray(data?.results)?data.results:[], used=new Set();
-  if(state==="answered"&&data.map_reading)body=mapAnswer(c,selection,data.map_reading);
+  if(data?.catalog&&["answered","insufficient_evidence"].includes(state))body=catalogAnswer(t.ask,c);
+  else if(state==="answered"&&data.map_reading)body=mapAnswer(c,selection,data.map_reading);
   else if(state==="answered"&&data.observation)body=sampleAnswer(c,selection,data.observation);
   else if(state==="answered"&&data.reading)body=publishedAnswer(c,selection,data.reading,query);
   else if(state==="answered") {

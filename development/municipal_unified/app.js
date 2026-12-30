@@ -10,7 +10,7 @@ import {$,load,json,esc,displayValue,ic,mark,button,keyOf,one,watchSourceLinks} 
 import {nearby} from "./nearby.js";
 import {geography,makeMap,storyPlaces} from "./map.js";
 import {sources,cite,external,documentId,zoomPage} from "./sources.js";
-import {controls,connectQuestions,reply,answerSelection} from "./questions.js";
+import {controls,connectQuestions,reply,answerSelection,ragMode} from "./questions.js";
 import {dateLabel} from "/progress-timeline/question-header.js";
 
 let c, refs, views, desk, map, local, tabs=[], active, returnFocus, requests;
@@ -53,6 +53,7 @@ const isArticle=t=>!!rowOf(t)||!!t.ask&&!t.ask.onMap;
 // Two map layers can print the same full set of area names in reverse
 // order. Use those aliases for text search only, never for map geometry.
 function zoneRecords(zone) {
+  if(zone.directoryRecords)return [...zone.directoryRecords.keys()];
   const ids=[...zone.records.keys()];
   const aliases=name=>name.split(/\s+[–—-]\s+|[()]/).map(s=>s.trim()).filter(Boolean).sort();
   const labels=aliases(zone.label);
@@ -135,6 +136,10 @@ function searchSelection(t,modal=false){
     });
     if(pages.length)return {records,pages,label:check.title,kind:"הבדיקה הזו"};
   }
+  if(ragMode==="context"&&!modal&&!info.row&&t.topic){
+    const records=c.timeline.filter(r=>c.topics.byRecord.get(r.id)?.includes(t.topic)).map(r=>r.id);
+    return {records,entity:"topic:"+t.topic,label:c.topics.labels.get(t.topic),kind:"התחום הזה"};
+  }
   const stage=info.row&&(level===2||level===3&&!info.record)&&!t.embedded&&!t.big&&views.currentStage(info,t.moment);
   const zone=zoneOf(t);
   let records=zone?zoneRecords(zone):info.ids||[];
@@ -173,8 +178,10 @@ function searchSelection(t,modal=false){
       return {records,topic:info.mapped.id,label:info.title,kind:"הבדיקה הזו"};
     return;
   }
+  const entity=ragMode==="context"&&(zone?"place:"+t.zone:
+    info.row?.kind==="project"&&!selected?"issue:"+info.row.id:undefined);
   const id=focus||one(records);
-  return {records,focus:records.includes(focus)?focus:undefined,description,topic:selected?undefined:info.mapped?.id,
+  return {records,entity,focus:records.includes(focus)?focus:undefined,description,topic:selected?undefined:info.mapped?.id,
     links:links.length?links:undefined,directoryUrl:info.insight?.contact?.[1],
     label:description?popup.title:id?contextName(id):zone?.label||info.title,
     kind:description?"המפה הזו":focus?"ציר הזמן":id?"ההחלטה הזו":"הנושא הזה"};
@@ -286,7 +293,8 @@ function dateContext(info,source,focus) {
   if(events.length&&events.every(e=>e?.observed&&!e.undatedLabel&&e.display_date)){
     const dates=[...new Set(events.sort((a,b)=>a.observed.localeCompare(b.observed)).map(e=>e.display_date))];
     if(dates.length===1)return {when:dates[0],whenLabel:dateLabel(events[0].date_role)||"תאריך המקור"};
-    return {when:dates[0]+"–"+dates.at(-1),whenLabel:"מקורות"};
+    const otherSources=cited.some(s=>!events.some(e=>e.source?.sha===s.sha));
+    return {when:dates[0]+"–"+dates.at(-1),whenLabel:otherSources?"החלטות קשורות":"מקורות"};
   }
   if(!focus&&basis?.date)return {
     when:formatDate(basis.date),
@@ -444,7 +452,8 @@ function summary(info) {
   // Aggregate questions may cite several publications and map layers.
   // Never use the first layer as a stand-in for the entire answer.
   const links=!focus?refs.all(info):[];
-  const references=!links.some(s=>s.doc)&&(links.length>1||links.some(mapFormat))?links:null;
+  const combined=detail.summary&&answer&&new Set(links.map(s=>s.doc||s.url)).size>1;
+  const references=combined||!links.some(s=>s.doc)&&(links.length>1||links.some(mapFormat))?links:null;
   const facts=questionFacts(what,supporting,caveat);
   const moreFact=managedReader&&second&&supporting?.source&&!facts.notes.includes(supporting)?supporting:null;
   return {label,...facts,moreFact,references,partial:!!(focus&&answer.answer!==what),primary,mapSource,
@@ -493,7 +502,7 @@ function watched(key){
   const zone=kind==="area"&&c.zones.get(id);
   const title=zone?.label||(kind==="topic"&&c.categories.get(id));
   if(!title)return;
-  const records=c.timeline.filter(r=>zone?zone.records.has(r.id):c.topics.byRecord.get(r.id)?.includes(id));
+  const records=c.timeline.filter(r=>zone?(zone.directoryRecords||zone.records).has(r.id):c.topics.byRecord.get(r.id)?.includes(id));
   return {kind,id,title,records,group:zone?"zone":"topic"};
 }
 function watchVersion(row){
@@ -571,7 +580,9 @@ function frontCard(info) {
       ${b.notes.map(n=>fact(n.tone==="blue"?"who":"gap",repeated&&n.text?.includes(update.text)?"מה השתנה?":n.label,n.text,n.icon,n.source,n.related)).join("")}
     </dl>
     ${b.moreFact?`<details class="chapter-row short-source"><summary>${esc(b.moreFact.label)}${ic("down")}</summary>
-      <p>${displayValue(b.moreFact.text)}</p>${cite(b.moreFact.source,"tiny quick-source","למקור")}</details>`:""}
+      <p>${displayValue(b.moreFact.text)}</p>${b.moreFact.documents?.length>1?
+        button("references",ic("book")+"מקורות להסבר","tiny quick-source",'data-support="true" aria-haspopup="dialog"'):
+        cite(b.moreFact.source,"tiny quick-source","למקור")}</details>`:""}
     ${permit?`<p class="permit-notice">${ic("info")}${permit}</p>`:""}
     ${impact?`<div class="meaning"><h2>${ic("bulb")}${esc(b.impactLabel)}</h2><p>${valueOf(impact)}</p></div>`:""}
     ${service?serviceLinks(row):""}
@@ -685,8 +696,9 @@ function directory(t) {
       ${button("show-questions","שאלות","outline",`aria-pressed="${!t.records}"`)}
       ${button("show-records","החלטות","outline",`aria-pressed="${!!t.records}"`)}</div>`;
   } else if(t.zone) {
-    const local=r=>zone?.records.has(r.id);
-    const stories=c.insights.filter(q=>q.records.some(id=>zone?.records.has(id)));
+    const records=zone?.directoryRecords||zone?.records;
+    const local=r=>records?.has(r.id);
+    const stories=c.insights.filter(q=>q.records.some(id=>records?.has(id)));
     list=[...stories,...c.timeline.filter(local)];
     if(stories.length)note=hint("הסקירות כוללות החלטות מהאזור. הנתונים הכלליים מתייחסים ליישוב כולו.");
   } else if(t.browse==="insights")list=bigQuestions();
@@ -854,7 +866,14 @@ function toolbar(t,modal) {
 }
 function tabButton(item,full=false){
   const title=esc(isHome(item)?tabTitle(item):rowOf(item)?.brief?.title||caption(item)),id=esc(item.uid),selected=item===active;
-  const name=full?title:esc(tabTitle(item));
+  const label=tabTitle(item);
+  const peers=tabs.filter(other=>tabTitle(other)===label);
+  // Retain the published topic, but distinguish open questions on the same subject.
+  const subject=t=>rowOf(t)?.kind==="service-question"&&rowOf(t).terms?.trim().split(/\s+/)[0];
+  const topic=subject(item);
+  const unique=topic&&peers.every(other=>other===item||subject(other)!==topic);
+  const name=full?title:peers.length===1?esc(label):
+    esc(unique?topic:(peers.indexOf(item)+1)+" · "+label);
   return `<div class="tab${selected?" selected":""}">
     ${button("pick",tabIcon(item)+`<span>${name}</span>`,selected?"current":"",
       `data-key="${id}" title="${title}" aria-label="${title}"`+(selected?' aria-current="page"':""))}
@@ -1430,6 +1449,7 @@ function restored(s) {
 }
 function route(t) {
   const r=rowOf(t), url=new URL(location.pathname,location.origin);
+  if(ragMode)url.searchParams.set("rag",ragMode);
   if(r)url.searchParams.set(r.kind,r.id);
   else if(t.topic)url.searchParams.set("topic",t.topic);
   else if(t.zone)url.searchParams.set("area",t.zone);
@@ -1458,6 +1478,7 @@ function route(t) {
 // Shared links identify a public item and selection, never the tab session.
 function shareLink(t,info,level) {
   const url=new URL(route(t),location.href),q=url.searchParams;
+  q.delete("rag");
   if(info.row&&level===3){
     if(t.desk?.map&&!t.big&&!t.doc)q.set("panel","map");
     if(["progress","native"].includes(t.desk?.mode))q.set("mode",t.desk.mode);
@@ -2145,7 +2166,7 @@ async function start() {
         $("#near-layout").scrollTop=$("#near-answer").scrollTop=0;
         return;
       }
-      navigate({ask,layer:layerOf(active),wide:ask.wide});
+      navigate({ask,layer:layerOf(active),wide:ask.wide,only:ask.only});
     },
     update:t=>{
       if(t.ask&&active.explore?.origin.ask===t.ask){
@@ -2220,6 +2241,7 @@ async function start() {
     }
   });
   window.addEventListener("popstate",e=>{
+    $("#share[open]")?.close();
     capture();
     const prior=tabs.find(t=>t.uid===e.state?.uid);
     const cached=privateViews.get(e.state?.sourceStep)||privateViews.get(e.state?.slot||e.state?.uid);

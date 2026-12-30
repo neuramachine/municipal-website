@@ -20,9 +20,9 @@ export async function edition(city){
 }
 const normalize=s=>s.normalize('NFKD').replace(/[\u0591-\u05c7\u200e\u200f״"'׳’]/g,'')
   .replace(/[-,\s]+/g,' ').trim().replace(/^רח(?:וב)? /,'').replace(/יי+/g,'י').toLowerCase();
-export async function localSearch(query,city,pack){
+export async function localSearch(query,city,pack,{includeStreets=false}={}){
   const fallback=MunicipalMapFocus.activeLocalMap();
-  const [osm,data]=await Promise.all([fallback?baseMap(city).catch(()=>null):null,pack||edition(city)]);
+  const [osm,data]=await Promise.all([fallback||includeStreets?baseMap(city).catch(()=>null):null,pack||edition(city)]);
   if(data.city!==city)throw Error('Wrong municipality');
   const atlas=data.local_map;
   const town=normalize(data.name);
