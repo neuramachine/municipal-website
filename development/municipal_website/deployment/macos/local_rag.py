@@ -194,7 +194,10 @@ def application(edition, manifest, cities, ports, backend_port, model_port, *, d
                  {'anonymous':True},citations,resources,app.aliases,local_reader=True,resident=edition,
                  dispatched=dispatched))
                  for port in ports]
+        from reader_sections import section_assets
+        catalogue = section_assets()
         for site in sites:
+            site.section_assets = catalogue
             site.resource_edition = edition_id
             site.katzrin_admin = site.server_port == admin_port+1
         tools = None

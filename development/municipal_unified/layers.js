@@ -51,6 +51,26 @@ export async function viewer(target,doc,info) {
     }
     pageViewer(target,doc,info,{imagesOnly:true});
     target.querySelector("h2").id=heading;
+    if(["archive","capture"].includes(doc.meta.kind)){
+      // Keep the original image untouched. Offer the same reviewed actions
+      // as the service answer even while the offline rendering is pending.
+      const links=target.querySelector(".file-links"),row=info.row;
+      if(row?.kind==="service-question"&&!row.detail.awaiting_source_review){
+        const original=links.querySelector("a");
+        const address=url=>url.replace(/^https:\/\/www\./i,"https://");
+        for(const source of row.detail.sources||[]){
+          if(!source.title)continue;
+          const action=publication(source.url,"",source.title);
+          if(!action)continue;
+          if(original&&address(original.href)===address(new URL(source.url).href))
+            original.innerHTML=ic("link")+esc(source.title);
+          else links.insertAdjacentHTML("beforeend",action);
+        }
+      }
+      const preview=target.querySelector(".preview");
+      preview.before(links);
+      preview.insertAdjacentHTML("beforebegin",note("זהו צילום של עמוד שמור. הקישורים בתמונה אינם פעילים."));
+    }
   }catch{
     if(token.isConnected)token.querySelector("p").innerHTML="המקור אינו זמין כעת. "+button("retry-doc","ניסיון נוסף","outline");
   }

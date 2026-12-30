@@ -2,6 +2,29 @@
 
 The progress timeline, decision dashboard, search, map integration, source explorer, graph, and evidence viewer run from this repository. Python dependencies are in [requirements.txt](development/municipal_website/requirements.txt). The dashboard components moved from the working copy of the Municipality project. The original source identifiers and reviewed checksums are preserved.
 
+## Check the current Reader and GovMap
+
+Run the [regression suite](development/municipal_unified/check-regression.cjs) from the website root after a change. It uses the existing global Playwright installation with Chromium and WebKit. The default and full runs need the managed Reader on port 31982 and the unified preview on port 31990. Use `development/municipal_unified/start.command` to start them on the development Mac.
+
+```sh
+export NODE_PATH="$(npm root -g)"
+node development/municipal_unified/check-regression.cjs
+```
+
+| Mode | What runs |
+| --- | --- |
+| `--offline` | The actual map host and viewer with controlled SDK responses, an isolated clock and no server, credentials or internet. |
+| Default | Offline tests, source and edition checks, responsive Reader and layer workflows, and the unchanged exact comparison against approved images. Uses the local edition and guest browser contexts. |
+| `--full` | Adds startup and retry, broader Reader interactions, live GovMap timings, all brief layouts, geometry, area studies, discovery, map continuity, resident entry and recovery, and question history. Requires working GovMap access. The [municipality release runner](development/municipal_website/deployment/verification/AUTOMATIC_REVIEW.md) runs this mode before handoff. |
+
+For a manual full run set `MUNICIPAL_PYTHON` to the account server's Python and `MUNICIPAL_READER_QUESTIONS_FIXTURE` to the absolute path of the private approved Reader response in the [qualification guide](development/municipal_website/deployment/verification/AUTOMATIC_REVIEW.md). Run `node development/municipal_unified/check-regression.cjs --full` with the same `NODE_PATH`.
+
+Each failed check gives a nonzero exit. A preview mismatch stops the browser workflows. For rendering changes also follow the [before and after capture procedure](development/municipal_unified/UI.md). The suite never writes or approves reference images.
+
+The [fixtures](development/municipal_unified/regression/) change only disposable browser sessions. Layout cases exercise short, long and missing notes, mixed-direction numbers, keyboard focus, source errors and retry. The map tests drive every embedded layer in the current menu, check external links separately and inject one extra layer. Register new layers in the product catalogue as usual. The sweep discovers them automatically. A fixture acknowledgement checks the Reader's handling of the alias and selection. It cannot establish provider availability or geographic coverage.
+
+For live timings alone, run `node --test development/municipal_unified/regression/live-govmap.cjs` with the same `NODE_PATH`. It observes normal SDK traffic, tests layer 405, panning and aerial imagery, and retains a failed first selection even if the visible retry works. Timings describe one run per browser. The checks use 35 seconds for startup, 10 seconds for a layer change and 15 seconds for a pan or imagery change.
+
 ## Start a checkout on this Mac
 
 Use Python 3.14 and run these commands from the repository root.

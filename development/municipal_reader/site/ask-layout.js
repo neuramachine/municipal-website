@@ -208,6 +208,9 @@
   function syncDecisionSource() {
     const available = Boolean(reader.dataset.episodeId && !reader.hidden && reader.dataset.municipalityId === citySelect.value);
     sourceAction.hidden = !available;
+    // The timeline moves the action between headers. Keep the compact
+    // header in sync without re-matching its descendants during layout.
+    root.toggleAttribute('data-decision-sources', available);
     if (!available && drawerTrigger === sourceAction && drawer.matches(':popover-open')) drawer.hidePopover();
     if (available) root.rememberViewedItem(reader.dataset.episodeId);
     updatePreviousShortcut();

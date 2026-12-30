@@ -137,7 +137,8 @@ def main():
         raise KeyboardInterrupt
 
     signal.signal(signal.SIGTERM, stop)
-    with ThreadingHTTPServer((HOST, PORT), Reader) as http, services(source, sys.executable):
+    # The managed launcher treats a listening archive as ready to check.
+    with services(source, sys.executable), ThreadingHTTPServer((HOST, PORT), Reader) as http:
         http.backend_port = BACKEND
         print(f'Municipal reader http://{HOST}:{PORT}/ → {BACKEND} using {source}', flush=True)
         if args.open:

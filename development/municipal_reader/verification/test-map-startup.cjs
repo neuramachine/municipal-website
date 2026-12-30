@@ -5,6 +5,7 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
 const source=readFileSync(require.resolve('../../municipal_website/site/map-focus.js'),'utf8');
+const stall=35000;
 
 function start(hidden=false,municipalDiagnostic){
   let now=0,listener,click;
@@ -37,7 +38,7 @@ function start(hidden=false,municipalDiagnostic){
 
 test('failed diagnostics do not interfere with automatic fallback',()=>{
   const {tick,switches}=start(false,()=>{throw new Error('offline')});
-  tick(3750);
+  tick(stall);
   assert.equal(switches.length,1);
   assert.match(switches[0],/mode=local/);
 });
@@ -92,15 +93,17 @@ test('a slow SDK, confirmed camera and drawing can finish in the original GovMap
 
 test('a blank, stalled or abandoned map still falls back once',()=>{
   for(const [milestones,deadline] of [
-    [[],3750],[[[900,'frame_loaded']],5400],
-    [[[900,'frame_loaded',{complete:true}]],10000],
-    [[[700,'provider_ready'],[1400,'camera_ready']],8900]
+    [[],stall],[[[900,'frame_loaded']],900+stall],
+    [[[900,'frame_loaded',{complete:true}]],900+stall],
+    [[[700,'provider_ready'],[1400,'camera_ready']],1400+stall],
+    [[[700,'provider_ready'],[1400,'camera_ready'],[1800,'layers_loading']],1800+stall]
   ]){
     const {tick,switches}=start();
     for(const args of milestones)tick(...args);
     tick(deadline-50,'camera_ready',{requestId:2});
     tick(deadline-20,'provider_ready',{epoch:'old'});
     tick(deadline-10,'camera',{camera:{level:4}});
+    tick(deadline-1);
     assert.equal(switches.length,0);
     tick(deadline);
     tick(deadline+30000);
@@ -123,26 +126,37 @@ test('late frame events cannot shorten a confirmed provider or camera deadline',
 test('a hidden preload which resumes must discard its pending switch',()=>{
   for(const resumed of [true,false]){
     const {tick,switches,data,show}=start(true);
-    tick(3750);
-    tick(10000);
-    if(resumed)tick(10100,'provider_ready');
+    tick(stall);
+    tick(stall+1000);
+    assert.equal(switches.length,0);
+    if(resumed)tick(stall+1100,'provider_ready');
     show();
     assert.equal(switches.length,resumed?0:1);
     assert.equal(data.coldTimeout,undefined);
-    tick(18000);
+    tick(2*stall+1099);
+    assert.equal(switches.length,resumed?0:1);
+    tick(2*stall+1100);
     assert.equal(switches.length,1);
+    assert.match(switches[0],/mode=local/);
   }
 });
 
-test('only a visible cold deadline identifies a timed out download',()=>{
-  const blank=start(),partial=start(),failed=start();
-  blank.tick(3750);
-  partial.tick(950,'frame_loaded');
-  partial.tick(5400);
-  failed.tick(400,'background_failed');
-  assert.equal(blank.data.coldTimeout,'3750');
-  assert.equal(partial.data.coldTimeout,'5400');
-  assert.equal(failed.data.coldTimeout,undefined);
+test('a stall is distinct from a confirmed failure and never claims the legacy cold-start allowance',()=>{
+  for(const status of ['starting','frame_loaded','background_failed']){
+    const errors=[];
+    const {tick,data,switches}=start(false,(code,id,elapsed)=>errors.push([code,elapsed]));
+    if(status!=='starting')tick(950,status);
+    const elapsed=status==='starting'?stall:status==='frame_loaded'?950+stall:950;
+    if(status!=='background_failed'){
+      tick(elapsed-1);
+      assert.deepEqual(errors,[]);
+      tick(elapsed);
+    }
+    assert.deepEqual(errors,[[status==='background_failed'?status:'provider_timeout',elapsed]]);
+    assert.equal(switches.length,1);
+    assert.match(switches[0],/mode=local/);
+    assert.equal(data.coldTimeout,undefined);
+  }
 });
 
 test('Return to GovMap lets a loaded viewer finish without losing the stall limit',()=>{
@@ -164,12 +178,16 @@ test('Return to GovMap lets a loaded viewer finish without losing the stall limi
       event(8200,'provider_ready');
       event(10500,'rendered');
     }
-    const limit={slow:15000,blank:7500,stalled:10000,confirmed:9500}[mode];
+    // A late frame load cannot extend an already confirmed SDK's timer.
+    const limit={slow:stall+10500,blank:stall+500,stalled:stall+4000,confirmed:stall+2000}[mode];
     event(limit-1);
     assert.equal(switches.length,2,mode);
     event(limit);
-    event(30000);
+    event(limit+stall);
     assert.equal(switches.length,mode==='slow'?2:3,mode);
+    assert.match(switches[0],/mode=local/);
+    assert.match(switches[1],/mode=govmap/);
+    if(mode!=='slow')assert.match(switches[2],/mode=local/);
     assert.equal(data.coldTimeout,undefined);
   }
 });

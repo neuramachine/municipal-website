@@ -1408,6 +1408,24 @@ async function check(engine,width,height){
     assert.equal(asks.at(-1).context.page,15);
     assert.deepEqual(asks.at(-1).context.records,[]);
     assert.ok(asks.at(-1).context.doc.startsWith("doc-"));
+    step="decision cards returned by search";
+    await goto("");
+    const resultIds=["intake-kz-gamla-week","intake-kz-schools-capital-december","intake-kz-school-capacity"];
+    await p.route("**/context-api/ask",route=>route.fulfill({json:{
+      status:"insufficient_evidence",results:resultIds.map(id=>({kind:"decision",href:"?record="+id}))
+    }}),{times:1});
+    await field.fill("אילו החלטות התקבלו בנוגע לבית הספר גמלא?");
+    await field.press("Enter");
+    const decisions=get('#story .details .tile[data-key^="record:"]');
+    await decisions.nth(2).waitFor();
+    assert.deepEqual(await decisions.evaluateAll(nodes=>nodes.slice(0,3).map(card=>{
+      const top=card.querySelector(".tile-top");
+      const label=top.firstElementChild.getBoundingClientRect();
+      const arrow=top.lastElementChild.getBoundingClientRect();
+      const title=card.querySelector("strong").getBoundingClientRect();
+      return label.left>arrow.right&&top.getBoundingClientRect().bottom<=title.top&&
+        card.scrollWidth<=card.clientWidth+1?card.dataset.key:"overlap in "+card.dataset.key;
+    })),resultIds.map(id=>"record:"+id));
     step="answer and citation history";
     await goto("");
     const [docId,docPage]=scoped.context.pages.find(([,page])=>page===14);

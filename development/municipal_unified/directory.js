@@ -304,11 +304,21 @@ export function fitListing(grid){
   const filter=grid.parentElement.querySelector(".list-filter");
   const query=normalize(filter.querySelector("input").value);
   const words=query.split(" "),items=grid.querySelectorAll(":scope > button");
+  // A live WebKit grid can lay out every sibling for each removed row.
+  // Apply a filter in one DOM update, preserving the actual card buttons.
+  const changes=[];
   let count=0;
   for(const item of items){
     const content=query&&normalize(item.textContent+" "+(item.dataset.terms||""));
-    item.hidden=!!query&&!words.every(word=>content.includes(word));
-    if(!item.hidden)count++;
+    const hidden=!!query&&!words.every(word=>content.includes(word));
+    if(hidden!==item.hidden)changes.push(item);
+    if(!hidden)count++;
+  }
+  if(changes.length){
+    const parent=grid.parentElement,next=grid.nextSibling;
+    grid.remove();
+    for(const item of changes)item.hidden=!item.hidden;
+    parent.insertBefore(grid,next);
   }
   filter.querySelector("output").textContent=query?count+" מתוך "+items.length:"";
   grid.querySelector(".no-matches").hidden=!!count;

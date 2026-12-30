@@ -4,11 +4,48 @@ const assert=require("node:assert/strict");
 const {chromium,webkit}=require("playwright");
 const fs=require("node:fs");
 const base="http://127.0.0.1:31990/";
+const sdk="**/govmap/api/govmap.api.js";
+const slowDownload=()=>new Promise(done=>setTimeout(done,5700));
+const waitForMap=(page,id,provider)=>page.waitForFunction(({id,provider})=>{
+  const f=document.getElementById(id),state=f?.contentWindow?.municipalMapState;
+  return f?.style.visibility!=="hidden"&&state?.status==="rendered"&&state.provider===provider;
+},{id,provider});
+
+// Two interrupted downloads exhaust automatic recovery. Keep this outage
+// separate so even one local request still fails the main geography journey.
+async function checkOutage(browser,options){
+  const page=await browser.newPage(options);
+  page.setDefaultTimeout(25000);
+  let attempts=0,configs=0;
+  const errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  page.on("request",r=>{
+    if(new URL(r.url()).pathname==="/context-api/map-config")configs++;
+    if(r.url().includes("/context-api/ask"))errors.push("Unexpected question request");
+  });
+  await page.route(sdk,async r=>{
+    if(++attempts<=2)return r.abort("failed");
+    if(attempts===3)await slowDownload();
+    await r.continue();
+  });
+  await page.goto(base,{waitUntil:"domcontentloaded"});
+  await waitForMap(page,"near-map","local");
+  assert.deepEqual([attempts,configs],[2,1]);
+  await page.locator("#near-info").click();
+  await page.locator("#near-map-switch").click();
+  await waitForMap(page,"near-map","govmap");
+  assert.equal(attempts,3);
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log("Two SDK failures, local map and delayed Return to GovMap passed");
+}
 async function check(engine,mobile){
  const browser=await engine.launch();
  try{
-  const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},
-    locale:"he-IL",isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"});
+  const options={viewport:mobile?{width:390,height:844}:{width:1440,height:900},
+    locale:"he-IL",isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"};
+  if(!mobile)await checkOutage(browser,options);
+  const p=await browser.newPage(options);
   p.setDefaultTimeout(25000);
   const errors=[],local=[],requests=[];
   p.on("pageerror",e=>{errors.push(e.message);console.error(e.stack);});
@@ -23,18 +60,15 @@ async function check(engine,mobile){
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id);
   };
   let attempts=0;
-  if(!mobile)await p.route("**/govmap/api/govmap.api.js",async r=>{
-    if(++attempts<=2)return r.abort("failed");
-    if(attempts===3)await new Promise(done=>setTimeout(done,5700));
+  if(!mobile)await p.route(sdk,async r=>{
+    if(++attempts===1)return r.abort("failed");
+    if(attempts===2)await slowDownload();
     await r.continue();
   });
-  const rendered=async (id="map")=>p.waitForFunction(id=>{
-    const f=document.getElementById(id),state=f?.contentWindow?.municipalMapState;
-    return f?.style.visibility!=="hidden"&&state?.status==="rendered"&&state.provider==="govmap";
-  },id);
+  const rendered=(id="map")=>waitForMap(p,id,"govmap");
   await p.goto(base,{waitUntil:"domcontentloaded"});
   await rendered("near-map");
-  if(!mobile)assert.ok(attempts>=3);
+  if(!mobile)assert.equal(attempts,2);
   console.log(engine.name(),"GovMap loaded",attempts);
   const tap=async(x,y)=>{
     const b=await get("#near-map").boundingBox();

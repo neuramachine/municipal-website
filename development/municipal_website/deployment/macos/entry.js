@@ -7,7 +7,9 @@
   if (location.pathname === '/_account/') {
     // Reader's feed has no embedded account dialog. Open the dashboard for
     // setup, Desk sign-in and returns without a saved decision.
-    let target = home + '?view=records'
+    let target = location.origin === 'http://127.0.0.1:31986'
+      ? '/municipalities/ask?research=1&progress_preview=1&municipality=municipality-katzrin&view=records'
+      : home + '?view=records'
     const hash = location.hash.slice(1)
     const returning = ['signed-in','google_failed'].includes(hash)
     if (returning && location.protocol === 'https:') {

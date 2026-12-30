@@ -107,6 +107,29 @@
       a.rel = 'noopener noreferrer'
       $('tools').append(a)
     }
+    if (user.admin && location.hostname === '127.0.0.1') {
+      const update = document.createElement('button')
+      update.type = 'button'
+      update.textContent = 'Update Katzrin content'
+      const result = document.createElement('span')
+      result.setAttribute('role','status')
+      update.onclick = async () => {
+        update.disabled = true
+        result.textContent = 'Checking for changes…'
+        try {
+          await accountRequest('update-katzrin', {})
+          const link = document.createElement('a')
+          link.href = 'http://127.0.0.1:31986/progress-timeline/?research=updates'
+          link.target = '_blank'
+          link.rel = 'noopener noreferrer'
+          link.textContent = 'View private update progress'
+          result.replaceChildren(link)
+        } catch (e) {
+          result.textContent = e.message === 'updates_busy' ? 'An update is already running.' : 'Open Website Updates.command on this Mac and try again.'
+        } finally { update.disabled = false }
+      }
+      $('tools').append(update, result)
+    }
     $('account-manage').hidden = !user.admin
     $('account-plan').hidden = user.admin
     $('account-upgrade').hidden = user.tier !== 'free'

@@ -8,20 +8,24 @@ const base="http://127.0.0.1:31990/_account/reader/";
 async function check(engine,width,height){
   const browser=await engine.launch();
   const mobile=width<800;
-  const p=await browser.newPage({viewport:{width,height},locale:"he-IL",isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"});
   const errors=[],sent=[],lookups=[];
-  p.setDefaultTimeout(35000);
-  p.on("crash",()=>console.error(width,"browser page crashed"));
-  p.on("pageerror",e=>{console.error(e.stack);errors.push(e.message);});
-  await p.route("**/context-api/ask*",r=>{
-    sent.push(r.request().postDataJSON());
-    return r.fulfill({json:{status:"insufficient_evidence",results:[]}});
-  });
-  await p.route("**/context-api/map-object?*",r=>{
-    lookups.push(new URL(r.request().url()).searchParams);
-    if(lookups.length===1)return r.fulfill({status:503});
-    return r.fulfill({json:{matches:[],limited:true,archive_capture:{captured:1782432000}}});
-  });
+  async function newPage(){
+    const page=await browser.newPage({viewport:{width,height},locale:"he-IL",isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"});
+    page.setDefaultTimeout(35000);
+    page.on("crash",()=>console.error(width,"browser page crashed"));
+    page.on("pageerror",e=>{console.error(e.stack);errors.push(e.message);});
+    await page.route("**/context-api/ask*",r=>{
+      sent.push(r.request().postDataJSON());
+      return r.fulfill({json:{status:"insufficient_evidence",results:[]}});
+    });
+    await page.route("**/context-api/map-object?*",r=>{
+      lookups.push(new URL(r.request().url()).searchParams);
+      if(lookups.length===1)return r.fulfill({status:503});
+      return r.fulfill({json:{matches:[],limited:true,archive_capture:{captured:1782432000}}});
+    });
+    return page;
+  }
+  let p=await newPage();
   const get=s=>p.locator(s).first(),click=s=>get(s).click();
   const wait=s=>get(s).waitFor();
   const search=text=>get("#near-find").fill(text);
@@ -373,8 +377,11 @@ async function check(engine,width,height){
     assert.equal(await get("#top .discover").getAttribute("aria-controls"),null);
     console.log(width,"contextual discovery and new pin after district and parcel inspection passed");
 
-    // The local reviewed edition has a separate renderer. Mount a tiny
-    // browser-only fixture so this path needs neither an account nor private data.
+    // WebKit can reuse the public catalogue module across navigations.
+    // Install the private fixture before the new context's first page load.
+    await p.close();
+    p=await newPage();
+    const reviewedFrame=get("#near-map");
     await p.route(base,async r=>{
       const response=await r.fetch();
       await r.fulfill({response,body:(await response.text()).replace("</head>",'<script src="/_account/katzrin.js"></script></head>')});
@@ -400,12 +407,12 @@ async function check(engine,width,height){
     await open();await get('#panel [aria-label="בחירת שכונה במפה"]').selectOption("zone-24424");
     await wait(results+'[data-id="fixture:nearby"]');await ready();
     const cameraBefore=await camera("#near-map");
-    await frame.evaluate(f=>window.nearbyDocument=f.contentDocument);
+    await reviewedFrame.evaluate(f=>window.nearbyDocument=f.contentDocument);
     await click(results+'[data-id="fixture:nearby"]');
     await wait("#near-layout #story .brief");
     assert.equal(await get("#story #heading").innerText(),reviewedTitle);
     assert.equal(await get("#story .what dd").innerText(),answer);
-    assert.ok(await frame.evaluate(f=>f.contentDocument===window.nearbyDocument));
+    assert.ok(await reviewedFrame.evaluate(f=>f.contentDocument===window.nearbyDocument));
     assert.deepEqual(await camera("#near-map"),cameraBefore);
     await click("#story [data-do=near-list]");await wait(results+'[data-id="fixture:nearby"]');
     assert.deepEqual(errors,[]);

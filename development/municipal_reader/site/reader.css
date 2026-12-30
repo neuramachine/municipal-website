@@ -310,7 +310,7 @@ body.reader.map-expanded #rag-dashboard .r-open-map{display:none!important}
  .reader #rag-dashboard#rag-dashboard .pt-bar .pt-modes{display:flex;flex:1 0 100%;width:100%;justify-content:flex-start;flex-wrap:nowrap;gap:14px;min-height:0;overflow-x:auto;scrollbar-width:none}
  .reader #rag-dashboard#rag-dashboard .pt-bar .pt-modes>:is(button,a){width:auto;min-height:46px;white-space:nowrap;line-height:1.2;font-size:15px;flex:none;letter-spacing:-.15px}
  .reader #rag-dashboard#rag-dashboard .pt-modes .r-icon{display:none}
- .reader #rag-dashboard#rag-dashboard .pt-bar .layoutCompactHeading:has(#layout-decision-sources:not([hidden])){display:block!important;order:1;margin:0;min-width:0;flex:0 0 auto}
+ .reader #rag-dashboard#rag-dashboard[data-decision-sources] .pt-bar .layoutCompactHeading{display:block!important;order:1;margin:0;min-width:0;flex:0 0 auto}
  .reader #rag-dashboard#rag-dashboard .layoutCompactHeading h2{display:none}
  .reader #rag-dashboard#rag-dashboard #layout-decision-sources{height:44px;background:#f3f0ff;color:var(--brand);border:0;border-radius:9px;font-size:15px;font-weight:700;white-space:normal;padding:0 10px}
  .reader #rag-dashboard#rag-dashboard .pt-bar .timelineResearchControls{order:2;margin:0;gap:5px;flex:0 1 auto}

@@ -106,11 +106,24 @@ Require the usual [verification and authorization](#verify-and-publish). On appr
 
 ## Verify and publish
 
-For every dual release, including code-only updates, run the Reader regressions from the repository root with the development Reader on port 31982 and the live archive on port 31981. Use Node with global Playwright. Keep this server private.
+Every code or data release requires the [automated qualification runner](../verification/AUTOMATIC_REVIEW.md) from the clean checkout for the candidate. Before qualification, confirm the managed Reader is ready on 31982 and the unified preview on 31990 serves the matching files and reviewed edition. Keep both private. Set `MUNICIPAL_READER_PREVIEW_CHECKOUT` to the absolute path owning those listeners if it differs from the QA workspace's `website-updates` directory. Leave the shared preview on its authorized checkout.
+
+Set `MUNICIPAL_READER_QUESTIONS_FIXTURE` to the private approved Reader response listed in the qualification guide. Qualification runs `node development/municipal_unified/check-regression.cjs --full` once. It checks the Reader layouts, exact approved images, catalog, question history, recovery, map continuity, startup and retry, layer changes, and live GovMap on desktop and phone. Keep `reader-regression.log` with `qualification.json`. Require `reader_regression.status` to be `PASS`, its candidate to match the pending manifest digest and the log to match its recorded hash. A failed or missing result blocks handoff. The staged and public checks below still apply to the actual package and hosts.
+
+For every dual release, including code-only updates, also run the classic Reader journeys with the local archive on 31981 and the unified Reader on 31990. Port 31982 redirects browser visits to the unified site. Run the classic UI on an [isolated Reader](../../../municipal_reader/README.md) so the original map, decision, source and keyboard checks still exercise that UI. The journey also verifies that returning from the archive opens the selected municipality on 31990.
+
+Set `MUNICIPAL_READER_PREVIEW_CHECKOUT` as in the qualification guide. Check memory for the extra model pair and use three free consecutive ports. Start the private server in a separate terminal. The example reserves 32042 through 32044.
 
 ```sh
-node --test development/municipal_reader/verification/test-map-retry.cjs &&
-node development/municipal_reader/verification/check.cjs
+"$MUNICIPAL_READER_PREVIEW_CHECKOUT/development/municipal_website/deployment/macos/local-rag.command" --port 32042 --no-reload
+```
+
+From the clean release checkout, verify the isolated source fingerprint and content edition against Dev and run the checks with global Playwright. Stop only the temporary instance when finished.
+
+```sh
+"$MUNICIPAL_READER_PREVIEW_CHECKOUT/development/municipal_website/deployment/macos/local-rag.command" --port 32042 --no-reload --check &&
+node --test development/municipal_reader/verification/test-map-startup.cjs development/municipal_reader/verification/test-map-retry.cjs &&
+MUNICIPAL_READER_PORT=32042 node development/municipal_reader/verification/check.cjs
 ```
 
 For future checks, record a warning for a cancelled initial public GovMap `baseLayers` GET only when the provider's exact Axios cancellation and browser exception match, the public GET ended without an HTTP response, and its authenticated replacement finished with a 2xx response in the same SDK frame and navigation. The same map must acknowledge the requested geometry and layers and receive matching native imagery. The workflow must pass every interaction. Log only the attempt, status, background and selection counts. Never log tokens, query strings or coordinates.

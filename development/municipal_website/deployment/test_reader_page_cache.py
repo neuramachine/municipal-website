@@ -26,6 +26,19 @@ class PageCacheTests(unittest.TestCase):
         self.digest = sha256(self.path.read_bytes()).hexdigest()
         self.enterContext(patch.multiple(views, _pages=OrderedDict(), _page_bytes=0))
 
+    def test_cached_archive_does_not_queue_behind_unrelated_render(self):
+        with patch.object(views, '_archives', OrderedDict()), \
+             patch.object(views, '_archive_page', return_value=b'image') as render:
+            self.assertEqual(views.archive_page(self.path, self.digest), b'image')
+            with patch.object(views, 'HTML_RENDER_LOCK') as busy:
+                busy.acquire.return_value = False
+                self.assertEqual(views.archive_page(self.path, self.digest), b'image')
+                busy.acquire.assert_not_called()
+                for digest, copy in [(self.digest, True), ('other', False)]:
+                    with self.assertRaisesRegex(ValueError, 'renderer busy'):
+                        views.archive_page(self.path, digest, print_copy=copy)
+            render.assert_called_once()
+
     def test_parallel_misses_and_page_identity(self):
         expected = views.pdf_preview(self.path, 1, 1800, max_scale=1.3)
 

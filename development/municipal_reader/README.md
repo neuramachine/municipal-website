@@ -50,7 +50,10 @@ node verification/check-development.cjs
 node verification/map-sync/check-reader.cjs
 MUNICIPAL_READER_PORT=31981 node verification/check-sources.cjs
 node verification/check-answers.cjs
-node verification/check.cjs
+# Use the isolated --port 32042 --no-reload instance described above.
+# Keep the archive on 31981 and the unified Reader on 31990 for the return trip.
+../municipal_website/deployment/macos/local-rag.command --port 32042 --no-reload --check
+MUNICIPAL_READER_PORT=32042 node verification/check.cjs
 ```
 
 The local tests simulate new files, revisions without restart, unavailable services, request routing, source integrity and process ownership. The live comparison reads the decision registry in read-only mode, compares published IDs across municipalities and checks map coverage against the published geography table. A city can have decisions and no published map edition. Both sites should then return the same empty geography response. Adding a municipality's reviewed geography remains a data publication step.
