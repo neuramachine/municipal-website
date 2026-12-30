@@ -388,14 +388,22 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
 .empty-saved svg{color:var(--brand)}
 .answer-part{border:0;border-radius:0;border-top:1px solid var(--edge);padding-inline:0}
 .ask-state{padding:16px 20px;background:var(--surface);border-radius:var(--round);color:var(--text)}
-#connections{position:fixed;z-index:20;overflow:auto;overscroll-behavior:contain;width:min(430px,100vw - 16px);border-radius:var(--round);
-  padding:15px 21px 18px;background:var(--paper);border:1px solid var(--edge);box-shadow:0 12px 38px #21335626}
-#connections :is(.popover-title,.popover-title strong,.cluster h3,.all-topics){display:flex;align-items:center;gap:8px}
-#connections .popover-title{justify-content:space-between;color:var(--brand)}
-#connections h2{font-size:20px;margin:6px 0 16px;line-height:1.34;color:var(--heading)}
-#connections .cluster{border-top:1px solid var(--edge);padding:13px 0 8px}
-#connections .cluster h3{color:var(--brand);font-size:16px}
-#connections .guide-group{padding:3px 0 5px}
+/* The contextual page uses the same frame, header and section grid as Discovery. */
+#connections{display:grid;align-content:start;gap:14px;padding-bottom:12px}
+#connections :is(.cluster h3,.all-topics){display:flex;align-items:center;gap:8px}
+#connections .news-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+#connections .cluster,#connections .news-grid>:is(.jump,.note){
+  background:var(--paper);border:1px solid var(--edge);border-radius:var(--round);padding:14px 19px 8px}
+#connections .news-grid>:only-child{grid-column:1/-1}
+#connections .cluster h3{color:var(--brand);font-size:19px;line-height:1.35;margin-bottom:4px}
+#connections .discover-head>div{grid-template-columns:minmax(0,1fr) auto}
+#connections .discover-head .town{max-width:22%}
+@media(max-width:800px){
+  #connections,#connections .news-grid{gap:10px}
+  #connections .news-grid{grid-template-columns:minmax(0,1fr)}
+  #connections .cluster{padding:12px 14px 5px}
+  #connections .discover-head .town{display:none}
+}
 #connections .guide-group .row,#connections .guide-pages{justify-content:space-between;gap:4px}
 #connections .guide-group .tiny{font-size:15px;text-decoration:underline;text-underline-offset:3px}
 #connections .guide-pages{margin-top:10px;font-size:15px;color:var(--sub)}
@@ -405,7 +413,7 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
 #connections .jump svg{color:#788aaa;width:16px}
 #connections .jump small{font-weight:500;display:block;color:var(--sub);font-size:15px}
 #connections .rest summary{font-size:16px;padding:6px 2px}
-#connections .all-topics{width:100%;background:var(--tint);font-size:16px;margin-top:10px}
+#connections .all-topics{justify-self:center;background:var(--tint);font-size:16px}
 #connections .all-topics:hover{background:#e2def6}
 
 /* Sources read like links, with one treatment for the map, answers and file viewer. */
@@ -1016,7 +1024,7 @@ body[data-layer="1"] #map-warning{margin-block:8px}
   .brief:not(.compact) .facts:has(>.who+.gap){row-gap:clamp(12px,2dvh,20px)}
   .brief:not(.compact) .facts:has(>.who+.gap) :is(.who,.gap) dd{line-height:1.5}
 }
-#connections .connection-focus{color:var(--sub);font-size:16px;line-height:1.4;margin:-8px 0 14px}
+#connections .connection-focus{color:var(--sub);font-size:16px;line-height:1.4}
 #connections .jump{white-space:normal;overflow-wrap:anywhere}
 #connections .jump+.jump{border-top:1px solid var(--soft);border-radius:0}
 #connections .jump small{margin-top:4px}

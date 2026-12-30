@@ -18,6 +18,30 @@ const sections=[
 ];
 export const directoryLabel=kind=>kind==="discover"?"סקירה כללית":kind==="services"?"שירותים לתושבים":sections.find(([id])=>id===kind)?.[1];
 export const category=t=>t.topic?"topics":t.zone?"areas":t.browse;
+// Keep topic pages, filtered indexes and searches on the same published
+// membership. Some topics have only questions, or only decisions.
+export function topicEntries(c,topic){
+  return {
+    insights:c.insights.filter(r=>r.entry.browse?.includes(topic)),
+    questions:c.questions.filter(r=>c.topics.subjects(r).includes(topic)),
+    decisions:c.timeline.filter(r=>c.topics.byRecord.get(r.id)?.includes(topic))
+  };
+}
+export function topicPicks(c,topic,records=false){
+  const {insights,questions,decisions:all}=topicEntries(c,topic);
+  // Directory membership can come from a vote spanning many subjects.
+  // For suggestions, use a published subject or an unambiguous link.
+  const focused=questions.filter(row=>!row.detail?.awaiting_source_review&&c.topics.subjects(row).length===1);
+  const answers=[...insights.filter(r=>r.entry.browse[0]===topic),...c.topics.distinct(focused)];
+  const decisions=all.filter(row=>c.topics.byRecord.get(row.id).length===1);
+  const issues=new Set(decisions.map(row=>c.records.get(row.id).issue));
+  for(const row of focused)if(c.topics.direct(row))issues.add(c.describe(row).issue?.id);
+  const projects=c.projects.filter(row=>issues.has(row.id)&&c.describe(row).subjects[0]===topic);
+  const rank=row=>c.describe(row).card?.discovery?0:row.kind==="insight"||row.audience==="resident"?1:2;
+  answers.sort((a,b)=>rank(a)-rank(b));
+  const [lead,other]=records?[decisions,answers]:[answers,decisions];
+  return [...lead.slice(0,2),...other.slice(0,1),...projects,...lead.slice(2),...other.slice(1)].map(row=>({row}));
+}
 export function navigation(t) {
   const current=t.browse==="services"?"questions":category(t);
   // On small screens the four visible shortcuts stay out of the “more” menu.

@@ -792,7 +792,53 @@ export function connectQuestions({c,choice,visit,openDoc,managedReader,guide,fin
     suggestions(input,Number(open.dataset.limit));
     open.scrollTop=y;
   }
-  return {dismiss,retry:request,mapReady,syncPlace,askMap};
+  // Discovery is local. Use the submitted query and cited public IDs, never
+  // the draft, generated prose or a previous tab's search.
+  function discovery(ask,shown){
+    const {selection,query}=ask;
+    const allowed=row=>inSelection(selection,row);
+    const empty={picks:[],seeds:[]};
+    if(selection?.investigation){
+      const entry=guide?.entries?.get(selection.investigation);
+      if(!entry||entry.v.revision!==selection.revision)return empty;
+      const picks=entry.p.questions.filter(q=>q.id!==selection.investigation&&ask.related?.includes(q.id))
+        .map(q=>({row:c.items.get("question:"+q.id)}));
+      return {picks,seeds:[]};
+    }
+    // The already displayed citation cannot be offered again. A broader
+    // document or directory match would leave the selected page or contact.
+    if(selection?.doc||selection?.pages||selection?.contact)return empty;
+    if(!selection){
+      const topic=[...c.categories].find(([,label])=>normalize(label)===normalize(query));
+      if(topic)return {subject:topic[0],topic:topic[1],seeds:[]};
+      const areas=[...c.zones].filter(([,zone])=>matchesZone(zone.label,query)&&!zone.directoryId);
+      if(areas.length===1)return {seeds:[],zone:areas[0][0],topic:areas[0][1].label};
+    }
+    const hits=c.search(query).hits.filter(({row})=>!row.detail?.awaiting_source_review&&allowed(row));
+    const seeds=new Set();
+    if(selection?.card)shown.push(c.items.get(selection.card));
+    // The best matching question is the starting point even when the
+    // answer service could only suggest a similar wording.
+    const best=hits[0]?.row;
+    if(best){
+      seeds.add(best);
+      shown.push(best);
+    }
+    // The map answer also lists every decision in the selected area.
+    // Only an actual match or citation is a lead for the submitted query.
+    if(selection?.entries===undefined){
+      for(const row of shown)if(row&&allowed(row))seeds.add(row);
+    }else if(ask.state==="answered")for(const claim of ask.data.statements||[]){
+      const hit=ask.data.results?.[claim.reference-1];
+      if(!hit?.record||!inScope(selection,hit)||!matchedDecision(c,hit))continue;
+      const row=c.items.get("record:"+hit.record);
+      if(row&&allowed(row))seeds.add(row);
+    }
+    const picks=hits.filter(h=>!h.exact&&!h.similar).map(({row})=>({row}));
+    const topics=new Set([...seeds].map(row=>c.describe(row).subject));
+    return {picks,seeds:[...seeds].slice(0,6),allowed,topic:topics.size===1&&c.describe(best).subject};
+  }
+  return {dismiss,retry:request,mapReady,syncPlace,askMap,discovery};
 }
 
 // Keep arbitrary prose URLs apart from the surrounding RTL text. Only the

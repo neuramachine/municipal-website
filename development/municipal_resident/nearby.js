@@ -608,8 +608,8 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     return {label:group.row?.title||group.places[0].name,kind:"הממצא במפה",records:[...records],
       links:links.size?[...links.values()]:undefined,entries:records.size+links.size,included};
   }
-  function focusStudy(index){
-    const state=tab.study,row=pageRows[index];
+  function focusStudy(index,row=pageRows[index]){
+    const state=tab.study;
     if(!state||!row?.places.length||state.only===row.key)return;
     state.only=row.key;
     state.scope=studyScope(row);
@@ -1592,8 +1592,127 @@ export function nearby(c,choice,dismiss,openInfo,go,highlights,compactMap=!!high
     }catch(error){console.error(error);failed();}
   }
   retry.onclick=()=>!c.geo?location.reload():draw?draw.retry():start();
+  function studySuggestions(){
+    const {only,view}=tab.study;
+    const current=pageRows.find(g=>g.key===only);
+    const picks=[];
+    // A list of projects is a starting point for the decisions and
+    // questions at its mapped stages. The project itself is already there.
+    if(!only)for(const group of pageRows){
+      const place=group.places[0];
+      if(group.row){
+        const events=group.events||[];
+        for(const {event} of events){
+          const row=event.record&&c.items.get("record:"+event.record);
+          if(row&&c.event(row.id)?.id===event.id&&row.title!==group.row.title)
+            picks.push({row,detail:place?.name});
+        }
+        for(const row of c.related(c.describe(group.row))){
+          const refs=c.describe(row).answer?.citations;
+          if(!events.length||events.some(s=>refs?.includes(s.event.id)))picks.push({row,detail:place?.name});
+        }
+      }else{
+        const rows=group.questions||linkedQuestions(c,group.featureId||place.id);
+        for(const row of [group.question,...rows])if(row)picks.push({row,detail:place.name});
+      }
+    }
+    // A selected parcel, stop or facility may have no published story.
+    // Offer other findings from this exact layer and area, never its own
+    // location source or a button already in the list.
+    const remaining=study.rows.filter(g=>!pageRows.includes(g)&&(!current||g.layer===current.layer));
+    for(const group of remaining){
+      if(picks.length>=9)break;
+      const place=group.places[0];
+      if(group.row)picks.push({row:group.row,detail:place?.name,moment:group.events?.[0]?.moment});
+      else if(place&&place.name!==current?.places[0]?.name)
+        picks.push({finding:group.key,heading:place.name,detail:study.options.get(group.layer)||visits[view][0]});
+    }
+    return {title:visits[view][0],picks};
+  }
+  function selectFinding(next,key){
+    if(next!==tab||!tab?.study||results.hasAttribute("aria-busy"))return;
+    const index=study.rows.findIndex(group=>group.key===key);
+    if(index<0)return;
+    tab.study.page=Math.floor(index/tab.study.perPage);
+    focusStudy(index,study.rows[index]);
+  }
+  // Read the current camera only when Discovery opens. A viewport is a
+  // navigation hint, never a pin or a source selection for a question.
+  function discovery(next){
+    if(!next||next!==tab||!draw)return;
+    const title=selection.label||selection.vertices&&modes[selection.relation]||"האזור שסימנת במפה";
+    const {extent,level,focus:camera,status}=frame.contentWindow?.municipalMapState||{};
+    if(results.hasAttribute("aria-busy")||status!=="rendered"||!extent)
+      return selection.pin?{title,picks:[],notice:"המפה מתעדכנת. אפשר לפתוח את הגילוי שוב כשהממצאים יופיעו."}:undefined;
+    if(selection.vertices&&!selection.complete)
+      return {title,picks:[],notice:"סיימו את השרטוט כדי לראות פריטים שקשורים אליו."};
+    if(tab.study)return studySuggestions();
+    if(selection.pin){
+      // Follow an explicit results tab, including a cluster drilled into
+      // on the map. Do not mix in the summary's wider area suggestions.
+      if(tab.expanded||selection.vertices||focus==="group"){
+        const picks=[];
+        if(tab.group==="records"||!tab.expanded&&focus==="group"){
+          const selected=new Set(groups.flatMap(g=>g.sites.flatMap(s=>s.items.map(d=>d.id))));
+          for(const {id,place} of records){
+            if(focus==="group"&&!selected.has(id))continue;
+            picks.push({row:c.items.get("record:"+id),detail:place.name,visible:selected.has(id)});
+          }
+          picks.sort((a,b)=>Number(b.visible)-Number(a.visible));
+        }else if(tab.group==="places"){
+          for(const hit of features){
+            const row=featureRows(hit)[0];
+            if(row)picks.push({row,detail:hit.title});
+          }
+        }else for(const q of questions)picks.push({row:q.row,detail:q.where});
+        if(picks.length||tab.expanded)return {title,picks,filtered:true};
+      }
+      const feature=selection.pin.feature;
+      const picks=feature?linkedQuestions(c,feature).map(row=>({row})):[];
+      // Named places use the Reader's stricter published place links.
+      if(!feature&&!selection.pin.site&&(selection.relation!=="area"||!c.zones.has(selection.pin.area?.id))){
+        for(const {id,place} of records){
+          const object=c.geo.decision_places.objects[place.object];
+          picks.push({row:c.items.get("record:"+id),detail:place.name,visible:!!object&&draw.visible(object,extent)});
+        }
+        picks.sort((a,b)=>Number(b.visible)-Number(a.visible));
+        for(const q of questions)if(q.row.kind.endsWith("question"))picks.push({row:q.row,detail:q.where});
+      }
+      return {title,picks};
+    }
+    const {xmin,xmax,ymin,ymax}=extent,x=(xmin+xmax)/2,y=(ymin+ymax)/2;
+    const pixel=(xmax-xmin)/frame.clientWidth;
+    if(!camera||!activeLayers.length&&level===camera.level&&Math.hypot(x-camera.center.x,y-camera.center.y)<=pixel)return;
+    events??=mappedEvents(c);
+    const picks=[];
+    for(const {project,event,moment,places} of events){
+      for(const place of places){
+        if(!draw.visible(place,extent))continue;
+        const [w,s,e,n]=place.geometry.bounds;
+        const distance=Math.hypot(x-(w+e)/2,y-(s+n)/2);
+        const record=event.record&&c.event(event.record)?.id===event.id&&c.items.get("record:"+event.record);
+        picks.push({row:record||project,site:place.id,detail:place.name,distance,places:places.length,
+          moment:record?undefined:moment});
+      }
+    }
+    // Include visible published features even where there is no decision
+    // marker. A background layer is never evidence about a nearby place.
+    for(const [id] of c.byFeature){
+      const feature=c.geo.features[id];
+      if(!feature?.geometry?.bounds||feature.kind==="anchor"||!draw.visible(feature,extent))continue;
+      const [w,s,e,n]=feature.geometry.bounds;
+      const distance=Math.hypot(x-(w+e)/2,y-(s+n)/2);
+      const rows=linkedQuestions(c,id);
+      const row=rows.find(q=>q.id===q.mapId+"~"+id)||rows[0];
+      if(row)picks.push({row,detail:feature.name_he,distance,places:row.features?.length||1});
+    }
+    // Prefer a decision about this one place to a shared budget vote.
+    // mappedEvents already puts the newest stage first for equal matches.
+    picks.sort((a,b)=>a.distance-b.distance||a.places-b.places);
+    return {title:"בשטח המוצג במפה",picks};
+  }
   return {
-    sites,
+    sites,discovery,selectFinding,
     legend(body){
       const names=activeLayers.map(row=>row.name+" · "+row.label);
       body.insertAdjacentHTML("beforeend",`<section class="map-key-help"><h3>איך לקרוא את המפה?</h3>
