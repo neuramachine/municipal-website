@@ -63,9 +63,13 @@ def connection(path=DATABASE):
     c = sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True, timeout=3)
     c.row_factory = sqlite3.Row
     c.execute('PRAGMA query_only=ON')
+    limit_query(c)
+    return c
+
+
+def limit_query(c):
     deadline = time.monotonic() + 8
     c.set_progress_handler(lambda: int(time.monotonic() > deadline), 10000)
-    return c
 
 
 def fold(text):
@@ -86,29 +90,62 @@ def text_state(row):
     return 'Text available'
 
 
+def catalog_rows(c, sources, municipality):
+    sql = '''SELECT d.*, f.media_type, e.catalog_years_json, e.scope_status
+      FROM documents d JOIN document_formats f ON f.document_id=d.id
+      LEFT JOIN expansion_scope e ON e.document_id=d.id
+      WHERE (d.source_path LIKE ? OR d.source_path LIKE ?)'''
+    original = RECORDED_PROJECT / 'municipal_data/sources'
+    params = [str(sources) + '/%', str(original) + '/%']
+    if municipality is not None:
+        sql += ' AND d.municipality=?'
+        params.append(municipality)
+        yield from c.execute(sql, params)
+        return
+    # Bound each read independently of Python's title and path processing.
+    # One read transaction keeps the catalogue on a consistent snapshot.
+    c.execute('BEGIN')
+    low,high=c.execute('SELECT min(rowid),max(rowid) FROM documents').fetchone()
+    if low is None:
+        return
+    for start in range(low,high+1,1000):
+        limit_query(c)
+        rows=c.execute(sql+' AND d.rowid BETWEEN ? AND ?', (*params,start,start+999)).fetchall()
+        yield from rows
+
+
+def reviewed_years(database):
+    # The collection ledger owns this optional index. Match the exact archive approval.
+    ledger=database.parent.parent/'collection/state/collection.sqlite3'
+    if database.resolve()!=DATABASE.resolve() or not ledger.is_file():
+        return {}
+    with closing(connection(ledger)) as c:
+        if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='document_date_search'").fetchone():
+            return {}
+        return {(doc,sha,sig):json.loads(years) for doc,sha,sig,years in c.execute("""
+            SELECT d.doc,d.sha,d.signature,d.years FROM document_date_search d JOIN items i ON i.id=d.item
+            WHERE i.step='done' AND i.doc=d.doc AND i.sha=d.sha
+            AND json_extract(i.receipt,'$.approval.signature')=d.signature""")}
+
+
 class Catalog:
     def __init__(self, database=DATABASE, sources=SOURCES, *, municipality=None):
         self.database, self.sources = database, sources.resolve()
         self.rows = {}
+        reviewed = reviewed_years(database) if municipality is None else {}
         with closing(connection(database)) as c:
-            sql = '''SELECT d.*, f.media_type, e.catalog_years_json, e.scope_status
-              FROM documents d JOIN document_formats f ON f.document_id=d.id
-              LEFT JOIN expansion_scope e ON e.document_id=d.id
-              WHERE (d.source_path LIKE ? OR d.source_path LIKE ?)'''
-            original = RECORDED_PROJECT / 'municipal_data/sources'
-            params = [str(self.sources) + '/%', str(original) + '/%']
-            if municipality is not None:
-                sql += ' AND d.municipality=?'
-                params.append(municipality)
-            for row in c.execute(sql, params):
+            for row in catalog_rows(c,self.sources,municipality):
                 d = dict(row); m = json.loads(d.pop('metadata_json'))
                 # Excluded/sealed rows never enter this catalog or the source route.
                 p = registered_asset(d['source_path'])
                 if p.parent.name != 'originals' or not p.resolve().is_relative_to(self.sources): continue
                 if (d['retrieval_status'] or '').startswith(('sealed', 'excluded')): continue
+                d['municipality']=d['municipality'] or 'Shared archive'
                 years = json.loads(d.pop('catalog_years_json') or 'null')
                 if years is None:
                     years = m.get('catalog_year_strings') or ([str(m['catalog_date'])[:4]] if m.get('catalog_date') else [])
+                key=d['id'],d['sha256'],(m.get('collection_approval') or {}).get('signature')
+                years=reviewed.get(key,years)
                 d.update(title=m.get('catalog_title') or m.get('publisher_title') or m.get('publisher_link_text') or p.name,
                     filename=p.name, years=sorted(set(str(y) for y in years if re.fullmatch(r'20\d{2}',str(y)))),
                     catalog_date=m.get('catalog_date'), format=format_name(d['media_type']), text_state=text_state(d),
@@ -130,7 +167,7 @@ class Catalog:
         with closing(connection(self.database)) as c:
             gaps = c.execute("SELECT count(*) FROM download_queue WHERE status IN ('download_failed','resolve_failed')").fetchone()[0]
         return {'service':'municipal-corpus-explorer','database':str(self.database),'read_only':True,
-            'documents':len(self.rows),'authorities':len({d['municipality'] for d in rows} - {'National context'}),
+            'documents':len(self.rows),'authorities':len({d['municipality'] for d in rows} - {'National context','Shared archive'}),
             'pages':sum(d['pages'] for d in rows),'text_pages':sum(d['text_pages'] for d in rows),
             'municipalities':sorted(Counter(d['municipality'] for d in rows).items()),
             'groups':[{'key':k,'label':GROUPS.get(k,k.replace('_',' ')),'count':v} for k,v in Counter(d['group'] for d in rows).most_common()],
