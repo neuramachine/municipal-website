@@ -513,7 +513,7 @@ async function run(){
    await click('nav [data-view=overview]');await wait('.metric')
    assert.equal(await page.isVisible('#error'),false)
    page.on('dialog',dialog=>dialog.accept(dialog.type()==='prompt'?'North and centre':undefined))
-   await page.route('**/api/runs?catalog=1',r=>r.fulfill({status:503,json:{error:'Unavailable'}}),{times:1})
+   await page.route('**/api/runs?catalog=1&quick=1',r=>r.fulfill({status:503,json:{error:'Unavailable'}}),{times:1})
    await click('nav [data-view=runs]');await wait('#retryOpen')
    await click('#retryOpen');await wait('#runForm')
    assert.equal(await page.isVisible('#error'),false)
