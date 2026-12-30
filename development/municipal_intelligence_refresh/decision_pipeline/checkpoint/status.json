@@ -1,0 +1,37 @@
+{
+  "last_sync": {
+    "added": 0,
+    "at": 1797246281,
+    "catalog_rows": 66343,
+    "changed": 0,
+    "retired": 0,
+    "sources": 66343
+  },
+  "stages": {
+    "done": 345,
+    "inbox": 65642,
+    "read": 2,
+    "screened": 354
+  },
+  "decisions": 866,
+  "issues": {
+    "Disposition": 15,
+    "Evidence gap": 8,
+    "Field uncertainty": 168,
+    "Pagination": 2,
+    "Reference": 68,
+    "Rendering": 33
+  },
+  "validation": {
+    "prior_research": 698,
+    "review_finished": 1,
+    "validation_not_run": 65644
+  },
+  "progress": {
+    "priority_pending": 6707,
+    "indexed_pages": 234525,
+    "known_rendered_pages": 2625
+  },
+  "translated_pages": 1,
+  "open_jobs": []
+}

@@ -1,0 +1,53 @@
+{
+  "rules": "Classify the procedural disposition of the exact protocol item by the original named body at this meeting. Read the motion, vote or operative resolution and the surrounding discussion. A subject such as a tax rule or appointment is separate. A proposal that was then approved is an approval, except when the accepted category specifically applies. Explicit ratification of an earlier decision takes precedence over its general approval wording. Distinguish a deferral from a rejection and a report from a vote to approve a report. Classify a group vote at the scope of the cited item. Do not infer a procedural result from general subject, keywords, finance, chronology or vote unanimity. Use unable_to_judge if insufficient. Page numbers are physical PDF pages.",
+  "types": {
+    "approved": {
+      "he": "אישור",
+      "meaning": "The body formally authorizes the identified action, document, budget, rule or appointment. An adopted budget or regulation counts here. Use a more specific procedural disposition below if supported."
+    },
+    "accepted": {
+      "he": "קבלת הצעה",
+      "meaning": "The body adopts or accepts a specific identifiable proposal, objection or recommendation presented to it as such. The operative resolution must accept that proposal or adopt its substance. Routine presentation of a motion for approval, and approval of a report or minutes, do not by themselves establish this type."
+    },
+    "ratified": {
+      "he": "אשרור",
+      "meaning": "The body confirms an earlier decision already taken, including an earlier email vote. Prior discussion, a new vote on a different measure, or an amended budget by themselves do not establish ratification."
+    },
+    "rejected": {
+      "he": "דחיית הצעה",
+      "meaning": "The body refuses the proposal on its merits or the substantive motion fails."
+    },
+    "proposed": {
+      "he": "הצעה",
+      "meaning": "A specific motion is submitted or formally listed and the record documents no later disposition of it in this item."
+    },
+    "discussed": {
+      "he": "דיון",
+      "meaning": "A matter is discussed and the identified item closes without a recorded motion disposition."
+    },
+    "deferred": {
+      "he": "דחייה למועד אחר",
+      "meaning": "The body postpones consideration or a vote to another time; the substance remains open."
+    },
+    "recommended": {
+      "he": "המלצה",
+      "meaning": "The body recommends action for another decision maker rather than making the substantive determination."
+    },
+    "referred": {
+      "he": "העברה להמשך טיפול",
+      "meaning": "The body refers the matter to another body, committee or officer for treatment."
+    },
+    "withdrawn": {
+      "he": "משיכת הצעה",
+      "meaning": "The mover withdraws the matter."
+    },
+    "removed": {
+      "he": "הסרה מסדר היום",
+      "meaning": "The body removes the identified matter from the agenda."
+    },
+    "reported": {
+      "he": "דיווח",
+      "meaning": "An information report is recorded without a further disposition of the identified matter."
+    }
+  }
+}

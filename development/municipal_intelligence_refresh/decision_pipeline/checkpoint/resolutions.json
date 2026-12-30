@@ -1,0 +1,511 @@
+[
+  {
+    "key": "4f4176acb63d85e3422b1b72",
+    "phase": "source",
+    "unit": 0,
+    "token": "225715fa98ad0d1f91ba796359f0ebd9",
+    "result": "confirmed",
+    "final": "original",
+    "reason": "Independent agreement. See the two source readings for evidence.",
+    "first": 1,
+    "stage": "resolve_read",
+    "initial_token": "3601b5854f8cea758e76fafcb5a003a8",
+    "independent_token": "c4da1520197ed2095e2a42f0bfa77a0b",
+    "comparison_scope": "source",
+    "adjudication": null
+  },
+  {
+    "key": "4f4176acb63d85e3422b1b72",
+    "phase": "page",
+    "unit": 1,
+    "token": "225715fa98ad0d1f91ba796359f0ebd9",
+    "result": "corrected",
+    "final": {
+      "blocked": false,
+      "english": "[Accessibility symbol at upper left]\n5/5/25\n\nMinutes of Procurement Committee No. 11\nMeeting held on 5/5/25\n\nParticipants\nMs. Perach Melech — Chair\nMr. Shai Barnes — Head of the Procurement Department\nMr. Asaf Efraim — Treasurer\nAdv. Micha Blum — Legal Adviser\nMs. Limor Nest — Committee Secretary\n\nAgenda\n\nRequisition No. 39776 — Procurement Department — Request to order and supply milk once every two weeks to all municipal departments and to supplement the refreshments and food supplies that the order placed once every two months (requisition 41060) does not cover.\n\nRequisition No. 41060 — Procurement Department — Request to order and supply milk, sugar, tea and bottles of water once every two months to all municipal departments.\n\nThe committee approved both of the above requisitions for an annual contract. At the same time, the committee asks the Procurement Department to arrange to draft and issue a tender for the purchase and supply of refreshments covered by these two requisitions.\n\nRequisition 39873 — Equipment and materials — Electrical Department. The requisition is approved.\n\nRequisition No. 40955 — Equipment and materials — Maintenance Department. The requisition is approved.\n\nThe committee also asks the Procurement Department to examine the annual quantities of materials and equipment [the modifier is unclear, possibly “purchased” or “required”] for the relevant operations departments and to issue a tender if necessary.\n\n[Printed closing]\nPerach Melech\nDirector General and Committee Chair",
+      "page": 1,
+      "reason": "Page 1, final paragraph after requisition 40955. The image and native text both read הנרשים. The intended modifier is uncertain. The committee's request to review annual quantities for the relevant operations departments and issue a tender if necessary is clear."
+    },
+    "reason": "Page 1, final two lines of the agenda. The image and native text agree on הנרשים. Neither establishes its intended meaning. The surrounding text specifies the actor, annual quantities of materials and equipment, departments covered and condition for issuing a tender. The uncertain modifier can be marked locally without losing the substance of the request or changing the preceding approvals.",
+    "first": 1,
+    "stage": "resolve_read",
+    "initial_token": "3601b5854f8cea758e76fafcb5a003a8",
+    "independent_token": "c4da1520197ed2095e2a42f0bfa77a0b",
+    "comparison_scope": "1",
+    "adjudication": {
+      "choose": "corrected",
+      "reason": "Page 1, final two lines of the agenda. The image and native text agree on הנרשים. Neither establishes its intended meaning. The surrounding text specifies the actor, annual quantities of materials and equipment, departments covered and condition for issuing a tender. The uncertain modifier can be marked locally without losing the substance of the request or changing the preceding approvals.",
+      "uncertainty": "Page 1 does not establish whether the quantities refer to past purchases, requirements or another intended qualifier. Neither reading should be used as a fact."
+    }
+  },
+  {
+    "key": "4f4176acb63d85e3422b1b72",
+    "phase": "meeting",
+    "unit": 0,
+    "token": "fdf229f5bce6ddbb13ebdf2a7e5a2168",
+    "result": "confirmed",
+    "final": {
+      "authority": "Procurement Committee",
+      "date": "2025-05-05",
+      "meeting_type": "Committee meeting",
+      "number": "11",
+      "participants": [
+        {
+          "attendance": "Listed participant",
+          "name": "Ms. Perach Melech",
+          "page": 1,
+          "role": "Chair"
+        },
+        {
+          "attendance": "Listed participant",
+          "name": "Mr. Shai Barnes",
+          "page": 1,
+          "role": "Head of the Procurement Department"
+        },
+        {
+          "attendance": "Listed participant",
+          "name": "Mr. Asaf Efraim",
+          "page": 1,
+          "role": "Treasurer"
+        },
+        {
+          "attendance": "Listed participant",
+          "name": "Adv. Micha Blum",
+          "page": 1,
+          "role": "Legal Adviser"
+        },
+        {
+          "attendance": "Listed participant",
+          "name": "Ms. Limor Nest",
+          "page": 1,
+          "role": "Committee Secretary"
+        }
+      ]
+    },
+    "reason": "Page 1 identifies “Minutes of Procurement Committee No. 11” and “Meeting held on 5/5/25”. The five entries under “Participants” support the listed names, titles and roles. The printed closing identifies Perach Melech as “Director General and Committee Chair”.",
+    "first": 1,
+    "stage": "resolve_extract",
+    "initial_token": "94c20ce620b7ad040c2612e47fdc6ce4",
+    "independent_token": "1f4729dd40e2fe505e575b0968eb3de9",
+    "comparison_scope": "meeting",
+    "adjudication": {
+      "choose": "first",
+      "reason": "Page 1 identifies “Minutes of Procurement Committee No. 11” and “Meeting held on 5/5/25”. The five entries under “Participants” support the listed names, titles and roles. The printed closing identifies Perach Melech as “Director General and Committee Chair”.",
+      "uncertainty": "The roster establishes participation. No individual votes or attendance by agenda item are recorded."
+    }
+  },
+  {
+    "key": "4f4176acb63d85e3422b1b72",
+    "phase": "item",
+    "unit": 1,
+    "token": "fdf229f5bce6ddbb13ebdf2a7e5a2168",
+    "result": "corrected",
+    "final": {
+      "authority": "Procurement Committee",
+      "facts": [
+        {
+          "kind": "component",
+          "proof": 0,
+          "role": "Milk and supplementary supplies",
+          "value": "Requisition No. 39776"
+        },
+        {
+          "component": "Requisition No. 39776",
+          "kind": "identifier",
+          "proof": 0,
+          "role": "Requisition number",
+          "value": "39776"
+        },
+        {
+          "component": "Requisition No. 39776",
+          "kind": "organization",
+          "proof": 0,
+          "role": "Requesting department",
+          "value": "Procurement Department"
+        },
+        {
+          "component": "Requisition No. 39776",
+          "kind": "statement",
+          "proof": 0,
+          "role": "Milk supply and frequency",
+          "value": "order and supply milk once every two weeks to all municipal departments"
+        },
+        {
+          "component": "Requisition No. 39776",
+          "kind": "condition",
+          "proof": 0,
+          "role": "Scope of supplementary supplies",
+          "value": "supplement the refreshments and food supplies that the order placed once every two months (requisition 41060) does not cover"
+        },
+        {
+          "component": "Requisition No. 39776",
+          "kind": "reference",
+          "proof": 0,
+          "role": "Order whose coverage is supplemented",
+          "value": "requisition 41060"
+        },
+        {
+          "kind": "component",
+          "proof": 1,
+          "role": "Regular refreshments order",
+          "value": "Requisition No. 41060"
+        },
+        {
+          "component": "Requisition No. 41060",
+          "kind": "identifier",
+          "proof": 1,
+          "role": "Requisition number",
+          "value": "41060"
+        },
+        {
+          "component": "Requisition No. 41060",
+          "kind": "organization",
+          "proof": 1,
+          "role": "Requesting department",
+          "value": "Procurement Department"
+        },
+        {
+          "component": "Requisition No. 41060",
+          "kind": "statement",
+          "proof": 1,
+          "role": "Supplies, frequency and recipients",
+          "value": "order and supply milk, sugar, tea and bottles of water once every two months to all municipal departments"
+        },
+        {
+          "kind": "statement",
+          "proof": 2,
+          "role": "Joint approval and contract term",
+          "value": "The committee approved both of the above requisitions for an annual contract."
+        },
+        {
+          "kind": "quantity",
+          "proof": 2,
+          "role": "Approved contract term",
+          "value": "annual contract"
+        }
+      ],
+      "gaps": [
+        "No named votes or tally are given.",
+        "No supplier, price, contract dates, signed agreement, delivery or payment is recorded."
+      ],
+      "proof": [
+        {
+          "page": 1,
+          "quote": "Requisition No. 39776 — Procurement Department — Request to order and supply milk once every two weeks to all municipal departments and to supplement the refreshments and food supplies that the order placed once every two months (requisition 41060) does not cover."
+        },
+        {
+          "page": 1,
+          "quote": "Requisition No. 41060 — Procurement Department — Request to order and supply milk, sugar, tea and bottles of water once every two months to all municipal departments."
+        },
+        {
+          "page": 1,
+          "quote": "The committee approved both of the above requisitions for an annual contract."
+        }
+      ],
+      "question": "Was an annual contract signed for requisitions 39776 and 41060, and if so, with which supplier and at what price?",
+      "reason": "Page 1 gives the two supply schedules separately, then explicitly approves both requisitions together for one annual contract. No combined item number is printed.",
+      "ref": null,
+      "summary": "The committee approved the two Procurement Department requisitions together for an annual contract. Requisition 39776 covers milk every two weeks for all municipal departments and fills gaps in the food and refreshments supplied under 41060. Requisition 41060 covers milk, sugar, tea and bottled water every two months for all municipal departments.",
+      "title": "Annual contract for refreshments under requisitions 39776 and 41060",
+      "topics": [
+        "Procurement",
+        "Food and refreshments",
+        "Annual contracts"
+      ],
+      "type": "approved"
+    },
+    "reason": "Page 1, the only page, records one joint approval for 39776 and 41060. The next clause starts “At the same time” and assigns Procurement a separate tender task. Each of 39873 and 40955 has its own approval. The final unnumbered request assigns a review and makes the tender conditional on need. The printed closing follows immediately with no further business or appendices.",
+    "first": 1,
+    "stage": "resolve_extract",
+    "initial_token": "94c20ce620b7ad040c2612e47fdc6ce4",
+    "independent_token": "1f4729dd40e2fe505e575b0968eb3de9",
+    "comparison_scope": "agenda",
+    "adjudication": {
+      "choose": "corrected",
+      "reason": "Page 1, the only page, records one joint approval for 39776 and 41060. The next clause starts “At the same time” and assigns Procurement a separate tender task. Each of 39873 and 40955 has its own approval. The final unnumbered request assigns a review and makes the tender conditional on need. The printed closing follows immediately with no further business or appendices.",
+      "uncertainty": "The modifier of the annual quantities is unclear. The review and conditional tender are explicit. The minutes give no evidence of subsequent publication, award, delivery or payment."
+    }
+  },
+  {
+    "key": "4f4176acb63d85e3422b1b72",
+    "phase": "item",
+    "unit": 2,
+    "token": "fdf229f5bce6ddbb13ebdf2a7e5a2168",
+    "result": "corrected",
+    "final": {
+      "authority": "Procurement Committee",
+      "facts": [
+        {
+          "kind": "reference",
+          "proof": 0,
+          "role": "First requisition in the tender scope",
+          "value": "Requisition No. 39776"
+        },
+        {
+          "kind": "reference",
+          "proof": 1,
+          "role": "Second requisition in the tender scope",
+          "value": "Requisition No. 41060"
+        },
+        {
+          "kind": "organization",
+          "proof": 2,
+          "role": "Department asked to act",
+          "value": "Procurement Department"
+        },
+        {
+          "kind": "implementation",
+          "owner": "Procurement Department",
+          "proof": 2,
+          "role": "Requested drafting and issue of the tender",
+          "value": "arrange to draft and issue a tender for the purchase and supply of refreshments covered by these two requisitions"
+        }
+      ],
+      "gaps": [
+        "No deadline, tender number, publication, bids or award are recorded."
+      ],
+      "proof": [
+        {
+          "page": 1,
+          "quote": "Requisition No. 39776 — Procurement Department"
+        },
+        {
+          "page": 1,
+          "quote": "Requisition No. 41060 — Procurement Department"
+        },
+        {
+          "page": 1,
+          "quote": "At the same time, the committee asks the Procurement Department to arrange to draft and issue a tender for the purchase and supply of refreshments covered by these two requisitions."
+        }
+      ],
+      "question": "Did the Procurement Department publish a tender covering both refreshments requisitions, and under what number and date?",
+      "reason": "Page 1 gives Procurement a parallel task covering both requisitions. Drafting and issuing that tender is a separate request from the joint contract approval.",
+      "ref": null,
+      "summary": "Alongside the annual contract approval, the committee asked the Procurement Department to arrange the drafting and issue of a tender covering the refreshments in both requisitions.",
+      "title": "Procurement Department asked to prepare and issue a refreshments tender",
+      "topics": [
+        "Procurement",
+        "Tenders",
+        "Food and refreshments"
+      ],
+      "type": "referred"
+    },
+    "reason": "Page 1, the only page, records one joint approval for 39776 and 41060. The next clause starts “At the same time” and assigns Procurement a separate tender task. Each of 39873 and 40955 has its own approval. The final unnumbered request assigns a review and makes the tender conditional on need. The printed closing follows immediately with no further business or appendices.",
+    "first": 1,
+    "stage": "resolve_extract",
+    "initial_token": "94c20ce620b7ad040c2612e47fdc6ce4",
+    "independent_token": "1f4729dd40e2fe505e575b0968eb3de9",
+    "comparison_scope": "agenda",
+    "adjudication": {
+      "choose": "corrected",
+      "reason": "Page 1, the only page, records one joint approval for 39776 and 41060. The next clause starts “At the same time” and assigns Procurement a separate tender task. Each of 39873 and 40955 has its own approval. The final unnumbered request assigns a review and makes the tender conditional on need. The printed closing follows immediately with no further business or appendices.",
+      "uncertainty": "The modifier of the annual quantities is unclear. The review and conditional tender are explicit. The minutes give no evidence of subsequent publication, award, delivery or payment."
+    }
+  },
+  {
+    "key": "4f4176acb63d85e3422b1b72",
+    "phase": "item",
+    "unit": 3,
+    "token": "fdf229f5bce6ddbb13ebdf2a7e5a2168",
+    "result": "corrected",
+    "final": {
+      "authority": "Procurement Committee",
+      "facts": [
+        {
+          "kind": "identifier",
+          "proof": 0,
+          "role": "Requisition number",
+          "value": "39873"
+        },
+        {
+          "kind": "statement",
+          "proof": 0,
+          "role": "Requisition subject",
+          "value": "Equipment and materials"
+        },
+        {
+          "kind": "organization",
+          "proof": 0,
+          "role": "Department named on requisition",
+          "value": "Electrical Department"
+        },
+        {
+          "kind": "statement",
+          "proof": 0,
+          "role": "Disposition",
+          "value": "The requisition is approved."
+        }
+      ],
+      "gaps": [
+        "No vote breakdown, item list, quantities, supplier, price, delivery or payment is recorded."
+      ],
+      "proof": [
+        {
+          "page": 1,
+          "quote": "Requisition 39873 — Equipment and materials — Electrical Department. The requisition is approved."
+        }
+      ],
+      "question": "Which equipment and materials and what quantities were listed in approved requisition 39873?",
+      "reason": "On page 1 the Electrical Department requisition has its own approval on the same line.",
+      "ref": "39873",
+      "summary": "The committee approved requisition 39873 for Electrical Department equipment and materials.",
+      "title": "Electrical Department equipment and materials",
+      "topics": [
+        "Procurement",
+        "Equipment and materials",
+        "Electrical Department"
+      ],
+      "type": "approved"
+    },
+    "reason": "Page 1, the only page, records one joint approval for 39776 and 41060. The next clause starts “At the same time” and assigns Procurement a separate tender task. Each of 39873 and 40955 has its own approval. The final unnumbered request assigns a review and makes the tender conditional on need. The printed closing follows immediately with no further business or appendices.",
+    "first": 1,
+    "stage": "resolve_extract",
+    "initial_token": "94c20ce620b7ad040c2612e47fdc6ce4",
+    "independent_token": "1f4729dd40e2fe505e575b0968eb3de9",
+    "comparison_scope": "agenda",
+    "adjudication": {
+      "choose": "corrected",
+      "reason": "Page 1, the only page, records one joint approval for 39776 and 41060. The next clause starts “At the same time” and assigns Procurement a separate tender task. Each of 39873 and 40955 has its own approval. The final unnumbered request assigns a review and makes the tender conditional on need. The printed closing follows immediately with no further business or appendices.",
+      "uncertainty": "The modifier of the annual quantities is unclear. The review and conditional tender are explicit. The minutes give no evidence of subsequent publication, award, delivery or payment."
+    }
+  },
+  {
+    "key": "4f4176acb63d85e3422b1b72",
+    "phase": "item",
+    "unit": 4,
+    "token": "fdf229f5bce6ddbb13ebdf2a7e5a2168",
+    "result": "corrected",
+    "final": {
+      "authority": "Procurement Committee",
+      "facts": [
+        {
+          "kind": "identifier",
+          "proof": 0,
+          "role": "Requisition number",
+          "value": "40955"
+        },
+        {
+          "kind": "statement",
+          "proof": 0,
+          "role": "Requisition subject",
+          "value": "Equipment and materials"
+        },
+        {
+          "kind": "organization",
+          "proof": 0,
+          "role": "Department named on requisition",
+          "value": "Maintenance Department"
+        },
+        {
+          "kind": "statement",
+          "proof": 0,
+          "role": "Disposition",
+          "value": "The requisition is approved."
+        }
+      ],
+      "gaps": [
+        "No vote breakdown, item list, quantities, supplier, price, delivery or payment is recorded."
+      ],
+      "proof": [
+        {
+          "page": 1,
+          "quote": "Requisition No. 40955 — Equipment and materials — Maintenance Department. The requisition is approved."
+        }
+      ],
+      "question": "Which equipment and materials and what quantities were listed in approved requisition 40955?",
+      "reason": "On page 1 the Maintenance Department requisition has its own approval on the same line.",
+      "ref": "40955",
+      "summary": "The committee approved requisition 40955 for Maintenance Department equipment and materials.",
+      "title": "Maintenance Department equipment and materials",
+      "topics": [
+        "Procurement",
+        "Equipment and materials",
+        "Maintenance Department"
+      ],
+      "type": "approved"
+    },
+    "reason": "Page 1, the only page, records one joint approval for 39776 and 41060. The next clause starts “At the same time” and assigns Procurement a separate tender task. Each of 39873 and 40955 has its own approval. The final unnumbered request assigns a review and makes the tender conditional on need. The printed closing follows immediately with no further business or appendices.",
+    "first": 1,
+    "stage": "resolve_extract",
+    "initial_token": "94c20ce620b7ad040c2612e47fdc6ce4",
+    "independent_token": "1f4729dd40e2fe505e575b0968eb3de9",
+    "comparison_scope": "agenda",
+    "adjudication": {
+      "choose": "corrected",
+      "reason": "Page 1, the only page, records one joint approval for 39776 and 41060. The next clause starts “At the same time” and assigns Procurement a separate tender task. Each of 39873 and 40955 has its own approval. The final unnumbered request assigns a review and makes the tender conditional on need. The printed closing follows immediately with no further business or appendices.",
+      "uncertainty": "The modifier of the annual quantities is unclear. The review and conditional tender are explicit. The minutes give no evidence of subsequent publication, award, delivery or payment."
+    }
+  },
+  {
+    "key": "4f4176acb63d85e3422b1b72",
+    "phase": "item",
+    "unit": 5,
+    "token": "fdf229f5bce6ddbb13ebdf2a7e5a2168",
+    "result": "corrected",
+    "final": {
+      "authority": "Procurement Committee",
+      "facts": [
+        {
+          "kind": "organization",
+          "proof": 0,
+          "role": "Department asked to act",
+          "value": "Procurement Department"
+        },
+        {
+          "kind": "implementation",
+          "owner": "Procurement Department",
+          "proof": 0,
+          "role": "Requested review",
+          "value": "examine the annual quantities of materials and equipment"
+        },
+        {
+          "kind": "organization",
+          "proof": 0,
+          "role": "Departments covered by the review",
+          "value": "the relevant operations departments"
+        },
+        {
+          "kind": "condition",
+          "owner": "Procurement Department",
+          "proof": 0,
+          "role": "Tender contingent on need",
+          "value": "issue a tender if necessary"
+        }
+      ],
+      "gaps": [
+        "The source does not clearly distinguish quantities purchased from quantities required.",
+        "The full set of relevant departments and any specific requisition numbers for this review are unstated.",
+        "No quantities, deadline, review result, test of necessity or tender publication are recorded."
+      ],
+      "proof": [
+        {
+          "page": 1,
+          "quote": "The committee also asks the Procurement Department to examine the annual quantities of materials and equipment [the modifier is unclear, possibly “purchased” or “required”] for the relevant operations departments and to issue a tender if necessary."
+        }
+      ],
+      "question": "Which annual quantities did Procurement examine for each operations department, and did it find a tender necessary?",
+      "reason": "The last paragraph on page 1 assigns Procurement a review with a tender conditional on need. Both parts belong to one request. The printed closing follows.",
+      "ref": null,
+      "summary": "The committee asked the Procurement Department to examine annual quantities of equipment and materials for the relevant operations departments and issue a tender if necessary.",
+      "title": "Review of annual equipment and materials quantities and a possible tender",
+      "topics": [
+        "Procurement",
+        "Equipment and materials",
+        "Operations departments",
+        "Tenders"
+      ],
+      "type": "referred"
+    },
+    "reason": "Page 1, the only page, records one joint approval for 39776 and 41060. The next clause starts “At the same time” and assigns Procurement a separate tender task. Each of 39873 and 40955 has its own approval. The final unnumbered request assigns a review and makes the tender conditional on need. The printed closing follows immediately with no further business or appendices.",
+    "first": 1,
+    "stage": "resolve_extract",
+    "initial_token": "94c20ce620b7ad040c2612e47fdc6ce4",
+    "independent_token": "1f4729dd40e2fe505e575b0968eb3de9",
+    "comparison_scope": "agenda",
+    "adjudication": {
+      "choose": "corrected",
+      "reason": "Page 1, the only page, records one joint approval for 39776 and 41060. The next clause starts “At the same time” and assigns Procurement a separate tender task. Each of 39873 and 40955 has its own approval. The final unnumbered request assigns a review and makes the tender conditional on need. The printed closing follows immediately with no further business or appendices.",
+      "uncertainty": "The modifier of the annual quantities is unclear. The review and conditional tender are explicit. The minutes give no evidence of subsequent publication, award, delivery or payment."
+    }
+  }
+]

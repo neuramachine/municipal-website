@@ -8,6 +8,8 @@ const esc = (x) =>
   )
 const icons = {
   queue: 'M4 4h16v16H4z M4 9h16M9 9v11',
+  results: 'M4 4h16v16H4z M8 9h8m-8 5h5',
+  process: 'M5 4l14 8-14 8z',
   decisions: 'M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6',
   issues: 'M12 9v4m0 3v.2M10.5 4L2 19a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1L13.5 4a1.8 1.8 0 0 0-3 0Z',
   search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
@@ -22,6 +24,10 @@ const icons = {
   file: 'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h5',
   right: 'M9 6l6 6-6 6',
   close: 'M6 6l12 12M18 6 6 18',
+  tune: 'M3 7h5m5 0h8M3 17h9m5 0h4M8 4v6h5V4zM12 14v6h5v-6z',
+  clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
+  down: 'M6 9l6 6 6-6',
+  save: 'M5 3h14v18l-7-5-7 5z',
   add: 'M5 12h14M12 5v14',
   copy: 'M9 9h11v12H9zM5 15H3V3h11v2',
   open: 'M14 3h7v7m0-7L10 14m0-9H4v15h15v-6',
@@ -58,7 +64,7 @@ const select = (id, name, obj) =>
 const json = (data) => '<pre>' + esc(JSON.stringify(data, null, 2)) + '</pre>'
 const drawer = $('#drawer')
 let info,
-  view = ['#decisions', '#issues'].includes(location.hash) ? location.hash.slice(1) : 'queue',
+  view = location.hash === '#results' ? 'process' : route(),
   group = '',
   offset = 0,
   current,
@@ -105,29 +111,59 @@ async function busy(el, task) {
     el.disabled = false
   }
 }
+function route() {
+  return ['#decisions', '#issues', '#process', '#results'].includes(location.hash)
+    ? location.hash.slice(1) : 'queue'
+}
+function navigate(tab, source = null) {
+  if (!info) return
+  view = tab === 'results' ? 'process' : tab
+  history.replaceState(null, '', tab === 'queue' ? '/' : '/#' + tab)
+  if (view === 'process') window.processDesk.navigate(tab === 'results' ? 'results' : 'setup', source)
+  group = ''
+  $('#q').value = ''
+  $('#city').value = ''
+  $('#filterToggle').setAttribute('aria-expanded', 'false')
+  filtersVersion = ''
+  redraw()
+  load(true)
+  window.scrollTo(0, 0)
+}
 for (const b of $$('nav button')) {
   b.insertAdjacentHTML('afterbegin', icon(b.dataset.view))
-  b.onclick = () => {
-    view = b.dataset.view
-    history.replaceState(null, '', view === 'queue' ? '/' : '#' + view)
-    group = ''
-    $('#q').value = ''
-    $('#city').value = ''
-    filtersVersion = ''
-    redraw()
-    load(true)
-  }
+  b.onclick = () => navigate(b.dataset.view)
+}
+$('#filterToggle').onclick = () => {
+  const toggle = $('#filterToggle')
+  toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'))
+  showFilters()
+}
+function showFilters() {
+  const toggle = $('#filterToggle')
+  const expanded = toggle.getAttribute('aria-expanded') === 'true'
+  toggle.hidden = view !== 'queue'
+  $('#stages').hidden = view !== 'queue' || !expanded
+  $('#filters').hidden = view === 'queue' && !expanded
+  const active = $$('#filters select').filter(el => el.value).length + Number(!!group)
+  toggle.textContent = 'Filters' + (active ? ' (' + active + ')' : '')
+}
+function markView(tab) {
+  for (const b of $$('nav button')) b.setAttribute('aria-current', String(b.dataset.view === tab))
+  $('#showResults').setAttribute('aria-pressed', String(tab === 'results'))
+  $('title').textContent = 'Decision desk · ' + $('nav [data-view="' + tab + '"]').textContent.trim()
 }
 $('#search').insertAdjacentHTML('afterbegin', icon('search'))
 $('#sync').insertAdjacentHTML('afterbegin', icon('sync'))
 function redraw() {
   const cnt = Object.values(info.issues).reduce((a, b) => a + b, 0)
   $('#issuesCount').textContent = num(cnt)
-  $('title').textContent = 'Decision desk · ' + prettify(view)
+  const results = view === 'process' && location.hash === '#results'
+  markView(results ? 'results' : view)
   $('#title').textContent = {
-    queue: 'Work queue',
+    queue: 'Documents',
     issues: 'Issues & gaps',
     decisions: 'Decision register',
+    process: results ? 'Results' : 'Process documents',
   }[view]
   $('#intro').textContent = {
     queue:
@@ -141,10 +177,17 @@ function redraw() {
       num(info.decisions - info.fresh) +
       ' from prior research',
     issues: num(cnt) + ' open issues · Source uncertainties and research leads',
+    process: '',
   }[view]
   $('#stamp').textContent = 'Last sync ' + stamp(info.last_sync.at)
-  $('#stamp').title =
-    'Automatic checks every 5 minutes. Last checked ' + stamp(info.watch.checked || info.last_sync.at)
+  $('#stamp').title = 'Last checked ' + stamp(info.watch.checked || info.last_sync.at)
+  $('#autoBar').hidden = results || !['queue', 'process'].includes(view)
+  const a = info.automation
+  const minutes = info.watch.interval / 60
+  const cadence = minutes ? 'Checks every ' + (minutes === 1 ? 'minute' : minutes + ' min') : 'Manual sync'
+  $('#autoStatus').textContent = a ? cadence + ' · ' +
+    (a.enabled ? (a.armed ? 'Automatic processing on' : 'Processing paused') + ' · ' + a.note : 'Auto processing off')
+    : 'Restart the Desk server to configure automation.'
   $('#jobs').textContent =
     info.open_jobs.length +
     ' open assignments · ' +
@@ -154,7 +197,14 @@ function redraw() {
   $('.live').classList.toggle('offline', !!info.watch.error)
   $('#warning').hidden = !info.watch.error
   $('#warning').textContent = info.watch.error
-  for (const b of $$('nav button')) b.setAttribute('aria-current', String(b.dataset.view === view))
+  const isProcess=view==='process'
+  $('#includeCollection').hidden = view !== 'queue' || info.collectionScope
+  document.body.classList.toggle('processing',isProcess)
+  $('#batchDesk').hidden=!isProcess
+  $('.sheet').hidden=isProcess
+  $('#stages').hidden = true
+  if(isProcess){window.processDesk.show();return}
+  window.processDesk.hide()
   const stageBar = $('#stages')
   const left = stageBar.scrollLeft
   stageBar.innerHTML =
@@ -188,13 +238,16 @@ function redraw() {
       redraw()
       load(true)
     }
-  const signature = view + info.categories.join()
+  const signature = view + info.categories.join() + JSON.stringify(info.cities)
   if (signature !== filtersVersion) {
     const prev = Object.fromEntries($$('#filters select').map((s) => [s.id, s.value]))
     const filter = $('#filters')
-    if (!$('#city').options.length) $('#city').innerHTML = options('All municipalities', info.cities)
+    const city = $('#city').value
+    $('#city').innerHTML = options('All municipalities', info.cities)
+    if (Object.hasOwn(info.cities, city)) $('#city').value = city
     if (view === 'queue')
       filter.innerHTML =
+        '<select aria-label="Coverage target" id="gap">' + options('All eligible years', info.targets) + '</select>' +
         select('band', 'All queues', bands) +
         select('stage', 'All stages', info.stages_map) +
         select('only', 'All sources', {
@@ -297,6 +350,8 @@ function cells(r) {
   )
 }
 async function load(reset = false) {
+  if(view==='process'){seq++;return}
+  showFilters()
   if (reset) offset = 0
   const n = ++seq,
     query = { view, offset, q: $('#q').value, city: $('#city').value, group }
@@ -383,12 +438,92 @@ for (const k of ['next', 'prev'])
     load()
     $('.sheet').scrollIntoView()
   }
-$('#sync').onclick = () =>
-  busy($('#sync'), async () => {
-    const v = await api('sync', {}, true)
+const autoDialog = $('#automation')
+let autoRef
+function autoFields() {
+  const enabled = $('#autoRun').checked
+  const timed = enabled && $('#autoSchedule').value === 'hours'
+  $('#autoOptions').hidden = !enabled
+  $('#autoWindow').hidden = !timed
+  $('#autoLimit').required = $('#autoConsent').required = enabled
+  $('#autoLimit').disabled = !enabled
+  $('#autoKey').required = enabled && !autoRef
+  $('#autoStart').required = $('#autoEnd').required = timed
+  $('#autoSave').textContent = enabled ? 'Enable automation' : 'Save settings'
+  $('#autoNote').textContent = !enabled && info.automation.enabled
+    ? 'Saving pauses automatic work at the next safe step. Turning it back on starts with new arrivals only.'
+    : info.automation.enabled ? 'Includes pending originals since the last activation.'
+    : 'Only originals added after activation qualify. Existing files stay available for manual batches.'
+}
+$('#openAutomation').onclick = () => {
+  const s = info.automation
+  if (!s) return tell('Restart the Desk server to load Automation.')
+  $('#monitor').value = s.interval
+  $('#autoCities').checked = s.expand
+  $('#autoRun').checked = s.enabled
+  $('#autoLimit').value = s.daily ? s.daily / 1e6 : ''
+  $('#autoSchedule').value = s.start ? 'hours' : 'now'
+  $('#autoStart').value = s.start || '22:00'
+  $('#autoEnd').value = s.end || '06:00'
+  autoRef = localStorage.getItem('desk-mac-key-v1')
+  $('#autoKey').disabled = !!autoRef
+  $('#autoKey').placeholder = autoRef ? 'Collection Desk · Mac Keychain' : 'sk-…'
+  $('#autoConsent').checked = false
+  $('#autoUsage').textContent = 'Automatic runs today · $' + (s.used / 1e9).toFixed(4) +
+    ' spent · $' + (s.reserved / 1e9).toFixed(4) + ' reserved'
+  $('#autoError').hidden = true
+  autoFields()
+  autoDialog.showModal()
+  autoDialog.scrollTop = 0
+}
+$('#autoRun').onchange = $('#autoSchedule').onchange = autoFields
+$('#autoCancel').onclick = $('#closeAutomation').onclick = () => autoDialog.close()
+autoDialog.oncancel = (e) => { if ($('#autoSave').disabled) e.preventDefault() }
+autoDialog.onclose = () => { $('#autoKey').value = ''; autoRef = null }
+$('#autoForm').onsubmit = async (event) => {
+  event.preventDefault()
+  const enabled = $('#autoRun').checked
+  const timed = enabled && $('#autoSchedule').value === 'hours'
+  const consent = enabled && $('#autoConsent').checked
+  const body = {
+    interval: Number($('#monitor').value), expand: $('#autoCities').checked, enabled,
+    daily: enabled ? Math.round(Number($('#autoLimit').value) * 1e6) : info.automation.daily,
+    start: enabled ? (timed ? $('#autoStart').value : '') : info.automation.start,
+    end: enabled ? (timed ? $('#autoEnd').value : '') : info.automation.end,
+    confirmed: consent, authorizeModels: consent, authorizeAPI: consent,
+  }
+  $('#autoSave').disabled = $('#autoCancel').disabled = $('#closeAutomation').disabled = true
+  try {
+    if (enabled) {
+      if (autoRef !== localStorage.getItem('desk-mac-key-v1')) throw Error('Key changed. Reopen Automation.')
+      if (autoRef) body.tabRef = autoRef
+      else body.key = $('#autoKey').value.trim()
+    }
+    await api('automation', body, true)
+    autoDialog.close()
+    await update()
+    tell('Automation settings saved.')
+  } catch (e) {
+    $('#autoError').hidden = false
+    $('#autoError').textContent = e.message
+    $('#autoError').scrollIntoView({block: 'nearest'})
+  } finally {
+    $('#autoSave').disabled = $('#autoCancel').disabled = $('#closeAutomation').disabled = false
+  }
+}
+function syncQueue(button, collectionAuthorities) {
+  return busy(button, async () => {
+    const v = await api('sync', {collectionAuthorities}, true)
     await update()
     tell('Sync complete. ' + v.added + ' added, ' + v.changed + ' changed, ' + v.retired + ' retired.')
   })
+}
+$('#sync').onclick = () => syncQueue($('#sync'), false)
+$('#includeCollection').onclick = () => {
+  if (confirm('Include all approved Collection Desk municipalities in this work queue and future syncs?' +
+      (info.automation?.armed ? ' New eligible documents can start paid automatic runs.' : ' This starts no extraction.')))
+    syncQueue($('#includeCollection'), true)
+}
 $('#rows').onclick = (e) => {
   const b = e.target.closest('[data-row]')
   if (!b) return
@@ -487,7 +622,9 @@ function worker(d) {
   if (!d.active)
     return '<div class="notice">This version is no longer in the catalogue. Its history has been retained.</div>'
   let action = ''
-  if (d.can_prepare)
+  if (d.batch?.length)
+    action='<p>Assigned to batch #'+num(d.batch[0].batch)+' · '+esc(prettify(d.batch[0].state))+'</p>'
+  else if (d.can_prepare)
     action =
       '<div class="actions"><button id="prepare" class="primary">' +
       icon('file') +
@@ -495,11 +632,11 @@ function worker(d) {
       '</button><small>Creates local review files</small></div>'
   else if (d.command)
     action =
-      '<p>Use a unique worker ID. Independent reviewers must work in a separate, blind context.</p><div class="flex"><input id="actor" aria-label="Worker ID" placeholder="Worker ID" maxlength="64"><button id="copy" class="primary">' +
+      '<details id="manualClaim"><summary>Manual assignment</summary><p>Use a unique worker ID. Independent reviewers must work in a separate, blind context.</p><div class="flex"><input id="actor" aria-label="Worker ID" placeholder="Worker ID" maxlength="64"><button id="copy" class="primary">' +
       icon('copy') +
       'Copy claim</button></div><pre id="command">' +
       esc(d.command) +
-      ' WORKER_ID</pre>'
+      ' WORKER_ID</pre></details>'
   else if (d.jobs.length)
     action =
       '<p>Assigned to ' +
@@ -562,7 +699,11 @@ async function openSource(key, focus = '', n = 1) {
     const d = await api('source', { key })
     if (id !== requestSeq) return
     current = d
-    const canPreview = d.active && (d.manifest || d.format === 'pdf')
+    // New arrivals have no classification yet. The batch preview checks the live permissions.
+    const canExtract = view === 'queue' && d.active && d.doc && !d.sealed && d.kind !== 'archive_context' &&
+      !d.batch?.length && !d.jobs.length && !d.issues.some(i => i.blocking && !i.closed) &&
+      ['pdf', 'png', 'jpg', 'jpeg', 'tif', 'tiff', 'bmp'].includes(d.format)
+    const canPreview = d.active && !d.sealed && (d.manifest || d.format === 'pdf')
     const link = /^https?:\/\//i.test(d.url)
       ? '<a target="_blank" rel="noopener noreferrer" href="' +
         esc(d.url) +
@@ -601,7 +742,12 @@ async function openSource(key, focus = '', n = 1) {
       ((d.physical || d.indexed) === 1 ? '' : 's') +
       (d.physical && d.physical !== d.indexed ? ' · ' + num(d.indexed) + ' indexed' : '') +
       '</div>' +
+      (d.coverage.length ? '<div class="sub">Collection Desk coverage · ' +
+        d.coverage.map(c => esc(c.label + ' · ' + c.years.join(', ') + ' · ' + c.source)).join('<br>') + '</div>'
+        : d.sealed ? '<div class="notice">Sealed original</div>' : '') +
+      (d.archiveRole ? '<div class="sub">Archive description · ' + esc(d.archiveRole) + '</div>' : '') +
       '<div class="actions">' +
+      (canExtract ? '<button id="extractOne" class="primary">Extract decisions</button>' : '') +
       (canPreview ? '<button id="jump">' + icon('file') + 'View pages</button>' : '') +
       (d.active ? '<button id="log">' + icon('add') + 'Log issue</button>' : '') +
       (d.active &&
@@ -692,6 +838,10 @@ async function openSource(key, focus = '', n = 1) {
     if (!drawer.open) drawer.showModal()
     drawer.scrollTop = 0
     $('#dismiss').onclick = () => drawer.close()
+    if (canExtract) $('#extractOne').onclick = () => {
+      drawer.close()
+      navigate('process', d)
+    }
     if (canPreview) {
       $('#jump').onclick = () => showPage(n)
       $('#evidence').ontoggle = () => {
@@ -838,8 +988,7 @@ drawer.onclose = () => {
   current = null
 }
 window.addEventListener('hashchange', () => {
-  const tab = ['#decisions', '#issues'].includes(location.hash) ? location.hash.slice(1) : 'queue'
-  if (info && tab !== view) document.querySelector('[data-view="' + tab + '"]').click()
+  if (info) navigate(route())
 })
 update()
 setInterval(() => {
