@@ -310,16 +310,59 @@ def invalidate(db,scan,items,reviews):
                            (doc,last['binding'],None,'invalidate',now(),encode(details)))
 
 
+class CollectionReads:
+    """Keep the exact rows used for one comparison, including empty query results."""
+    class Rows(list):
+        def fetchall(self):
+            return list(self)
+
+    def __init__(self,connection):
+        self.connection=connection
+        self.reads=[]
+
+    def execute(self,sql,args=()):
+        rows=self.Rows(self.connection.execute(sql,args))
+        self.reads.append((sql,args,rows))
+        return rows
+
+    def cursor(self):
+        # additional_authorities requests a cursor through its read-only adapter.
+        return self
+
+    def close(self):
+        pass  # owner_snapshot owns the SQLite connection
+
+    def matches(self,connection):
+        return all(connection.execute(q,args).fetchall()==rows for q,args,rows in self.reads)
+
+
 def current_inventory(rows,mapping,holds,epoch):
-    """After a concurrent commit, verify the entire municipal inventory again."""
+    """Recheck all municipal inputs. Unrelated Collection WAL writes may continue."""
     if epoch==checkpoint():
         return epoch
-    with owner_snapshot() as snapshot:
-        current,identity,pending,fresh=observe(PACKAGE/'site/resident',snapshot=snapshot)
+    with owner_snapshot() as (dbs,fresh):
+        sources=list(dbs)
+        reads={n:CollectionReads(db) for n,db in enumerate(dbs) if n in (1,2)}
+        for n,reader in reads.items():
+            sources[n]=reader
+        current,identity,pending,_=observe(PACKAGE/'site/resident',snapshot=(sources,fresh))
         check((current,identity,pending)==(rows,mapping,holds),'Stale inputs. Check again.')
         verified=pinned_epoch(FILES,fresh)
-        check(verified is not None,'Inputs changed during recheck. Check again.')
-        return verified
+        if verified is not None:
+            return verified
+    # Re-open all ledgers together. Only the two busy Collection ledgers may
+    # differ, and only when every query returns the exact same result.
+    if reads and all(reader.reads for reader in reads.values()):
+        for _ in range(3):
+            with owner_snapshot() as (latest,signal):
+                check(all(signal[3*n:3*n+2]==fresh[3*n:3*n+2] for n in range(len(FILES)) if n not in reads),
+                      'Inputs changed during recheck. Check again.')
+                check(all(reader.matches(latest[n]) for n,reader in reads.items()),
+                      'Stale inputs. Check again.')
+                verified=pinned_epoch(FILES,signal)
+                if verified is not None:
+                    return verified
+    raise ValueError('Inputs changed during recheck. Check again.')
 
 
 def process(db,scan,requests=(),method='local owner key'):

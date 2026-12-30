@@ -248,16 +248,23 @@ def guard_for(watched, release, state):
     import store
     parent_active = reader.access_guard(release)
     epoch = None
+    verified_scan=state.get('observed_scan')
     baseline = {p:stamp(p) for p in watched}
     def guard():
-        nonlocal epoch
+        nonlocal epoch,verified_scan
         if 'text_holds' in state:
             check(ed.jobs.text_holds()==state['text_holds'],'Source text access changed. Reopen the private export.')
         for _ in range(2):
             check(parent_active() and all(not p.is_symlink() and stamp(p)==s for p,s in baseline.items()),
                   'Stale private export. Reopen the current edition.')
             if state.get('observed_scan'):
-                check(ed.jobs.latest()==state['observed_scan'], 'Source scan changed. Reopen the current edition.')
+                latest=ed.jobs.latest()
+                if latest!=verified_scan:
+                    number,folder=state['observed_scan']
+                    check(state.get('closed_reader') and
+                          ed.jobs.same_release(folder,latest[1],scan=number)==state['closed_reader']
+                          and latest==ed.jobs.latest(),'Source scan changed. Reopen the current edition.')
+                    verified_scan=latest
             now=live_epoch([store.CORPUS])
             if epoch==now:
                 return

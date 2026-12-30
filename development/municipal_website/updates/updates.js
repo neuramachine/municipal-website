@@ -241,6 +241,7 @@ function render(){
   const r=data.result;
   $('filter').hidden=tab>=3;
   if(tab===4)return contentDesk.show();
+  if(tab===5)return residentDesk.show();
   const inRun=x=>!$('run').value||String(x.run)===$('run').value;
   const q=$('find').value.trim().toLowerCase();
   const filter=$('state').value;
@@ -303,6 +304,10 @@ async function poll(){
   }
 }
 function openDocument(doc=location.hash.slice(1)){
+  if((doc==='resident'||doc==='resident-test')&&document.querySelector('nav [data-desk=resident]')){
+    document.querySelector('nav [data-desk=resident]').click();
+    return;
+  }
   if((doc==='content'||doc==='content-simulation')&&document.querySelector('nav [data-desk]')){
     document.querySelector('nav [data-desk]').click();
     return;
@@ -320,6 +325,7 @@ window.addEventListener('hashchange',()=>{unlock();if(data?.result)openDocument(
 document.querySelectorAll('nav button').forEach((button,index)=>button.onclick=()=>{
   document.querySelector('nav .active').classList.remove('active');
   if(tab===4&&index!==4&&location.hash.startsWith('#content'))history.replaceState(null,'',location.pathname);
+  if(tab===5&&index!==5&&location.hash.startsWith('#resident'))history.replaceState(null,'',location.pathname);
   button.classList.add('active'); tab=index; render();
 });
 $('run').onchange=$('state').onchange=$('find').oninput=render;

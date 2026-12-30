@@ -11,25 +11,32 @@ from urllib.request import urlopen
 from inputs import DOCS, HERE, WORK, REFRESH, encode, read
 
 ports={'simulation':32315,'live':32317}
+resident={'resident':(WORK/'content'/'resident',32333),'resident-test':(WORK/'phase24'/'qualification',32337)}
+companions={mode+'-'+side:first+offset for mode,(_,first) in resident.items()
+            for side,offset in (('before',0),('after',2))}
 processes={}
 operation={}
 errors={}
+summary={}
 base=WORK/'content'
 
 
 def invoke(mode,action,payload=None):
-    if mode not in ports or action not in ('serve','read','write'):
+    if (mode not in (ports|companions if action=='serve' else ports|resident)
+            or action not in ('serve','read','write')):
         raise ValueError('Unknown content scope')
     env={k:v for k,v in os.environ.items() if k in ('HOME','USER','TMPDIR','PATH','LANG','LC_ALL')}
     dirs=[DOCS/'.venv',Path(sys.prefix)]
     env['PYTHONPATH']=os.pathsep.join(map(str,[REFRESH/'decision_pipeline',REFRESH,DOCS,
          *(x/'lib/python3.14/site-packages' for x in dirs)]))
-    cmd=[str(dirs[0]/'bin/python'),'-Bu',str(HERE/'content_actions.py'),mode,action]
-    with (base/mode/'control.log').open('ab') as log:
+    updating=mode in resident or mode in companions
+    script='resident_actions.py' if updating else 'content_actions.py'
+    cmd=[str(dirs[0]/'bin/python'),'-Bu',str(HERE/script),mode,action]
+    with (base/('resident' if updating else mode)/'control.log').open('ab') as log:
         if action=='serve':
             return subprocess.Popen(cmd,cwd=HERE,env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=log)
         out=subprocess.run(cmd,cwd=HERE,env=env,input=encode(payload).encode(),capture_output=True,
-                           timeout=11800 if payload.get('action')=='process' else 600)
+                           timeout=11800 if payload.get('action') in ('process','update') else 600)
         if out.stderr:
             log.write(out.stderr)
         if out.returncode:
@@ -51,7 +58,7 @@ def stop(mode=None):
 
 
 def origin(mode):
-    return 'http://127.0.0.1:'+str(ports[mode])
+    return 'http://127.0.0.1:'+str((ports|companions)[mode])
 
 
 def ready(mode,edition):
@@ -88,22 +95,53 @@ def resume():
                 serve(mode,read(pointer)['edition'])
             except Exception as e:
                 errors[mode]=str(e)
+    # Comparisons are now read on demand by the managed local Reader.
+    for mode,(home,_) in resident.items():
+        if mode!='resident' and (home/'open.json').exists():
+            try:
+                open_resident(mode,read(home/'open.json'))
+            except Exception as e:
+                errors[mode]=str(e)
+
+
+def open_resident(mode,views):
+    if mode=='resident':
+        return
+    for side in ('before','after'):
+        name=mode+'-'+side
+        if side in views:
+            serve(name,views[side]['view'])
+        else:
+            stop(name)
 
 
 def status(mode,owner):
+    # A request can race the last Reader startup. Keep polling until a full
+    # status snapshot has been read after this operation finished.
+    started=operation.get(mode,'') if mode in resident else ''
     try:
         result=invoke(mode,'write' if owner else 'read',dict(action='status'))
-        result['preview']=origin(mode) if ready(mode,result['view']) else ''
+        if mode=='resident':
+            result['previews']={side:'http://127.0.0.1:31986/progress-timeline/?research='+side
+                                for side in result.pop('views',{})}
+        elif mode in resident:
+            result['previews']={side:origin(mode+'-'+side) for side,r in result.pop('views',{}).items()
+                if ready(mode+'-'+side,r['view'])}
+        else:
+            result['preview']=origin(mode) if ready(mode,result['view']) else ''
         result['problem']=errors.get(mode,'') if owner else ''
     except Exception as e:
         result=dict(mode=mode,problem=str(e) if owner else 'Private evidence is currently unavailable.')
-    return dict(result,operation=operation.get(mode,''),busy=bool(operation))
+    return dict(result,update_message=summary.get(mode,'') if owner else '',operation=operation.get(mode,started),busy=bool(started or operation))
 
 
 def run(mode,payload,gate):
     try:
         result=invoke(mode,'write',payload)
-        if payload['action'] in ('open','restore','build'):
+        if mode in resident:
+            if 'views' in result:
+                open_resident(mode,result['views'])
+        elif payload['action'] in ('open','restore','build'):
             serve(mode,result['edition'])
     except Exception as e:
         errors[mode]=str(e)
@@ -116,6 +154,7 @@ def start(mode,payload,gate):
     if not gate.acquire(blocking=False):
         return False
     errors.pop(mode,None)
+    summary.pop(mode,None)
     operation[mode]=payload['action']
     Thread(target=run,args=(mode,payload,gate),daemon=True).start()
     return True

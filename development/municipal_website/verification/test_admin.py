@@ -153,6 +153,48 @@ class AccountTests(unittest.TestCase):
         self.assertNotIn(self.credentials['password'].encode(),saved)
         self.assertNotIn(second.split('=')[1].encode(),saved)
 
+    def test_local_edition_is_admin_only(self):
+        invitation=self.accounts.setup_link(self.origin).split('#setup=')[1]
+        cookie=self.session('register',dict(self.credentials,setup=invitation))
+        payload=dict(side='current',view='',search='')
+        with patch('accounts.LOCAL_GOOGLE',self.origin), patch('accounts.katzrin',return_value=({'ok':True},200)) as proxy:
+            for route,data in [('katzrin-status',None),('katzrin-reader',payload),
+                               ('katzrin-review',dict(action='approve',case='b'*64,edition='e'*64))]:
+                self.assertEqual(self.request(route,data)[0],403)
+                self.assertNotEqual(self.request(route,data,cookie,public=True)[0],200)
+                if data is not None:
+                    self.assertEqual(self.request(route,data,cookie,origin='https://example.org')[0],403)
+                proxy.assert_not_called()
+                self.assertEqual(self.request(route,data,cookie)[2],{'ok':True})
+                proxy.assert_called_once()
+                proxy.reset_mock()
+        with patch('accounts.LOCAL_GOOGLE',self.origin):
+            self.assertEqual(self.request('katzrin-reader',dict(payload,search='query'),cookie)[0],400)
+            self.assertEqual(self.request('katzrin-review',dict(action='process',case='a'*64,edition='e'*64),cookie)[0],400)
+
+    def test_local_manual_update(self):
+        with patch('http.client.HTTPConnection') as connect:
+            self.assertEqual(self.request('update-katzrin',{})[0],403)
+            invitation=self.accounts.setup_link(self.origin).split('#setup=')[1]
+            cookie=self.session('register',dict(self.credentials,setup=invitation))
+            self.assertEqual(self.request('update-katzrin',dict(target='other'),cookie)[0],400)
+            self.assertEqual(self.request('update-katzrin',{},cookie,origin='http://example.org')[0],403)
+            self.assertNotEqual(self.request('update-katzrin',{},cookie,public=True)[0],202)
+            connect.assert_not_called()
+            with patch('accounts.Path.home',return_value=self.accounts.path.parent):
+                key=self.accounts.path.parent/'Desktop/projects/DocSegmantation/runs/website-updates/owner.key'
+                key.parent.mkdir(parents=True)
+                key.write_text('disposable')
+                key.chmod(0o600)
+                conn=connect.return_value
+                conn.getresponse.return_value.status=202
+                response=self.request('update-katzrin',{},cookie)
+                self.assertEqual((response[0],response[2]),(202,dict(started=True)))
+                connect.assert_called_once_with('127.0.0.1',32240,timeout=4)
+                self.assertEqual(conn.request.call_args.args,('POST','/update-katzrin'))
+                conn.getresponse.return_value.status=409
+                self.assertEqual(self.request('update-katzrin',{},cookie)[0],409)
+
     def test_one_time_admin_setup_logout_and_expiry(self):
         setup = self.accounts.setup_link(self.origin).split('#setup=')[1]
         bad = self.request('register',dict(self.credentials, setup='wrong'))

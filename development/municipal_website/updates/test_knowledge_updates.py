@@ -393,6 +393,13 @@ class StandingApprovalTest(unittest.TestCase):
             self.assertEqual(content_jobs.unconfirmed(db,'a'),dict(sequence=2,http_status=429,
                 dispatched=True,acknowledged=True,final_usage_known=False,retry=False))
             self.assertEqual(content_jobs.unconfirmed(db,'b'),{})
+            for stage,payload in [('intent',dict(reserve=6000)),('usage',dict(id=dict(totalTokens=4))),
+                                  ('usage',dict(id=dict(totalTokens=257)))]:
+                db.execute("insert into history values('a',?,?)",(stage,json.dumps(dict(seq=2,**payload))))
+            pending=content_jobs.unconfirmed(db,'a')
+            self.assertEqual((pending['reserved_tokens'],pending['provisional_tokens']),(6000,257))
+            self.assertFalse(pending['final_usage_known'] or pending['retry'])
+            self.assertNotIn('private',str(pending))
 
 
 class StructuredStudyTest(unittest.TestCase):

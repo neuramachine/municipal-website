@@ -71,13 +71,15 @@ def capture(parent,h):
     return dict(item,pages=0,words={str(i):b for i,b in enumerate(blocks,1)})
 
 
-def recheck(job):
+def recheck(job, *, closed=False):
     """Reconstruct the approved text at both ends of the worker boundary."""
     case=job/'case'
     snap=read(permit.private(case/'snapshot.json'))
     parent=jobs.latest()[1]
     check(snap.get('format')==web.FORMAT and snap['parent']==sha(parent/'release.json') and
-          snap['edition']==parent.name,'Newer Reader edition. Check for changed webpages.')
+          (snap['edition']==parent.name or closed and
+           jobs.same_release(WORK/'candidates'/snap['edition'],parent)==snap['parent']),
+          'Newer Reader edition. Check for changed webpages.')
     sources.check(snap,case)
     entries=qualification.load_catalogue(case,snap)
     for h,e in entries.items():
@@ -170,7 +172,7 @@ def finish_preflight(job):
 
 def current(job):
     check(job.parent==HOME/'jobs' and job.name.isdigit(),'Unknown local research job')
-    snapshot=recheck(permit.private(job))
+    snapshot=recheck(permit.private(job),closed=True)
     replay=story_worker_copy.audit_closed(job/'case')
     check(replay==read(permit.private(job/'review/replay.json')) and replay['phase']=='archived webpages'
           and replay['sources']==len(snapshot['objects']) and replay['originals_checked']

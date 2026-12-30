@@ -82,8 +82,8 @@ signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 # The full admin check compares indexes using the pinned local encoder. Logs alone need no models.
 from contextlib import ExitStack
 from threading import Thread
-edition,_ = app.development_data()
-with app.application(edition,{},[app.admin_port,app.admin_port+1],app.admin_port+2,app.admin_port+3) as (backend,sites), ExitStack() as stack:
+edition,manifest = app.development_data()
+with app.application(edition,manifest,{},[app.admin_port,app.admin_port+1],app.admin_port+2,app.admin_port+3) as (backend,sites), ExitStack() as stack:
     if sys.argv[3]=='full':
         worker=stack.enter_context(app.model_service(app.admin_port+3))
         app.check_models(os.environ['MUNICIPAL_OLLAMA_API'],worker.pid)

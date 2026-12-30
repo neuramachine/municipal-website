@@ -101,7 +101,7 @@ def changes(old,now):
             kind='reader_withdrawn'
         elif a['classification']!=b['classification']:
             kind='reclassified'
-        elif a['owner']!=b['owner']:
+        elif a.get('reading')!=b.get('reading') or a['owner']!=b['owner']:
             kind='record_changed'
         elif a['file']!=b['file']:
             kind='binding_changed'

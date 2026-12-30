@@ -54,4 +54,4 @@ nav:has([data-desk]){flex-wrap:wrap}
 .contentCard select{width:auto;max-width:100%}
 .contentCard .note{margin:5px 0}
 .contentProblem{color:#943300;background:#fff7e8;padding:12px;border-radius:8px}
-@media(max-width:650px){nav button[data-desk]{grid-column:1/-1}}
+@media(max-width:650px){nav button[data-desk=content]:last-child{grid-column:1/-1}}
